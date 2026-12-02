@@ -2,7 +2,74 @@ import { Routes } from '@angular/router';
 import { MainLayoutComponent } from './shared/layouts/main-layout/main-layout.component';
 import { AuthLayoutComponent } from './shared/layouts/auth-layout/auth-layout.component';
 
+/// Console paths that existed before the marketing site took the root; they keep
+/// working so old links and bookmarks still land on the right screen.
+const LEGACY_CONSOLE_PATHS = [
+  'business-hub',
+  'buildings',
+  'buildings/:id',
+  'spaces',
+  'spaces/allocate',
+  'parking',
+  'parking/allocate',
+  'lead-upload',
+  'companies',
+  'companies/:id',
+  'assets',
+  'assets/create',
+  'maintenance',
+  'maintenance/create',
+  'maintenance/:id',
+  'quotations',
+  'quotations/create',
+  'billing',
+  'billing/create',
+  'payments',
+  'reports',
+  'notifications',
+  'settings',
+  'settings/:section'
+];
+
 export const routes: Routes = [
+  // ---- Marketing site (no shell) ----
+  {
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () =>
+      import('./features/marketing/landing/landing.component').then(m => m.LandingComponent)
+  },
+
+  // ---- Marketing pages ----
+  {
+    path: 'pricing',
+    loadComponent: () => import('./features/marketing/pricing/pricing.component').then(m => m.PricingComponent)
+  },
+  {
+    path: 'platform/:slug',
+    loadComponent: () => import('./features/marketing/platform/platform.component').then(m => m.PlatformComponent)
+  },
+  {
+    path: 'customers',
+    data: { page: 'customers' },
+    loadComponent: () => import('./features/marketing/info/info.component').then(m => m.InfoComponent)
+  },
+  {
+    path: 'resources',
+    data: { page: 'resources' },
+    loadComponent: () => import('./features/marketing/info/info.component').then(m => m.InfoComponent)
+  },
+  {
+    path: 'company',
+    data: { page: 'company' },
+    loadComponent: () => import('./features/marketing/info/info.component').then(m => m.InfoComponent)
+  },
+  {
+    path: 'contact',
+    loadComponent: () => import('./features/marketing/contact/contact.component').then(m => m.ContactComponent)
+  },
+  { path: 'demos', redirectTo: 'contact', pathMatch: 'full' },
+
   // ---- Auth routes (no sidebar/topbar) ----
   {
     path: 'login',
@@ -30,9 +97,9 @@ export const routes: Routes = [
     children: [{ path: '', loadComponent: () => import('./features/auth/onboarding/onboarding.component').then(m => m.OnboardingComponent) }]
   },
 
-  // ---- App routes (with sidebar/topbar shell) ----
+  // ---- Console (with sidebar/topbar shell) ----
   {
-    path: '',
+    path: 'app',
     component: MainLayoutComponent,
     children: [
       // Overview
@@ -82,14 +149,24 @@ export const routes: Routes = [
           { path: 'channels', loadComponent: () => import('./features/settings/channels/channels.component').then(m => m.ChannelsComponent) },
           { path: 'spaces', loadComponent: () => import('./features/settings/spaces-config/spaces-config.component').then(m => m.SpacesConfigComponent) },
           { path: 'billing', loadComponent: () => import('./features/settings/billing-config/billing-config.component').then(m => m.BillingConfigComponent) },
+          { path: 'ai-agent', loadComponent: () => import('./features/settings/ai-agent/ai-agent.component').then(m => m.AiAgentComponent) },
           { path: 'audit', loadComponent: () => import('./features/settings/audit/audit.component').then(m => m.AuditComponent) },
           { path: 'archive', loadComponent: () => import('./features/settings/archive/archive.component').then(m => m.ArchiveComponent) },
           { path: 'contact-upload', loadComponent: () => import('./features/settings/contact-upload/contact-upload.component').then(m => m.ContactUploadComponent) },
         ]
       },
 
-      // Catch-all
+      // Catch-all inside the console
       { path: '**', redirectTo: '' }
     ]
-  }
+  },
+
+  // ---- Legacy console links ----
+  ...LEGACY_CONSOLE_PATHS.map(path => ({
+    path,
+    pathMatch: 'full' as const,
+    redirectTo: `app/${path}`
+  })),
+
+  { path: '**', redirectTo: '' }
 ];

@@ -1,0 +1,92 @@
+<app-site-chrome>
+  <main class="hero">
+    <div class="hero-inner">
+      <span class="hero-pill" appReveal>#1 Facility Management Software</span>
+      <h1 class="hero-title" appReveal data-reveal-delay="60">
+        Agentic AI Platform for<br />Facilities Management
+      </h1>
+      <p class="hero-copy" appReveal data-reveal-delay="120">
+        Built on years of FM tech expertise, Facilio pairs a unified FM software suite with AI
+        agents that help teams deliver faster service.
+      </p>
+      <div class="hero-actions" appReveal data-reveal-delay="180">
+        <a class="btn btn-hero" routerLink="/contact">
+          Book a demo <span class="btn-arrow">→</span>
+        </a>
+        <a class="btn btn-ghost" routerLink="/pricing">View pricing</a>
+      </div>
+      <p class="hero-proof" appReveal data-reveal-delay="240">
+        One billion+ sq.ft managed across the world
+      </p>
+    </div>
+
+    <div class="hero-logos" appReveal data-reveal-delay="300" aria-hidden="true">
+      <span>NEXUS</span><span>GRIDWORKS</span><span>HOLLOWAY</span><span>WESTFIELD</span><span>ATLAS</span>
+    </div>
+  </main>
+
+  <section class="strip">
+    @for (stat of stats; track stat.label) {
+      <article class="strip-card" appReveal>
+        <h3>{{ stat.value }}</h3>
+        <p>{{ stat.label }}</p>
+      </article>
+    }
+  </section>
+
+  <section class="showcase">
+    <header class="section-head" appReveal>
+      <span class="eyebrow">One platform</span>
+      <h2>Every facility workflow, connected</h2>
+      <p>Maintenance, energy, refrigeration and AI agents run on the same data model.</p>
+    </header>
+
+    <div class="showcase-grid">
+      @for (product of products; track product.title; let index = $index) {
+        <article class="product-card" appReveal [attr.data-reveal-delay]="index * 90">
+          <img [src]="product.image" [alt]="product.title" />
+          <div class="product-body">
+            <h3>{{ product.title }}</h3>
+            <p>{{ product.text }}</p>
+            <a class="product-link" [routerLink]="product.link">Explore {{ product.title }} →</a>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="quotes">
+    <header class="section-head" appReveal>
+      <span class="eyebrow">Customers</span>
+      <h2>Teams already running on Facilio</h2>
+      <p>Swipe or let the rail scroll — every card is a live portfolio.</p>
+    </header>
+
+    <div class="marquee" appReveal>
+      <div class="marquee-track">
+        @for (pass of [0, 1]; track pass) {
+          @for (item of quotes; track item.quote) {
+            <article class="quote-card" [attr.aria-hidden]="pass === 1">
+              <p class="quote-text">“{{ item.quote }}”</p>
+              <div class="quote-meta">
+                <strong>{{ item.name }}</strong>
+                <span>{{ item.org }}</span>
+              </div>
+            </article>
+          }
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band" appReveal>
+    <div>
+      <h2>See the agents work on your portfolio</h2>
+      <p>Thirty minutes with a facility specialist, no slides — just your buildings.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn btn-dark" routerLink="/contact">Book a demo <span class="btn-arrow">→</span></a>
+      <a class="btn btn-outline" routerLink="/pricing">View pricing</a>
+    </div>
+  </section>
+</app-site-chrome>

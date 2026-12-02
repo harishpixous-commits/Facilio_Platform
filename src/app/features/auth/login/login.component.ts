@@ -83,14 +83,14 @@ export class LoginComponent implements OnInit, OnDestroy {
     if (!this.email() || !this.password()) { this.loginError.set('Please enter your email and password.'); return; }
     this.isLoading.set(true);
     this.loginError.set('');
-    setTimeout(() => { this.isLoading.set(false); this.router.navigate(['/']); }, 1200);
+    setTimeout(() => { this.isLoading.set(false); this.router.navigate(['/app']); }, 1200);
   }
 
   onDemoLogin() {
     this.email.set('demo@pixous.com');
     this.password.set('Demo@2026');
     this.isLoading.set(true);
-    setTimeout(() => { this.isLoading.set(false); this.router.navigate(['/']); }, 1000);
+    setTimeout(() => { this.isLoading.set(false); this.router.navigate(['/app']); }, 1000);
   }
 
   togglePassword() { this.showPassword.set(!this.showPassword()); }

@@ -10,10 +10,15 @@ namespace Facilio.BAL.Services;
 public sealed class AiOptions
 {
     public bool Enabled { get; set; }
+    /// <summary>openai, azure, anthropic, gemini, openrouter, freebuff, ollama or custom.</summary>
+    public string Provider { get; set; } = "openai";
     /// <summary>Key is read from configuration only; never logged or returned.</summary>
     public string? ApiKey { get; set; }
     public string BaseUrl { get; set; } = "https://freebuff.com/api/v1/paid";
     public string Model { get; set; } = "gpt-4o-mini";
+    public double Temperature { get; set; }
+    public string SystemPrompt { get; set; } =
+        "You are Facilio AI. Answer only from the supplied facility facts. One short paragraph, Indian rupees.";
     public int MonthlyCostCapRupees { get; set; } = 2000;
 }
 
@@ -198,33 +203,24 @@ public sealed class AiService(
         };
     }
 
-    /// <summary>Optional provider call. Failure falls back to the deterministic answer.</summary>
+    /// <summary>
+    /// Optional provider call. One contract covers every provider; a null client
+    /// or a failure falls back to the deterministic, grounded answer.
+    /// </summary>
     private async Task<string?> TryPolishAsync(string question, string grounded, List<AiFact> facts,
         CancellationToken ct)
     {
         try
         {
-            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
-            client.DefaultRequestHeaders.Authorization =
-                new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", options.ApiKey);
-            var context = string.Join("; ", facts.Select(f => $"{f.Label}: {f.Value}"));
-            var payload = JsonSerializer.Serialize(new
-            {
-                model = options.Model,
-                temperature = 0,
-                messages = new object[]
-                {
-                    new { role = "system", content = "Answer using only the supplied facts. One short paragraph. Indian rupees." },
-                    new { role = "user", content = $"Question: {question}\nFacts: {context}\nDraft: {grounded}" }
-                }
-            });
-            using var content = new StringContent(payload, Encoding.UTF8, "application/json");
-            using var response = await client.PostAsync($"{options.BaseUrl.TrimEnd('/')}/chat/completions", content, ct);
-            if (!response.IsSuccessStatusCode) return null;
+            var provider = Ai.AiProviderFactory.Create(options);
+            if (provider is null) return null;
 
-            using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
-            return document.RootElement.GetProperty("choices")[0].GetProperty("message")
-                .GetProperty("content").GetString();
+            var context = string.Join("; ", facts.Select(f => $"{f.Label}: {f.Value}"));
+            var request = new Ai.AiCompletion(
+                options.SystemPrompt,
+                $"Question: {question}\nFacts: {context}\nDraft: {grounded}",
+                options.Temperature);
+            return await provider.CompleteAsync(request, ct);
         }
         catch (Exception)
         {
