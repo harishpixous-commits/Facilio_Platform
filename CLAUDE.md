@@ -8,7 +8,7 @@ Facilio is a **property leasing and building operations platform** by PIXOUS Tec
 
 - **GitHub:** `https://github.com/harishpixous-commits/Facilio_Platform.git`
 - **Branch:** `main`
-- **Last state:** Phase 1 UI complete (all 33 pages). Phase 2 backend foundation landed in `backend/`: 64-table MySQL schema with versioned migrations, metadata-driven Dapper repository, Argon2id auth with refresh rotation and lockout, roles + 150-key permission matrix, audit, notifications, numbering, dashboard, approvals, leads, quotations, leases, allocations, billing, payments, assets, maintenance, AI search and reports services. `dotnet build backend/Facilio.slnx` succeeds. HTTP controllers, background workers and the Angular-to-API wiring are the next step.
+- **Last state:** Phase 1 UI complete (all 33 pages). Phase 2 backend has the 64-table schema plus a double-entry general ledger (`V010__general_ledger.sql`, ported from MetanicPlatform), the metadata-driven Dapper repository, Argon2id auth, roles + 150-key permission matrix, and every service from auth through reports. The REST API is built on top of them: JWT bearer auth, the DB-backed permission filter, uniform `ApiError` responses, controllers for auth, dashboard, CRM, property, sales, billing, assets and system (see `docs/api-architecture.md`). `dotnet build backend/Facilio.slnx` succeeds and `/health` answers. Background workers and the Angular-to-API wiring are the next step.
 
 ## Tech Stack
 
@@ -94,7 +94,7 @@ backend/
 ├── src/Facilio.BAL        services: auth, permissions, audit, notifications,
 │                          numbering, dashboard, approvals, leads, quotations,
 │                          allocations, billing, maintenance, AI, reports, seeder
-└── src/Facilio.API        (controls surface still to be added)
+└── src/Facilio.API        controllers, permission filter, exception middleware, host
 ```
 
 Per scope:

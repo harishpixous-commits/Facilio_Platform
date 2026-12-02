@@ -102,12 +102,14 @@ organisation. Never commit credentials.
 ## Build Phases
 
 1. **Phase 1**: Complete Angular UI (all 33 pages) ✅
-2. **Phase 2**: Backend (.NET 10 + MySQL) — foundation in place: 64-table
-   schema, migrations runner, metadata-driven CRUD repository, Argon2id auth
-   with refresh rotation, roles and the 150-key permission matrix, audit,
-   notifications, numbering, dashboard, approvals, leads, quotations, leases,
-   allocations, billing, payments, assets, maintenance, AI search and reports.
-   HTTP controllers and background workers next.
+2. **Phase 2**: Backend (.NET 10 + MySQL) — 64-table schema plus a
+   double-entry general ledger (V010), migrations runner, metadata-driven CRUD
+   repository, Argon2id auth with refresh rotation, roles and the 150-key
+   permission matrix, audit, notifications, numbering, dashboard, approvals,
+   leads, quotations, leases, allocations, billing, payments, assets,
+   maintenance, AI search and reports, and the REST controllers behind them
+   (`docs/api-architecture.md`). Background workers and the Angular-to-API wiring
+   next.
 3. **Phase 3**: AI features (lead scoring, search)
 4. **Phase 4**: Integration (live data, SignalR)
 5. **Phase 5**: Testing (all roles, all requirements)
