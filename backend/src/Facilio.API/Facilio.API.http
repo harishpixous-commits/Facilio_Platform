@@ -1,0 +1,6 @@
+@Facilio.API_HostAddress = http://localhost:5143
+
+GET {{Facilio.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

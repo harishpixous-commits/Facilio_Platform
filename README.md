@@ -70,18 +70,44 @@ src/
 | Technician | Assigned maintenance tasks only |
 | Viewer | Read-only access to reports and dashboards |
 
-## Development
+## Running the console
+
+Angular 22 needs **Node 22.22.3+, 24.15+ or 26+**.
 
 ```bash
 npm install
-ng serve          # http://localhost:4200
-ng build          # Production build to dist/
+npm start            # dev server on http://127.0.0.1:4200
+npm run build        # production build to dist/
 ```
+
+Open `http://127.0.0.1:4200/login` for the sign-in screen and
+`http://127.0.0.1:4200/` for the dashboard shell. PrimeNG 22 is a licensed
+release: without a PrimeUI licence the library shows its "Invalid PrimeUI
+License" badge in the corner. It does not affect the pages.
+
+## Running the API
+
+```bash
+dotnet build backend/Facilio.slnx          # all five projects
+dotnet run --project backend/src/Facilio.API
+```
+
+The API reads `ConnectionStrings:Facilio` (MySQL 8) and `Jwt:Secret` from
+`backend/src/Facilio.API/appsettings.Development.json`. On first start it
+applies `backend/database/migrations/*.sql` in order and records each applied
+version in `schema_migrations`. Migrations `V001`–`V007` create the 64 tables,
+`V008` seeds roles, the 150 permission keys and lookups, `V009` seeds a demo
+organisation. Never commit credentials.
 
 ## Build Phases
 
-1. **Phase 1**: Complete Angular UI (all 33 pages) ← Current
-2. **Phase 2**: Backend (.NET 10 + MySQL)
+1. **Phase 1**: Complete Angular UI (all 33 pages) ✅
+2. **Phase 2**: Backend (.NET 10 + MySQL) — foundation in place: 64-table
+   schema, migrations runner, metadata-driven CRUD repository, Argon2id auth
+   with refresh rotation, roles and the 150-key permission matrix, audit,
+   notifications, numbering, dashboard, approvals, leads, quotations, leases,
+   allocations, billing, payments, assets, maintenance, AI search and reports.
+   HTTP controllers and background workers next.
 3. **Phase 3**: AI features (lead scoring, search)
 4. **Phase 4**: Integration (live data, SignalR)
 5. **Phase 5**: Testing (all roles, all requirements)

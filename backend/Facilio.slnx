@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Facilio.API/Facilio.API.csproj" />
+    <Project Path="src/Facilio.BAL/Facilio.BAL.csproj" />
+    <Project Path="src/Facilio.DAL/Facilio.DAL.csproj" />
+    <Project Path="src/Facilio.Model/Facilio.Model.csproj" />
+    <Project Path="src/Facilio.Utils/Facilio.Utils.csproj" />
+  </Folder>
+</Solution>

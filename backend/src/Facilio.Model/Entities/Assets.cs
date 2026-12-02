@@ -1,0 +1,115 @@
+using Facilio.Model.Common;
+
+namespace Facilio.Model.Entities;
+
+[Table("asset_categories", EntityTraits.OrgScoped | EntityTraits.SoftDelete | EntityTraits.Audit | EntityTraits.CreatedBy)]
+public sealed class AssetCategory : Entity
+{
+    public string Name { get; set; } = string.Empty;
+    public int? DefaultServiceDays { get; set; }
+}
+
+[Table("vendors", EntityTraits.OrgScoped | EntityTraits.SoftDelete | EntityTraits.Audit | EntityTraits.CreatedBy)]
+public sealed class Vendor : Entity
+{
+    public string Name { get; set; } = string.Empty;
+    public string? ServiceType { get; set; }
+    public string? ContactName { get; set; }
+    public string? Phone { get; set; }
+    public string? Email { get; set; }
+    public string? Gstin { get; set; }
+    public string Status { get; set; } = "active";
+}
+
+[Table("amc_contracts", EntityTraits.OrgScoped | EntityTraits.SoftDelete | EntityTraits.Audit | EntityTraits.CreatedBy)]
+public sealed class AmcContract : Entity
+{
+    public Guid VendorId { get; set; }
+    public string? ContractNo { get; set; }
+    public DateTime StartDate { get; set; }
+    public DateTime EndDate { get; set; }
+    public decimal AnnualCost { get; set; }
+    public string? Terms { get; set; }
+}
+
+[Table("assets", EntityTraits.OrgScoped | EntityTraits.SoftDelete | EntityTraits.Audit | EntityTraits.CreatedBy | EntityTraits.Numbered)]
+public sealed class Asset : Entity
+{
+    public string AssetCode { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public Guid? CategoryId { get; set; }
+    public Guid BuildingId { get; set; }
+    public Guid? FloorId { get; set; }
+    public Guid? SpaceId { get; set; }
+    public string? LocationText { get; set; }
+    public decimal? PinX { get; set; }
+    public decimal? PinY { get; set; }
+    public string? BrandModel { get; set; }
+    public string? SerialNo { get; set; }
+    public string Status { get; set; } = "active";
+    public Guid? AssignedTo { get; set; }
+    public string? AssignedTeam { get; set; }
+    public DateTime? PurchaseDate { get; set; }
+    public decimal? PurchaseValue { get; set; }
+    public DateTime? WarrantyUntil { get; set; }
+    public DateTime? NextServiceDue { get; set; }
+    public Guid? AmcId { get; set; }
+}
+
+[Table("asset_purchases", EntityTraits.OrgScoped | EntityTraits.SoftDelete | EntityTraits.Audit | EntityTraits.CreatedBy)]
+public sealed class AssetPurchase : Entity
+{
+    public Guid AssetId { get; set; }
+    public Guid? VendorId { get; set; }
+    public decimal Amount { get; set; }
+    public string PaymentStatus { get; set; } = "pending";
+    public DateTime? PaidOn { get; set; }
+    public Guid? InvoiceFileId { get; set; }
+}
+
+[Table("pm_schedules", EntityTraits.OrgScoped | EntityTraits.SoftDelete | EntityTraits.Audit | EntityTraits.CreatedBy)]
+public sealed class PmSchedule : Entity
+{
+    public Guid AssetId { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string FrequencyUnit { get; set; } = "month";
+    public int FrequencyEvery { get; set; } = 1;
+    public int LeadDays { get; set; } = 7;
+    public DateTime? NextDue { get; set; }
+    public Guid? DefaultAssignee { get; set; }
+    public bool Active { get; set; } = true;
+}
+
+[Table("maintenance_tasks", EntityTraits.OrgScoped | EntityTraits.SoftDelete | EntityTraits.Audit | EntityTraits.CreatedBy | EntityTraits.Numbered)]
+public sealed class MaintenanceTask : Entity
+{
+    public string TaskNo { get; set; } = string.Empty;
+    public Guid? AssetId { get; set; }
+    public Guid BuildingId { get; set; }
+    public string? LocationText { get; set; }
+    public string MaintenanceType { get; set; } = "repair";
+    public string Priority { get; set; } = "medium";
+    public string Status { get; set; } = "scheduled";
+    public Guid? AssignedTo { get; set; }
+    public Guid? VendorId { get; set; }
+    public DateTime? DueDate { get; set; }
+    public DateTime? StartedAt { get; set; }
+    public DateTime? CompletedAt { get; set; }
+    public decimal? EstimatedCost { get; set; }
+    public decimal? ActualCost { get; set; }
+    public Guid? PmScheduleId { get; set; }
+    public Guid? TenantRequestId { get; set; }
+    public Guid? ApprovalRequestId { get; set; }
+    public DateTime? SlaDueAt { get; set; }
+    public string? Description { get; set; }
+}
+
+[Table("maintenance_updates", EntityTraits.OrgScoped | EntityTraits.CreatedOnly)]
+public sealed class MaintenanceUpdate : Entity
+{
+    public Guid TaskId { get; set; }
+    public string? Note { get; set; }
+    public Guid? FileId { get; set; }
+    public string? StatusAfter { get; set; }
+    public Guid? ByUser { get; set; }
+}

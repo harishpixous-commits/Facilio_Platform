@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Facilio.Model\Facilio.Model.csproj" />
+    <ProjectReference Include="..\Facilio.Utils\Facilio.Utils.csproj" />
+    <ProjectReference Include="..\Facilio.DAL\Facilio.DAL.csproj" />
+    <ProjectReference Include="..\Facilio.BAL\Facilio.BAL.csproj" />
+  </ItemGroup>
+
+</Project>

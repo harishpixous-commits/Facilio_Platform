@@ -8,7 +8,7 @@ Facilio is a **property leasing and building operations platform** by PIXOUS Tec
 
 - **GitHub:** `https://github.com/harishpixous-commits/Facilio_Platform.git`
 - **Branch:** `main`
-- **Last state:** Phase 1 UI complete — all 33 pages built and compiling
+- **Last state:** Phase 1 UI complete (all 33 pages). Phase 2 backend foundation landed in `backend/`: 64-table MySQL schema with versioned migrations, metadata-driven Dapper repository, Argon2id auth with refresh rotation and lockout, roles + 150-key permission matrix, audit, notifications, numbering, dashboard, approvals, leads, quotations, leases, allocations, billing, payments, assets, maintenance, AI search and reports services. `dotnet build backend/Facilio.slnx` succeeds. HTTP controllers, background workers and the Angular-to-API wiring are the next step.
 
 ## Tech Stack
 
@@ -78,7 +78,27 @@ src/
 ### Phase 1: UI ✅ COMPLETE
 All 33 pages from the UI specification built in Angular. Every page has KPI cards, filters, tables, status badges, action buttons, empty states, and responsive layout.
 
-### Phase 2: Backend (NEXT)
+### Phase 2: Backend
+
+Layout as built:
+
+```
+backend/
+├── Facilio.slnx
+├── database/
+│   ├── migrations/V001..V009 (7 schema files, 2 seeds)
+│   └── tools/generate_seed.py, generate_demo.py
+├── src/Facilio.Model      domain entities, table metadata, DTOs, constants
+├── src/Facilio.Utils      Argon2id hashing, JWT, Indian formatting, CSV, mail
+├── src/Facilio.DAL        MySQL factory, migration runner, CRUD repository, auth queries
+├── src/Facilio.BAL        services: auth, permissions, audit, notifications,
+│                          numbering, dashboard, approvals, leads, quotations,
+│                          allocations, billing, maintenance, AI, reports, seeder
+└── src/Facilio.API        (controls surface still to be added)
+```
+
+Per scope:
+
 Build the .NET 10 backend following the PixCart architecture:
 - **Solution structure:** API project (Controllers, Middleware, Service, Configurations), BAL (interfaces, business logic, background workers), DAL (database helpers, versioned SQL migrations starting from V001__schema.sql), Model (domain models, constants, Mapster mapping), Utils (MySQL access, mail, SMS, file handling, encryption, tokens, JSON, dates)
 - **Database:** 64 MySQL tables from the Database Design document (7 domains: auth, building, leasing, finance, maintenance, system, AI)
