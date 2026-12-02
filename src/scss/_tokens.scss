@@ -1,0 +1,106 @@
+// ==========================================================================
+// FACILIO — Design Tokens (from PIXOUS brand palette)
+// ==========================================================================
+
+// ---- Brand / Primary ----
+$color-primary:       #0e3aab;
+$color-primary-dark:  #1d197d;
+$color-primary-soft:  #eff6ff;
+$color-primary-hover: #0c2f8c;
+$color-pill-bg:       #f0f4fb;
+$color-pill-text:     #3a56bd;
+$color-accent:        #3d39ae;
+
+// ---- Surfaces ----
+$color-page-bg:       #fcfdff;
+$color-surface:       #ffffff;
+$color-border:        #e5e7eb;
+$color-border-soft:   #f1f1f1;
+$color-sidebar-bg:    #fafafc;
+
+// ---- Text ----
+$color-text-strong:   #111827;
+$color-text-body:     #374151;
+$color-text-muted:    #6b7280;
+$color-text-soft:     #616286;
+$color-text-faint:    #aaaab7;
+$color-text-heading:  #1a1a1f;
+
+// ---- Status colors (spec page 2: green/amber/blue/red/grey) ----
+$color-success:       #15803d;
+$color-success-bg:    #effff4;
+$color-warning:       #a27d17;
+$color-warning-bg:    #fff8e8;
+$color-error:         #dc2626;
+$color-error-bg:      #fef2f2;
+$color-info:          #0e3aab;
+$color-info-bg:       #eff6ff;
+$color-pending:       #d97706;
+$color-pending-bg:    #fffbeb;
+$color-inactive:      #6b7280;
+$color-inactive-bg:   #f3f4f6;
+
+// ---- Chart / AI ----
+$color-chart-line:    #3d4ff2;
+$color-chart-axis:    #8c919e;
+$color-search-border: #4cbbe3;
+$color-ai-border:     #748eb8;
+
+// ---- Typography ----
+$font-heading:  'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+$font-ui:       'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+
+// ---- Layout ----
+$sidebar-width:       220px;
+$sidebar-collapsed:   64px;
+$topbar-height:       64px;
+
+// ---- Radius ----
+$radius-sm:   4px;
+$radius-md:   8px;
+$radius-lg:   12px;
+$radius-xl:   18px;
+$radius-pill:  999px;
+
+// ---- Shadows ----
+$shadow-card:   0 1px 3px rgba(16, 24, 40, 0.06);
+$shadow-raised: 0 4px 12px rgba(16, 24, 40, 0.08);
+$shadow-modal:  0 24px 60px rgba(5, 11, 46, 0.25);
+
+// ---- Breakpoints ----
+$bp-mobile:   576px;
+$bp-tablet:   768px;
+$bp-desktop:  1100px;
+$bp-wide:     1400px;
+
+// ---- Gradients ----
+$gradient-login: linear-gradient(152deg, #071c54 14%, #0e3aab 46%, #3d39ae 86%);
+$gradient-primary: linear-gradient(90deg, #0e3aab, #3d39ae);
+
+// ---- CSS Custom Properties (exposed for runtime theming) ----
+:root {
+  --color-primary: #{$color-primary};
+  --color-primary-dark: #{$color-primary-dark};
+  --color-primary-soft: #{$color-primary-soft};
+  --color-surface: #{$color-surface};
+  --color-page-bg: #{$color-page-bg};
+  --color-border: #{$color-border};
+  --color-text-strong: #{$color-text-strong};
+  --color-text-body: #{$color-text-body};
+  --color-text-muted: #{$color-text-muted};
+  --color-success: #{$color-success};
+  --color-success-bg: #{$color-success-bg};
+  --color-warning: #{$color-warning};
+  --color-warning-bg: #{$color-warning-bg};
+  --color-error: #{$color-error};
+  --color-error-bg: #{$color-error-bg};
+  --color-info: #{$color-info};
+  --color-info-bg: #{$color-info-bg};
+  --font-heading: #{$font-heading};
+  --font-ui: #{$font-ui};
+  --sidebar-width: #{$sidebar-width};
+  --topbar-height: #{$topbar-height};
+  --radius-sm: #{$radius-sm};
+  --radius-md: #{$radius-md};
+  --radius-lg: #{$radius-lg};
+}

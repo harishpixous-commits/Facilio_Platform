@@ -1,0 +1,256 @@
+<div class="login-page">
+  <!-- Animated background -->
+  <div class="login-bg">
+    <div class="login-bg-par">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+      <div class="blob blob-4"></div>
+      <div class="blob blob-5"></div>
+    </div>
+    <div class="ring ring-1"></div>
+    <div class="ring ring-2"></div>
+    <div class="ring ring-3"></div>
+  </div>
+
+  <!-- Shell -->
+  <div class="login-shell">
+    <!-- Top bar: Help + Language -->
+    <div class="login-top">
+      <button class="login-help">
+        <i class="pi pi-question-circle"></i>
+        Help &amp; Support
+      </button>
+      <div class="login-lang">
+        <button class="lang-btn">
+          <i class="pi pi-globe"></i>
+          English
+          <i class="pi pi-chevron-down" style="font-size: 11px;"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main: carousel + card -->
+    <div class="login-main">
+      <!-- Left: Feature carousel -->
+      <div class="login-hero">
+        <!-- Feature illustration area -->
+        <div class="hero-scene">
+          <div class="hero-illustration">
+            @for (slide of slides; track slide.tag; let i = $index) {
+              <div class="hero-slide" [class.active]="i === activeSlide()">
+                <div class="hero-slide-icon">
+                  <i class="pi" [class]="slide.icon"></i>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Copy -->
+        <div class="hero-copy">
+          <div class="hero-tag">
+            <span class="tag-dot"></span>
+            {{ slides[activeSlide()].tag }}
+          </div>
+          <h2 class="hero-title">{{ slides[activeSlide()].title }}</h2>
+          <p class="hero-text">{{ slides[activeSlide()].text }}</p>
+        </div>
+
+        <!-- Carousel nav -->
+        <div class="carousel-nav">
+          <button class="nav-btn" (click)="prevSlide()">
+            <i class="pi pi-chevron-left"></i>
+          </button>
+          <div class="dots-nav">
+            @for (slide of slides; track slide.tag; let i = $index) {
+              <button class="dot" [class.active]="i === activeSlide()" (click)="goToSlide(i)">
+                <span class="dot-fill"></span>
+              </button>
+            }
+          </div>
+          <button class="nav-btn" (click)="nextSlide()">
+            <i class="pi pi-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Login card -->
+      <div class="login-card">
+        <!-- Logo -->
+        <div class="card-header">
+          <div class="card-logo">
+            <svg width="40" height="40" viewBox="0 0 44 44" fill="none">
+              <circle cx="22" cy="22" r="20" fill="#0e3aab"/>
+              <text x="22" y="28" text-anchor="middle" fill="white" font-family="Poppins" font-weight="800" font-size="22">F</text>
+            </svg>
+            <div class="logo-text">
+              <span class="logo-name">Faci<span class="accent">lio</span></span>
+              <span class="logo-tagline">BUILDING MANAGEMENT</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Login view -->
+        @if (view() === 'login') {
+          <div class="card-view active">
+            <div class="card-title">
+              <h1>Welcome back</h1>
+              <p>Sign in to manage your buildings and tenants</p>
+            </div>
+
+            <!-- Error alert -->
+            @if (loginError()) {
+              <div class="login-alert alert-error">
+                <i class="pi pi-exclamation-circle"></i>
+                {{ loginError() }}
+              </div>
+            }
+
+            <form class="login-form" (ngSubmit)="onLogin()">
+              <div class="form-field">
+                <label class="form-label">Email address</label>
+                <div class="form-input" [class.focused]="emailFocused" [class.error]="loginError() && !email()">
+                  <i class="pi pi-envelope"></i>
+                  <input type="email"
+                         placeholder="you@company.com"
+                         [ngModel]="email()"
+                         (ngModelChange)="email.set($event)"
+                         (focus)="emailFocused = true"
+                         (blur)="emailFocused = false"
+                         name="email"
+                         autocomplete="email" />
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label">Password</label>
+                <div class="form-input" [class.focused]="passFocused" [class.error]="loginError() && !password()">
+                  <i class="pi pi-lock"></i>
+                  <input [type]="showPassword() ? 'text' : 'password'"
+                         placeholder="Enter your password"
+                         [ngModel]="password()"
+                         (ngModelChange)="password.set($event)"
+                         (focus)="passFocused = true"
+                         (blur)="passFocused = false"
+                         name="password"
+                         autocomplete="current-password" />
+                  <button type="button" class="eye-btn" (click)="togglePassword()">
+                    <i class="pi" [class.pi-eye]="!showPassword()" [class.pi-eye-slash]="showPassword()"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-options">
+                <label class="form-check">
+                  <input type="checkbox" [ngModel]="rememberMe()" (ngModelChange)="rememberMe.set($event)" name="remember" />
+                  Remember me
+                </label>
+                <a class="form-link" routerLink="/forgot">Forgot password?</a>
+              </div>
+
+              <button type="submit" class="btn-primary" [disabled]="isLoading()">
+                @if (isLoading()) {
+                  <span class="spinner"></span>
+                  Signing in...
+                } @else {
+                  Sign in
+                  <i class="pi pi-arrow-right"></i>
+                }
+              </button>
+            </form>
+
+            <div class="login-or">or continue with</div>
+
+            <button class="btn-secondary" (click)="switchView('scan')">
+              <i class="pi pi-qrcode"></i>
+              Scan via Mobile
+            </button>
+
+            <div class="login-demo">
+              Try the platform? <button (click)="onDemoLogin()">Demo account</button>
+            </div>
+          </div>
+        }
+
+        <!-- QR Scan view -->
+        @if (view() === 'scan') {
+          <div class="card-view active">
+            <div class="card-title">
+              <h1>Scan via Mobile</h1>
+              <p>Open the Facilio mobile app and scan this code</p>
+            </div>
+
+            <div class="qr-container">
+              <div class="qr-box" [class.expired]="qrExpired()">
+                <!-- Placeholder QR pattern -->
+                <svg class="qr-code" viewBox="0 0 200 200">
+                  <rect fill="#fff" width="200" height="200"/>
+                  @for (row of [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]; track row) {
+                    @for (col of [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]; track col) {
+                      @if ((row + col) % 3 !== 0 || (row < 7 && col < 7) || (row < 7 && col > 12) || (row > 12 && col < 7)) {
+                        <rect [attr.x]="col * 10" [attr.y]="row * 10" width="9" height="9" rx="1" fill="#111827" opacity="0.85"/>
+                      }
+                    }
+                  }
+                </svg>
+                <div class="qr-badge">F</div>
+                <div class="qr-corners">
+                  <span class="corner tl"></span>
+                  <span class="corner tr"></span>
+                  <span class="corner bl"></span>
+                  <span class="corner br"></span>
+                </div>
+                @if (!qrExpired()) {
+                  <div class="qr-scanline"></div>
+                }
+                @if (qrExpired()) {
+                  <div class="qr-expired-overlay">
+                    <i class="pi pi-refresh"></i>
+                    <span>Code expired</span>
+                    <button class="qr-refresh" (click)="startQrTimer()">
+                      <i class="pi pi-refresh"></i>
+                      Refresh
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+
+            @if (!qrExpired()) {
+              <div class="scan-status">
+                <span class="pulse-dot"></span>
+                Waiting for scan · <b>{{ qrCountdown() }}s</b>
+              </div>
+            }
+
+            <div class="scan-steps">
+              <div class="scan-step">
+                <span class="step-num">1</span>
+                Open the Facilio app on your phone
+              </div>
+              <div class="scan-step">
+                <span class="step-num">2</span>
+                Tap "Scan to sign in"
+              </div>
+              <div class="scan-step">
+                <span class="step-num">3</span>
+                Point your camera at this code
+              </div>
+            </div>
+
+            <button class="btn-secondary" (click)="switchView('login')">
+              <i class="pi pi-arrow-left"></i>
+              Back to sign in
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="login-foot">
+      © 2026 PIXOUS Technologies · Facilio v1.0 · <a href="#">Privacy</a> · <a href="#">Terms</a>
+    </div>
+  </div>
+</div>

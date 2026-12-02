@@ -1,0 +1,158 @@
+// ==========================================================================
+// FACILIO — SCSS Mixins
+// ==========================================================================
+@use 'sass:color';
+@use 'tokens' as t;
+
+// ---- Responsive breakpoints ----
+@mixin mobile  { @media (max-width: #{t.$bp-mobile})  { @content; } }
+@mixin tablet  { @media (max-width: #{t.$bp-tablet})  { @content; } }
+@mixin desktop { @media (max-width: #{t.$bp-desktop}) { @content; } }
+@mixin wide    { @media (min-width: #{t.$bp-wide})    { @content; } }
+
+// ---- Card surface ----
+@mixin card($radius: t.$radius-lg) {
+  background: t.$color-surface;
+  border: 1px solid t.$color-border;
+  border-radius: $radius;
+  box-shadow: t.$shadow-card;
+}
+
+// ---- KPI Card ----
+@mixin kpi-card {
+  @include card;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    box-shadow: t.$shadow-raised;
+    border-color: color.adjust(t.$color-border, $lightness: -5%);
+  }
+
+  .kpi-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: t.$color-text-muted;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .kpi-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: t.$color-text-strong;
+    font-family: t.$font-heading;
+    line-height: 1.2;
+  }
+
+  .kpi-sub {
+    font-size: 12px;
+    color: t.$color-text-muted;
+  }
+}
+
+// ---- Status badge ----
+@mixin status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: t.$radius-pill;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+
+  &.status-available,
+  &.status-paid,
+  &.status-completed,
+  &.status-active,
+  &.status-verified {
+    background: t.$color-success-bg;
+    color: t.$color-success;
+  }
+
+  &.status-pending,
+  &.status-reserved,
+  &.status-due,
+  &.status-draft {
+    background: t.$color-pending-bg;
+    color: t.$color-pending;
+  }
+
+  &.status-overdue,
+  &.status-failed,
+  &.status-blocked,
+  &.status-rejected,
+  &.status-critical {
+    background: t.$color-error-bg;
+    color: t.$color-error;
+  }
+
+  &.status-in-progress,
+  &.status-sent,
+  &.status-scheduled {
+    background: t.$color-info-bg;
+    color: t.$color-info;
+  }
+
+  &.status-inactive,
+  &.status-archived,
+  &.status-cancelled {
+    background: t.$color-inactive-bg;
+    color: t.$color-inactive;
+  }
+}
+
+// ---- Truncate text ----
+@mixin truncate($lines: 1) {
+  @if $lines == 1 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  } @else {
+    display: -webkit-box;
+    -webkit-line-clamp: $lines;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+// ---- Scrollbar ----
+@mixin scrollbar($width: 6px) {
+  &::-webkit-scrollbar { width: $width; height: $width; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.12);
+    border-radius: 999px;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.2);
+  }
+}
+
+// ---- Skeleton loader ----
+@mixin skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  border-radius: t.$radius-sm;
+}
+
+@keyframes skeleton-pulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+// ---- Focus ring ----
+@mixin focus-ring {
+  &:focus-visible {
+    outline: 2px solid t.$color-primary;
+    outline-offset: 2px;
+  }
+}

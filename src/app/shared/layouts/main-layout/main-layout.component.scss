@@ -1,0 +1,38 @@
+@use 'scss/tokens' as t;
+@use 'scss/mixins' as m;
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: t.$sidebar-width;
+  transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-collapsed .app-main {
+  margin-left: t.$sidebar-collapsed;
+}
+
+.app-content {
+  flex: 1;
+  padding: 24px 32px;
+  max-width: 1600px;
+  width: 100%;
+  margin: 0 auto;
+
+  @include m.tablet {
+    padding: 16px;
+  }
+}
+
+@include m.desktop {
+  .app-main {
+    margin-left: 0;
+  }
+}

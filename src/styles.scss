@@ -1,0 +1,112 @@
+// ==========================================================================
+// FACILIO — Global Styles
+// ==========================================================================
+@use 'scss/tokens' as t;
+@use 'scss/mixins' as m;
+
+// ---- Fonts (loaded via index.html link tag to avoid inline font build errors) ----
+// Fonts: Inter + Poppins from Google Fonts. Loaded in index.html.
+
+// ---- PrimeIcons ----
+@import 'primeicons/primeicons.css';
+// PrimeNG v22 uses built-in CSS - configured in app.config.ts via providePrimeNG
+
+// ---- Base reset ----
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  font-family: t.$font-heading;
+  color: t.$color-text-body;
+  background: t.$color-page-bg;
+  line-height: 1.5;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: t.$font-ui;
+  color: t.$color-text-heading;
+  margin: 0;
+  line-height: 1.3;
+}
+
+h1 { font-size: 24px; font-weight: 700; }
+h2 { font-size: 20px; font-weight: 700; }
+h3 { font-size: 17px; font-weight: 600; }
+h4 { font-size: 15px; font-weight: 600; }
+
+a { color: t.$color-primary; text-decoration: none; &:hover { text-decoration: underline; } }
+
+body { @include m.scrollbar(8px); }
+
+// ---- Utility classes ----
+.text-primary { color: t.$color-primary !important; }
+.text-success { color: t.$color-success !important; }
+.text-warning { color: t.$color-warning !important; }
+.text-error   { color: t.$color-error !important; }
+.text-muted   { color: t.$color-text-muted !important; }
+
+.status-badge { @include m.status-badge; }
+.f-card { @include m.card; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+.kpi-card { @include m.kpi-card; }
+
+.section-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px;
+  .section-title { font-family: t.$font-ui; font-size: 20px; font-weight: 700; color: t.$color-text-heading; }
+  .section-subtitle { font-size: 14px; color: t.$color-text-muted; margin-top: 2px; }
+}
+
+.empty-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 60px 20px; text-align: center;
+  .empty-icon { width: 64px; height: 64px; border-radius: 50%; background: t.$color-primary-soft; display: flex; align-items: center; justify-content: center; color: t.$color-primary; font-size: 28px; }
+  .empty-title { font-size: 16px; font-weight: 600; color: t.$color-text-strong; }
+  .empty-text { font-size: 14px; color: t.$color-text-muted; max-width: 400px; }
+}
+
+.skeleton {
+  @include m.skeleton;
+  &.skeleton-text { height: 14px; width: 60%; }
+  &.skeleton-title { height: 24px; width: 40%; }
+  &.skeleton-card { height: 120px; width: 100%; }
+  &.skeleton-row { height: 48px; width: 100%; }
+}
+
+// ---- PrimeNG overrides ----
+.p-button { font-family: t.$font-heading; border-radius: t.$radius-md; }
+.p-datatable .p-datatable-thead > tr > th { font-family: t.$font-heading; font-weight: 600; font-size: 13px; color: t.$color-text-muted; background: #fafafc; }
+.p-datatable .p-datatable-tbody > tr > td { font-size: 13.5px; color: t.$color-text-body; }
+.p-datatable .p-datatable-tbody > tr:hover { background: #fafbfd !important; }
+
+.pipeline-bar {
+  display: flex; gap: 2px; border-radius: t.$radius-md; overflow: hidden; background: t.$color-border-soft;
+  .pipeline-stage {
+    flex: 1; padding: 10px 16px; text-align: center; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+    display: flex; flex-direction: column; gap: 2px;
+    .stage-label { color: t.$color-text-muted; }
+    .stage-count { font-size: 16px; font-weight: 700; color: t.$color-text-strong; }
+    &:hover { background: rgba(14, 58, 171, 0.04); }
+    &.active { background: t.$color-primary-soft; .stage-label, .stage-count { color: t.$color-primary; } }
+  }
+}
+
+.filter-bar {
+  display: flex; align-items: center; gap: 12px; padding: 12px 0; flex-wrap: wrap;
+  .filter-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: t.$radius-pill;
+    border: 1px solid t.$color-border; background: t.$color-surface; font-size: 13px; color: t.$color-text-body;
+    cursor: pointer; transition: all 0.15s ease;
+    &:hover { border-color: t.$color-primary; color: t.$color-primary; }
+    &.active { background: t.$color-primary-soft; border-color: t.$color-primary; color: t.$color-primary; font-weight: 600; }
+  }
+}
