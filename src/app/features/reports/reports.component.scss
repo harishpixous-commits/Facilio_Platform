@@ -1,0 +1,14 @@
+@use 'scss/page-shared';
+@use 'scss/tokens' as t;
+
+.tabs-bar { display: flex; gap: 2px; border-bottom: 1px solid t.$color-border; }
+.tab-btn { padding: 10px 18px; border: none; background: none; font-size: 13.5px; font-weight: 500; color: t.$color-text-muted;
+  cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  &:hover { color: t.$color-text-body; }
+  &.active { color: t.$color-primary; border-bottom-color: t.$color-primary; font-weight: 600; }
+}
+.filter-more { border: none; background: none; color: t.$color-primary; font-size: 13px; font-weight: 600; cursor: pointer; &:hover { text-decoration: underline; } }
+.btn-export { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: t.$radius-md; border: 1px solid t.$color-border; background: t.$color-surface; font-size: 13px; color: t.$color-text-body; cursor: pointer; margin-left: auto;
+  &:hover { border-color: t.$color-primary; color: t.$color-primary; }
+}
+.empty-cell { text-align: center; padding: 40px 16px; color: t.$color-text-muted; font-size: 14px; }

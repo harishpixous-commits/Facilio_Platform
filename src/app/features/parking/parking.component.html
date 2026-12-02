@@ -1,0 +1,59 @@
+<div class="page">
+  <div class="page-header">
+    <div><h1>Parking</h1><p class="page-sub">Slots, requests, allocation and parking dues</p></div>
+    <div class="page-actions">
+      <button class="btn-toggle" [class.active]="viewMode()==='layout'" (click)="viewMode.set(viewMode()==='list'?'layout':'list')">
+        <i class="pi" [class.pi-th-large]="viewMode()==='list'" [class.pi-list]="viewMode()==='layout'"></i> {{ viewMode()==='list' ? 'Layout' : 'List' }}
+      </button>
+      <button class="btn-outline" routerLink="/parking/allocate"><i class="pi pi-plus"></i> Allocate Parking</button>
+      <button class="btn-sm" title="Summarize"><i class="pi pi-sparkles"></i></button>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    @for (c of kpiCards; track c.label) {
+      <div class="kpi-card">
+        <div class="kpi-icon" [style.background]="c.iconBg"><i class="pi" [class]="c.icon" [style.color]="c.iconColor"></i></div>
+        <div class="kpi-label">{{ c.label }}</div>
+        <div class="kpi-value">{{ c.value }}</div>
+        @if (c.sub) { <div class="kpi-sub">{{ c.sub }}</div> }
+      </div>
+    }
+  </div>
+
+  <div class="chip-row">
+    <span class="chip active">All levels</span>
+    <span class="chip">Ground</span><span class="chip">B1</span><span class="chip">B2</span>
+  </div>
+
+  <div class="filter-bar">
+    <select class="filter-select"><option>All levels</option><option>Ground</option><option>B1</option><option>B2</option></select>
+    <select class="filter-select"><option>All statuses</option><option>Available</option><option>Occupied</option><option>Reserved</option><option>Maintenance</option><option>Blocked</option></select>
+    <select class="filter-select"><option>All vehicle types</option><option>2 Wheeler</option><option>4 Wheeler</option><option>4 Wheeler EV</option><option>4 Wheeler VIP</option></select>
+    <select class="filter-select"><option>Payment: All</option><option>Pending</option><option>Paid</option></select>
+    <select class="filter-select"><option>All</option><option>EV only</option><option>Regular only</option></select>
+    <button class="filter-clear">Clear filters</button>
+    <button class="btn-export"><i class="pi pi-download"></i> Export</button>
+  </div>
+
+  @if (viewMode()==='list') {
+    <div class="table-card">
+      <table class="data-table">
+        <thead><tr><th>Zone ID</th><th>Level</th><th>Vehicle Type</th><th>Slot No</th><th>Status</th><th>Allocated To</th><th>Allocated Date</th><th>Pricing</th><th>Action</th></tr></thead>
+        <tbody>
+          @for (r of slots; track r.zoneId) {
+            <tr>
+              <td class="td-primary">{{ r.zoneId }}</td><td>{{ r.level }}</td><td>{{ r.vehicleType }}</td><td>{{ r.slotNo }}</td>
+              <td><span class="status-pill" [class]="getStatusClass(r.status)">{{ r.status | titlecase }}</span></td>
+              <td>{{ r.allocatedTo }}</td><td class="td-muted">{{ r.allocatedDate }}</td><td class="td-mono">{{ r.pricing }}</td>
+              <td><button class="action-btn">{{ r.action }}</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <div class="table-footer"><span class="table-count">Showing {{ slots.length }} slots</span></div>
+    </div>
+  } @else {
+    <div class="empty-state"><div class="empty-icon"><i class="pi pi-th-large"></i></div><div class="empty-title">Parking Layout</div><div class="empty-text">Interactive parking lot layout coloured by slot status.</div></div>
+  }
+</div>

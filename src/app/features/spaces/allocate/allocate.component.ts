@@ -6,18 +6,7 @@ import { RouterModule } from '@angular/router';
   selector: 'app-allocate',
   standalone: true,
   imports: [CommonModule, RouterModule],
-  template: `
-    <div class="page-stub">
-      <h1>Allocate</h1>
-      <p>Building this page...</p>
-    </div>
-  `,
-  styles: [`
-    .page-stub {
-      padding: 40px;
-      text-align: center;
-      color: #6b7280;
-    }
-  `]
+  templateUrl: './allocate.component.html',
+  styleUrl: './allocate.component.scss'
 })
 export class AllocateComponent {}

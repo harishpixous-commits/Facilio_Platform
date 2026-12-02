@@ -6,18 +6,7 @@ import { RouterModule } from '@angular/router';
   selector: 'app-forgot-password',
   standalone: true,
   imports: [CommonModule, RouterModule],
-  template: `
-    <div class="page-stub">
-      <h1>Forgot Password</h1>
-      <p>Building this page...</p>
-    </div>
-  `,
-  styles: [`
-    .page-stub {
-      padding: 40px;
-      text-align: center;
-      color: #6b7280;
-    }
-  `]
+  templateUrl: './forgot-password.component.html',
+  styleUrl: './forgot-password.component.scss'
 })
 export class ForgotPasswordComponent {}

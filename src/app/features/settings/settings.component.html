@@ -1,0 +1,21 @@
+<div class="settings-page">
+  <div class="page-header">
+    <h1>Settings</h1>
+    <p class="page-sub">Organisation and building configuration</p>
+  </div>
+
+  <div class="settings-grid">
+    @for (card of cards; track card.route) {
+      <a class="settings-card" [routerLink]="card.route">
+        <div class="settings-card-icon" [style.background]="card.iconBg">
+          <i class="pi" [class]="card.icon" [style.color]="card.iconColor"></i>
+        </div>
+        <div class="settings-card-info">
+          <h3>{{ card.title }}</h3>
+          <p>{{ card.description }}</p>
+        </div>
+        <i class="pi pi-chevron-right settings-card-arrow"></i>
+      </a>
+    }
+  </div>
+</div>

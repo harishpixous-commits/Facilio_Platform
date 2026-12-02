@@ -1,0 +1,17 @@
+@use "scss/tokens" as t;
+@use "scss/mixins" as m;
+.form-page { display: flex; flex-direction: column; gap: 20px; max-width: 900px; }
+.page-header { h1 { font-family: "Poppins", sans-serif; font-size: 24px; font-weight: 700; margin: 0; } }
+.page-subtitle { font-size: 14px; color: #6b7280; margin: 2px 0 0; }
+.breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #6b7280; margin-bottom: 4px; a { color: #0e3aab; } i { font-size: 10px; } }
+.form-card { @include m.card; overflow: hidden; }
+.form-section { padding: 24px; border-bottom: 1px solid #f1f1f1; h3 { font-size: 16px; font-weight: 600; margin: 0 0 16px; } }
+.form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; .full { grid-column: 1 / -1; } @include m.mobile { grid-template-columns: 1fr; } }
+.form-field { display: flex; flex-direction: column; gap: 6px; label { font-size: 13px; font-weight: 600; color: #374151; } }
+.form-input-text { height: 44px; padding: 0 14px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px; width: 100%; &:focus { border-color: #0e3aab; outline: none; box-shadow: 0 0 0 3px rgba(14,58,171,.1); } }
+.form-textarea { padding: 10px 14px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px; width: 100%; resize: vertical; font-family: inherit; &:focus { border-color: #0e3aab; outline: none; } }
+.filter-select { height: 44px; padding: 0 14px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px; width: 100%; appearance: none; cursor: pointer; background: #fff; }
+.form-actions { display: flex; gap: 12px; justify-content: flex-end; padding: 20px 24px; }
+.btn-primary-sm { padding: 10px 24px; border-radius: 8px; border: none; background: #0e3aab; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+.btn-secondary-sm { padding: 10px 24px; border-radius: 8px; border: 1px solid #e5e7eb; background: #fff; font-size: 14px; cursor: pointer; }
+.btn-outline { padding: 10px 24px; border-radius: 8px; border: 1px solid #e5e7eb; background: #fff; font-size: 14px; font-weight: 500; cursor: pointer; color: #374151; }

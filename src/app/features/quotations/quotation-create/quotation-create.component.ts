@@ -6,18 +6,7 @@ import { RouterModule } from '@angular/router';
   selector: 'app-quotation-create',
   standalone: true,
   imports: [CommonModule, RouterModule],
-  template: `
-    <div class="page-stub">
-      <h1>Quotation Create</h1>
-      <p>Building this page...</p>
-    </div>
-  `,
-  styles: [`
-    .page-stub {
-      padding: 40px;
-      text-align: center;
-      color: #6b7280;
-    }
-  `]
+  templateUrl: './quotation-create.component.html',
+  styleUrl: './quotation-create.component.scss'
 })
 export class QuotationCreateComponent {}

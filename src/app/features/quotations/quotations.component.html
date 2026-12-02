@@ -1,0 +1,56 @@
+<div class="page">
+  <div class="page-header">
+    <div><h1>Quotations</h1><p class="page-sub">Quotation pipeline and follow-ups</p></div>
+    <div class="page-actions">
+      <button class="btn-outline"><i class="pi pi-download"></i> Download PDF</button>
+      <button class="btn-primary-sm" routerLink="/quotations/create"><i class="pi pi-plus"></i> Create Quotation</button>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    @for (c of kpiCards; track c.label) {
+      <div class="kpi-card">
+        <div class="kpi-icon" [style.background]="c.iconBg"><i class="pi" [class]="c.icon" [style.color]="c.iconColor"></i></div>
+        <div class="kpi-label">{{ c.label }}</div>
+        <div class="kpi-value">{{ c.value }}</div>
+      </div>
+    }
+  </div>
+
+  <div class="pipeline-section">
+    <h4 class="section-label">Quotation pipeline</h4>
+    <div class="pipeline-bar">
+      @for (s of pipelineStages; track s.label) {
+        <div class="pipeline-stage" [class.active]="stageFilter() === s.label" (click)="stageFilter.set(stageFilter()===s.label?'all':s.label)">
+          <span class="stage-count">{{ s.count }}</span>
+          <span class="stage-label">{{ s.label }}</span>
+          <span class="stage-value">{{ s.value }}</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <select class="filter-select"><option>All stages</option>@for (s of pipelineStages; track s.label) { <option>{{ s.label }}</option> }</select>
+    <select class="filter-select"><option>All owners</option><option>Priya S.</option><option>Rahul M.</option></select>
+    <select class="filter-select"><option>Last activity: All</option><option>Today</option><option>This week</option></select>
+    <button class="filter-clear">Clear filters</button>
+  </div>
+
+  <div class="table-card">
+    <table class="data-table">
+      <thead><tr><th>Customer</th><th>Requirement</th><th>Stage</th><th>Value</th><th>Owner</th><th>Last Activity</th><th>Action</th></tr></thead>
+      <tbody>
+        @for (q of quotations; track q.customer) {
+          <tr>
+            <td class="td-primary">{{ q.customer }}</td><td>{{ q.requirement }}</td>
+            <td><span class="status-pill" [class]="q.stageClass">{{ q.stage }}</span></td>
+            <td class="td-mono">{{ q.value }}</td><td>{{ q.owner }}</td><td class="td-muted">{{ q.lastActivity }}</td>
+            <td><button class="action-btn">{{ q.action }}</button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <div class="table-footer"><span class="table-count">Showing {{ quotations.length }} quotations</span></div>
+  </div>
+</div>

@@ -1,0 +1,138 @@
+<div class="buildings-page">
+  <div class="page-header">
+    <div>
+      <h1>Buildings</h1>
+      <p class="page-subtitle">Building overview, floors, rooms, staff, devices and documents</p>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="kpi-row">
+    @for (card of summaryCards; track card.label) {
+      <div class="kpi-card">
+        <div class="kpi-icon" [style.background]="card.iconBg">
+          <i class="pi" [class]="card.icon" [style.color]="card.iconColor"></i>
+        </div>
+        <div class="kpi-label">{{ card.label }}</div>
+        <div class="kpi-value">{{ card.value }}</div>
+      </div>
+    }
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs-bar">
+    @for (tab of ['overview','floors','rooms','staff','devices','maintenance','documents','utilities']; track tab) {
+      <button class="tab-btn" [class.active]="activeTab() === tab" (click)="activeTab.set($any(tab))">
+        {{ tab | titlecase }}
+      </button>
+    }
+  </div>
+
+  <!-- Action Required -->
+  @if (activeTab() === 'overview') {
+    <div class="section-block">
+      <div class="section-block-header">
+        <h3><i class="pi pi-exclamation-circle"></i> Action required</h3>
+        <span class="count-badge">{{ actions.length }}</span>
+      </div>
+      @for (item of actions; track item.text) {
+        <div class="action-row">
+          <div class="action-icon" [class]="item.iconClass">
+            <i class="pi" [class]="item.icon"></i>
+          </div>
+          <span class="action-text">{{ item.text }}</span>
+          <button class="action-btn">{{ item.action }}</button>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Floors Tab -->
+  @if (activeTab() === 'overview' || activeTab() === 'floors') {
+    <div class="table-card">
+      <div class="table-card-header">
+        <h3>Floors</h3>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Floor</th>
+            <th>Rooms</th>
+            <th>Occupied</th>
+            <th>Available</th>
+            <th>Staff</th>
+            <th>Maintenance</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (floor of floors; track floor.name) {
+            <tr>
+              <td class="td-primary">{{ floor.name }}</td>
+              <td>{{ floor.rooms }}</td>
+              <td>{{ floor.occupied }}</td>
+              <td>{{ floor.available }}</td>
+              <td>{{ floor.staff }}</td>
+              <td>
+                @if (floor.maintenance > 0) {
+                  <span class="count-warning">{{ floor.maintenance }}</span>
+                } @else {
+                  <span class="td-muted">0</span>
+                }
+              </td>
+              <td><span class="status-pill" [class]="getStatusClass(floor.status)">{{ floor.status | titlecase }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- Rooms Tab -->
+  @if (activeTab() === 'rooms') {
+    <div class="filter-bar">
+      <select class="filter-select"><option>All floors</option></select>
+      <select class="filter-select"><option>All statuses</option><option>Occupied</option><option>Available</option><option>Reserved</option><option>Maintenance</option></select>
+      <select class="filter-select"><option>All types</option><option>Office</option><option>Retail</option><option>Warehouse</option></select>
+    </div>
+    <div class="table-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Room</th>
+            <th>Floor</th>
+            <th>Type</th>
+            <th>Area</th>
+            <th>Occupant</th>
+            <th>Rent</th>
+            <th>Lease End</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (room of rooms; track room.room) {
+            <tr>
+              <td class="td-primary">{{ room.room }}</td>
+              <td>{{ room.floor }}</td>
+              <td>{{ room.type }}</td>
+              <td class="td-mono">{{ room.area }}</td>
+              <td>{{ room.occupant }}</td>
+              <td class="td-mono">{{ room.rent }}</td>
+              <td class="td-muted">{{ room.leaseEnd }}</td>
+              <td><span class="status-pill" [class]="getStatusClass(room.status)">{{ room.status | titlecase }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- Other tabs placeholder -->
+  @if (activeTab() === 'staff' || activeTab() === 'devices' || activeTab() === 'maintenance' || activeTab() === 'documents' || activeTab() === 'utilities') {
+    <div class="empty-state">
+      <div class="empty-icon"><i class="pi pi-inbox"></i></div>
+      <div class="empty-title">{{ activeTab() | titlecase }} tab</div>
+      <div class="empty-text">This section shows {{ activeTab() }} data for the selected building.</div>
+    </div>
+  }
+</div>

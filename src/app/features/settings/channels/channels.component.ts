@@ -6,18 +6,7 @@ import { RouterModule } from '@angular/router';
   selector: 'app-channels',
   standalone: true,
   imports: [CommonModule, RouterModule],
-  template: `
-    <div class="page-stub">
-      <h1>Channels</h1>
-      <p>Building this page...</p>
-    </div>
-  `,
-  styles: [`
-    .page-stub {
-      padding: 40px;
-      text-align: center;
-      color: #6b7280;
-    }
-  `]
+  templateUrl: './channels.component.html',
+  styleUrl: './channels.component.scss'
 })
 export class ChannelsComponent {}

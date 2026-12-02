@@ -1,0 +1,72 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Spaces</h1>
+      <p class="page-sub">Inventory of leasable space and allocation entry</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn-toggle" [class.active]="viewMode()==='layout'" (click)="viewMode.set(viewMode()==='list'?'layout':'list')">
+        <i class="pi" [class.pi-th-large]="viewMode()==='list'" [class.pi-list]="viewMode()==='layout'"></i>
+        {{ viewMode()==='list' ? 'Layout' : 'List' }}
+      </button>
+      <button class="btn-outline" routerLink="/spaces/allocate"><i class="pi pi-plus"></i> Allocate Space</button>
+      <button class="btn-sm" title="Summarize"><i class="pi pi-sparkles"></i></button>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    @for (c of kpiCards; track c.label) {
+      <div class="kpi-card">
+        <div class="kpi-icon" [style.background]="c.iconBg"><i class="pi" [class]="c.icon" [style.color]="c.iconColor"></i></div>
+        <div class="kpi-label">{{ c.label }}</div>
+        <div class="kpi-value">{{ c.value }}</div>
+      </div>
+    }
+  </div>
+
+  <div class="chip-row">
+    <span class="chip active">All floors</span>
+    <span class="chip">Floor 1</span><span class="chip">Floor 2</span><span class="chip">Floor 3</span><span class="chip">Floor 4</span><span class="chip">Floor 5</span>
+  </div>
+
+  <div class="filter-bar">
+    <select class="filter-select"><option>All types</option><option>Office</option><option>Retail</option><option>Warehouse</option></select>
+    <select class="filter-select"><option>All statuses</option><option>Available</option><option>Occupied</option><option>Reserved</option><option>Maintenance</option><option>Blocked</option></select>
+    <select class="filter-select"><option>Any size</option><option>&lt; 500 sq.ft</option><option>500–1000</option><option>1000–2000</option><option>2000+</option></select>
+    <select class="filter-select"><option>All floors</option></select>
+    <select class="filter-select"><option>All buildings</option></select>
+    <button class="filter-clear">Clear filters</button>
+    <button class="btn-export"><i class="pi pi-download"></i> Export</button>
+  </div>
+
+  @if (viewMode()==='list') {
+    <div class="table-card">
+      <table class="data-table">
+        <thead><tr><th>Space</th><th>Floor</th><th>Area (sq.ft)</th><th>Type</th><th>Status</th><th>Tenant</th><th>Rent</th><th>Action</th></tr></thead>
+        <tbody>
+          @for (r of spaces; track r.space) {
+            <tr>
+              <td class="td-primary">{{ r.space }}</td>
+              <td>{{ r.floor }}</td>
+              <td class="td-mono">{{ r.area }}</td>
+              <td>{{ r.type }}</td>
+              <td><span class="status-pill" [class]="getStatusClass(r.status)">{{ r.status | titlecase }}</span></td>
+              <td>{{ r.tenant }}</td>
+              <td class="td-mono">{{ r.rent }}</td>
+              <td><button class="action-btn">{{ r.action }}</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <div class="table-footer"><span class="table-count">Showing {{ spaces.length }} spaces</span></div>
+    </div>
+  } @else {
+    <div class="layout-placeholder">
+      <div class="empty-state">
+        <div class="empty-icon"><i class="pi pi-th-large"></i></div>
+        <div class="empty-title">Floor Plan Layout</div>
+        <div class="empty-text">Interactive floor plan view coloured by space status.</div>
+      </div>
+    </div>
+  }
+</div>

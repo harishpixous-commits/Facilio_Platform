@@ -6,18 +6,7 @@ import { RouterModule } from '@angular/router';
   selector: 'app-billing-config',
   standalone: true,
   imports: [CommonModule, RouterModule],
-  template: `
-    <div class="page-stub">
-      <h1>Billing Config</h1>
-      <p>Building this page...</p>
-    </div>
-  `,
-  styles: [`
-    .page-stub {
-      padding: 40px;
-      text-align: center;
-      color: #6b7280;
-    }
-  `]
+  templateUrl: './billing-config.component.html',
+  styleUrl: './billing-config.component.scss'
 })
 export class BillingConfigComponent {}

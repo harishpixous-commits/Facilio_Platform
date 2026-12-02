@@ -6,18 +6,7 @@ import { RouterModule } from '@angular/router';
   selector: 'app-users',
   standalone: true,
   imports: [CommonModule, RouterModule],
-  template: `
-    <div class="page-stub">
-      <h1>Users</h1>
-      <p>Building this page...</p>
-    </div>
-  `,
-  styles: [`
-    .page-stub {
-      padding: 40px;
-      text-align: center;
-      color: #6b7280;
-    }
-  `]
+  templateUrl: './users.component.html',
+  styleUrl: './users.component.scss'
 })
 export class UsersComponent {}

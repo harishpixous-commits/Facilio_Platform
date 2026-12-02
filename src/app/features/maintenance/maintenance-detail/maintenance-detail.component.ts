@@ -6,18 +6,7 @@ import { RouterModule } from '@angular/router';
   selector: 'app-maintenance-detail',
   standalone: true,
   imports: [CommonModule, RouterModule],
-  template: `
-    <div class="page-stub">
-      <h1>Maintenance Detail</h1>
-      <p>Building this page...</p>
-    </div>
-  `,
-  styles: [`
-    .page-stub {
-      padding: 40px;
-      text-align: center;
-      color: #6b7280;
-    }
-  `]
+  templateUrl: './maintenance-detail.component.html',
+  styleUrl: './maintenance-detail.component.scss'
 })
 export class MaintenanceDetailComponent {}

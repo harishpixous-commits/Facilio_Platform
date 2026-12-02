@@ -1,0 +1,78 @@
+<div class="assets-page">
+  <div class="page-header">
+    <div>
+      <h1>Assets</h1>
+      <p class="page-subtitle">Equipment register with location, ownership, maintenance and payment</p>
+    </div>
+    <div class="page-header-right">
+      <div class="tab-toggle">
+        <button [class.active]="activeTab() === 'inventory'" (click)="activeTab.set('inventory')">Inventory</button>
+        <button [class.active]="activeTab() === 'purchase'" (click)="activeTab.set('purchase')">Purchase</button>
+      </div>
+      <button class="btn-outline"><i class="pi pi-chart-bar"></i> Summarize</button>
+      <button class="btn-primary-sm" routerLink="/assets/create"><i class="pi pi-plus"></i> New asset</button>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    @for (card of kpiCards; track card.label) {
+      <div class="kpi-card">
+        <div class="kpi-icon" [style.background]="card.iconBg"><i class="pi" [class]="card.icon" [style.color]="card.iconColor"></i></div>
+        <div class="kpi-label">{{ card.label }}</div>
+        <div class="kpi-value">{{ card.value }}</div>
+        @if (card.sub) { <div class="kpi-sub">{{ card.sub }}</div> }
+      </div>
+    }
+  </div>
+
+  <div class="filter-bar">
+    <select class="filter-select"><option>All floors</option></select>
+    <select class="filter-select"><option>All categories</option><option>Lifts</option><option>Power</option><option>HVAC</option><option>Fire Safety</option><option>Plumbing</option><option>Security</option></select>
+    <select class="filter-select"><option>All statuses</option><option>Active</option><option>Maintenance</option><option>Pending</option><option>Inactive</option></select>
+    <select class="filter-select"><option>Maintenance: All</option><option>Due soon</option><option>Overdue</option><option>Up to date</option></select>
+    <select class="filter-select"><option>Payment: All</option><option>Paid</option><option>Pending</option></select>
+  </div>
+
+  <div class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Asset</th>
+          <th>Asset ID</th>
+          <th>Category</th>
+          <th>Location</th>
+          <th>Assigned to</th>
+          <th>Maintenance</th>
+          <th>Payment</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (asset of assets; track asset.id) {
+          <tr>
+            <td class="td-primary">{{ asset.name }}</td>
+            <td class="td-mono">{{ asset.id }}</td>
+            <td>{{ asset.category }}</td>
+            <td class="td-muted">{{ asset.location }}</td>
+            <td>{{ asset.assignee }}</td>
+            <td>
+              <span class="maint-badge" [class.maint-overdue]="asset.maintenance === 'Overdue'" [class.maint-due]="asset.maintenance === 'Due soon'" [class.maint-ok]="asset.maintenance === 'Up to date'">{{ asset.maintenance }}</span>
+            </td>
+            <td><span [class.text-success]="asset.payment === 'Paid'" [class.text-warning]="asset.payment === 'Pending'">{{ asset.payment }}</span></td>
+            <td><span class="status-pill" [class]="asset.statusCls">{{ asset.status }}</span></td>
+            <td>
+              <div class="action-group">
+                <button class="action-btn">View</button>
+                <button class="action-btn">Schedule</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <div class="table-footer">
+      <span class="table-count">Showing {{ assets.length }} assets</span>
+    </div>
+  </div>
+</div>

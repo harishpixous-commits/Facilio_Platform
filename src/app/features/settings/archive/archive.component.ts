@@ -6,18 +6,7 @@ import { RouterModule } from '@angular/router';
   selector: 'app-archive',
   standalone: true,
   imports: [CommonModule, RouterModule],
-  template: `
-    <div class="page-stub">
-      <h1>Archive</h1>
-      <p>Building this page...</p>
-    </div>
-  `,
-  styles: [`
-    .page-stub {
-      padding: 40px;
-      text-align: center;
-      color: #6b7280;
-    }
-  `]
+  templateUrl: './archive.component.html',
+  styleUrl: './archive.component.scss'
 })
 export class ArchiveComponent {}

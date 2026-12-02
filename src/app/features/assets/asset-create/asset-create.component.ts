@@ -6,18 +6,7 @@ import { RouterModule } from '@angular/router';
   selector: 'app-asset-create',
   standalone: true,
   imports: [CommonModule, RouterModule],
-  template: `
-    <div class="page-stub">
-      <h1>Asset Create</h1>
-      <p>Building this page...</p>
-    </div>
-  `,
-  styles: [`
-    .page-stub {
-      padding: 40px;
-      text-align: center;
-      color: #6b7280;
-    }
-  `]
+  templateUrl: './asset-create.component.html',
+  styleUrl: './asset-create.component.scss'
 })
 export class AssetCreateComponent {}

@@ -1,0 +1,23 @@
+@use 'scss/page-shared';
+@use 'scss/tokens' as t;
+@use 'scss/mixins' as m;
+
+.section-block { @include m.card; overflow: hidden; }
+.section-block-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid t.$color-border-soft;
+  h3 { font-size: 15px; font-weight: 600; color: t.$color-text-strong; display: flex; align-items: center; gap: 8px; margin: 0; i { font-size: 16px; color: t.$color-primary; } }
+}
+.count-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: t.$radius-pill; background: t.$color-error-bg; color: t.$color-error; font-size: 12px; font-weight: 700; }
+.att-row { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid t.$color-border-soft; &:last-child { border-bottom: none; } &:hover { background: #fafbfd; } }
+.att-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; i { font-size: 14px; }
+  &.att-red { background: t.$color-error-bg; color: t.$color-error; }
+}
+.att-text { flex: 1; font-size: 13.5px; color: t.$color-text-body; }
+.att-btn { padding: 5px 14px; border-radius: t.$radius-md; border: none; background: t.$color-primary-soft; color: t.$color-primary; font-size: 13px; font-weight: 600; cursor: pointer; &:hover { background: rgba(14,58,171,0.12); } }
+
+.status-overview { display: flex; gap: 2px; border-radius: t.$radius-md; overflow: hidden; }
+.ov-item { flex: 1; padding: 12px 10px; text-align: center; display: flex; flex-direction: column; gap: 2px; background: t.$color-surface; border: 1px solid t.$color-border-soft;
+  .ov-count { font-size: 18px; font-weight: 700; color: t.$color-text-strong; } .ov-label { font-size: 11px; color: t.$color-text-muted; }
+  &.ov-success { border-bottom: 3px solid t.$color-success; } &.ov-info { border-bottom: 3px solid t.$color-info; }
+  &.ov-warning { border-bottom: 3px solid t.$color-warning; } &.ov-error { border-bottom: 3px solid t.$color-error; }
+  &.ov-amber { border-bottom: 3px solid #d97706; } &.ov-muted { border-bottom: 3px solid t.$color-inactive; }
+}

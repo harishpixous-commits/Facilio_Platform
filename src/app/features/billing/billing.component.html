@@ -1,0 +1,58 @@
+<div class="page">
+  <div class="page-header">
+    <div><h1>Billing</h1><p class="page-sub">Invoices, status and reminders</p></div>
+    <div class="page-actions">
+      <button class="btn-outline"><i class="pi pi-download"></i> Export</button>
+      <button class="btn-primary-sm" routerLink="/billing/create"><i class="pi pi-plus"></i> Create Bill</button>
+    </div>
+  </div>
+
+  <div class="kpi-row">
+    @for (c of kpiCards; track c.label) {
+      <div class="kpi-card">
+        <div class="kpi-icon" [style.background]="c.iconBg"><i class="pi" [class]="c.icon" [style.color]="c.iconColor"></i></div>
+        <div class="kpi-label">{{ c.label }}</div>
+        <div class="kpi-value">{{ c.value }}</div>
+      </div>
+    }
+  </div>
+
+  <!-- Payment Reminders -->
+  <div class="section-block">
+    <div class="section-block-header"><h3><i class="pi pi-bell"></i> Payment reminders</h3><span class="count-badge">{{ reminders.length }}</span></div>
+    @for (r of reminders; track r.text) {
+      <div class="att-row"><div class="att-icon att-red"><i class="pi pi-exclamation-circle"></i></div><span class="att-text">{{ r.text }}</span><button class="att-btn">{{ r.action }}</button></div>
+    }
+  </div>
+
+  <!-- Status Overview -->
+  <div class="status-overview">
+    @for (s of statusOverview; track s.label) {
+      <div class="ov-item" [class]="s.cls"><span class="ov-count">{{ s.count }}</span><span class="ov-label">{{ s.label }}</span></div>
+    }
+  </div>
+
+  <div class="filter-bar">
+    <select class="filter-select"><option>All statuses</option><option>Draft</option><option>Sent</option><option>Due</option><option>Overdue</option><option>Partially Paid</option><option>Paid</option><option>Cancelled</option></select>
+    <select class="filter-select"><option>All buildings</option></select>
+    <select class="filter-select"><option>Billing period: All</option><option>Nov 2026</option><option>Oct 2026</option><option>Sep 2026</option></select>
+    <button class="filter-clear">Clear filters</button>
+  </div>
+
+  <div class="table-card">
+    <table class="data-table">
+      <thead><tr><th>Tenant</th><th>Invoice ID</th><th>Status</th><th>Amount</th><th>Billing Period</th><th>Due Date</th><th>Action</th></tr></thead>
+      <tbody>
+        @for (b of bills; track b.invoiceId) {
+          <tr>
+            <td class="td-primary">{{ b.tenant }}</td><td>{{ b.invoiceId }}</td>
+            <td><span class="status-pill" [class]="b.statusCls">{{ b.status }}</span></td>
+            <td class="td-mono">{{ b.amount }}</td><td>{{ b.billingPeriod }}</td><td class="td-muted">{{ b.dueDate }}</td>
+            <td><button class="action-btn">{{ b.action }}</button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <div class="table-footer"><span class="table-count">Showing {{ bills.length }} invoices</span></div>
+  </div>
+</div>

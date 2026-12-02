@@ -1,0 +1,135 @@
+<div class="business-hub">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <h1>Business Hub</h1>
+      <p class="page-subtitle">Lead pipeline and revenue tracking</p>
+    </div>
+    <div class="page-header-right">
+      <button class="btn-outline" routerLink="/lead-upload">
+        <i class="pi pi-upload"></i> Upload Leads
+      </button>
+      <button class="btn-primary-sm">
+        <i class="pi pi-plus"></i> Add Lead
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-row">
+    @for (card of kpiCards; track card.label) {
+      <div class="kpi-card">
+        <div class="kpi-icon" [style.background]="card.iconBg">
+          <i class="pi" [class]="card.icon" [style.color]="card.iconColor"></i>
+        </div>
+        <div class="kpi-label">{{ card.label }}</div>
+        <div class="kpi-value">{{ card.value }}</div>
+      </div>
+    }
+  </div>
+
+  <!-- Tabs: Attention, Performance, Communication -->
+  <div class="hub-tabs">
+    <button class="hub-tab" [class.active]="activeTab() === 'attention'" (click)="activeTab.set('attention')">
+      <i class="pi pi-exclamation-circle"></i> Needs your attention
+    </button>
+    <button class="hub-tab" [class.active]="activeTab() === 'performance'" (click)="activeTab.set('performance')">
+      <i class="pi pi-chart-bar"></i> Performance
+    </button>
+    <button class="hub-tab" [class.active]="activeTab() === 'communication'" (click)="activeTab.set('communication')">
+      <i class="pi pi-comments"></i> Communication
+    </button>
+    <a class="hub-tab-link" routerLink="/reports">
+      <i class="pi pi-external-link"></i> Report
+    </a>
+  </div>
+
+  @if (activeTab() === 'attention') {
+    <div class="attention-section">
+      @for (item of attentionItems; track item.text) {
+        <div class="att-row">
+          <div class="att-icon" [class]="item.iconClass">
+            <i class="pi" [class]="item.icon"></i>
+          </div>
+          <span class="att-text">{{ item.text }}</span>
+          <button class="att-btn">{{ item.action }}</button>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Pipeline Bar -->
+  <div class="pipeline-section">
+    <h3 class="section-label">Sales pipeline</h3>
+    <div class="pipeline-bar">
+      @for (stage of pipelineStages; track stage.label) {
+        <div class="pipeline-stage" [class.active]="stageFilter() === stage.label" (click)="stageFilter.set(stageFilter() === stage.label ? 'all' : stage.label)">
+          <span class="stage-count">{{ stage.count }}</span>
+          <span class="stage-label">{{ stage.label }}</span>
+          <span class="stage-value">{{ stage.value }}</span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-bar">
+    <select class="filter-select" [value]="stageFilter()" (change)="stageFilter.set($any($event.target).value)">
+      <option value="all">All stages</option>
+      @for (stage of pipelineStages; track stage.label) {
+        <option [value]="stage.label">{{ stage.label }}</option>
+      }
+    </select>
+    <select class="filter-select" [value]="ownerFilter()" (change)="ownerFilter.set($any($event.target).value)">
+      <option value="all">All owners</option>
+      <option value="Priya S.">Priya S.</option>
+      <option value="Rahul M.">Rahul M.</option>
+    </select>
+    <select class="filter-select">
+      <option>Last activity: All</option>
+      <option>Today</option>
+      <option>This week</option>
+    </select>
+    <button class="filter-clear">Clear filters</button>
+  </div>
+
+  <!-- Leads Table -->
+  <div class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Requirement</th>
+          <th>Stage</th>
+          <th>Value / month</th>
+          <th>Owner</th>
+          <th>Last Activity</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (lead of leads; track lead.customer) {
+          <tr>
+            <td class="td-primary">{{ lead.customer }}</td>
+            <td>{{ lead.requirement }}</td>
+            <td><span class="status-badge" [class]="lead.stageClass">{{ lead.stage }}</span></td>
+            <td class="td-mono">{{ lead.valuePerMonth }}</td>
+            <td>{{ lead.owner }}</td>
+            <td class="td-muted">{{ lead.lastActivity }}</td>
+            <td><button class="action-btn">{{ lead.action }}</button></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <div class="table-footer">
+      <span class="table-count">Showing {{ leads.length }} of {{ leads.length }} leads</span>
+      <div class="table-pager">
+        <select class="rows-select">
+          <option>10 rows</option>
+          <option>20 rows</option>
+          <option>50 rows</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>

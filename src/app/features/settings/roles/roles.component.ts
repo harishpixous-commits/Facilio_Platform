@@ -6,18 +6,7 @@ import { RouterModule } from '@angular/router';
   selector: 'app-roles',
   standalone: true,
   imports: [CommonModule, RouterModule],
-  template: `
-    <div class="page-stub">
-      <h1>Roles</h1>
-      <p>Building this page...</p>
-    </div>
-  `,
-  styles: [`
-    .page-stub {
-      padding: 40px;
-      text-align: center;
-      color: #6b7280;
-    }
-  `]
+  templateUrl: './roles.component.html',
+  styleUrl: './roles.component.scss'
 })
 export class RolesComponent {}

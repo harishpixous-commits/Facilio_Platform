@@ -6,18 +6,7 @@ import { RouterModule } from '@angular/router';
   selector: 'app-audit',
   standalone: true,
   imports: [CommonModule, RouterModule],
-  template: `
-    <div class="page-stub">
-      <h1>Audit</h1>
-      <p>Building this page...</p>
-    </div>
-  `,
-  styles: [`
-    .page-stub {
-      padding: 40px;
-      text-align: center;
-      color: #6b7280;
-    }
-  `]
+  templateUrl: './audit.component.html',
+  styleUrl: './audit.component.scss'
 })
 export class AuditComponent {}

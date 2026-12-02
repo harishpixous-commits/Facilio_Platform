@@ -6,18 +6,7 @@ import { RouterModule } from '@angular/router';
   selector: 'app-spaces-config',
   standalone: true,
   imports: [CommonModule, RouterModule],
-  template: `
-    <div class="page-stub">
-      <h1>Spaces Config</h1>
-      <p>Building this page...</p>
-    </div>
-  `,
-  styles: [`
-    .page-stub {
-      padding: 40px;
-      text-align: center;
-      color: #6b7280;
-    }
-  `]
+  templateUrl: './spaces-config.component.html',
+  styleUrl: './spaces-config.component.scss'
 })
 export class SpacesConfigComponent {}

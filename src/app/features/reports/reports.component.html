@@ -1,0 +1,47 @@
+<div class="page">
+  <div class="page-header">
+    <div><h1>Reports</h1><p class="page-sub">Filter and export business data</p></div>
+  </div>
+
+  <div class="tabs-bar">
+    @for (tab of tabs; track tab) {
+      <button class="tab-btn" [class.active]="activeTab() === tab" (click)="activeTab.set(tab)">{{ tab | titlecase }}</button>
+    }
+  </div>
+
+  <div class="filter-bar">
+    <select class="filter-select"><option>All floors</option></select>
+    <select class="filter-select"><option>All statuses</option></select>
+    <select class="filter-select"><option>Date range: All</option></select>
+    <select class="filter-select"><option>All owners</option></select>
+    <select class="filter-select"><option>All buildings</option></select>
+    <button class="filter-more">More filters</button>
+    <button class="filter-clear">Clear</button>
+    <button class="btn-export"><i class="pi pi-download"></i> Export</button>
+  </div>
+
+  <div class="table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          @for (col of columns[activeTab()]; track col) {
+            <th>{{ col }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of currentData; track $index) {
+          <tr>
+            @for (cell of row; track $index; let first = $first) {
+              <td [class.td-primary]="first" [class.td-mono]="cell.startsWith('₹')">{{ cell }}</td>
+            }
+          </tr>
+        }
+        @if (currentData.length === 0) {
+          <tr><td [attr.colspan]="columns[activeTab()].length" class="empty-cell">No data for this report tab.</td></tr>
+        }
+      </tbody>
+    </table>
+    <div class="table-footer"><span class="table-count">Showing {{ currentData.length }} records</span></div>
+  </div>
+</div>

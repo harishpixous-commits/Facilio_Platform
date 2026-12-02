@@ -6,18 +6,7 @@ import { RouterModule } from '@angular/router';
   selector: 'app-approval',
   standalone: true,
   imports: [CommonModule, RouterModule],
-  template: `
-    <div class="page-stub">
-      <h1>Approval</h1>
-      <p>Building this page...</p>
-    </div>
-  `,
-  styles: [`
-    .page-stub {
-      padding: 40px;
-      text-align: center;
-      color: #6b7280;
-    }
-  `]
+  templateUrl: './approval.component.html',
+  styleUrl: './approval.component.scss'
 })
 export class ApprovalComponent {}

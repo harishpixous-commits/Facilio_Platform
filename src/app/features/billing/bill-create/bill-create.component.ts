@@ -6,18 +6,7 @@ import { RouterModule } from '@angular/router';
   selector: 'app-bill-create',
   standalone: true,
   imports: [CommonModule, RouterModule],
-  template: `
-    <div class="page-stub">
-      <h1>Bill Create</h1>
-      <p>Building this page...</p>
-    </div>
-  `,
-  styles: [`
-    .page-stub {
-      padding: 40px;
-      text-align: center;
-      color: #6b7280;
-    }
-  `]
+  templateUrl: './bill-create.component.html',
+  styleUrl: './bill-create.component.scss'
 })
 export class BillCreateComponent {}
