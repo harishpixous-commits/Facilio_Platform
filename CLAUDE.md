@@ -1,0 +1,134 @@
+# FACILIO — Build Instructions for Claude
+
+## What this project is
+
+Facilio is a **property leasing and building operations platform** by PIXOUS Technologies. It is a single product that covers: buildings, floors, spaces, parking, companies (tenants), leads/pipeline, quotations, leases, allocations, billing, payments, assets, maintenance, reports, notifications, AI features, and full admin configuration with roles and permissions.
+
+## Repository
+
+- **GitHub:** `https://github.com/harishpixous-commits/Facilio_Platform.git`
+- **Branch:** `main`
+- **Last state:** Phase 1 UI complete — all 33 pages built and compiling
+
+## Tech Stack
+
+| Layer | Technology | Version |
+|-------|-----------|---------|
+| Frontend | Angular + SCSS + PrimeNG + Bootstrap (grid only) | Angular 22, PrimeNG v22 |
+| Backend | .NET (API, BAL, DAL, Model, Utils) | .NET 10 |
+| Database | MySQL with versioned migrations | MySQL 8+ |
+| Hosting | IIS-ready (API + Angular together) | |
+
+## Project Structure
+
+```
+src/
+├── scss/
+│   ├── _tokens.scss        # Brand colors, fonts, spacing, shadows
+│   ├── _mixins.scss         # Responsive, card, status badge, skeleton mixins
+│   └── _page-shared.scss    # Shared page patterns (KPI, table, filter, pipeline)
+├── app/
+│   ├── core/models/nav.model.ts   # Sidebar navigation structure
+│   ├── shared/layouts/
+│   │   ├── auth-layout/           # No sidebar (login, forgot, invite, onboarding)
+│   │   └── main-layout/          # Sidebar + topbar shell
+│   │       ├── sidebar/
+│   │       └── topbar/
+│   └── features/                  # All 37 lazy-loaded components
+│       ├── auth/ (login, forgot-password, accept-invite, onboarding)
+│       ├── dashboard/
+│       ├── business-hub/
+│       ├── buildings/
+│       ├── spaces/ (+ allocate/)
+│       ├── parking/ (+ allocate/)
+│       ├── lead-upload/
+│       ├── companies/ (+ company-detail/)
+│       ├── assets/ (+ asset-create/)
+│       ├── maintenance/ (+ maintenance-create/, maintenance-detail/)
+│       ├── quotations/ (+ quotation-create/)
+│       ├── billing/ (+ bill-create/)
+│       ├── payments/
+│       ├── reports/
+│       ├── notifications/
+│       └── settings/ (+ 10 sub-pages)
+```
+
+## Design System
+
+- **Primary:** `#0e3aab` (navy), Accent: `#3d39ae`, Primary dark: `#1d197d`
+- **Fonts:** Inter (body/headings), Poppins (UI/brand)
+- **Status colors:** Green `#15803d` (success), Amber `#a27d17` (warning), Red `#dc2626` (error), Blue `#0e3aab` (info), Grey `#6b7280` (inactive)
+- **Surfaces:** Page bg `#fcfdff`, Cards `#ffffff`, Border `#e5e7eb`
+- **Responsive:** Mobile 576px, Tablet 768px, Desktop 1100px
+- **Number format:** Indian grouping (2,38,450), Rupee symbol (₹), Dates DD Mon YYYY
+
+## Roles (6)
+
+| Role | Access |
+|------|--------|
+| Owner | Full access including billing config and settings |
+| Admin | Day-to-day operations, all modules, cannot edit billing config |
+| Facility Manager | Buildings, spaces, parking, assets, maintenance |
+| Accountant | Billing, payments, quotations; read-only elsewhere |
+| Technician | Assigned maintenance tasks only |
+| Viewer | Read-only reports and dashboards |
+
+## Build Phases
+
+### Phase 1: UI ✅ COMPLETE
+All 33 pages from the UI specification built in Angular. Every page has KPI cards, filters, tables, status badges, action buttons, empty states, and responsive layout.
+
+### Phase 2: Backend (NEXT)
+Build the .NET 10 backend following the PixCart architecture:
+- **Solution structure:** API project (Controllers, Middleware, Service, Configurations), BAL (interfaces, business logic, background workers), DAL (database helpers, versioned SQL migrations starting from V001__schema.sql), Model (domain models, constants, Mapster mapping), Utils (MySQL access, mail, SMS, file handling, encryption, tokens, JSON, dates)
+- **Database:** 64 MySQL tables from the Database Design document (7 domains: auth, building, leasing, finance, maintenance, system, AI)
+- **Auth:** Argon2id password hashing, JWT access tokens (15 min), refresh tokens (14 days), 5-attempt lockout, forgot password with email reset links
+- **Roles & Permissions:** 6 roles, module permission matrix with scope (all, own, assigned)
+- **APIs:** RESTful endpoints from the API document, all CRUD + filters + pagination + export
+- **Background jobs:** billing generation, overdue status checker, notification digest, lease renewal alerts, preventive maintenance scheduler
+
+### Phase 3: AI Features
+- Lead upload with AI extraction (business cards, PDFs, images)
+- Lead scoring with buying intent
+- AI search panel (natural language queries against organisation data)
+- AI recommendations for quotations (space matching)
+- AI maintenance insights
+
+### Phase 4: Integration
+- Connect frontend to live backend APIs
+- SignalR for real-time notifications and dashboard updates
+- All buttons, filters, exports, wizards working end-to-end
+- No mock data, no placeholders
+
+### Phase 5: Testing
+- Test under all 6 roles
+- Cross-role data consistency
+- Acceptance checklist from document 07
+- Bug log with severity tracking
+
+## Specification Documents
+
+The full specification set is in `/home/claude/src_docs/Facilio-Build-Documents-v1.0/PDF/`:
+1. `00-Facilio-README.pdf` — Document guide and reading order
+2. `01-Facilio-SRS.pdf` — 142 requirements, business rules, workflows, statuses
+3. `02-Facilio-User-Stories-and-Use-Cases.pdf` — 61 user stories, 17 use cases
+4. `03-Facilio-UI-Page-Specification.pdf` — All 33 pages with fields, filters, actions, states
+5. `04-Facilio-Database-Design.pdf` — 64 tables, ER diagrams, data dictionary, indexes, seed data
+6. `05-Facilio-Admin-Configuration-Roles-Permissions.pdf` — Setup order, permission matrix
+7. `06-Facilio-API-Jobs-Integrations.pdf` — REST endpoints, background jobs, integrations
+8. `07-Facilio-Acceptance-and-Test-Plan.pdf` — Acceptance checklist mapped to requirements
+
+The HTML UI reference is in `/home/claude/src_ui/` and the live reference at `https://faciliomanage.netlify.app/login.html`.
+
+Backup of full document set: `https://drive.google.com/file/d/1bUqUHXS_fJA9-xMevco5TwKL_XJxUvri/view`
+
+## Rules
+
+- Complete all work without excuses
+- No credentials in chat; keep them in local config files only
+- Small commits with full 40-char SHA reported after each push
+- Do not push to shared/company repos or deploy publicly until owner verifies
+- Keep a bug log: id, module, description, steps, expected, actual, severity, status
+- Fix bugs at root cause, run regression after major fixes
+- Where the UI HTML reference differs from the documents, documents win
+- Where a document marks something as "proposed", collect it in a question list
