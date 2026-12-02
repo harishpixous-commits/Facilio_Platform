@@ -5,15 +5,29 @@ import { AuthLayoutComponent } from './shared/layouts/auth-layout/auth-layout.co
 export const routes: Routes = [
   // ---- Auth routes (no sidebar/topbar) ----
   {
-    path: '',
+    path: 'login',
     component: AuthLayoutComponent,
-    children: [
-      { path: 'login', loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent) },
-      { path: 'forgot', loadComponent: () => import('./features/auth/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent) },
-      { path: 'reset/:token', loadComponent: () => import('./features/auth/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent) },
-      { path: 'invite/:token', loadComponent: () => import('./features/auth/accept-invite/accept-invite.component').then(m => m.AcceptInviteComponent) },
-      { path: 'onboarding', loadComponent: () => import('./features/auth/onboarding/onboarding.component').then(m => m.OnboardingComponent) },
-    ]
+    children: [{ path: '', loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent) }]
+  },
+  {
+    path: 'forgot',
+    component: AuthLayoutComponent,
+    children: [{ path: '', loadComponent: () => import('./features/auth/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent) }]
+  },
+  {
+    path: 'reset/:token',
+    component: AuthLayoutComponent,
+    children: [{ path: '', loadComponent: () => import('./features/auth/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent) }]
+  },
+  {
+    path: 'invite/:token',
+    component: AuthLayoutComponent,
+    children: [{ path: '', loadComponent: () => import('./features/auth/accept-invite/accept-invite.component').then(m => m.AcceptInviteComponent) }]
+  },
+  {
+    path: 'onboarding',
+    component: AuthLayoutComponent,
+    children: [{ path: '', loadComponent: () => import('./features/auth/onboarding/onboarding.component').then(m => m.OnboardingComponent) }]
   },
 
   // ---- App routes (with sidebar/topbar shell) ----
