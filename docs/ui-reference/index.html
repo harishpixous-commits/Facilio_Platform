@@ -1,0 +1,665 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script>try{if(!sessionStorage.getItem('facilio.auth.v1'))location.replace('login.html');}catch(e){}</script>
+<title>FACILIO — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/toast.css" />
+<link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+
+<!-- ============================================================
+     Icon sprite (inline, reused via <svg><use href="#i-name">).
+     Copy this exact block into every new module page.
+============================================================= -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M6 21V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v17M6 21h14M13 21v-4h4v4M9 7h.01M9 11h.01M9 15h.01M13 7h1M17 21V11a1 1 0 0 0-1-1h-3"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17h14M5 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm14 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM3 17V11l2-5h14l2 5v6M3 11h18"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm5-2V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1M3 12h18"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m3.3 7 8.7 5 8.7-5M12 22V12M20 7 12 2 4 7v10l8 5 8-5Z"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 4.9L3 17.5 5.5 20l6.3-6.3a4 4 0 0 0 4.9-5.4l-2.6 2.6-2-2Z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0 6 6M9 13h6M9 17h6M9 9h1"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 2h12a1 1 0 0 1 1 1v18l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21V3a1 1 0 0 1 1-1Zm2 6h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-3M2.5 9V6a2 2 0 0 1 2-2H17M17 14h.01"/></symbol>
+  <symbol id="i-bar-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 17V10M13 17V6M18 17v-4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9ZM13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.65 1.65 0 0 0-1.8-.3 1.65 1.65 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.65 1.65 0 0 0-1-1.5 1.65 1.65 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.65 1.65 0 0 0 .3-1.8 1.65 1.65 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.65 1.65 0 0 0 1.5-1 1.65 1.65 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.65 1.65 0 0 0 1.8.3H9a1.65 1.65 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.65 1.65 0 0 0 1 1.5 1.65 1.65 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.65 1.65 0 0 0-.3 1.8V9a1.65 1.65 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.65 1.65 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2 13.8 9 21 12l-7.2 3L12 22l-1.8-7L3 12l7.2-3Z"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M9 6l6 6-6 6Z"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21a8 8 0 1 0-16 0"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-user-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.2 19a6 6 0 0 1 11.6 0"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-trending-up" viewBox="0 0 24 24"><path d="m23 6-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+</svg>
+
+<div class="app-shell">
+
+  <!-- ============================== Sidebar ============================== -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <svg class="icon" viewBox="0 0 24 24" style="width:20px;height:20px;"><use href="#i-building"></use></svg>
+        FACILIO
+      </div>
+      <button type="button" class="menu-toggle" data-menu-toggle aria-label="Toggle sidebar">
+        <svg class="icon"><use href="#i-menu"></use></svg>
+      </button>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-section">
+        <p class="nav-section__label">OVERVIEW</p>
+        <a class="nav-item is-active" href="index.html">
+          <svg class="icon icon--fill"><use href="#i-grid"></use></svg>
+          Dashboard
+        </a>
+        <a class="nav-item" href="business-hub.html">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 15 3.2-3.2 2.6 2.6L17 10"/><path d="M14 10h3v3"/></svg>
+          Business Hub
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <p class="nav-section__label">ALLOCATION</p>
+        <a class="nav-item" href="buildings.html">
+          <svg class="icon"><use href="#i-building"></use></svg>
+          Buildings
+        </a>
+        <a class="nav-item" href="spaces.html">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 11h8V3M11 21v-5h10M15 11h6"/></svg>
+          Spaces
+        </a>
+        <a class="nav-item" href="parking.html">
+          <svg class="icon"><use href="#i-car"></use></svg>
+          Parking
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <p class="nav-section__label">TENANTS</p>
+        <a class="nav-item" href="companies.html">
+          <svg class="icon"><use href="#i-briefcase"></use></svg>
+          Companies
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <p class="nav-section__label">MANAGEMENT</p>
+        <a class="nav-item" href="asset.html">
+          <svg class="icon"><use href="#i-box"></use></svg>
+          Asset
+        </a>
+        <a class="nav-item" href="maintenance.html">
+          <svg class="icon"><use href="#i-wrench"></use></svg>
+          Maintenance
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <p class="nav-section__label">FINANCE</p>
+        <a class="nav-item" href="quotations.html">
+          <svg class="icon"><use href="#i-file-text"></use></svg>
+          Quotations
+        </a>
+        <a class="nav-item" href="billing.html">
+          <svg class="icon"><use href="#i-receipt"></use></svg>
+          Billing
+        </a>
+        <a class="nav-item" href="payments.html">
+          <svg class="icon"><use href="#i-wallet"></use></svg>
+          Payments
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <p class="nav-section__label">INSIGHTS</p>
+        <a class="nav-item" href="reports.html">
+          <svg class="icon"><use href="#i-bar-chart"></use></svg>
+          Reports
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <p class="nav-section__label">SYSTEM</p>
+        <a class="nav-item" href="notifications.html">
+          <svg class="icon"><use href="#i-bell"></use></svg>
+          Notifications
+        </a>
+        <a class="nav-item" href="settings.html">
+          <svg class="icon"><use href="#i-settings"></use></svg>
+          Settings
+        </a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- ============================== Main ============================== -->
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="search-pill" data-search-trigger>
+        <svg class="icon icon--fill" style="width:14px;height:14px;"><use href="#i-sparkle"></use></svg>
+        Search AI
+      </button>
+
+      <div class="profile-pill" data-profile-menu>
+        <button type="button" data-profile-trigger style="display:flex;align-items:center;gap:9px;">
+          <span class="avatar">K</span>
+          <span class="profile-info">
+            <strong>Kumar</strong>
+            <span>Admin</span>
+          </span>
+          <svg class="icon icon--fill"><use href="#i-chevron-down"></use></svg>
+        </button>
+        <div class="dropdown-menu">
+          <button type="button"><svg class="icon"><use href="#i-user-circle"></use></svg> Profile</button>
+          <button type="button"><svg class="icon"><use href="#i-settings"></use></svg> Settings</button>
+          <button type="button" class="is-danger" data-action="logout"><svg class="icon"><use href="#i-log-out"></use></svg> Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="dashboard">
+
+        <div class="dash-head">
+          <div class="welcome">
+            <h1>Hi Kumar</h1>
+            <p>Manage your building details and monitor</p>
+          </div>
+          <div class="dash-export" id="dash-export">
+            <button type="button" class="dash-export__btn" id="dash-export-btn" aria-haspopup="menu" aria-expanded="false"><svg class="icon"><use href="#i-download"></use></svg> Export <svg class="icon dash-export__chev"><use href="#i-chevron-down"></use></svg></button>
+            <div class="dash-export__menu" role="menu" id="dash-export-menu">
+              <p>Export dashboard</p>
+              <button type="button" role="menuitem" data-export="pdf"><span class="dash-export__ico dash-export__ico--pdf">PDF</span><span><b>PDF report</b><small>All cards &amp; AI insights</small></span></button>
+              <button type="button" role="menuitem" data-export="csv"><span class="dash-export__ico dash-export__ico--xls">XLS</span><span><b>Excel (.csv)</b><small>Card figures as a sheet</small></span></button>
+              <button type="button" role="menuitem" data-export="print"><span class="dash-export__ico dash-export__ico--prt"><svg class="icon"><use href="#i-file-text"></use></svg></span><span><b>Print</b><small>Printer-friendly view</small></span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary stat row -->
+        <div class="stat-row dash-kpi-row">
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <div class="stat-card__icon-row">
+                <span class="stat-card__icon"><svg class="icon"><use href="#i-building"></use></svg></span>
+                <span class="stat-card__label">Total Space</span>
+              </div>
+              <span class="stat-card__value">35,150 sqft</span>
+            </div>
+            <a class="link-pill link-pill--amber" href="spaces.html">47% occupied <svg class="icon" style="width:14px;height:14px;"><use href="#i-arrow-right"></use></svg></a>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <div class="stat-card__icon-row">
+                <span class="stat-card__icon"><svg class="icon"><use href="#i-grid"></use></svg></span>
+                <span class="stat-card__label">Occupancy</span>
+              </div>
+              <span class="stat-card__value">14,220 sqft</span>
+            </div>
+            <a class="link-pill" href="spaces.html">18 spaces available <svg class="icon" style="width:14px;height:14px;"><use href="#i-arrow-right"></use></svg></a>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <div class="stat-card__icon-row">
+                <span class="stat-card__icon"><svg class="icon"><use href="#i-check"></use></svg></span>
+                <span class="stat-card__label">Available</span>
+              </div>
+              <span class="stat-card__value">14,900 sqft</span>
+            </div>
+            <a class="link-pill" href="spaces.html">4 same-size requests <svg class="icon" style="width:14px;height:14px;"><use href="#i-arrow-right"></use></svg></a>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <div class="stat-card__icon-row">
+                <span class="stat-card__icon"><svg class="icon"><use href="#i-user"></use></svg></span>
+                <span class="stat-card__label">Active Tenants</span>
+              </div>
+              <span class="stat-card__value">13</span>
+            </div>
+            <a class="link-pill" href="companies.html">3 with due payments <svg class="icon" style="width:14px;height:14px;"><use href="#i-arrow-right"></use></svg></a>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <div class="stat-card__icon-row">
+                <span class="stat-card__icon"><svg class="icon"><use href="#i-wallet"></use></svg></span>
+                <span class="stat-card__label">Pending amount</span>
+              </div>
+              <span class="stat-card__value">₹8,55,197</span>
+            </div>
+            <a class="link-pill" href="payments.html">5 due this month <svg class="icon" style="width:14px;height:14px;"><use href="#i-arrow-right"></use></svg></a>
+          </div>
+        </div>
+
+        <div class="dashboard-columns">
+          <div class="col-main">
+
+            <!-- Secondary stat row -->
+            <div class="stat-row dash-kpi-row dash-kpi-row--3">
+              <div class="card stat-card">
+                <div class="stat-card__top">
+                  <div class="stat-card__icon-row">
+                    <span class="stat-card__icon"><svg class="icon"><use href="#i-briefcase"></use></svg></span>
+                    <span class="stat-card__label">Allocated</span>
+                  </div>
+                  <span class="stat-card__value">35,150 sqft</span>
+                </div>
+                <a class="link-pill" href="companies.html">4 tenants booked <svg class="icon" style="width:14px;height:14px;"><use href="#i-arrow-right"></use></svg></a>
+              </div>
+
+              <div class="card stat-card">
+                <div class="stat-card__top">
+                  <div class="stat-card__icon-row">
+                    <span class="stat-card__icon"><svg class="icon"><use href="#i-car"></use></svg></span>
+                    <span class="stat-card__label">Available Parking</span>
+                  </div>
+                  <span class="stat-card__value">24 slots</span>
+                </div>
+                <a class="link-pill" href="parking.html">12 slots free <svg class="icon" style="width:14px;height:14px;"><use href="#i-arrow-right"></use></svg></a>
+              </div>
+
+              <div class="card stat-card">
+                <div class="stat-card__top">
+                  <div class="stat-card__icon-row">
+                    <span class="stat-card__icon"><svg class="icon"><use href="#i-bell"></use></svg></span>
+                    <span class="stat-card__label">New Requests</span>
+                  </div>
+                  <span class="stat-card__value">16</span>
+                </div>
+                <div class="stat-card__links">
+                  <a class="link-pill" href="parking.html">10 Parking <svg class="icon" style="width:14px;height:14px;"><use href="#i-arrow-right"></use></svg></a>
+                  <a class="link-pill" href="spaces.html">6 Floor <svg class="icon" style="width:14px;height:14px;"><use href="#i-arrow-right"></use></svg></a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Needs Your Attention -->
+            <section class="card attention-panel">
+              <div class="attention-panel__head">
+                <h2>Needs Your Attention</h2>
+              </div>
+              <div class="attention-list" id="attention-list">
+                <div class="attention-row" data-row>
+                  <div class="attention-row__left">
+                    <svg class="icon"><use href="#i-user"></use></svg>
+                    <span class="attention-row__text"><strong>2 registration requests</strong> waiting for verification</span>
+                  </div>
+                  <button type="button" class="btn-action" data-attention-action="review">Review <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></button>
+                </div>
+                <div class="attention-row" data-row>
+                  <div class="attention-row__left">
+                    <svg class="icon"><use href="#i-file-text"></use></svg>
+                    <span class="attention-row__text"><strong>3 quotations</strong> awaiting a tenant response</span>
+                  </div>
+                  <button type="button" class="btn-action" data-attention-action="followup-error">Follow up <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></button>
+                </div>
+                <div class="attention-row" data-row>
+                  <div class="attention-row__left">
+                    <svg class="icon"><use href="#i-check"></use></svg>
+                    <span class="attention-row__text"><strong>1 accepted quotations</strong> ready for space allocation</span>
+                  </div>
+                  <button type="button" class="btn-action" data-attention-action="allocate">Allocate <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></button>
+                </div>
+                <div class="attention-row" data-row>
+                  <div class="attention-row__left">
+                    <svg class="icon"><use href="#i-alert-triangle"></use></svg>
+                    <span class="attention-row__text"><strong id="attention-leads-count">5 Leads</strong> - New leads need your attention.</span>
+                  </div>
+                  <a class="btn-action" href="lead-upload.html">Review Leads <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></a>
+                </div>
+                <div class="attention-row" data-row>
+                  <div class="attention-row__left">
+                    <svg class="icon"><use href="#i-car"></use></svg>
+                    <span class="attention-row__text"><strong>1 parking requests</strong> waiting for allocation</span>
+                  </div>
+                  <button type="button" class="btn-action" data-attention-action="allocate-parking">Allocate <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></button>
+                </div>
+                <div class="attention-row" data-row>
+                  <div class="attention-row__left">
+                    <svg class="icon"><use href="#i-clock"></use></svg>
+                    <span class="attention-row__text"><strong>2 spaces</strong> becoming available soon</span>
+                  </div>
+                  <a class="btn-action" href="spaces.html">View details <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></a>
+                </div>
+                <div class="attention-row" data-row>
+                  <div class="attention-row__left">
+                    <svg class="icon"><use href="#i-wrench"></use></svg>
+                    <span class="attention-row__text"><strong>3 maintenance tickets</strong> are close to missing their SLA</span>
+                  </div>
+                  <a class="btn-action" href="maintenance.html">Assign <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></a>
+                </div>
+                <div class="attention-row" data-row>
+                  <div class="attention-row__left">
+                    <svg class="icon"><use href="#i-receipt"></use></svg>
+                    <span class="attention-row__text"><strong>4 bills</strong> are drafted and waiting for approval</span>
+                  </div>
+                  <a class="btn-action" href="billing.html">Approve <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></a>
+                </div>
+                <div class="attention-row" data-row>
+                  <div class="attention-row__left">
+                    <svg class="icon"><use href="#i-wallet"></use></svg>
+                    <span class="attention-row__text"><strong>₹2,38,450</strong> overdue from ABC Technologies for 18 days</span>
+                  </div>
+                  <a class="btn-action" href="payments.html">Remind <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></a>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- AI Recommendation -->
+          <div class="col-side col-side--stack">
+          <aside class="ai-panel">
+            <div class="ai-panel__title">
+              <svg class="icon icon--fill"><use href="#i-sparkle"></use></svg>
+              AI Recommendation
+            </div>
+            <div class="ai-cards">
+              <div class="ai-card">
+                <span class="ai-card__accent"></span>
+                <div class="ai-card__body">
+                  <p class="ai-card__title">Vacancy</p>
+                  <p class="ai-card__text">9 spaces have remained vacant for more than 30 days, including 3 high-value spaces (3-402, 3-403, 6-701). Consider prioritizing these for upcoming quotations.</p>
+                  <a class="ai-card__link" href="spaces.html">View vacancy analysis</a>
+                </div>
+              </div>
+              <div class="ai-card">
+                <span class="ai-card__accent"></span>
+                <div class="ai-card__body">
+                  <p class="ai-card__title">Overdue</p>
+                  <p class="ai-card__text">5 tenants have overdue payments. <strong>ABC Technologies</strong> has the highest outstanding amount (₹2,38,450).</p>
+                  <a class="ai-card__link" href="payments.html">Review Payments</a>
+                </div>
+              </div>
+              <div class="ai-card">
+                <span class="ai-card__accent"></span>
+                <div class="ai-card__body">
+                  <p class="ai-card__title">Overdue payments</p>
+                  <p class="ai-card__text">2 tenants have overdue payments. Outstanding amount (₹2,38,450).</p>
+                  <a class="ai-card__link" href="payments.html">Review Payments</a>
+                </div>
+              </div>
+            </div>
+          </aside>
+          <section class="card upcoming-panel">
+            <div class="upcoming-panel__head">
+              <h2><svg class="icon"><use href="#i-calendar"></use></svg> Upcoming this week</h2>
+              <span class="upcoming-panel__count">3 events</span>
+            </div>
+            <ul class="upcoming-list">
+              <li><span class="up-date"><b>30</b>Sep</span><span class="up-body"><strong>Lease renewal · Nova Retail</strong><small>Unit 3-402 · agreement ends in 2 days</small></span><span class="up-tag up-tag--warn">Renewal</span></li>
+              <li><span class="up-date"><b>01</b>Oct</span><span class="up-body"><strong>Site visit · Arun Kumar</strong><small>ABC Technologies · A-203 · 11:00 AM</small></span><span class="up-tag">Visit</span></li>
+              <li><span class="up-date"><b>02</b>Oct</span><span class="up-body"><strong>Lift service · Tower A</strong><small>Technician Ravi · 4:00 PM</small></span><span class="up-tag up-tag--info">Maintenance</span></li>
+            </ul>
+            <a class="upcoming-panel__link" href="notifications.html">View all reminders <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
+          </section>
+        </div>
+        </div>
+
+        <!-- Bottom row: chart + recent activity -->
+        <div class="bottom-row">
+          <section class="card chart-panel">
+            <div class="chart-panel__head">
+              <div>
+                <h2>Space selling</h2>
+                <p>Monthly performance · 2024</p>
+              </div>
+              <span class="growth-badge">
+                <svg class="icon" style="width:14px;height:14px;"><use href="#i-trending-up"></use></svg>
+                November : 22
+              </span>
+            </div>
+
+            <svg class="chart-svg" viewBox="0 0 640 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Monthly space selling performance chart">
+              <defs>
+                <linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#3d4ff2" stop-opacity="0.16"/>
+                  <stop offset="100%" stop-color="#3d4ff2" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+
+              <!-- gridlines + axis labels -->
+              <g>
+                <line class="grid-line" x1="40" y1="20" x2="620" y2="20"/>
+                <text class="axis-label" x="0" y="24">1000</text>
+                <line class="grid-line" x1="40" y1="64" x2="620" y2="64"/>
+                <text class="axis-label" x="8" y="68">800</text>
+                <line class="grid-line" x1="40" y1="108" x2="620" y2="108"/>
+                <text class="axis-label" x="8" y="112">600</text>
+                <line class="grid-line" x1="40" y1="152" x2="620" y2="152"/>
+                <text class="axis-label" x="8" y="156">400</text>
+                <line class="grid-line" x1="40" y1="196" x2="620" y2="196"/>
+                <text class="axis-label" x="8" y="200">200</text>
+                <line class="grid-line" x1="40" y1="220" x2="620" y2="220"/>
+                <text class="axis-label" x="18" y="224">0</text>
+              </g>
+
+              <!-- Jan..Dec values (sqft sold, illustrative) plotted against the 0-1000 grid above -->
+              <polygon class="chart-area" points="66,208 118,190 171,177 224,177 276,155 329,142 382,124 434,101 487,101 540,73 593,10 620,163 620,220 66,220"/>
+              <polyline class="chart-line" points="66,208 118,190 171,177 224,177 276,155 329,142 382,124 434,101 487,101 540,73 593,10 620,163"/>
+
+              <g>
+                <circle class="chart-dot" cx="66" cy="208" r="3.5"/>
+                <circle class="chart-dot" cx="118" cy="190" r="3.5"/>
+                <circle class="chart-dot" cx="171" cy="177" r="3.5"/>
+                <circle class="chart-dot" cx="224" cy="177" r="3.5"/>
+                <circle class="chart-dot" cx="276" cy="155" r="3.5"/>
+                <circle class="chart-dot" cx="329" cy="142" r="3.5"/>
+                <circle class="chart-dot" cx="382" cy="124" r="3.5"/>
+                <circle class="chart-dot" cx="434" cy="101" r="3.5"/>
+                <circle class="chart-dot" cx="487" cy="101" r="3.5"/>
+                <circle class="chart-dot" cx="540" cy="73" r="3.5"/>
+                <circle class="chart-dot" cx="593" cy="10" r="4"/>
+                <circle class="chart-dot" cx="620" cy="163" r="3.5"/>
+              </g>
+
+              <text class="value-label" x="52" y="200">27</text>
+              <text class="value-label" x="605" y="24" text-anchor="end">850</text>
+
+              <g class="month-label">
+                <text x="66" y="240" text-anchor="middle">Jan</text>
+                <text x="118" y="240" text-anchor="middle">Feb</text>
+                <text x="171" y="240" text-anchor="middle">Mar</text>
+                <text x="224" y="240" text-anchor="middle">Apr</text>
+                <text x="276" y="240" text-anchor="middle">May</text>
+                <text x="329" y="240" text-anchor="middle">Jun</text>
+                <text x="382" y="240" text-anchor="middle">Jul</text>
+                <text x="434" y="240" text-anchor="middle">Aug</text>
+                <text x="487" y="240" text-anchor="middle">Sep</text>
+                <text x="540" y="240" text-anchor="middle">Oct</text>
+                <text x="593" y="240" text-anchor="middle">Nov</text>
+                <text x="620" y="240" text-anchor="middle">Dec</text>
+              </g>
+            </svg>
+            <div class="chart-summary">
+              <div><span>Spaces sold · 2024</span><b>186</b></div>
+              <div><span>Best month</span><b>November · 22</b></div>
+              <div><span>Monthly average</span><b>15.5</b></div>
+              <div><span>vs 2023</span><b class="is-up">+12.4%</b></div>
+            </div>
+          </section>
+
+          <section class="card recent-panel">
+            <h2>Recent Activity</h2>
+            <div class="activity-list">
+              <div class="activity-item">
+                <span class="activity-item__dot"></span>
+                <div class="activity-item__body">
+                  <p><strong>Adhitya infotech</strong> - Completed the payment</p>
+                  <time>2026-08-20 10:42 AM</time>
+                </div>
+              </div>
+              <div class="activity-item">
+                <span class="activity-item__dot"></span>
+                <div class="activity-item__body">
+                  <p><strong>Admin</strong> approved registration for Harborview Capital</p>
+                  <time>2026-07-28 03:15 PM</time>
+                </div>
+              </div>
+              <div class="activity-item">
+                <span class="activity-item__dot"></span>
+                <div class="activity-item__body">
+                  <p><strong>Admin</strong> sent a quotation to Coral Wave Media</p>
+                  <time>2026-08-15 11:05 AM</time>
+                </div>
+              </div>
+              <div class="activity-item">
+                <span class="activity-item__dot"></span>
+                <div class="activity-item__body">
+                  <p><strong>Admin</strong> recorded a payment of ₹70,000 from Prime Capital Partners</p>
+                  <time>2026-08-05 04:20 PM</time>
+                </div>
+              </div>
+              <div class="activity-item">
+                <span class="activity-item__dot"></span>
+                <div class="activity-item__body">
+                  <p><strong>Admin</strong> rejected the quotation for Silverline Exports</p>
+                  <time>2026-08-09 02:10 PM</time>
+                </div>
+              </div>
+              <div class="activity-item">
+                <span class="activity-item__dot"></span>
+                <div class="activity-item__body">
+                  <p><strong>Ravi</strong> assigned AC A-12 to Unit 302</p>
+                  <time>2026-08-04 12:30 PM</time>
+                </div>
+              </div>
+            </div>
+            <a class="upcoming-panel__link" href="notifications.html">View all activity <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
+          </section>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Search modal -->
+<div class="modal-overlay" data-search-overlay>
+  <div class="search-modal">
+    <div class="search-modal__field">
+      <svg class="icon"><use href="#i-sparkle"></use></svg>
+      <input type="text" id="search-input" placeholder="Ask anything about your buildings, tenants or payments…" autocomplete="off" />
+    </div>
+    <p class="search-modal__hint">Try "Which tenants have overdue payments?" or "Show vacant spaces over 30 days"</p>
+    <div class="search-modal__actions">
+      <button type="button" class="btn" data-search-close><svg class="icon" style="width:13px;height:13px;"><use href="#i-x"></use></svg> Cancel</button>
+      <button type="button" class="btn btn--primary" data-search-submit><svg class="icon icon--fill" style="width:13px;height:13px;color:#fff;"><use href="#i-sparkle"></use></svg> Ask AI</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation dialog (Facilio.confirm(...) — see css/base.css / js/app.js) -->
+<div class="modal-overlay create-modal-overlay confirm-modal-overlay" id="confirm-modal">
+  <div class="confirm-modal" role="alertdialog" aria-modal="true">
+    <div class="confirm-modal__icon" id="confirm-modal-icon"><svg class="icon icon--fill"><use href="#i-alert-triangle"></use></svg></div>
+    <h2 class="confirm-modal__title" id="confirm-modal-title">Are you sure?</h2>
+    <p class="confirm-modal__message" id="confirm-modal-message">This action can’t be undone.</p>
+    <div class="confirm-modal__actions">
+      <button type="button" class="btn" data-modal-close id="confirm-modal-cancel">Cancel</button>
+      <button type="button" class="btn btn--primary" id="confirm-modal-confirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-stack" class="toast-stack"></div>
+
+<script src="js/app.js"></script>
+<script src="js/toast.js"></script>
+<script src="js/leads-data.js"></script>
+<script src="js/dashboard-export.js"></script>
+<script src="js/tableview.js"></script>
+<script>
+  /* KPI cards — same motion as Buildings: staggered rise-in + count-up (animation master v2). */
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.dash-kpi-row .stat-card').forEach((c) => c.classList.add('kpi-pro'));
+    if (window.Facilio && Facilio.motion) Facilio.motion.init(document.querySelector('.dash-kpi-row').closest('.dashboard') || document);
+  });
+</script>
+<script>
+  // ---- Dashboard-specific demo wiring -------------------------------
+  document.addEventListener('DOMContentLoaded', () => {
+
+    // "5 Leads" in Needs Your Attention is real, not decorative — it's the
+    // count of leads in the contact-upload queue (js/leads-data.js) that
+    // still need a human look (anything the AI didn't mark "Ready").
+    const leadsCountEl = document.getElementById('attention-leads-count');
+    if (leadsCountEl && window.FacilioLeads) {
+      const needsAttention = window.FacilioLeads.all().filter((l) => l.aiStatus !== 'Ready').length;
+      leadsCountEl.textContent = `${needsAttention} Lead${needsAttention === 1 ? '' : 's'}`;
+    }
+
+    // Search AI modal
+    const overlay = document.querySelector('[data-search-overlay]');
+    const openBtn = document.querySelector('[data-search-trigger]');
+    const closeBtn = document.querySelector('[data-search-close]');
+    const submitBtn = document.querySelector('[data-search-submit]');
+    const searchInput = document.getElementById('search-input');
+
+    function openSearch() { overlay.classList.add('is-open'); searchInput.value=''; searchInput.focus(); }
+    function closeSearch() { overlay.classList.remove('is-open'); }
+
+    openBtn.addEventListener('click', openSearch);
+    closeBtn.addEventListener('click', closeSearch);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeSearch(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSearch(); });
+    submitBtn.addEventListener('click', () => {
+      const q = searchInput.value.trim();
+      closeSearch();
+      if (!q) {
+        Facilio.toast.warning('Ask AI', 'Type a question first.');
+        return;
+      }
+      Facilio.toast.info('Search AI', 'This prototype doesn’t call a real AI yet — wire this button up to your backend when it’s ready.');
+    });
+
+    // Needs Your Attention actions — demonstrates both success and error states
+    document.querySelectorAll('[data-attention-action]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.attentionAction;
+        const row = btn.closest('[data-row]');
+        if (action === 'followup-error') {
+          // Deliberately demoes the error state
+          Facilio.toast.error('Follow-up not sent', 'We couldn’t reach the notification service. Please try again.');
+          return;
+        }
+        const messages = {
+          review: 'Registration requests marked as reviewed.',
+          allocate: 'Quotation moved to space allocation.',
+          'allocate-parking': 'Parking request sent for allocation.'
+        };
+        Facilio.toast.success('Done', messages[action] || 'Action completed.');
+        if (row) { row.style.opacity = '0.5'; }
+      });
+    });
+
+  });
+</script>
+
+</body>
+</html>
+
+</body></html>

@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FACILIO — Allocate Space</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/toast.css" />
+<link rel="stylesheet" href="css/dashboard.css" />
+<link rel="stylesheet" href="css/business-hub.css" />
+<link rel="stylesheet" href="css/buildings.css" />
+<link rel="stylesheet" href="css/spaces.css" />
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M6 21V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v17M6 21h14M13 21v-4h4v4M9 7h.01M9 11h.01M9 15h.01M13 7h1M17 21V11a1 1 0 0 0-1-1h-3"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17h14M5 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm14 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM3 17V11l2-5h14l2 5v6M3 11h18"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm5-2V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1M3 12h18"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m3.3 7 8.7 5 8.7-5M12 22V12M20 7 12 2 4 7v10l8 5 8-5Z"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 4.9L3 17.5 5.5 20l6.3-6.3a4 4 0 0 0 4.9-5.4l-2.6 2.6-2-2Z"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0 6 6M9 13h6M9 17h6M9 9h1"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 2h12a1 1 0 0 1 1 1v18l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21V3a1 1 0 0 1 1-1Zm2 6h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-3M2.5 9V6a2 2 0 0 1 2-2H17M17 14h.01"/></symbol>
+  <symbol id="i-bar-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 17V10M13 17V6M18 17v-4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9ZM13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.65 1.65 0 0 0-1.8-.3 1.65 1.65 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.65 1.65 0 0 0-1-1.5 1.65 1.65 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.65 1.65 0 0 0 .3-1.8 1.65 1.65 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.65 1.65 0 0 0 1.5-1 1.65 1.65 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.65 1.65 0 0 0 1.8.3H9a1.65 1.65 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.65 1.65 0 0 0 1 1.5 1.65 1.65 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.65 1.65 0 0 0-.3 1.8V9a1.65 1.65 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.65 1.65 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2 13.8 9 21 12l-7.2 3L12 22l-1.8-7L3 12l7.2-3Z"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21a8 8 0 1 0-16 0"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-user-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.2 19a6 6 0 0 1 11.6 0"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 21V9M7 14l5-5 5 5"/><path d="M5 21h14"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+</svg>
+
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand"><svg class="icon" viewBox="0 0 24 24" style="width:20px;height:20px;"><use href="#i-building"></use></svg> FACILIO</div>
+      <button type="button" class="menu-toggle" data-menu-toggle aria-label="Toggle sidebar"><svg class="icon"><use href="#i-menu"></use></svg></button>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">
+        <p class="nav-section__label">OVERVIEW</p>
+        <a class="nav-item" href="index.html"><svg class="icon icon--fill"><use href="#i-grid"></use></svg> Dashboard</a>
+        <a class="nav-item" href="business-hub.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 15 3.2-3.2 2.6 2.6L17 10"/><path d="M14 10h3v3"/></svg> Business Hub</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">ALLOCATION</p>
+        <a class="nav-item" href="buildings.html"><svg class="icon"><use href="#i-building"></use></svg> Buildings</a>
+        <a class="nav-item is-active" href="spaces.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 11h8V3M11 21v-5h10M15 11h6"/></svg> Spaces</a>
+        <a class="nav-item" href="parking.html"><svg class="icon"><use href="#i-car"></use></svg> Parking</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">TENANTS</p>
+        <a class="nav-item" href="companies.html"><svg class="icon"><use href="#i-briefcase"></use></svg> Companies</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">MANAGEMENT</p>
+        <a class="nav-item" href="asset.html"><svg class="icon"><use href="#i-box"></use></svg> Asset</a>
+        <a class="nav-item" href="maintenance.html"><svg class="icon"><use href="#i-wrench"></use></svg> Maintenance</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">FINANCE</p>
+        <a class="nav-item" href="quotations.html"><svg class="icon"><use href="#i-file-text"></use></svg> Quotations</a>
+        <a class="nav-item" href="billing.html"><svg class="icon"><use href="#i-receipt"></use></svg> Billing</a>
+        <a class="nav-item" href="payments.html"><svg class="icon"><use href="#i-wallet"></use></svg> Payments</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">INSIGHTS</p>
+        <a class="nav-item" href="reports.html"><svg class="icon"><use href="#i-bar-chart"></use></svg> Reports</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">SYSTEM</p>
+        <a class="nav-item" href="notifications.html"><svg class="icon"><use href="#i-bell"></use></svg> Notifications</a>
+        <a class="nav-item" href="settings.html"><svg class="icon"><use href="#i-settings"></use></svg> Settings</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="search-pill" data-search-trigger>
+        <svg class="icon icon--fill" style="width:14px;height:14px;"><use href="#i-sparkle"></use></svg>
+        Search AI
+      </button>
+      <div class="profile-pill" data-profile-menu>
+        <button type="button" data-profile-trigger style="display:flex;align-items:center;gap:9px;">
+          <span class="avatar">K</span>
+          <span class="profile-info"><strong>Kumar</strong><span>Admin</span></span>
+          <svg class="icon icon--fill"><use href="#i-chevron-down"></use></svg>
+        </button>
+        <div class="dropdown-menu">
+          <button type="button"><svg class="icon"><use href="#i-user-circle"></use></svg> Profile</button>
+          <button type="button"><svg class="icon"><use href="#i-settings"></use></svg> Settings</button>
+          <button type="button" class="is-danger" data-action="logout"><svg class="icon"><use href="#i-log-out"></use></svg> Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="dashboard" id="spaces-allocate-app">
+
+        <div class="module-header">
+          <div>
+            <p style="font-family:var(--font-ui);font-size:12px;color:var(--color-text-soft);margin:0 0 6px;">
+              <a href="spaces.html" style="color:var(--color-text-soft);text-decoration:none;">Space</a> / <span style="color:var(--color-text-strong);font-weight:600;">Allocate space</span>
+            </p>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <a href="spaces.html" class="icon-btn" style="display:inline-flex;"><svg class="icon" style="width:16px;height:16px;"><use href="#i-chevron-left"></use></svg></a>
+              <h1 style="margin:0;">Allocate Space</h1>
+            </div>
+          </div>
+          <button type="button" class="btn" data-save-draft><svg class="icon" style="width:13px;height:13px;"><use href="#i-save"></use></svg> Save draft</button>
+        </div>
+
+        <section class="card sa-stepper-card" style="margin-bottom:16px;">
+          <div class="stepper">
+            <div class="stepper-step" data-step="1"><span class="stepper-step__num">1</span><span class="stepper-step__label">Customer Details</span></div>
+            <span class="stepper-line"></span>
+            <div class="stepper-step" data-step="2"><span class="stepper-step__num">2</span><span class="stepper-step__label">Space</span></div>
+            <span class="stepper-line"></span>
+            <div class="stepper-step" data-step="3"><span class="stepper-step__num">3</span><span class="stepper-step__label">Documents</span></div>
+            <span class="stepper-line"></span>
+            <div class="stepper-step" data-step="4"><span class="stepper-step__num">4</span><span class="stepper-step__label">Review</span></div>
+          </div>
+        </section>
+
+        <!-- ================= STEP 1: CUSTOMER DETAILS ================= -->
+        <div data-step-panel="1">
+          <section class="card panel" style="margin-bottom:16px;">
+            <div class="panel__head"><h2>Customer Details</h2></div>
+            <select class="field-select" id="customer-select" style="max-width:420px;">
+              <option value="coral-wave">Coral Wave Media (Ritika)</option>
+              <option value="bright-solutions">Bright Solutions (Karan)</option>
+              <option value="nimbus-retail">Nimbus Retail (Priya)</option>
+            </select>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;">
+              <span class="field-hint"><svg class="icon" style="width:12px;height:12px;vertical-align:-2px;"><use href="#i-info"></use></svg> Only registered customers appear here</span>
+              <a href="#" id="new-customer-btn" class="link-pill--bare"><svg class="icon" style="width:12px;height:12px;"><use href="#i-plus"></use></svg> New customer</a>
+            </div>
+
+            <div class="customer-preview">
+              <span class="customer-avatar" id="customer-initials">—</span>
+              <div class="customer-preview__col">
+                <span class="field-label" style="margin:0;">CONTACT PERSON</span>
+                <strong id="customer-contact">—</strong>
+                <span class="verified-badge" id="customer-verified-badge"><svg class="icon" style="width:12px;height:12px;"><use href="#i-check"></use></svg> Verified customer</span>
+              </div>
+              <div class="customer-preview__col">
+                <span class="field-label" style="margin:0;">REGISTRATION ID</span>
+                <strong id="customer-regid">—</strong>
+              </div>
+              <div class="customer-preview__col">
+                <span class="field-label" style="margin:0;">PHONE</span>
+                <strong id="customer-phone">—</strong>
+              </div>
+              <div class="customer-preview__col">
+                <span class="field-label" style="margin:0;">CUSTOMER TYPE</span>
+                <strong id="customer-type">—</strong>
+              </div>
+              <div class="customer-preview__col">
+                <span class="field-label" style="margin:0;">EMAIL</span>
+                <strong id="customer-email">—</strong>
+              </div>
+              <div class="customer-preview__col">
+                <span class="field-label" style="margin:0;">VERIFICATION STATUS</span>
+                <strong id="customer-verification">—</strong>
+              </div>
+            </div>
+          </section>
+
+          <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px;">
+            <section class="card panel" style="flex:1 1 460px;">
+              <div class="panel__head"><h2>Space requirement</h2></div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">Required area (sq ft)</label>
+                  <input class="field-input" type="text" id="space-requirement-input" value="1,200" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Building</label>
+                  <select class="field-select"><option>Skyline Business Park</option></select>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">Preferred floor</label>
+                  <select class="field-select"><option>Any floor</option><option>Floor 1</option><option>Floor 2</option><option>Floor 3</option><option>Floor 4</option><option>Floor 5</option></select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Space type</label>
+                  <select class="field-select"><option>Office</option><option>Retail</option><option>Warehouse</option></select>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">Move-in date</label>
+                  <input class="field-input" type="text" value="30-05-2026" />
+                  <span class="field-hint">Used to check the space is available in time.</span>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Occupancy (people)</label>
+                  <select class="field-select"><option>20 Peoples</option><option>10 Peoples</option><option>35 Peoples</option></select>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">Budget / expected rent (₹ per month)</label>
+                  <input class="field-input" type="text" value="2,40,000" />
+                  <span class="field-hint" style="color:#b45309;">2.4 Lakhs</span>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Lease term</label>
+                  <select class="field-select"><option>Select term</option><option>12 months</option><option>24 months</option><option>36 months</option></select>
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Special requirements (optional)</label>
+                <textarea class="field-textarea" placeholder="e.g. high power load, ground-floor access"></textarea>
+              </div>
+            </section>
+
+            <section class="card panel" style="flex:1 1 340px;">
+              <div class="panel__head"><h2>Parking requirement</h2></div>
+              <div class="field-group">
+                <label class="field-label">Parking needed</label>
+                <div class="radio-row">
+                  <label class="radio-option"><input type="radio" name="parking-needed" checked /> Yes</label>
+                  <label class="radio-option"><input type="radio" name="parking-needed" /> No</label>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">Parking requirement</label>
+                  <select class="field-select"><option>2 Slot</option><option>3 Slot</option><option>5 Slot</option></select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">2 Wheeler</label>
+                  <select class="field-select"><option>2 Slot</option><option>3 Slot</option></select>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">4 Wheeler</label>
+                  <select class="field-select"><option>1 Slot</option><option>2 Slot</option></select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Lease term</label>
+                  <select class="field-select"><option>Monthly</option><option>Annual</option></select>
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Special requirements (optional)</label>
+                <textarea class="field-textarea" placeholder="e.g. high power load, ground-floor access"></textarea>
+              </div>
+            </section>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" class="btn btn--primary" id="step1-continue">Continue <svg class="icon" style="width:13px;height:13px;color:#fff;"><use href="#i-arrow-right"></use></svg></button>
+          </div>
+        </div>
+
+        <!-- ================= STEP 2: SPACE ================= -->
+        <div data-step-panel="2" style="display:none;">
+          <div id="space-select-panel">
+            <div class="spaces-filter-row" id="space-filter-row" style="display:none;">
+              <select class="field-select" style="max-width:160px;" id="space-floor-filter"><option value="all">All floors</option><option value="1">Floor 1</option><option value="2">Floor 2</option><option value="3">Floor 3</option><option value="4">Floor 4</option><option value="5">Floor 5</option></select>
+              <select class="field-select" style="max-width:160px;" id="space-sort-select"><option value="none">Square feet</option><option value="rent">Rent</option></select>
+              <select class="field-select" style="max-width:160px;" id="space-status-filter"><option value="all">Status</option><option value="available">Available</option><option value="occupied">Occupied</option><option value="reserved">Reserved</option><option value="maintenance">Maintenance</option></select>
+              <label class="inbox-search" style="height:38px;flex:1;min-width:180px;margin-left:auto;">
+                <svg class="icon"><use href="#i-search"></use></svg>
+                <input type="text" id="space-search-input" placeholder="Search spaces…" autocomplete="off" />
+              </label>
+            </div>
+
+            <div class="sa-viewbar">
+              <div class="view-toggle">
+                <button type="button" id="view-list-btn" class="is-active"><svg class="icon" style="width:12px;height:12px;"><use href="#i-menu"></use></svg> List View</button>
+                <button type="button" id="view-map-btn"><svg class="icon" style="width:12px;height:12px;"><use href="#i-map-pin"></use></svg> Floor Map</button>
+              </div>
+            </div>
+            <section id="space-select-card" style="margin-bottom:16px;">
+              <div id="space-list-view"><div id="space-tv"></div></div>
+              <div id="space-map-view" class="card" style="display:none;padding:18px;">
+                <p class="doc-summary" id="space-count-label" style="padding:0 0 10px;">—</p>
+                <div class="space-grid" id="space-grid"></div>
+                <div class="legend-row">
+                  <span><span class="dot dot--available"></span>Available</span>
+                  <span><span class="dot" style="background:var(--color-primary);"></span>Selected</span>
+                  <span><span class="dot dot--occupied"></span>Allocated</span>
+                  <span><span class="dot dot--reserved"></span>Reserved</span>
+                  <span><span class="dot dot--maintenance"></span>Blocked / maintenance</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- Split-suggestion card — appears below the Select-space table
+                 (not nested inside it) once a space large enough to split is
+                 picked, matching the Figma "Split this space into smaller
+                 units" reference screen. -->
+            <section class="card split-suggestion-bar" id="split-suggestion-bar" style="display:none;">
+              <div>
+                <strong style="font-family:var(--font-heading);font-size:15px;color:var(--color-text-strong);">Split this space into smaller units</strong>
+                <p class="split-suggestion-bar__text" id="split-suggestion-text" style="margin:4px 0 0;"></p>
+              </div>
+              <div class="split-suggestion-bar__actions">
+                <a href="#" id="continue-without-splitting" class="link-pill--bare">Continue without splitting <svg class="icon" style="width:11px;height:11px;"><use href="#i-arrow-right"></use></svg></a>
+                <button type="button" class="pill-btn" data-open-split><span id="split-btn-label">Split</span> <svg class="icon" style="width:11px;height:11px;"><use href="#i-arrow-right"></use></svg></button>
+              </div>
+            </section>
+          </div>
+
+          <!-- Unit Split & Allocation sub-view -->
+          <div id="split-overlay" style="display:none;">
+            <div class="module-header">
+              <div>
+                <p style="font-family:var(--font-ui);font-size:12px;color:var(--color-text-soft);margin:0 0 6px;">
+                  <a href="spaces.html" style="color:var(--color-text-soft);text-decoration:none;">Space</a> /
+                  <a href="spaces-allocate.html" style="color:var(--color-text-soft);text-decoration:none;">Allocate space</a> /
+                  <span style="color:var(--color-text-strong);font-weight:600;">Split</span>
+                </p>
+                <div class="sa-titlerow">
+                  <a href="#" id="split-back-link" class="sa-back"><svg class="icon"><use href="#i-chevron-left"></use></svg> Back</a>
+                  <h1 style="margin:0;" id="split-unit-title">Split &amp; Allocation</h1>
+                </div>
+              </div>
+              <button type="button" class="sa-save" id="save-space-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg> Save space</button>
+            </div>
+
+            <div class="split-stat-row">
+              <div class="card split-stat-card">
+                <div class="split-stat-card__head"><span class="sa-ico sa-ico--blue"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span> Total Area</div>
+                <div class="split-stat-card__value" id="split-total-area">—</div>
+              </div>
+              <div class="card split-stat-card">
+                <div class="split-stat-card__head"><span class="sa-ico sa-ico--green"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 11l2 2 4-4"/></svg></span> Allocated Area</div>
+                <div class="split-stat-card__value" id="split-allocated-area">—</div>
+              </div>
+              <div class="card split-stat-card">
+                <div class="split-stat-card__head"><span class="sa-ico sa-ico--purple"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M9 21v-6h6v6"/></svg></span> Available Sub-spaces</div>
+                <div class="split-stat-card__value" id="split-available-area">—</div>
+              </div>
+              <div class="card split-stat-card">
+                <div class="split-stat-card__head"><span class="sa-ico sa-ico--orange"><svg viewBox="0 0 24 24"><path d="M12 3v9h9A9 9 0 1 1 12 3Z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15Z"/></svg></span> Unsplit Area</div>
+                <div class="split-stat-card__value" id="split-unsplit-area">—</div>
+              </div>
+            </div>
+
+            <section class="card sa-panel">
+            <div class="sa-sec sa-ai" id="split-ai-card">
+              <div class="sa-ai__head">
+                <span class="sa-ai__title"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 2.5l1.8 5.2L17 9.5l-5.2 1.8L10 16.5l-1.8-5.2L3 9.5l5.2-1.8zM18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z"/></svg> AI Suggestion</span>
+                <button type="button" class="sa-x" id="dismiss-suggestion" aria-label="Dismiss suggestion"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg></button>
+              </div>
+              <span id="split-suggestion-text-detail">—</span>
+              <div class="ai-suggestion-actions">
+                <button type="button" class="sa-apply" id="apply-suggestion-btn"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg> Apply Suggestion</button>
+              </div>
+            </div>
+
+            <div class="sa-sec sa-subs">
+              <div class="table-panel__head">
+                <h2>Sub-spaces</h2>
+                <div class="table-panel__filters">
+                  <label class="inbox-search" style="height:34px;width:180px;">
+                    <svg class="icon"><use href="#i-search"></use></svg>
+                    <input type="text" id="subspace-search-input" placeholder="Search sub-spaces…" autocomplete="off" />
+                  </label>
+                  <button type="button" class="sa-add" id="add-subspace-btn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Add Sub space</button>
+                </div>
+              </div>
+              <div class="subspace-bulk-bar" id="subspace-bulk-bar">
+                <span id="subspace-bulk-count">0 selected</span>
+                <button type="button" class="btn btn--danger" id="subspace-bulk-remove" style="height:30px;"><svg class="icon" style="width:12px;height:12px;color:#fff;"><use href="#i-x"></use></svg> Remove selected</button>
+              </div>
+              <div style="overflow-x:auto;">
+                <table class="data-table">
+                  <thead><tr><th class="col-check"><input type="checkbox" data-select-all /></th><th>SUB-SPACE ID</th><th>AREA (SQFT)</th><th>STATUS</th><th>ALLOCATED TO</th><th>CREATED ON</th><th>ACTION</th></tr></thead>
+                  <tbody id="split-subspaces-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="sa-sec sa-parent">
+              <div class="panel__head"><h2>Parent Space Overview</h2><span class="layout-toggle" id="parent-layout-toggle" role="button" tabindex="0"><svg class="icon" id="parent-layout-icon"><use href="#i-building"></use></svg><span id="parent-layout-label">Layout</span></span></div>
+              <p class="sa-parent__sub" id="split-parent-sub">This unit is a parent space. It can be split into multiple sub-spaces and allocated.</p>
+              <div class="parent-space-grid" id="split-parent-overview"></div>
+            </div>
+            </section>
+          </div>
+
+          <div id="space-select-actions" style="display:flex;justify-content:space-between;margin-top:16px;">
+            <button type="button" class="btn" data-step-back><svg class="icon" style="width:13px;height:13px;"><use href="#i-chevron-left"></use></svg> Back</button>
+            <button type="button" class="btn btn--primary" id="step2-continue">Continue <svg class="icon" style="width:13px;height:13px;color:#fff;"><use href="#i-arrow-right"></use></svg></button>
+          </div>
+        </div>
+
+        <!-- ================= STEP 3: DOCUMENTS ================= -->
+        <div data-step-panel="3" style="display:none;">
+          <section class="card" style="margin-bottom:16px;">
+            <div class="table-panel__head">
+              <h2>Documents</h2>
+              <button type="button" class="btn btn--outline" data-upload-doc><svg class="icon" style="width:13px;height:13px;"><use href="#i-upload"></use></svg> Upload document</button>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead><tr><th class="col-check"><input type="checkbox" data-select-all /></th><th>DOCUMENT</th><th>TYPE</th><th>STATUS</th><th>UPLOADED</th><th>ACTION</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="col-check"><input type="checkbox" data-row-check="doc-reg-cert" /></td>
+                    <td class="cell-name">Company registration certificate</td><td>KYC</td>
+                    <td><span class="room-badge room-badge--available">Verified</span></td><td>2026-08-02</td>
+                    <td><a href="#" data-view-doc class="link-pill--bare"><svg class="icon" style="width:12px;height:12px;"><use href="#i-eye"></use></svg> View</a></td>
+                  </tr>
+                  <tr>
+                    <td class="col-check"><input type="checkbox" data-row-check="doc-gst" /></td>
+                    <td class="cell-name">GST certificate</td><td>KYC</td>
+                    <td><span class="room-badge room-badge--available">Verified</span></td><td>2026-08-02</td>
+                    <td><a href="#" data-view-doc class="link-pill--bare"><svg class="icon" style="width:12px;height:12px;"><use href="#i-eye"></use></svg> View</a></td>
+                  </tr>
+                  <tr>
+                    <td class="col-check"><input type="checkbox" data-row-check="doc-pan" /></td>
+                    <td class="cell-name">PAN card - authorized signatory</td><td>KYC</td>
+                    <td><span class="room-badge room-badge--maintenance">Pending</span></td><td>2026-08-20</td>
+                    <td><button type="button" class="btn" data-upload-doc style="height:28px;"><svg class="icon" style="width:12px;height:12px;"><use href="#i-upload"></use></svg> Upload</button></td>
+                  </tr>
+                  <tr>
+                    <td class="col-check"><input type="checkbox" data-row-check="doc-lease" /></td>
+                    <td class="cell-name">Lease agreement (draft)</td><td>Legal</td>
+                    <td><span class="room-badge room-badge--blocked">Missing</span></td><td>—</td>
+                    <td><button type="button" class="btn" data-upload-doc style="height:28px;"><svg class="icon" style="width:12px;height:12px;"><use href="#i-upload"></use></svg> Upload</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="doc-summary">2 of 4 documents uploaded</p>
+          </section>
+          <div style="display:flex;justify-content:space-between;">
+            <button type="button" class="btn" data-step-back><svg class="icon" style="width:13px;height:13px;"><use href="#i-chevron-left"></use></svg> Back</button>
+            <button type="button" class="btn btn--primary" id="step3-continue">Continue <svg class="icon" style="width:13px;height:13px;color:#fff;"><use href="#i-arrow-right"></use></svg></button>
+          </div>
+        </div>
+
+        <!-- ================= STEP 4: REVIEW ================= -->
+        <div data-step-panel="4" style="display:none;">
+          <section class="card panel" style="margin-bottom:16px;">
+            <div class="panel__head"><h2>Review &amp; allocate</h2></div>
+
+            <div class="warning-banner" id="review-warning-banner">
+              <svg class="icon" style="width:18px;height:18px;flex-shrink:0;"><use href="#i-alert-triangle"></use></svg>
+              <div>
+                <strong>Can't allocate yet</strong>
+                <span id="review-warning-count">2</span> documents still need verification.
+              </div>
+            </div>
+
+            <p class="field-label" style="font-size:11px;letter-spacing:.04em;text-transform:uppercase;margin-top:4px;">Customer</p>
+            <div class="review-row"><span>Company</span><strong id="review-company">—</strong></div>
+            <div class="review-row"><span>Contact person</span><strong id="review-contact">—</strong></div>
+            <div class="review-row"><span>Verification</span><strong id="review-verification">—</strong></div>
+
+            <p class="field-label" style="font-size:11px;letter-spacing:.04em;text-transform:uppercase;margin-top:18px;">Space</p>
+            <div class="review-row"><span>Selected space</span><strong id="review-space">—</strong></div>
+            <div class="review-row"><span>Floor</span><strong id="review-floor">—</strong></div>
+            <div class="review-row"><span>Allocated area</span><strong id="review-area">—</strong></div>
+
+            <p class="field-label" style="font-size:11px;letter-spacing:.04em;text-transform:uppercase;margin-top:18px;">Financials</p>
+            <div class="review-row"><span>Rent / month</span><strong id="review-rent">—</strong></div>
+            <div class="review-row"><span>Maintenance</span><strong>₹15,200 / month</strong></div>
+            <div class="review-row"><span>Parking</span><strong>2 slots</strong></div>
+            <div class="review-row"><span>Security deposit</span><strong>₹5.7L</strong></div>
+            <div class="review-row"><span>Terms</span><strong>12 months, renewable</strong></div>
+
+            <p class="field-label" style="font-size:11px;letter-spacing:.04em;text-transform:uppercase;margin-top:18px;">Documents</p>
+            <div id="review-docs-list"></div>
+
+            <div class="confirm-row">
+              <input type="checkbox" id="confirm-checkbox" />
+              <label for="confirm-checkbox">I confirm the customer details, space and documents have been verified and are correct.</label>
+            </div>
+          </section>
+
+          <div style="display:flex;justify-content:space-between;">
+            <button type="button" class="btn" data-step-back><svg class="icon" style="width:13px;height:13px;"><use href="#i-chevron-left"></use></svg> Back</button>
+            <button type="button" class="btn btn--primary" id="allocate-space-btn" disabled><svg class="icon icon--fill" style="width:13px;height:13px;color:#fff;"><use href="#i-check"></use></svg> Allocate space</button>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Search modal (shared pattern) -->
+<div class="modal-overlay" data-search-overlay>
+  <div class="search-modal">
+    <div class="search-modal__field">
+      <svg class="icon"><use href="#i-sparkle"></use></svg>
+      <input type="text" id="search-input" placeholder="Ask anything about your buildings, tenants or payments…" autocomplete="off" />
+    </div>
+    <p class="search-modal__hint">Try "Which spaces are available on Floor 2?" or "Show overdue documents"</p>
+    <div class="search-modal__actions">
+      <button type="button" class="btn" data-search-close><svg class="icon" style="width:13px;height:13px;"><use href="#i-x"></use></svg> Cancel</button>
+      <button type="button" class="btn btn--primary" data-search-submit><svg class="icon icon--fill" style="width:13px;height:13px;color:#fff;"><use href="#i-sparkle"></use></svg> Ask AI</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation dialog (Facilio.confirm(...) — see css/base.css / js/app.js) -->
+<div class="modal-overlay create-modal-overlay confirm-modal-overlay" id="confirm-modal">
+  <div class="confirm-modal" role="alertdialog" aria-modal="true">
+    <div class="confirm-modal__icon" id="confirm-modal-icon"><svg class="icon icon--fill"><use href="#i-alert-triangle"></use></svg></div>
+    <h2 class="confirm-modal__title" id="confirm-modal-title">Are you sure?</h2>
+    <p class="confirm-modal__message" id="confirm-modal-message">This action can’t be undone.</p>
+    <div class="confirm-modal__actions">
+      <button type="button" class="btn" data-modal-close id="confirm-modal-cancel">Cancel</button>
+      <button type="button" class="btn btn--primary" id="confirm-modal-confirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-stack" class="toast-stack"></div>
+
+<script src="js/app.js"></script>
+<script src="js/toast.js"></script>
+<script src="js/tableview.js"></script>
+<script src="js/spaces.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const overlay = document.querySelector('[data-search-overlay]');
+    const openBtn = document.querySelector('[data-search-trigger]');
+    const closeBtn = document.querySelector('[data-search-close]');
+    const submitBtn = document.querySelector('[data-search-submit]');
+    const searchInput = document.getElementById('search-input');
+    function openSearch() { overlay.classList.add('is-open'); searchInput.value=''; searchInput.focus(); }
+    function closeSearch() { overlay.classList.remove('is-open'); }
+    openBtn.addEventListener('click', openSearch);
+    closeBtn.addEventListener('click', closeSearch);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeSearch(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSearch(); });
+    submitBtn.addEventListener('click', () => {
+      closeSearch();
+      Facilio.toast.info('Search AI', 'This prototype doesn’t call a real AI yet.');
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,330 @@
+/* ==========================================================================
+   FACILIO — Type scale (loaded on every page by app.js, after module CSS)
+   One hierarchy for every module. Sizes follow common UI readability
+   guidance: nothing below 12px except 11px UPPERCASE micro-labels/badges,
+   14px body copy, 13px secondary text, and a clear step between levels.
+
+     --fs-kpi      24px  KPI / big numbers
+     --fs-h1       22px  page title (one per page)
+     --fs-h2       18px  modal / section title
+     --fs-h3       16px  card & panel title
+     --fs-body     14px  body copy, table cells in reading contexts, nav
+     --fs-body-sm  13px  secondary text, buttons, inputs, table cells
+     --fs-caption  12px  labels, meta, timestamps, table headers, chips
+     --fs-micro    11px  uppercase micro-labels / count badges only
+   ========================================================================== */
+:root {
+  --fs-kpi: 24px; --fs-h1: 22px; --fs-h2: 18px; --fs-h3: 16px;
+  --fs-body: 14px; --fs-body-sm: 13px; --fs-caption: 12px; --fs-micro: 11px;
+  --lh-tight: 1.25; --lh-body: 1.5;
+}
+
+/* ---- 1. Normalised module sizes (generated from each module's CSS: every
+        off-scale size is snapped to the nearest step of the scale) ------ */
+.create-modal__head h2 { font-size: 18px; }  /* base */
+.create-modal__sub { font-size: 13px; }  /* base */
+.welcome h1 { font-size: 22px; }  /* dashboard */
+.stat-card__value { font-size: 24px; }  /* dashboard */
+.attention-panel__head h2 { font-size: 16px; }  /* dashboard */
+.dash-export__menu p { font-size: 12px; }  /* dashboard */
+.dash-export__menu small { font-size: 12px; }  /* dashboard */
+.upcoming-panel__head h2 { font-size: 16px; }  /* dashboard */
+.up-date { font-size: 11px; }  /* dashboard */
+.up-tag { font-size: 12px; }  /* dashboard */
+.upcoming-panel__link { font-size: 13px; }  /* dashboard */
+.page-header h1 { font-size: 24px; }  /* business-hub */
+.bh-intro h1 { font-size: 22px; }  /* business-hub */
+.bh-stat-card__value { font-size: 22px; }  /* business-hub */
+.quick-action__badge { font-size: 12px; }  /* business-hub */
+.stage-card__label { font-size: 12px; }  /* business-hub */
+.stage-card__value { font-size: 12px; }  /* business-hub */
+.stage-chevron { font-size: 18px; }  /* business-hub */
+.opps-table thead th { font-size: 12px; }  /* business-hub */
+.stage-badge { font-size: 12px; }  /* business-hub */
+.mini-stat-card__value { font-size: 28px; }  /* business-hub */
+.data-table thead th { font-size: 12px; }  /* business-hub */
+.opportunity-tile__flag { font-size: 12px; }  /* business-hub */
+.inbox-row__time { font-size: 11px; }  /* business-hub */
+.inbox-row__channel { font-size: 11px; }  /* business-hub */
+.chat-empty h3 { font-size: 16px; }  /* business-hub */
+.bubble { font-size: 14px; }  /* business-hub */
+.bubble-meta { font-size: 12px; }  /* business-hub */
+.composer-tab { font-size: 13px; }  /* business-hub */
+.module-header h1 { font-size: 22px; }  /* buildings */
+.layout-toggle { font-size: 12px; }  /* buildings */
+.table-panel__head h2 { font-size: 16px; }  /* buildings */
+.room-badge { font-size: 12px; }  /* buildings */
+.kv-item__label { font-size: 12px; }  /* buildings */
+.notes-callout__label { font-size: 12px; }  /* buildings */
+.infra-zone__label { font-size: 12px; }  /* buildings */
+.infra-pin-label { font-size: 11px; }  /* buildings */
+.segment-toggle__badge { font-size: 12px; }  /* companies */
+.floor-layout-card h3 { font-size: 16px; }  /* companies */
+.occ-block__name { font-size: 14px; }  /* companies */
+.payment-text--pending { font-size: 13px; }  /* companies */
+.payment-text--paid { font-size: 13px; }  /* companies */
+.invoice-row__left strong { font-size: 14px; }  /* companies */
+.field-hint { font-size: 12px; }  /* spaces */
+.space-tile__id { font-size: 28px; }  /* spaces */
+.split-stat-card__value { font-size: 22px; }  /* spaces */
+.parent-space-card strong { font-size: 16px; }  /* spaces */
+.ai-suggestion-row { font-size: 14px; }  /* spaces */
+.subspace-save-btn { font-size: 12px; }  /* spaces */
+.subspace-bulk-bar { font-size: 13px; }  /* spaces */
+.entry-exit-label { font-size: 12px; }  /* parking */
+.space-grid.slot-grid .space-tile__id { font-size: 22px; }  /* parking */
+.parking-customer-card__meta .name { font-size: 16px; }  /* parking */
+.maint-status { font-size: 13px; }  /* asset */
+.payment-cell { font-size: 13px; }  /* asset */
+.payment-cell__status { font-size: 12px; }  /* asset */
+.floor-plan-wrap__hint { font-size: 13px; }  /* asset */
+.floor-plan__zone-label { font-size: 11px; }  /* asset */
+.floor-plan__pin-label { font-size: 11px; }  /* asset */
+.floor-plan-legend { font-size: 12px; }  /* asset */
+.pin-popup__row { font-size: 12px; }  /* asset */
+.pin-popup__hint { font-size: 11px; }  /* asset */
+.pin-confirmed-card__id { font-size: 12px; }  /* asset */
+.pin-confirmed-card__loc { font-size: 12px; }  /* asset */
+.pin-confirmed-card__actions a { font-size: 12px; }  /* asset */
+.pin-modal__head h2 { font-size: 18px; }  /* asset */
+.pin-recap__item span:first-child { font-size: 11px; }  /* asset */
+.pin-recap__item span:last-child { font-size: 13px; }  /* asset */
+.pin-modal__place-head h3 { font-size: 14px; }  /* asset */
+.asset-view-modal__head h2 { font-size: 18px; }  /* asset */
+.form-section__num { font-size: 13px; }  /* maintenance */
+.form-section__title h2 { font-size: 16px; }  /* maintenance */
+.priority-badge { font-size: 12px; }  /* maintenance */
+.tech-badge { font-size: 12px; }  /* maintenance */
+.preview-modal__head h2 { font-size: 18px; }  /* maintenance */
+.preview-modal__head p { font-size: 13px; }  /* maintenance */
+.preview-modal__section h3 { font-size: 12px; }  /* maintenance */
+.status-select-badge { font-size: 12px; }  /* maintenance */
+.stepper-v-step__body strong { font-size: 14px; }  /* maintenance */
+.progress-label-row { font-size: 13px; }  /* maintenance */
+.cost-summary-box__label { font-size: 11px; }  /* maintenance */
+.followup-card__head strong { font-size: 14px; }  /* quotations */
+.followup-card__body { font-size: 13px; }  /* quotations */
+.followup-card__assignee { font-size: 12px; }  /* quotations */
+.qpipe-card__label { font-size: 11px; }  /* quotations */
+.qpipe-card__value { font-size: 24px; }  /* quotations */
+.qpipe-card__foot { font-size: 12px; }  /* quotations */
+.customer-contact__meta-label { font-size: 11px; }  /* quotations */
+.customer-contact__meta-value { font-size: 13px; }  /* quotations */
+.verified-badge { font-size: 12px; }  /* quotations */
+.card-head-row h2 { font-size: 16px; }  /* quotations */
+.ai-reco-bar__toggle { font-size: 13px; }  /* quotations */
+.items-table thead th { font-size: 11px; }  /* quotations */
+.items-table .item-desc { font-size: 12px; }  /* quotations */
+.items-table .item-rate-unit { font-size: 11px; }  /* quotations */
+.charge-type-badge { font-size: 12px; }  /* quotations */
+.parking-subrow { font-size: 12px; }  /* quotations */
+.item-qty-input, .item-rate-input { font-size: 13px; }  /* quotations */
+.amount-row__sub { font-size: 12px; }  /* quotations */
+.amount-row__value { font-size: 14px; }  /* quotations */
+.amount-row input[type="number"] { font-size: 13px; }  /* quotations */
+.unit-toggle button { font-size: 13px; }  /* quotations */
+.quote-contact-chip__label { font-size: 11px; }  /* quotations */
+.quote-contact-chip__value { font-size: 13px; }  /* quotations */
+.quote-doc__brand-name { font-size: 22px; }  /* quotations */
+.quote-doc__meta-id { font-size: 16px; }  /* quotations */
+.quote-doc__meta-issued { font-size: 12px; }  /* quotations */
+.quote-doc__summary-label { font-size: 11px; }  /* quotations */
+.quote-doc__summary-sub { font-size: 13px; }  /* quotations */
+.ai-insight-card__title { font-size: 14px; }  /* quotations */
+.ai-insight-card__desc { font-size: 13px; }  /* quotations */
+.ai-insight-card__link { font-size: 13px; }  /* quotations */
+.billing-cta { font-size: 14px; }  /* billing */
+.reminder-card__name { font-size: 14px; }  /* billing */
+.reminder-card__status { font-size: 12px; }  /* billing */
+.reminder-card__text { font-size: 13px; }  /* billing */
+.reminder-card__assignee { font-size: 12px; }  /* billing */
+.bill-readonly-card__head strong { font-size: 14px; }  /* billing */
+.payment-attention-row__name { font-size: 14px; }  /* payments */
+.payment-attention-row__line { font-size: 13px; }  /* payments */
+.doc-card__sub { font-size: 12px; }  /* payments */
+.upcoming-card__label { font-size: 11px; }  /* payments */
+.upcoming-card__value { font-size: 22px; }  /* payments */
+.ro .page-header h1 { font-size: 22px; }  /* reports-october */
+.ro-panel__head h2 { font-size: 16px; }  /* reports-october */
+.ro-status__ico { font-size: 11px; }  /* reports-october */
+.ro-bar { font-size: 13px; }  /* reports-october */
+.ro-table th { font-size: 12px; }  /* reports-october */
+.segment { font-size: 13px; }  /* notifications */
+.notif-section__header { font-size: 12px; }  /* notifications */
+.notification-row__title { font-size: 14px; }  /* notifications */
+.notification-row__time { font-size: 12px; }  /* notifications */
+.notification-row__message { font-size: 13px; }  /* notifications */
+.settings-tile__icon-box span { font-size: 11px; }  /* settings */
+.settings-tile__title { font-size: 16px; }  /* settings */
+.settings-crumb { font-size: 13px; }  /* settings */
+.settings-section__head h2 { font-size: 16px; }  /* settings */
+.doc-row__meta { font-size: 12px; }  /* settings */
+.brand-row__body span { font-size: 12px; }  /* settings */
+.hours-row__closed-pill { font-size: 12px; }  /* settings */
+.user-cell__body span { font-size: 12px; }  /* settings */
+.user-status { font-size: 12px; }  /* settings */
+.role-card__head h3 { font-size: 16px; }  /* settings */
+.perm-grid-table th { font-size: 12px; }  /* settings */
+.perm-grid-table td:first-child, .perm-grid-table th:first-child { font-size: 13px; }  /* settings */
+.approval-rule__body strong { font-size: 14px; }  /* settings */
+.approval-rule__config .field-input, .approval-rule__config .field-select { font-size: 13px; }  /* settings */
+.channel-matrix th { font-size: 12px; }  /* settings */
+.config-stat__label { font-size: 12px; }  /* settings */
+.config-stat__sub { font-size: 12px; }  /* settings */
+.audit-module-badge { font-size: 12px; }  /* settings */
+.arc-title h1 { font-size: 22px; }  /* archive */
+.arc-heading h1 { font-size: 22px; }  /* archive */
+.arc-module__name { font-size: 22px; }  /* archive */
+.arc-mini-field { font-size: 12px; }  /* archive */
+.arc-table thead th { font-size: 12px; }  /* archive */
+.arc-table .t-sub { font-size: 12px; }  /* archive */
+.arc-badge { font-size: 12px; }  /* archive */
+.arc-spotlight__title strong { font-size: 22px; }  /* archive */
+.arc-info-row dd { font-size: 13px; }  /* archive */
+.arc-req-item small { font-size: 11px; }  /* archive */
+.arc-propose-btn { font-size: 14px; }  /* archive */
+.arc-space__avail { font-size: 12px; }  /* archive */
+.arc-space__foot button { font-size: 12px; }  /* archive */
+.arc-ai__head h2 { font-size: 16px; }  /* archive */
+.arc-check__body span { font-size: 12px; }  /* archive */
+.arc-field label { font-size: 13px; }  /* archive */
+.arc-field small { font-size: 12px; }  /* archive */
+.arc-qa-list b { font-size: 14px; }  /* archive */
+.arc-qa-list time { font-size: 12px; }  /* archive */
+.arc-drawer__head h2 { font-size: 18px; }  /* archive */
+.arc-drawer__head p { font-size: 13px; }  /* archive */
+.arc-tl__body p { font-size: 13px; }  /* archive */
+.arc-tl__body time { font-size: 12px; }  /* archive */
+.arc-person__body b em { font-size: 11px; }  /* archive */
+.arc-person__body span { font-size: 12px; }  /* archive */
+.arc-person__status { font-size: 12px; }  /* archive */
+.arc-person-empty { font-size: 13px; }  /* archive */
+.arc-person-empty b { font-size: 14px; }  /* archive */
+.source-doc-empty { font-size: 13px; }  /* lead-upload */
+.source-doc-meta { font-size: 12px; }  /* lead-upload */
+.scan-progress-modal h2 { font-size: 16px; }  /* lead-upload */
+.scan-progress-modal p { font-size: 13px; }  /* lead-upload */
+.lead-source-card h3 { font-size: 16px; }  /* lead-upload */
+.verify-file-card__name { font-size: 14px; }  /* lead-upload */
+.verify-file-card__sub { font-size: 12px; }  /* lead-upload */
+.verify-file-grid__empty { font-size: 13px; }  /* lead-upload */
+.lead-processing-card__bar-labels { font-size: 13px; }  /* lead-upload */
+.lead-stage-row__body h4 { font-size: 14px; }  /* lead-upload */
+.lead-queue-bulk-bar { font-size: 13px; }  /* lead-upload */
+.lead-rec { font-size: 13px; }  /* lead-upload */
+.lead-contact-cell__role { font-size: 12px; }  /* lead-upload */
+.cx-inbox-count { font-size: 12px; }  /* communication-plus */
+.cx-muted-badge { font-size: 11px; }  /* communication-plus */
+.cx-day { font-size: 12px; }  /* communication-plus */
+.cx-doc__pdf { font-size: 11px; }  /* communication-plus */
+.cx-doc__name { font-size: 13px; }  /* communication-plus */
+.cx-doc__meta { font-size: 12px; }  /* communication-plus */
+.cx-invite__top span { font-size: 12px; }  /* communication-plus */
+.cx-invite__body { font-size: 13px; }  /* communication-plus */
+.cx-share-menu p { font-size: 12px; }  /* communication-plus */
+.cx-create p { font-size: 12px; }  /* communication-plus */
+.cx-create small { font-size: 12px; }  /* communication-plus */
+.cx-field label { font-size: 13px; }  /* communication-plus */
+.cx-quote-total { font-size: 13px; }  /* communication-plus */
+.cx-media__cap { font-size: 12px; }  /* communication-plus */
+.cx-media__cap span { font-size: 11px; }  /* communication-plus */
+.cx-sum-head b { font-size: 16px; }  /* communication-plus */
+.cx-intent strong { font-size: 22px; }  /* communication-plus */
+.cx-intent small { font-size: 12px; }  /* communication-plus */
+.cx-sum-stat span { font-size: 12px; }  /* communication-plus */
+.cx-qa p { font-size: 13px; }  /* communication-plus */
+.cx-next { font-size: 13px; }  /* communication-plus */
+.cx-qdoc { font-size: 13px; }  /* communication-plus */
+.cx-qdoc th { font-size: 12px; }  /* communication-plus */
+.cx-sum-title b { font-size: 18px; }  /* communication-plus */
+.cx-req dd { font-size: 13px; }  /* communication-plus */
+.cx-action { font-size: 13px; }  /* communication-plus */
+.cx-all-count { font-size: 11px; }  /* communication-plus */
+.cx-cards-toggle { font-size: 13px; }  /* communication-plus */
+.cx-pick-head p { font-size: 13px; }  /* communication-plus */
+.cx-qa-lines__n { font-size: 12px; }  /* communication-plus */
+.cx-qa-lines b { font-size: 14px; }  /* communication-plus */
+.cx-jump__badge { font-size: 11px; }  /* communication-plus */
+.cx-mail-sec { font-size: 12px; }  /* communication-plus */
+.cx-err { font-size: 12px; }  /* communication-plus */
+.cx-mail-attach__btn { font-size: 13px; }  /* communication-plus */
+.cx-mail-files span { font-size: 12px; }  /* communication-plus */
+.sai-head h2 { font-size: 18px; }  /* search-ai */
+.sai-head p { font-size: 13px; }  /* search-ai */
+.sai-field input { font-size: 16px; }  /* search-ai */
+.sai-label { font-size: 12px; }  /* search-ai */
+.sai-report__body b { font-size: 14px; }  /* search-ai */
+.sai-foot { font-size: 12px; }  /* search-ai */
+.sai-head h2 { font-size: 18px; }  /* search-ai */
+.sai-act__txt small { font-size: 12px; }  /* search-ai */
+.sai-report__body small { font-size: 13px; }  /* search-ai */
+
+/* ---- 2. Hierarchy — explicit roles --------------------------------------- */
+/* Page titles */
+.main .content .welcome h1, .main .content .module-header h1, .main .content .page-header h1,
+.main .content .bh-intro h1, .main .content .arc-title h1, .main .content .arc-heading h1,
+.main .content .ro .page-header h1 { font-size: var(--fs-h1); line-height: var(--lh-tight); font-weight: 600; letter-spacing: -0.01em; }
+.main .content .welcome p, .main .content .module-header p, .main .content .bh-intro p, .main .content .ro-sub { font-size: var(--fs-body); line-height: var(--lh-body); }
+.main .content .breadcrumb { font-size: var(--fs-caption); }
+
+/* Card / panel titles */
+.main .content .attention-panel__head h2, .main .content .chart-panel__head h2, .main .content .recent-panel h2,
+.main .content .upcoming-panel__head h2, .main .content .panel__head h2, .main .content .table-panel__head h2,
+.main .content .ro-panel__head h2, .main .content .side-summary-card h3, .main .content .floor-card h3,
+.main .content .floor-layout-card h3 { font-size: var(--fs-h3); line-height: var(--lh-tight); font-weight: 700; }
+.main .content .ai-panel__title { font-size: var(--fs-h3); font-weight: 700; }
+.main .content .chart-panel__head p, .main .content .ro-panel__head p { font-size: var(--fs-caption); }
+
+/* KPI cards */
+.main .content .stat-card__label { font-size: var(--fs-body-sm); line-height: var(--lh-tight); }
+.main .content .stat-card__value { font-size: var(--fs-kpi); line-height: var(--lh-tight); }
+.main .content .stat-card__foot { font-size: var(--fs-caption); }
+
+/* Dashboard lists & cards */
+.main .content .attention-row__text { font-size: var(--fs-body); }
+.main .content .ai-card__title { font-size: 15px; font-weight: 600; }
+.main .content .ai-card__text { font-size: var(--fs-body); line-height: 1.55; }
+.main .content .ai-card__link { font-size: var(--fs-body-sm); }
+.main .content .activity-item__body p { font-size: var(--fs-body); line-height: 1.45; }
+.main .content .activity-item__body time { font-size: var(--fs-caption); }
+.main .content .up-body strong { font-size: var(--fs-body-sm); }
+.main .content .up-body small { font-size: var(--fs-caption); }
+.main .content .chart-summary span { font-size: var(--fs-caption); }
+.main .content .chart-summary b { font-size: var(--fs-h3); }
+
+/* Controls */
+.btn, .btn-action { font-size: var(--fs-body-sm); }
+.link-pill, .link-pill--bare { font-size: var(--fs-caption); }
+.search-pill { font-size: var(--fs-body-sm); }
+.tab-item { font-size: var(--fs-body); }
+.select-field, .field-input, .field-select { font-size: var(--fs-body-sm); }
+.field-label { font-size: var(--fs-caption); }
+
+/* Tables */
+.data-table thead th { font-size: var(--fs-caption); letter-spacing: .03em; }
+.data-table tbody td { font-size: var(--fs-body-sm); line-height: 1.45; }
+
+/* Sidebar & top bar */
+.nav-item { font-size: var(--fs-body); }
+.nav-section__label { font-size: var(--fs-micro); font-weight: 600; letter-spacing: .06em; }
+.brand { font-size: 17px; }
+.profile-info { font-size: var(--fs-caption); }
+
+/* Modals */
+.create-modal__head h2 { font-size: var(--fs-h2); }
+.create-modal__sub { font-size: var(--fs-body-sm); }
+.confirm-modal__title { font-size: var(--fs-h3); }
+.confirm-modal__message { font-size: var(--fs-body); }
+
+/* Readable paragraphs everywhere */
+.main .content p { line-height: var(--lh-body); }
+
+/* Phones: step titles down one notch so they never wrap awkwardly */
+@media (max-width: 560px) {
+  .main .content .welcome h1, .main .content .module-header h1, .main .content .page-header h1, .main .content .bh-intro h1 { font-size: 20px; }
+  .main .content .stat-card__value { font-size: 20px; }
+}
+
+/* ---- Charts: on-screen label sizes (see app.js --svg-k) ------------------ */
+.main svg.is-fit-text text { font-size: calc(11px / var(--svg-k, 1)) !important; }
+.main svg.is-fit-text text.value-label, .main svg.is-fit-text text.val { font-size: calc(11px / var(--svg-k, 1)) !important; font-weight: 600; }

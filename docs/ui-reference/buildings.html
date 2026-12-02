@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FACILIO — Buildings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/toast.css" />
+<link rel="stylesheet" href="css/dashboard.css" />
+<link rel="stylesheet" href="css/business-hub.css" />
+<link rel="stylesheet" href="css/buildings.css" />
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M6 21V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v17M6 21h14M13 21v-4h4v4M9 7h.01M9 11h.01M9 15h.01M13 7h1M17 21V11a1 1 0 0 0-1-1h-3"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17h14M5 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm14 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM3 17V11l2-5h14l2 5v6M3 11h18"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm5-2V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1M3 12h18"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m3.3 7 8.7 5 8.7-5M12 22V12M20 7 12 2 4 7v10l8 5 8-5Z"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 4.9L3 17.5 5.5 20l6.3-6.3a4 4 0 0 0 4.9-5.4l-2.6 2.6-2-2Z"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0 6 6M9 13h6M9 17h6M9 9h1"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 2h12a1 1 0 0 1 1 1v18l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21V3a1 1 0 0 1 1-1Zm2 6h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-3M2.5 9V6a2 2 0 0 1 2-2H17M17 14h.01"/></symbol>
+  <symbol id="i-bar-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 17V10M13 17V6M18 17v-4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9ZM13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.65 1.65 0 0 0-1.8-.3 1.65 1.65 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.65 1.65 0 0 0-1-1.5 1.65 1.65 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.65 1.65 0 0 0 .3-1.8 1.65 1.65 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.65 1.65 0 0 0 1.5-1 1.65 1.65 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.65 1.65 0 0 0 1.8.3H9a1.65 1.65 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.65 1.65 0 0 0 1 1.5 1.65 1.65 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.65 1.65 0 0 0-.3 1.8V9a1.65 1.65 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.65 1.65 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2 13.8 9 21 12l-7.2 3L12 22l-1.8-7L3 12l7.2-3Z"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21a8 8 0 1 0-16 0"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-user-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.2 19a6 6 0 0 1 11.6 0"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-trending-up" viewBox="0 0 24 24"><path d="m23 6-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 8v6l-4-2v-4Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-edit-2" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M12 20h.01"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2s-6 5.5-6 10a6 6 0 0 0 12 0c0-1.5-1-3-2-4 0 1.5-1 2-1.5 1.5C15 8 14 4 12 2Z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+  <symbol id="i-dollar-sign" viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+</svg>
+
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand"><svg class="icon" viewBox="0 0 24 24" style="width:20px;height:20px;"><use href="#i-building"></use></svg> FACILIO</div>
+      <button type="button" class="menu-toggle" data-menu-toggle aria-label="Toggle sidebar"><svg class="icon"><use href="#i-menu"></use></svg></button>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">
+        <p class="nav-section__label">OVERVIEW</p>
+        <a class="nav-item" href="index.html"><svg class="icon icon--fill"><use href="#i-grid"></use></svg> Dashboard</a>
+        <a class="nav-item" href="business-hub.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 15 3.2-3.2 2.6 2.6L17 10"/><path d="M14 10h3v3"/></svg> Business Hub</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">ALLOCATION</p>
+        <a class="nav-item is-active" href="buildings.html"><svg class="icon"><use href="#i-building"></use></svg> Buildings</a>
+        <a class="nav-item" href="spaces.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 11h8V3M11 21v-5h10M15 11h6"/></svg> Spaces</a>
+        <a class="nav-item" href="parking.html"><svg class="icon"><use href="#i-car"></use></svg> Parking</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">TENANTS</p>
+        <a class="nav-item" href="companies.html"><svg class="icon"><use href="#i-briefcase"></use></svg> Companies</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">MANAGEMENT</p>
+        <a class="nav-item" href="asset.html"><svg class="icon"><use href="#i-box"></use></svg> Asset</a>
+        <a class="nav-item" href="maintenance.html"><svg class="icon"><use href="#i-wrench"></use></svg> Maintenance</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">FINANCE</p>
+        <a class="nav-item" href="quotations.html"><svg class="icon"><use href="#i-file-text"></use></svg> Quotations</a>
+        <a class="nav-item" href="billing.html"><svg class="icon"><use href="#i-receipt"></use></svg> Billing</a>
+        <a class="nav-item" href="payments.html"><svg class="icon"><use href="#i-wallet"></use></svg> Payments</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">INSIGHTS</p>
+        <a class="nav-item" href="reports.html"><svg class="icon"><use href="#i-bar-chart"></use></svg> Reports</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">SYSTEM</p>
+        <a class="nav-item" href="notifications.html"><svg class="icon"><use href="#i-bell"></use></svg> Notifications</a>
+        <a class="nav-item" href="settings.html"><svg class="icon"><use href="#i-settings"></use></svg> Settings</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="search-pill" data-search-trigger>
+        <svg class="icon icon--fill" style="width:14px;height:14px;"><use href="#i-sparkle"></use></svg>
+        Search AI
+      </button>
+      <div class="profile-pill" data-profile-menu>
+        <button type="button" data-profile-trigger style="display:flex;align-items:center;gap:9px;">
+          <span class="avatar">K</span>
+          <span class="profile-info"><strong>Kumar</strong><span>Admin</span></span>
+          <svg class="icon icon--fill"><use href="#i-chevron-down"></use></svg>
+        </button>
+        <div class="dropdown-menu">
+          <button type="button"><svg class="icon"><use href="#i-user-circle"></use></svg> Profile</button>
+          <button type="button"><svg class="icon"><use href="#i-settings"></use></svg> Settings</button>
+          <button type="button" class="is-danger" data-action="logout"><svg class="icon"><use href="#i-log-out"></use></svg> Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="dashboard">
+
+        <div class="module-header">
+          <div>
+            <h1>Buildings</h1>
+            <p>Building overview and health</p>
+            <div class="bld-select-row">
+              <select class="select-field" id="building-select"><option>Skyline Business Park</option></select>
+            </div>
+          </div>
+          <div class="bld-head-actions mh-actions">
+            <div class="mh-actions__row">
+              <a class="layout-toggle" href="layout-map.html?from=buildings" style="text-decoration:none;" title="Open the blueprint layout view"><svg class="icon"><use href="#i-layers"></use></svg>Layout</a>
+              <button type="button" class="btn--add-lead" id="open-allocate-space">
+                <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h7V3M14 21v-5h7"/></svg>
+                Allocate space
+              </button>
+            </div>
+            <button type="button" class="bld-summarize" id="bld-summarize-btn" data-summarize="buildings"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2.5l2 6.2 6.5 2.3-6.5 2.3-2 6.2-2-6.2-6.5-2.3 6.5-2.3z"/></svg> Summarize</button>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <button type="button" class="tab-item is-active" data-tab-btn="overview">Overview</button>
+          <button type="button" class="tab-item" data-tab-btn="floors">Floors &amp; Rooms</button>
+          <button type="button" class="tab-item" data-tab-btn="staff">Staff</button>
+          <button type="button" class="tab-item" data-tab-btn="infrastructure">Infrastructure</button>
+          <button type="button" class="tab-item" data-tab-btn="maintenance">Maintenance</button>
+          <button type="button" class="tab-item" data-tab-btn="activity">Activity</button>
+          <button type="button" class="tab-item" data-tab-btn="details">Details</button>
+          <button type="button" class="btn-primary tab-bar__cta" id="open-create-request" data-tab-only="maintenance" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Create request</button>
+          <button type="button" class="btn-primary tab-bar__cta" id="open-add-infra" data-tab-only="infrastructure" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add Infrastructure</button>
+          <button type="button" class="btn-primary tab-bar__cta" id="open-add-staff" data-tab-only="staff" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add staff</button>
+        </div>
+
+        <!-- ================= OVERVIEW ================= -->
+        <div data-tab-panel="overview" style="display:block;">
+          <div class="stat-row bld-kpi-row" style="margin-bottom:16px;">
+            <button type="button" class="card stat-card bld-kpi" data-kpi-go="floors" aria-label="Total Floors: 4 — open details">
+              <span class="bld-kpi__head"><span class="stat-card__icon"><svg class="icon"><use href="#i-layers"></use></svg></span><span class="stat-card__label">Total Floors</span></span>
+              <span class="stat-card__value">4</span>
+              <span class="bld-kpi__pill bld-kpi__pill--blue">24 rooms total <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </button>
+            <button type="button" class="card stat-card bld-kpi" data-kpi-go="floors-available" aria-label="Occupied / Available: 7/9 — open details">
+              <span class="bld-kpi__head"><span class="stat-card__icon"><svg class="icon"><use href="#i-grid"></use></svg></span><span class="stat-card__label">Occupied / Available</span></span>
+              <span class="stat-card__value">7/9</span>
+              <span class="bld-kpi__pill bld-kpi__pill--blue">9 rooms available <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </button>
+            <button type="button" class="card stat-card bld-kpi" data-kpi-go="staff" aria-label="Staff Present Today: 9 — open details">
+              <span class="bld-kpi__head"><span class="stat-card__icon"><svg class="icon"><use href="#i-user"></use></svg></span><span class="stat-card__label">Staff Present</span></span>
+              <span class="stat-card__value">9</span>
+              <span class="bld-kpi__pill bld-kpi__pill--blue">of 16 total staff <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </button>
+            <button type="button" class="card stat-card bld-kpi" data-kpi-go="infrastructure" aria-label="Infrastructure Health: 9/12 — open details">
+              <span class="bld-kpi__head"><span class="stat-card__icon"><svg class="icon"><use href="#i-cpu"></use></svg></span><span class="stat-card__label">Infrastructure</span></span>
+              <span class="stat-card__value">9/12</span>
+              <span class="bld-kpi__pill bld-kpi__pill--blue">3 need attention <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </button>
+            <button type="button" class="card stat-card bld-kpi" data-kpi-go="maintenance" aria-label="Pending Maintenance: 10 — open details">
+              <span class="bld-kpi__head"><span class="stat-card__icon"><svg class="icon"><use href="#i-wrench"></use></svg></span><span class="stat-card__label">Maintenance</span></span>
+              <span class="stat-card__value">10</span>
+              <span class="bld-kpi__pill bld-kpi__pill--amber">3 overdue <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </button>
+            <button type="button" class="card stat-card bld-kpi" data-kpi-go="tickets" aria-label="Tickets: 11 — open details">
+              <span class="bld-kpi__head"><span class="stat-card__icon"><svg class="icon"><use href="#i-file-text"></use></svg></span><span class="stat-card__label">Tickets</span></span>
+              <span class="stat-card__value">11</span>
+              <span class="bld-kpi__pill bld-kpi__pill--amber">3 electrical <svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </button>
+          </div>
+
+          <div class="dashboard-columns" style="margin-bottom:16px;">
+            <div class="col-main">
+              <section class="card attention-panel">
+                <div class="attention-panel__head"><h2>Action Required</h2></div>
+                <div class="insight-list">
+                  <div class="insight-row">
+                    <div class="insight-row__left">
+                      <svg class="icon" style="width:18px;height:18px;"><use href="#i-user"></use></svg>
+                      <span class="insight-row__text"><strong>Maintenance Requests:</strong> 3 requests pending approval — AC repair (Lobby), leak (Unit 4B), elevator inspection</span>
+                    </div>
+                    <button type="button" class="btn-action" data-done-action="Maintenance requests approved.">Approve <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></button>
+                  </div>
+                  <div class="insight-row">
+                    <div class="insight-row__left">
+                      <svg class="icon" style="width:18px;height:18px;"><use href="#i-file-text"></use></svg>
+                      <span class="insight-row__text"><strong>Tenant Complaints:</strong> 2 open complaints — noise issue (Unit 12A), water heater not working (Unit 7C)</span>
+                    </div>
+                    <button type="button" class="btn-action" data-done-action="Tenant complaints marked resolved.">Resolve <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></button>
+                  </div>
+                  <div class="insight-row">
+                    <div class="insight-row__left">
+                      <svg class="icon" style="width:18px;height:18px;"><use href="#i-check"></use></svg>
+                      <span class="insight-row__text"><strong>Lease Renewals:</strong> 2 leases expiring in 30 days — Unit 3A (Apr 12), Unit 9B (Apr 18)</span>
+                    </div>
+                    <button type="button" class="btn-action" data-done-action="Renewal reminders sent.">Renew <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></button>
+                  </div>
+                  <div class="insight-row">
+                    <div class="insight-row__left">
+                      <svg class="icon" style="width:18px;height:18px;"><use href="#i-alert-triangle"></use></svg>
+                      <span class="insight-row__text"><strong>Parking Allocation:</strong> 2 slot requests pending — Unit 2B (1 slot), Unit 11A (2 slots)</span>
+                    </div>
+                    <button type="button" class="btn-action" data-done-action="Parking slots allocated.">Allocate <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></button>
+                  </div>
+                  <div class="insight-row">
+                    <div class="insight-row__left">
+                      <svg class="icon" style="width:18px;height:18px;"><use href="#i-clock"></use></svg>
+                      <span class="insight-row__text"><strong>Security Access:</strong> 1 access request pending — Vendor (Elevator 2) — expires in 2 days</span>
+                    </div>
+                    <button type="button" class="btn-action" data-done-action="Vendor access granted.">Grant Access <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></button>
+                  </div>
+                  <div class="insight-row">
+                    <div class="insight-row__left">
+                      <svg class="icon" style="width:18px;height:18px;"><use href="#i-alert-triangle"></use></svg>
+                      <span class="insight-row__text"><strong>Fire Safety Audit:</strong> Floor 2 extinguisher check due on 5 Oct — 6 units to inspect</span>
+                    </div>
+                    <button type="button" class="btn-action" data-done-action="Fire safety audit scheduled for 5 Oct.">Schedule <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></button>
+                  </div>
+                </div>
+                <a class="panel-foot-link" href="#" data-tab-jump="maintenance">View all requests in Maintenance <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
+              </section>
+            </div>
+
+            <aside class="col-side" style="flex:0 0 462px;">
+              <section class="card" style="padding:19px;height:100%;">
+                <div class="ai-panel__title" style="margin-bottom:14px;"><svg class="icon icon--fill"><use href="#i-sparkle"></use></svg> AI Insight</div>
+                <div class="ai-cards">
+                  <div class="ai-card" style="align-items:center;">
+                    <span class="ai-card__accent"></span>
+                    <div class="ai-card__body" style="flex:1;">
+                      <p class="ai-card__title" style="text-transform:none;">Infrastructure Needs Attention</p>
+                      <p class="ai-card__text">5 infrastructure items need attention today.</p>
+                      <button type="button" class="btn-action" data-done-action="Priority infrastructure items opened.">Show priority <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></button>
+                    </div>
+                  </div>
+                  <div class="ai-card" style="align-items:center;">
+                    <span class="ai-card__accent"></span>
+                    <div class="ai-card__body" style="flex:1;">
+                      <p class="ai-card__title" style="text-transform:none;">Floor 4 Has Higher Maintenance Activity</p>
+                      <p class="ai-card__text">Floor 4 currently has 5 open requests — more than any other floor, mostly HVAC-related.</p>
+                      <button type="button" class="btn-action" data-done-action="Floor 4 requests opened.">View request <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></button>
+                    </div>
+                  </div>
+                  <div class="ai-card" style="align-items:center;">
+                    <span class="ai-card__accent"></span>
+                    <div class="ai-card__body" style="flex:1;">
+                      <p class="ai-card__title" style="text-transform:none;">Water Supply Complaint</p>
+                      <p class="ai-card__text">4th Floor — Room 24 — Water Supply Complaint. No status update for 4 days.</p>
+                      <button type="button" class="btn-action" data-done-action="Water supply complaint under review.">Review <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </aside>
+          </div>
+
+          <div style="display:flex;gap:16px;flex-wrap:wrap;">
+            <section class="card panel" style="flex:1 1 460px;">
+              <div class="panel__head"><h2>Recent activity</h2><a class="link-pill--bare" href="#" data-tab-jump="activity"><svg class="icon" style="width:12px;height:12px;"><use href="#i-arrow-right"></use></svg> View all</a></div>
+              <div class="activity-list">
+                <div class="activity-item"><span class="activity-item__dot"></span><div class="activity-item__body"><p>Camera 01 checked and confirmed Online.</p><time>2026-08-26 09:14 AM</time></div></div>
+                <div class="activity-item"><span class="activity-item__dot"></span><div class="activity-item__body"><p>Farhan Ali checked in for the Facility Management shift.</p><time>2026-08-26 08:58 AM</time></div></div>
+                <div class="activity-item"><span class="activity-item__dot"></span><div class="activity-item__body"><p>Maintenance request M-104 (Leak near restroom) created on Floor 4.</p><time>2026-08-25 06:40 PM</time></div></div>
+                <div class="activity-item"><span class="activity-item__dot"></span><div class="activity-item__body"><p>Room 302 occupancy updated — a new employee was assigned to ABC Technologies.</p><time>2026-08-25 03:12 PM</time></div></div>
+                <div class="activity-item"><span class="activity-item__dot"></span><div class="activity-item__body"><p>AC 02 in Room 302 was flagged with a fault status.</p><time>2026-08-24 11:05 AM</time></div></div>
+              </div>
+            </section>
+
+            <section class="card panel" style="flex:1 1 460px;">
+              <div class="panel__head"><h2>Building overview</h2></div>
+              <div class="opportunity-grid" style="margin-bottom:14px;">
+                <div class="opportunity-tile">
+                  <div class="opportunity-tile__value">92%</div>
+                  <div class="opportunity-tile__label">Building Health</div>
+                  <span class="room-badge room-badge--available">Good</span>
+                </div>
+                <div class="opportunity-tile">
+                  <div class="opportunity-tile__value">13</div>
+                  <div class="opportunity-tile__label">New Tenants</div>
+                  <span class="opportunity-tile__flag" style="color:var(--color-success);"><svg class="icon" style="width:11px;height:11px;"><use href="#i-trending-up"></use></svg> 8%</span>
+                </div>
+                <div class="opportunity-tile">
+                  <div class="opportunity-tile__value" style="color:var(--color-error);">$45,200</div>
+                  <div class="opportunity-tile__label">Expense Rate</div>
+                </div>
+                <div class="opportunity-tile">
+                  <div class="opportunity-tile__value" style="color:var(--color-success);">$78,400</div>
+                  <div class="opportunity-tile__label">Profit Increase</div>
+                </div>
+              </div>
+              <div class="callout" style="flex-direction:column;align-items:flex-start;gap:8px;">
+                <span style="display:flex;align-items:center;gap:6px;font-weight:700;"><svg class="icon icon--fill" style="width:14px;height:14px;"><use href="#i-sparkle"></use></svg> Occupancy Update</span>
+                <span>13 rooms are currently empty, and we need approximately 7–8 leads to generate ₹43 Lakhs in revenue and maintain building profitability.</span>
+                <button type="button" class="btn btn--primary" id="go-to-leads" style="margin-top:4px;">Go to leads <svg class="icon" style="width:14px;height:14px;"><use href="#i-arrow-right"></use></svg></button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ================= FLOORS & ROOMS ================= -->
+        <div data-tab-panel="floors" style="display:none;">
+          
+
+          <div class="floor-card-row">
+            <div class="card floor-card" data-floor-card="1">
+              <h3>Floor 1</h3>
+              <div class="floor-card__row"><span>Rooms</span><strong data-fc-rooms>6</strong></div>
+              <div class="floor-card__row"><span>Occupied</span><strong data-fc-occupied>1</strong></div>
+              <div class="floor-card__row"><span>Available</span><strong data-fc-available>2</strong></div>
+              <div class="floor-card__row"><span>Maintenance</span><strong data-fc-maintenance>1</strong></div>
+              <a class="btn btn--outline" href="buildings-floor-plan.html?floor=1"><svg class="icon" style="width:13px;height:13px;"><use href="#i-map-pin"></use></svg> View Floor Plan</a>
+            </div>
+            <div class="card floor-card" data-floor-card="2">
+              <h3>Floor 2</h3>
+              <div class="floor-card__row"><span>Rooms</span><strong data-fc-rooms>6</strong></div>
+              <div class="floor-card__row"><span>Occupied</span><strong data-fc-occupied>2</strong></div>
+              <div class="floor-card__row"><span>Available</span><strong data-fc-available>2</strong></div>
+              <div class="floor-card__row"><span>Maintenance</span><strong data-fc-maintenance>1</strong></div>
+              <a class="btn btn--outline" href="buildings-floor-plan.html?floor=2"><svg class="icon" style="width:13px;height:13px;"><use href="#i-map-pin"></use></svg> View Floor Plan</a>
+            </div>
+            <div class="card floor-card" data-floor-card="3">
+              <h3>Floor 3</h3>
+              <div class="floor-card__row"><span>Rooms</span><strong data-fc-rooms>6</strong></div>
+              <div class="floor-card__row"><span>Occupied</span><strong data-fc-occupied>2</strong></div>
+              <div class="floor-card__row"><span>Available</span><strong data-fc-available>2</strong></div>
+              <div class="floor-card__row"><span>Maintenance</span><strong data-fc-maintenance>1</strong></div>
+              <a class="btn btn--outline" href="buildings-floor-plan.html?floor=3"><svg class="icon" style="width:13px;height:13px;"><use href="#i-map-pin"></use></svg> View Floor Plan</a>
+            </div>
+            <div class="card floor-card" data-floor-card="4">
+              <h3>Floor 4</h3>
+              <div class="floor-card__row"><span>Rooms</span><strong data-fc-rooms>6</strong></div>
+              <div class="floor-card__row"><span>Occupied</span><strong data-fc-occupied>2</strong></div>
+              <div class="floor-card__row"><span>Available</span><strong data-fc-available>3</strong></div>
+              <div class="floor-card__row"><span>Maintenance</span><strong data-fc-maintenance>0</strong></div>
+              <a class="btn btn--outline" href="buildings-floor-plan.html?floor=4"><svg class="icon" style="width:13px;height:13px;"><use href="#i-map-pin"></use></svg> View Floor Plan</a>
+            </div>
+          </div>
+
+          <section class="card tv" id="rooms-tv">
+            <div class="tv-toolbar">
+              <div class="tv-toolbar__left">
+                <button type="button" class="tv-expand" data-bt-expand aria-pressed="false" title="Expand (or double-click the table)" aria-label="Expand table"><svg class="icon" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+                <h2 id="rooms-count-label">Rooms · 24</h2>
+                <label class="tv-search">
+                  <svg class="icon"><use href="#i-search"></use></svg>
+                  <input type="text" id="room-search" placeholder="Search rooms or occupants…" autocomplete="off" aria-label="Search rooms" />
+                </label>
+              </div>
+              <div class="tv-toolbar__right">
+                <select class="tv-select" id="room-floor-filter" aria-label="Filter by floor">
+                  <option value="all">All floors</option><option value="1" selected>Floor 1</option><option value="2">Floor 2</option><option value="3">Floor 3</option><option value="4">Floor 4</option>
+                </select>
+                <select class="tv-select" id="room-status-filter" aria-label="Filter by status">
+                  <option value="all">All status</option>
+                  <option value="available">Available</option>
+                  <option value="occupied">Occupied</option>
+                  <option value="maintenance">Maintenance</option>
+                  <option value="reserved">Reserved</option>
+                  <option value="blocked">Blocked</option>
+                </select>
+                <select class="tv-select" id="room-size-filter" aria-label="Filter by size">
+                  <option value="all">Any size</option><option value="s">Under 1,000 sq ft</option><option value="m">1,000–1,200 sq ft</option><option value="l">Over 1,200 sq ft</option>
+                </select>
+                <button type="button" class="tv-clear" id="rooms-clear" disabled><svg class="icon"><use href="#i-x"></use></svg> Clear filters</button>
+                <button type="button" class="tv-export" id="rooms-export"><svg class="icon"><use href="#i-download"></use></svg> Export</button>
+              </div>
+            </div>
+            <div class="tv-scroll">
+              <table class="tv-table">
+                <thead><tr><th class="col-check"><input type="checkbox" data-select-all /></th><th>ROOM</th><th>FLOOR</th><th>AREA</th><th>STATUS</th><th>OCCUPANT</th><th class="tv-col-action">ACTION</th></tr></thead>
+                <tbody id="rooms-tbody"></tbody>
+              </table>
+            </div>
+            <div class="tv-pager">
+              <div class="tv-pager__rows">
+                <span>Rows per page</span>
+                <select id="rooms-page-size" aria-label="Rows per page"><option value="5" selected>5</option><option value="10">10</option><option value="20">20</option></select>
+                <span class="tv-pager__range" id="rooms-range">1–5 of 6</span>
+              </div>
+              <div class="tv-pager__pages" id="rooms-pages" role="navigation" aria-label="Table pages"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ================= STAFF ================= -->
+        <div data-tab-panel="staff" style="display:none;">
+          <div class="stat-row" style="margin-bottom:16px;">
+            <div class="card stat-card">
+              <div class="stat-card__top"><div class="stat-card__icon-row"><span class="stat-card__icon"><svg class="icon"><use href="#i-user"></use></svg></span><span class="stat-card__label">Total Staff</span></div><span class="stat-card__value">16</span></div>
+              <span class="stat-card__foot" style="color:var(--color-text-muted);font-weight:500;">across 5 roles</span>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-card__top"><div class="stat-card__icon-row"><span class="stat-card__icon"><svg class="icon"><use href="#i-user"></use></svg></span><span class="stat-card__label">Present</span></div><span class="stat-card__value">9/16</span></div>
+              <span class="stat-card__foot" style="color:var(--color-text-muted);font-weight:500;">today's shift</span>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-card__top"><div class="stat-card__icon-row"><span class="stat-card__icon"><svg class="icon"><use href="#i-user"></use></svg></span><span class="stat-card__label">Absent</span></div><span class="stat-card__value">4</span></div>
+              <span class="stat-card__foot" style="color:var(--color-text-muted);font-weight:500;">of 16 total staff</span>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-card__top"><div class="stat-card__icon-row"><span class="stat-card__icon"><svg class="icon"><use href="#i-clock"></use></svg></span><span class="stat-card__label">Late</span></div><span class="stat-card__value">3</span></div>
+              <span class="stat-card__foot">check-ins today</span>
+            </div>
+          </div>
+
+          <section class="card ai-strip">
+            <div class="ai-panel__title"><svg class="icon icon--fill"><use href="#i-sparkle"></use></svg> AI Insight</div>
+            <div class="ai-card ai-card--inline">
+              <span class="ai-card__accent"></span>
+              <div class="ai-card__body">
+                <p class="ai-card__title" style="text-transform:none;">Assign Staff</p>
+                <p class="ai-card__text">Floor 3 has no assigned maintenance staff present for the current shift.</p>
+              </div>
+              <button type="button" class="btn-action" data-done-action="Facility manager contacted.">Contact manager <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></button>
+            </div>
+          </section>
+
+          <section class="card tv" id="staff-tv">
+            <div class="chip-row staff-chips" id="staff-chip-row">
+              <button type="button" class="chip is-active" data-chip="Security">Security <span class="chip__count">0</span></button>
+              <button type="button" class="chip" data-chip="Housekeeping">Housekeeping <span class="chip__count">0</span></button>
+              <button type="button" class="chip" data-chip="Maintenance">Maintenance <span class="chip__count">0</span></button>
+              <button type="button" class="chip" data-chip="Reception">Reception <span class="chip__count">0</span></button>
+              <button type="button" class="chip" data-chip="Facility Manager">Facility Manager <span class="chip__count">0</span></button>
+            </div>
+            <div class="tv-toolbar">
+              <div class="tv-toolbar__left">
+                <button type="button" class="tv-expand" data-bt-expand aria-pressed="false" title="Expand (or double-click the table)" aria-label="Expand table"><svg class="icon" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+                <h2 id="staff-count-label">Staff · 16</h2>
+                <label class="tv-search">
+                  <svg class="icon"><use href="#i-search"></use></svg>
+                  <input type="text" id="staff-search" placeholder="Search staff or area…" autocomplete="off" aria-label="Search staff" />
+                </label>
+              </div>
+              <div class="tv-toolbar__right">
+                <select class="tv-select" id="staff-shift-filter" aria-label="Filter by shift">
+                  <option value="all">All shifts</option><option value="Day">Day</option><option value="Evening">Evening</option><option value="Night">Night</option><option value="On-call">On-call</option>
+                </select>
+                <select class="tv-select" id="staff-status-filter" aria-label="Filter by status">
+                  <option value="all">All status</option><option>Present</option><option>Late</option><option>Absent</option>
+                </select>
+                <select class="tv-select" id="staff-area-filter" aria-label="Filter by area">
+                  <option value="all">All areas</option><option>Ground Floor</option><option>Floor 1</option><option>Floor 2</option><option>Floor 3</option><option>Floor 4</option><option>Basement</option><option>All floors</option>
+                </select>
+                <button type="button" class="tv-clear" id="staff-clear" disabled><svg class="icon"><use href="#i-x"></use></svg> Clear filters</button>
+                <button type="button" class="tv-export" id="staff-export"><svg class="icon"><use href="#i-download"></use></svg> Export</button>
+              </div>
+            </div>
+            <div class="tv-scroll">
+              <table class="tv-table">
+                <thead><tr><th class="col-check"><input type="checkbox" data-select-all /></th><th>STAFF</th><th>ROLE</th><th>SHIFT</th><th>CHECK-IN</th><th>STATUS</th><th>ASSIGNED AREA</th><th class="tv-col-action">ACTION</th></tr></thead>
+                <tbody id="staff-tbody"></tbody>
+              </table>
+            </div>
+            <div class="tv-pager">
+              <div class="tv-pager__rows">
+                <span>Rows per page</span>
+                <select id="staff-page-size" aria-label="Rows per page"><option value="5" selected>5</option><option value="10">10</option><option value="20">20</option></select>
+                <span class="tv-pager__range" id="staff-range">1–3 of 3</span>
+              </div>
+              <div class="tv-pager__pages" id="staff-pages" role="navigation" aria-label="Table pages"></div>
+            </div>
+          </section>
+
+<!-- Add staff -->
+<div class="modal-overlay create-modal-overlay" id="add-staff-modal">
+  <div class="create-modal create-modal--narrow" role="dialog" aria-modal="true" aria-labelledby="add-staff-title" style="width:520px;">
+    <div class="create-modal__head">
+      <div><h2 id="add-staff-title">Add staff</h2><p class="create-modal__sub">Skyline Business Park · they appear in the staff list right away.</p></div>
+      <button type="button" class="icon-btn" data-modal-close aria-label="Close"><svg class="icon"><use href="#i-x"></use></svg></button>
+    </div>
+    <form class="create-modal__body as-form" id="add-staff-form" novalidate>
+      <div class="as-row">
+        <label class="as-field"><span>Full name *</span><input id="as-name" type="text" placeholder="e.g. Karthik Raja" autocomplete="off" /><small class="as-err"></small></label>
+        <label class="as-field"><span>Phone *</span><input id="as-phone" type="tel" placeholder="+91 98xxx xxxxx" autocomplete="off" /><small class="as-err"></small></label>
+      </div>
+      <div class="as-row">
+        <label class="as-field"><span>Team</span><select id="as-role"><option>Security</option><option>Housekeeping</option><option>Maintenance</option><option>Reception</option><option>Facility Manager</option></select></label>
+        <label class="as-field"><span>Job title *</span><input id="as-title" type="text" placeholder="e.g. Security Guard" autocomplete="off" /><small class="as-err"></small></label>
+      </div>
+      <div class="as-row">
+        <label class="as-field"><span>Shift</span><select id="as-shift"><option>Day (9AM–6PM)</option><option>Day (7AM–3PM)</option><option>Evening (2PM–10PM)</option><option>Night (6PM–9AM)</option><option>On-call</option></select></label>
+        <label class="as-field"><span>Assigned area</span><select id="as-area"><option>Ground Floor</option><option>Floor 1</option><option>Floor 2</option><option>Floor 3</option><option>Floor 4</option><option>Basement</option><option>All floors</option></select></label>
+      </div>
+    </form>
+    <div class="create-modal__foot">
+      <button type="button" class="btn" style="border:1px solid var(--color-border);" data-modal-close>Cancel</button>
+      <button type="button" class="btn btn--primary" id="as-save">Add staff</button>
+    </div>
+  </div>
+</div>
+        </div>
+
+        <!-- ================= INFRASTRUCTURE ================= -->
+        <div data-tab-panel="infrastructure" style="display:none;">
+          <div class="stat-row" style="margin-bottom:16px;">
+            <div class="card stat-card">
+              <div class="stat-card__top"><div class="stat-card__icon-row"><span class="stat-card__icon"><svg class="icon"><use href="#i-cpu"></use></svg></span><span class="stat-card__label">Total Devices</span></div><span class="stat-card__value">12</span></div>
+              <span class="stat-card__foot" style="color:var(--color-text-muted);font-weight:500;">across 6 types</span>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-card__top"><div class="stat-card__icon-row"><span class="stat-card__icon"><svg class="icon"><use href="#i-check"></use></svg></span><span class="stat-card__label">Active</span></div><span class="stat-card__value">9/12</span></div>
+              <span class="stat-card__foot" style="color:var(--color-text-muted);font-weight:500;">of 12 devices</span>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-card__top"><div class="stat-card__icon-row"><span class="stat-card__icon"><svg class="icon"><use href="#i-x"></use></svg></span><span class="stat-card__label">Inactive</span></div><span class="stat-card__value">2</span></div>
+              <span class="stat-card__foot">needs check</span>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-card__top"><div class="stat-card__icon-row"><span class="stat-card__icon"><svg class="icon"><use href="#i-wrench"></use></svg></span><span class="stat-card__label">Under Maintenance</span></div><span class="stat-card__value">1</span></div>
+              <span class="stat-card__foot">in progress</span>
+            </div>
+          </div>
+
+          <div class="infra-chipbar">
+            <div class="chip-row" id="device-chip-row">
+            <button type="button" class="chip is-active" data-chip="CCTV Camera">CCTV Camera <span class="chip__count">0</span></button>
+            <button type="button" class="chip" data-chip="Fire Extinguisher">Fire Extinguisher <span class="chip__count">0</span></button>
+            <button type="button" class="chip" data-chip="Access Control">Access Control <span class="chip__count">0</span></button>
+            <button type="button" class="chip" data-chip="Wi-Fi Access Point">Wi-Fi Access Point <span class="chip__count">0</span></button>
+            <button type="button" class="chip" data-chip="Temperature Sensor">Sensor <span class="chip__count">0</span></button>
+            <button type="button" class="chip" data-chip="Parking Camera">Parking Camera <span class="chip__count">0</span></button>
+          </div>
+            <a class="btn-stroke" id="open-new-asset" href="asset-create.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New asset</a>
+          </div>
+
+          <section class="card" style="padding:18px;margin-bottom:16px;">
+            <div class="map-head">
+              <div class="room-grid-head" style="margin:0;"><svg class="icon" style="width:16px;height:16px;color:var(--color-text-soft);"><use href="#i-map-pin"></use></svg> Ground Floor — Live Device Map</div>
+              <label class="tv-search map-search">
+                <svg class="icon"><use href="#i-search"></use></svg>
+                <input type="text" id="map-search" placeholder="Search a device on the map…" autocomplete="off" aria-label="Search devices on the map" />
+              </label>
+            </div>
+            <div class="infra-map">
+              <div class="infra-zone">
+                <span class="infra-zone__label">Main Lobby</span><br/>
+                <button type="button" class="infra-pin" data-device="CCTV-LB-01" title="CCTV-LB-01"><svg class="icon" style="width:16px;height:16px;"><use href="#i-camera"></use></svg></button>
+                <span class="infra-pin-label">CCTV-LB-01</span>
+                <br/>
+                <button type="button" class="infra-pin infra-pin--success" data-device="AC-GF-BACK" title="AC-GF-BACK" style="margin-top:24px;"><svg class="icon" style="width:16px;height:16px;"><use href="#i-lock"></use></svg></button>
+                <span class="infra-pin-label">AC-GF-BACK</span>
+              </div>
+              <div class="infra-zone">
+                <span class="infra-zone__label">Conference Room</span><br/>
+                <button type="button" class="infra-pin infra-pin--warning" data-device="FE-3F-R302" title="FE-3F-R302"><svg class="icon" style="width:16px;height:16px;"><use href="#i-flame"></use></svg></button>
+                <span class="infra-pin-label">FE-3F-R302</span>
+                <br/>
+                <button type="button" class="infra-pin infra-pin--success" data-device="AC-GF-MAIN" title="AC-GF-MAIN" style="margin-top:24px;"><svg class="icon" style="width:16px;height:16px;"><use href="#i-lock"></use></svg></button>
+                <span class="infra-pin-label">AC-GF-MAIN</span>
+              </div>
+              <div class="infra-zone">
+                <span class="infra-zone__label">Open Workspace A</span><br/>
+                <button type="button" class="infra-pin infra-pin--purple" data-device="WIFI-2F-OPEN" title="WIFI-2F-OPEN"><svg class="icon" style="width:16px;height:16px;"><use href="#i-wifi"></use></svg></button>
+                <span class="infra-pin-label">WIFI-2F-OPEN</span>
+                <br/>
+                <button type="button" class="infra-pin infra-pin--warning" data-device="SENSOR-1F-T01" title="SENSOR-1F-T01" style="margin-top:24px;"><svg class="icon" style="width:16px;height:16px;"><use href="#i-cpu"></use></svg></button>
+                <span class="infra-pin-label">SENSOR-1F-T01 · Cafeteria</span>
+              </div>
+              <div class="infra-zone">
+                <span class="infra-zone__label">Office B — Server Room</span><br/>
+                <button type="button" class="infra-pin" data-device="CCTV-LB-02" title="CCTV-LB-02"><svg class="icon" style="width:16px;height:16px;"><use href="#i-camera"></use></svg></button>
+                <span class="infra-pin-label">CCTV-LB-02</span>
+                <br/>
+                <button type="button" class="infra-pin" data-device="PCAM-B1-E1" title="PCAM-B1-E1" style="margin-top:24px;"><svg class="icon" style="width:16px;height:16px;"><use href="#i-car"></use></svg></button>
+                <span class="infra-pin-label">PCAM-B1-E1</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="card tv" id="devices-tv">
+            <div class="tv-toolbar">
+              <div class="tv-toolbar__left">
+                <button type="button" class="tv-expand" data-bt-expand aria-pressed="false" title="Expand (or double-click the table)" aria-label="Expand table"><svg class="icon" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+                <h2 id="devices-count-label">Device Directory · 12</h2>
+                <label class="tv-search">
+                  <svg class="icon"><use href="#i-search"></use></svg>
+                  <input type="text" id="device-search" placeholder="Search device ID or location…" autocomplete="off" aria-label="Search devices" />
+                </label>
+              </div>
+              <div class="tv-toolbar__right">
+                <select class="tv-select" id="device-status-filter" aria-label="Filter by status">
+                <option value="all">All status</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+                <option value="Maintenance">Maintenance</option>
+              </select>
+                <select class="tv-select" id="device-floor-filter" aria-label="Filter by floor">
+                <option value="all">All floors</option><option>Ground Floor</option><option>1st Floor</option><option>2nd Floor</option><option>3rd Floor</option><option>Basement 1</option>
+              </select>
+                <select class="tv-select" id="device-updated-filter" aria-label="Filter by last update">
+                  <option value="all">Any update</option><option value="7">Updated in last 7 days</option><option value="old">Not updated in 7+ days</option>
+                </select>
+                <button type="button" class="tv-clear" id="device-clear" disabled><svg class="icon"><use href="#i-x"></use></svg> Clear filters</button>
+                <button type="button" class="tv-export" id="export-devices"><svg class="icon"><use href="#i-download"></use></svg> Export</button>
+              </div>
+            </div>
+            <div class="tv-scroll">
+              <table class="tv-table">
+                <thead><tr><th class="col-check"><input type="checkbox" data-select-all /></th><th>DEVICE</th><th>TYPE</th><th>LOCATION</th><th>FLOOR</th><th>STATUS</th><th>LAST UPDATED</th><th class="tv-col-action">ACTION</th></tr></thead>
+                <tbody id="devices-tbody"></tbody>
+              </table>
+            </div>
+            <div class="tv-pager">
+              <div class="tv-pager__rows">
+                <span>Rows per page</span>
+                <select id="devices-page-size" aria-label="Rows per page"><option value="5" selected>5</option><option value="10">10</option><option value="20">20</option></select>
+                <span class="tv-pager__range" id="devices-range">1–2 of 2</span>
+              </div>
+              <div class="tv-pager__pages" id="devices-pages" role="navigation" aria-label="Table pages"></div>
+            </div>
+          </section>
+
+<!-- Add infrastructure -->
+<div class="modal-overlay create-modal-overlay" id="add-infra-modal">
+  <div class="create-modal create-modal--narrow" role="dialog" aria-modal="true" aria-labelledby="add-infra-title" style="width:520px;">
+    <div class="create-modal__head">
+      <div><h2 id="add-infra-title">Add infrastructure</h2><p class="create-modal__sub">Register a device at Skyline Business Park.</p></div>
+      <button type="button" class="icon-btn" data-modal-close aria-label="Close"><svg class="icon"><use href="#i-x"></use></svg></button>
+    </div>
+    <form class="create-modal__body" id="add-infra-form" novalidate>
+      <div class="as-row">
+        <label class="as-field"><span>Device ID *</span><input id="ai-id" type="text" placeholder="e.g. CCTV-2F-03" autocomplete="off" /><small class="as-err"></small></label>
+        <label class="as-field"><span>Type</span><select id="ai-type"><option>CCTV Camera</option><option>Fire Extinguisher</option><option>Access Control</option><option>Wi-Fi Access Point</option><option value="Temperature Sensor">Sensor</option><option>Parking Camera</option></select></label>
+      </div>
+      <div class="as-row">
+        <label class="as-field"><span>Location *</span><input id="ai-loc" type="text" placeholder="e.g. Lift lobby, east wing" autocomplete="off" /><small class="as-err"></small></label>
+        <label class="as-field"><span>Floor</span><select id="ai-floor"><option>Ground Floor</option><option>1st Floor</option><option>2nd Floor</option><option>3rd Floor</option><option>Basement 1</option></select></label>
+      </div>
+      <div class="as-row">
+        <label class="as-field"><span>Status</span><select id="ai-status"><option>Active</option><option>Inactive</option><option>Maintenance</option></select></label>
+        <label class="as-field"><span>Installed on</span><input id="ai-date" type="date" /></label>
+      </div>
+    </form>
+    <div class="create-modal__foot">
+      <button type="button" class="btn" style="border:1px solid var(--color-border);" data-modal-close>Cancel</button>
+      <button type="button" class="btn-primary" id="ai-save"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Add device</button>
+    </div>
+  </div>
+</div>
+        </div>
+
+        <!-- ================= MAINTENANCE ================= -->
+        <div data-tab-panel="maintenance" style="display:none;">
+          <div class="stat-row" style="margin-bottom:16px;">
+            <div class="card stat-card">
+              <div class="stat-card__top"><div class="stat-card__icon-row"><span class="stat-card__icon"><svg class="icon"><use href="#i-wrench"></use></svg></span><span class="stat-card__label">Open</span></div><span class="stat-card__value">5</span></div>
+              <span class="stat-card__foot"><svg class="icon" style="width:11px;height:11px;vertical-align:-1px;"><use href="#i-trending-up"></use></svg> AC-related</span>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-card__top"><div class="stat-card__icon-row"><span class="stat-card__icon"><svg class="icon"><use href="#i-wrench"></use></svg></span><span class="stat-card__label">In Progress</span></div><span class="stat-card__value">1</span></div>
+              <span class="stat-card__foot">reach due in 5 days</span>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-card__top"><div class="stat-card__icon-row"><span class="stat-card__icon"><svg class="icon"><use href="#i-clock"></use></svg></span><span class="stat-card__label">Due Today</span></div><span class="stat-card__value">1</span></div>
+              <span class="stat-card__foot">status 65%</span>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-card__top"><div class="stat-card__icon-row"><span class="stat-card__icon"><svg class="icon"><use href="#i-alert-triangle"></use></svg></span><span class="stat-card__label">Overdue</span></div><span class="stat-card__value">2</span></div>
+              <span class="stat-card__foot">at risk</span>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-card__top"><div class="stat-card__icon-row"><span class="stat-card__icon"><svg class="icon"><use href="#i-check"></use></svg></span><span class="stat-card__label">Completed</span></div><span class="stat-card__value">1</span></div>
+              <span class="stat-card__foot" style="color:var(--color-success);">completion rate 45%</span>
+            </div>
+          </div>
+
+          <section class="card ai-strip">
+            <div class="ai-panel__title"><svg class="icon icon--fill"><use href="#i-sparkle"></use></svg> AI Insight</div>
+            <div class="ai-card ai-card--inline">
+              <span class="ai-card__accent"></span>
+              <div class="ai-card__body">
+                <p class="ai-card__title" style="text-transform:none;">AC Maintenance</p>
+                <p class="ai-card__text">3 maintenance requests on Floor 4 are related to HVAC.</p>
+              </div>
+              <button type="button" class="btn-action" id="mt-view-hvac">View issue <svg class="icon icon--fill btn-action__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.6.8l8.6-6.5a1 1 0 0 0 0-1.6L9.6 4.7A1 1 0 0 0 8 5.5Z"/></svg></button>
+            </div>
+          </section>
+
+          <section class="card tv" id="maint-tv">
+            <div class="chip-row staff-chips" id="maintenance-chip-row">
+              <button type="button" class="chip is-active" data-chip="Infrastructure">Infrastructure <span class="chip__count">0</span></button>
+              <button type="button" class="chip" data-chip="Room">Room <span class="chip__count">0</span></button>
+              <button type="button" class="chip" data-chip="Electrical">Electrical <span class="chip__count">0</span></button>
+              <button type="button" class="chip" data-chip="Plumbing">Plumbing <span class="chip__count">0</span></button>
+              <button type="button" class="chip" data-chip="HVAC">HVAC <span class="chip__count">0</span></button>
+              <button type="button" class="chip" data-chip="Cleaning">Cleaning <span class="chip__count">0</span></button>
+              <button type="button" class="chip" data-chip="Safety">Safety <span class="chip__count">0</span></button>
+            </div>
+            <div class="tv-toolbar">
+              <div class="tv-toolbar__left">
+                <button type="button" class="tv-expand" data-bt-expand aria-pressed="false" title="Expand (or double-click the table)" aria-label="Expand table"><svg class="icon" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+                <h2 id="maintenance-count-label">Requests · 11</h2>
+                <label class="tv-search">
+                  <svg class="icon"><use href="#i-search"></use></svg>
+                  <input type="text" id="mt-search" placeholder="Search issue, location or assignee…" autocomplete="off" aria-label="Search requests" />
+                </label>
+              </div>
+              <div class="tv-toolbar__right">
+                <select class="tv-select" id="mt-floor" aria-label="Filter by floor"><option value="all">All floors</option><option>Ground Floor</option><option>Floor 1</option><option>Floor 2</option><option>Floor 3</option><option>Floor 4</option><option>Basement 1</option></select>
+                <select class="tv-select" id="mt-priority" aria-label="Filter by priority"><option value="all">All priority</option><option>High</option><option>Medium</option><option>Low</option></select>
+                <select class="tv-select" id="mt-status" aria-label="Filter by status"><option value="all">All status</option><option>Open</option><option>In Progress</option><option>Due Today</option><option>Overdue</option><option>Scheduled</option><option>Completed</option></select>
+                <select class="tv-select" id="mt-date" aria-label="Filter by due date"><option value="all">Any due date</option><option value="past">Past due</option><option value="week">Due in 7 days</option><option value="month">Due in 30 days</option><option value="later">Later</option></select>
+                <button type="button" class="tv-clear" id="mt-clear" disabled><svg class="icon"><use href="#i-x"></use></svg> Clear filters</button>
+                <button type="button" class="tv-export" id="mt-export"><svg class="icon"><use href="#i-download"></use></svg> Export</button>
+              </div>
+            </div>
+            <div class="tv-scroll">
+              <table class="tv-table">
+                <thead><tr><th class="col-check"><input type="checkbox" data-select-all /></th><th>ISSUE</th><th>LOCATION</th><th>TYPE</th><th>PRIORITY</th><th>ASSIGNED TO</th><th>DUE DATE</th><th>STATUS</th><th class="tv-col-action">ACTION</th></tr></thead>
+                <tbody id="maintenance-tbody"></tbody>
+              </table>
+            </div>
+            <div class="tv-pager">
+              <div class="tv-pager__rows">
+                <span>Rows per page</span>
+                <select id="mt-page-size" aria-label="Rows per page"><option value="5" selected>5</option><option value="10">10</option><option value="20">20</option></select>
+                <span class="tv-pager__range" id="mt-range">1–2 of 2</span>
+              </div>
+              <div class="tv-pager__pages" id="mt-pages" role="navigation" aria-label="Table pages"></div>
+            </div>
+          </section>
+
+<!-- Create maintenance request -->
+<div class="modal-overlay create-modal-overlay" id="create-request-modal">
+  <div class="create-modal create-modal--narrow" role="dialog" aria-modal="true" aria-labelledby="cr-title" style="width:540px;">
+    <div class="create-modal__head">
+      <div><h2 id="cr-title">Create maintenance request</h2><p class="create-modal__sub">Skyline Business Park · the assignee is notified right away.</p></div>
+      <button type="button" class="icon-btn" data-modal-close aria-label="Close"><svg class="icon"><use href="#i-x"></use></svg></button>
+    </div>
+    <form class="create-modal__body" id="create-request-form" novalidate>
+      <label class="as-field" style="margin-bottom:12px;"><span>Issue *</span><input id="cr-issue" type="text" placeholder="e.g. AC not cooling in Room 305" autocomplete="off" /><small class="as-err"></small></label>
+      <div class="as-row">
+        <label class="as-field"><span>Type</span><select id="cr-cat"><option>Infrastructure</option><option>Room</option><option>Electrical</option><option>Plumbing</option><option>HVAC</option><option>Cleaning</option><option>Safety</option></select></label>
+        <label class="as-field"><span>Location *</span><input id="cr-loc" type="text" placeholder="e.g. Room 305" autocomplete="off" /><small class="as-err"></small></label>
+      </div>
+      <div class="as-row">
+        <label class="as-field"><span>Floor</span><select id="cr-floor"><option>Ground Floor</option><option>Floor 1</option><option>Floor 2</option><option>Floor 3</option><option>Floor 4</option><option>Basement 1</option></select></label>
+        <label class="as-field"><span>Priority</span><select id="cr-pri"><option>High</option><option selected>Medium</option><option>Low</option></select></label>
+      </div>
+      <div class="as-row">
+        <label class="as-field"><span>Assign to</span><select id="cr-assignee"><option>Facility Management</option><option>Arjun Mehta</option><option>Irfan Khan</option><option>Deepak Sharma</option><option>Housekeeping</option></select></label>
+        <label class="as-field"><span>Due date *</span><input id="cr-due" type="date" /><small class="as-err"></small></label>
+      </div>
+    </form>
+    <div class="create-modal__foot">
+      <button type="button" class="btn" style="border:1px solid var(--color-border);" data-modal-close>Cancel</button>
+      <button type="button" class="btn-primary" id="cr-save"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg> Create request</button>
+    </div>
+  </div>
+</div>
+        </div>
+
+        <!-- ================= ACTIVITY ================= -->
+        <div data-tab-panel="activity" style="display:none;">
+          <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+            <select class="select-field" style="margin-top:0;"><option>All floors</option><option>Floor 1</option><option>Floor 2</option><option>Floor 3</option><option>Floor 4</option></select>
+            <select class="select-field" style="margin-top:0;"><option>All categories</option><option>Security</option><option>Maintenance</option><option>Occupancy</option><option>Staff</option></select>
+            <label class="inbox-search" style="height:38px;flex:1;min-width:220px;">
+              <svg class="icon"><use href="#i-search"></use></svg>
+              <input type="text" placeholder="Search activity…" autocomplete="off" />
+            </label>
+          </div>
+          <section class="card" style="padding:6px 22px;">
+            <div class="log-list">
+              <div class="log-row" style="border-left:3px solid var(--color-primary);padding-left:12px;">
+                <span class="log-row__text">Camera 01 checked and confirmed Online.</span><span class="log-row__date">2026-08-26 09:14 AM</span>
+              </div>
+              <div class="log-row" style="border-left:3px solid var(--color-primary);padding-left:12px;">
+                <span class="log-row__text">Farhan Ali checked in for the Facility Management shift.</span><span class="log-row__date">2026-08-26 08:58 AM</span>
+              </div>
+              <div class="log-row" style="border-left:3px solid var(--color-primary);padding-left:12px;">
+                <span class="log-row__text">Maintenance request M-104 (Leak near restroom) created on Floor 4.</span><span class="log-row__date">2026-08-25 06:40 PM</span>
+              </div>
+              <div class="log-row" style="border-left:3px solid var(--color-primary);padding-left:12px;">
+                <span class="log-row__text">Room 302 occupancy updated — a new employee was assigned to ABC Technologies.</span><span class="log-row__date">2026-08-25 03:12 PM</span>
+              </div>
+              <div class="log-row" style="border-left:3px solid var(--color-primary);padding-left:12px;">
+                <span class="log-row__text">AC 02 in Room 302 was flagged with a fault status.</span><span class="log-row__date">2026-08-24 11:05 AM</span>
+              </div>
+              <div class="log-row" style="border-left:3px solid var(--color-primary);padding-left:12px;">
+                <span class="log-row__text">Maintenance request M-101 (AC not cooling) moved to In Progress.</span><span class="log-row__date">2026-08-24 09:00 AM</span>
+              </div>
+              <div class="log-row" style="border-left:3px solid var(--color-primary);padding-left:12px;">
+                <span class="log-row__text">Generator serviced and marked under scheduled maintenance.</span><span class="log-row__date">2026-08-23 05:20 PM</span>
+              </div>
+              <div class="log-row" style="border-left:3px solid var(--color-primary);padding-left:12px;">
+                <span class="log-row__text">Access Control 02 at the Main Lobby went offline.</span><span class="log-row__date">2026-08-20 10:30 AM</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ================= DETAILS ================= -->
+        <div data-tab-panel="details" style="display:none;">
+          <div class="split-layout">
+            <div class="split-main">
+              <div data-detail-pane="overview">
+              <section class="card panel">
+                <div class="bo-icon-title"><svg class="icon icon--fill"><use href="#i-grid"></use></svg> Building Overview</div>
+                <div class="kv-grid">
+                  <div class="kv-item"><span class="kv-item__label">Building Name</span><span class="kv-item__value">Skyline Business Park</span></div>
+                  <div class="kv-item"><span class="kv-item__label">Building ID</span><span class="kv-item__value">BLD-001</span></div>
+                  <div class="kv-item"><span class="kv-item__label">Building Type</span><span class="kv-item__value">Commercial</span></div>
+                  <div class="kv-item"><span class="kv-item__label">Construction Status</span><span class="kv-item__value">Completed</span></div>
+                  <div class="kv-item"><span class="kv-item__label">Construction Start</span><span class="kv-item__value">12 Jan 2022</span></div>
+                  <div class="kv-item"><span class="kv-item__label">Construction End</span><span class="kv-item__value">28 Nov 2023</span></div>
+                  <div class="kv-item"><span class="kv-item__label">Year Built</span><span class="kv-item__value">2023</span></div>
+                  <div class="kv-item"><span class="kv-item__label">Total Floors</span><span class="kv-item__value">4 Floors</span></div>
+                  <div class="kv-item"><span class="kv-item__label">Total Units</span><span class="kv-item__value">24 Units</span></div>
+                  <div class="kv-item"><span class="kv-item__label">Built-up Area</span><span class="kv-item__value">85,000 sq.ft</span></div>
+                </div>
+              </section>
+              </div>
+
+              <div data-detail-pane="contact" hidden>
+              <section class="card panel">
+                <div class="bo-icon-title"><svg class="icon"><use href="#i-user"></use></svg> Contact person</div>
+                <div class="dt-contacts">
+                  <div class="dt-contact"><span class="people-avatar dt-contact__av">NK</span><div class="dt-contact__body"><b>Neha Kapoor</b><small>Facility Manager</small><span class="dt-contact__meta">Primary · 9 AM–6 PM</span>
+                    <div class="dt-contact__lines"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg>+91 98450 11200</span><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>neha.kapoor@skylinepark.in</span></div></div>
+                    <div class="dt-contact__acts"><a class="btn-stroke dt-mini" href="tel:+919845011200"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg> Call</a><a class="btn-stroke dt-mini" href="mailto:neha.kapoor@skylinepark.in"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg> Email</a></div></div>
+                  <div class="dt-contact"><span class="people-avatar dt-contact__av">RI</span><div class="dt-contact__body"><b>Rajesh Iyer</b><small>Owner Representative</small><span class="dt-contact__meta">Lease & legal approvals</span>
+                    <div class="dt-contact__lines"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg>+91 98401 22871</span><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>rajesh.iyer@skylinegroup.in</span></div></div>
+                    <div class="dt-contact__acts"><a class="btn-stroke dt-mini" href="tel:+919840122871"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg> Call</a><a class="btn-stroke dt-mini" href="mailto:rajesh.iyer@skylinegroup.in"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg> Email</a></div></div>
+                  <div class="dt-contact"><span class="people-avatar dt-contact__av">SD</span><div class="dt-contact__body"><b>Security Desk</b><small>24×7 Emergency</small><span class="dt-contact__meta">Always on · Gate 1</span>
+                    <div class="dt-contact__lines"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg>+91 422 400 9000</span><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>security@skylinepark.in</span></div></div>
+                    <div class="dt-contact__acts"><a class="btn-stroke dt-mini" href="tel:+914224009000"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg> Call</a><a class="btn-stroke dt-mini" href="mailto:security@skylinepark.in"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg> Email</a></div></div>
+                  <div class="dt-contact"><span class="people-avatar dt-contact__av">AP</span><div class="dt-contact__body"><b>Anitha Prakash</b><small>Accounts & Billing</small><span class="dt-contact__meta">Invoices, GST, refunds</span>
+                    <div class="dt-contact__lines"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg>+91 99623 44810</span><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg>accounts@skylinepark.in</span></div></div>
+                    <div class="dt-contact__acts"><a class="btn-stroke dt-mini" href="tel:+919962344810"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg> Call</a><a class="btn-stroke dt-mini" href="mailto:accounts@skylinepark.in"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg> Email</a></div></div></div>
+              </section>
+              </div>
+
+              <div data-detail-pane="location" hidden>
+              <section class="card panel">
+                <div class="panel__head"><div class="bo-icon-title" style="margin:0;"><svg class="icon"><use href="#i-map-pin"></use></svg> Location</div>
+                  <div class="dt-head-acts">
+                    <button type="button" class="btn-stroke dt-mini" id="loc-edit"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> Edit</button>
+                    <div class="dt-export" id="loc-share"><button type="button" class="btn-primary dt-mini" id="loc-share-btn" aria-haspopup="menu" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg> Share location</button>
+                      <div class="dt-export__menu" role="menu">
+                        <button type="button" role="menuitem" data-share="copy">Copy map link</button>
+                        <button type="button" role="menuitem" data-share="whatsapp">Share on WhatsApp</button>
+                        <button type="button" role="menuitem" data-share="email">Send by email</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="dt-loc">
+                  <div class="kv-grid kv-grid--2">
+                    <div class="kv-item"><span class="kv-item__label">Address</span><span class="kv-item__value" data-loc="addr">No. 42, Avinashi Road, Peelamedu</span></div>
+                    <div class="kv-item"><span class="kv-item__label">City</span><span class="kv-item__value" data-loc="city">Coimbatore</span></div>
+                    <div class="kv-item"><span class="kv-item__label">State · PIN</span><span class="kv-item__value" data-loc="state">Tamil Nadu · 641004</span></div>
+                    <div class="kv-item"><span class="kv-item__label">Landmark</span><span class="kv-item__value" data-loc="landmark">Opp. PSG Tech Gate 2</span></div>
+                    <div class="kv-item"><span class="kv-item__label">GPS</span><span class="kv-item__value" data-loc="gps">11.0247° N, 77.0028° E</span></div>
+                    <div class="kv-item"><span class="kv-item__label">Zone</span><span class="kv-item__value" data-loc="zone">East Corporation Zone</span></div>
+                  </div>
+                  <div class="dt-map" role="img" aria-label="Map showing Skyline Business Park on Avinashi Road">
+                    <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice"><rect width="320" height="200" fill="#eef2ff"/><path d="M0 120 L320 70" stroke="#fff" stroke-width="16"/><path d="M110 0 L150 200" stroke="#fff" stroke-width="10"/><path d="M0 170 L320 160" stroke="#fff" stroke-width="6"/><path d="M240 0 L230 200" stroke="#fff" stroke-width="6"/><rect x="20" y="20" width="60" height="40" rx="4" fill="#dbe4ff"/><rect x="170" y="110" width="50" height="36" rx="4" fill="#dbe4ff"/><rect x="250" y="20" width="50" height="30" rx="4" fill="#d1fae5"/><text x="12" y="112" font-size="9" fill="#616286" font-family="Poppins">Avinashi Road</text></svg>
+                    <span class="dt-map__pin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+                    <a class="btn-stroke dt-mini dt-map__open" id="loc-map-link" href="https://maps.google.com/?q=11.0247,77.0028" target="_blank" rel="noopener">Open in Maps</a>
+                  </div>
+                </div>
+              </section>
+              </div>
+
+              <div data-detail-pane="payment" hidden>
+              <section class="card panel" data-no-expand>
+                <div class="bo-icon-title"><svg class="icon"><use href="#i-dollar-sign"></use></svg> Quotation &amp; Payment</div>
+                <div class="dt-kpis">
+                  <div><span>Billed this year</span><b>₹42.6L</b></div>
+                  <div><span>Collected</span><b style="color:var(--color-success)">₹34.1L</b></div>
+                  <div><span>Outstanding</span><b style="color:var(--color-warning)">₹8.5L</b></div>
+                  <div><span>Open quotations</span><b>5</b></div>
+                </div>
+              </section>
+              <section id="dt-pay-tv"></section>
+              </div>
+
+              <div data-detail-pane="documents" hidden>
+              <section class="card panel">
+                <div class="panel__head"><div class="bo-icon-title" style="margin:0;"><svg class="icon"><use href="#i-file-text"></use></svg> Documents</div>
+                  <label class="btn-stroke dt-mini" style="cursor:pointer;"><input type="file" id="dt-upload" hidden multiple /><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5"/><path d="M5 3h14"/></svg> Upload</label></div>
+                <div class="dt-docs" id="dt-docs"><div class="dt-doc"><span class="dt-doc__ico">PDF</span><div class="dt-doc__body"><b>Occupancy Certificate</b><small>Legal · PDF · 1.2 MB · uploaded 12 Dec 2023</small></div><span class="room-badge room-badge--available">Valid</span><div class="dt-doc__acts"><button type="button" class="icon-btn" data-doc-view="Occupancy Certificate" aria-label="View Occupancy Certificate"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" class="icon-btn" data-doc-dl="Occupancy Certificate" aria-label="Download Occupancy Certificate"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button></div></div><div class="dt-doc"><span class="dt-doc__ico">PDF</span><div class="dt-doc__body"><b>Fire NOC</b><small>Safety · PDF · 860 KB · uploaded 04 Mar 2026</small></div><span class="room-badge room-badge--maintenance">Renew by Mar 2027</span><div class="dt-doc__acts"><button type="button" class="icon-btn" data-doc-view="Fire NOC" aria-label="View Fire NOC"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" class="icon-btn" data-doc-dl="Fire NOC" aria-label="Download Fire NOC"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button></div></div><div class="dt-doc"><span class="dt-doc__ico">PDF</span><div class="dt-doc__body"><b>Property Tax Receipt 2026</b><small>Tax · PDF · 420 KB · uploaded 28 Aug 2026</small></div><span class="room-badge room-badge--available">Paid</span><div class="dt-doc__acts"><button type="button" class="icon-btn" data-doc-view="Property Tax Receipt 2026" aria-label="View Property Tax Receipt 2026"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" class="icon-btn" data-doc-dl="Property Tax Receipt 2026" aria-label="Download Property Tax Receipt 2026"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button></div></div><div class="dt-doc"><span class="dt-doc__ico">PDF</span><div class="dt-doc__body"><b>GST Certificate</b><small>Tax · PDF · 310 KB · uploaded 27 Sep 2026</small></div><span class="room-badge room-badge--available">Replaced</span><div class="dt-doc__acts"><button type="button" class="icon-btn" data-doc-view="GST Certificate" aria-label="View GST Certificate"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" class="icon-btn" data-doc-dl="GST Certificate" aria-label="Download GST Certificate"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button></div></div><div class="dt-doc"><span class="dt-doc__ico">PDF</span><div class="dt-doc__body"><b>Building Plan Approval</b><small>Legal · PDF · 4.8 MB · uploaded 18 Jan 2022</small></div><span class="room-badge room-badge--available">Valid</span><div class="dt-doc__acts"><button type="button" class="icon-btn" data-doc-view="Building Plan Approval" aria-label="View Building Plan Approval"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" class="icon-btn" data-doc-dl="Building Plan Approval" aria-label="Download Building Plan Approval"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button></div></div><div class="dt-doc"><span class="dt-doc__ico">PDF</span><div class="dt-doc__body"><b>Insurance Policy — Fire & Perils</b><small>Insurance · PDF · 2.1 MB · uploaded 01 Apr 2026</small></div><span class="room-badge room-badge--maintenance">Expires Mar 2027</span><div class="dt-doc__acts"><button type="button" class="icon-btn" data-doc-view="Insurance Policy — Fire & Perils" aria-label="View Insurance Policy — Fire & Perils"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" class="icon-btn" data-doc-dl="Insurance Policy — Fire & Perils" aria-label="Download Insurance Policy — Fire & Perils"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></button></div></div></div>
+              </section>
+              </div>
+
+              <div data-detail-pane="utilities" hidden>
+              <section class="card panel">
+                <div class="bo-icon-title"><svg class="icon"><use href="#i-wrench"></use></svg> Utilities</div>
+                <div class="dt-utils"><div class="dt-util"><div class="dt-util__head"><b>Electricity</b><small>TANGEDCO · Meter EB-44721</small></div><div class="dt-util__kv"><div><span>Sanctioned load</span><strong>450 kW</strong></div><div><span>This month</span><strong>38,420 kWh</strong></div></div><div class="dt-util__bar"><i style="width:72%;background:var(--color-primary)"></i></div></div><div class="dt-util"><div class="dt-util__head"><b>Water</b><small>Corporation + 2 borewells</small></div><div class="dt-util__kv"><div><span>Storage</span><strong>1,20,000 L</strong></div><div><span>This month</span><strong>12,400 kL</strong></div></div><div class="dt-util__bar"><i style="width:58%;background:#0891b2"></i></div></div><div class="dt-util"><div class="dt-util__head"><b>Diesel Generator</b><small>2 × 500 kVA · Cummins</small></div><div class="dt-util__kv"><div><span>Fuel level</span><strong>68%</strong></div><div><span>Last run</span><strong>3 h · 26 Sep</strong></div></div><div class="dt-util__bar"><i style="width:68%;background:var(--color-warning)"></i></div></div><div class="dt-util"><div class="dt-util__head"><b>Internet</b><small>ACT Fibernet · dual link</small></div><div class="dt-util__kv"><div><span>Bandwidth</span><strong>1 Gbps</strong></div><div><span>Uptime</span><strong>99.96%</strong></div></div><div class="dt-util__bar"><i style="width:99%;background:var(--color-success)"></i></div></div><div class="dt-util"><div class="dt-util__head"><b>Lifts</b><small>4 passenger · 1 service</small></div><div class="dt-util__kv"><div><span>AMC</span><strong>Otis · till Mar 2027</strong></div><div><span>Last service</span><strong>14 Sep 2026</strong></div></div><div class="dt-util__bar"><i style="width:80%;background:#7c3aed"></i></div></div><div class="dt-util"><div class="dt-util__head"><b>Fire System</b><small>Sprinklers · 142 heads</small></div><div class="dt-util__kv"><div><span>Pump status</span><strong>Auto · healthy</strong></div><div><span>Last drill</span><strong>02 Aug 2026</strong></div></div><div class="dt-util__bar"><i style="width:90%;background:var(--color-error)"></i></div></div></div>
+              </section>
+              </div>
+              <section class="card panel">
+                <div class="bo-icon-title"><svg class="icon"><use href="#i-activity"></use></svg> Recent Activity</div>
+                <div class="log-list">
+                  <div class="log-row"><span class="log-row__text">Building details updated</span><span class="log-row__date">Today, 10:42 AM</span></div>
+                  <div class="log-row"><span class="log-row__text">GST certificate replaced</span><span class="log-row__date">Yesterday, 4:15 PM</span></div>
+                  <div class="log-row"><span class="log-row__text">Property tax document uploaded</span><span class="log-row__date">28 Aug 2026</span></div>
+                  <div class="log-row"><span class="log-row__text">Payment of ₹10,00,000 recorded</span><span class="log-row__date">15 Aug 2026</span></div>
+                </div>
+              </section>
+            </div>
+            <aside class="split-side">
+              <section class="card quicknav">
+                <div class="quicknav__head"><span>Building list</span>
+                  <div class="dt-export" id="dt-export"><button type="button" class="dt-export__btn" id="dt-export-btn" aria-haspopup="menu" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg> Export</button>
+                    <div class="dt-export__menu" role="menu"><button type="button" role="menuitem" data-dt-export="pdf"><span class="dash-export__ico dash-export__ico--pdf">PDF</span> PDF report</button><button type="button" role="menuitem" data-dt-export="print"><svg class="icon dt-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> Print view</button></div>
+                  </div></div>
+                <div class="quicknav-list">
+                  <a href="#" class="quicknav-item is-active" data-quicknav="overview"><svg class="icon icon--fill" style="width:15px;height:15px;"><use href="#i-grid"></use></svg> Overview</a>
+                  <a href="#" class="quicknav-item" data-quicknav="contact"><svg class="icon" style="width:15px;height:15px;"><use href="#i-user"></use></svg> Contact person</a>
+                  <a href="#" class="quicknav-item" data-quicknav="location"><svg class="icon" style="width:15px;height:15px;"><use href="#i-map-pin"></use></svg> Location</a>
+                  <a href="#" class="quicknav-item" data-quicknav="payment"><svg class="icon" style="width:15px;height:15px;"><use href="#i-dollar-sign"></use></svg> Quotation &amp; Payment</a>
+                  <a href="#" class="quicknav-item" data-quicknav="documents"><svg class="icon" style="width:15px;height:15px;"><use href="#i-file-text"></use></svg> Documents</a>
+                  <a href="#" class="quicknav-item" data-quicknav="utilities"><svg class="icon" style="width:15px;height:15px;"><use href="#i-wrench"></use></svg> Utilities</a>
+                </div>
+                <div class="quicknav__divider"></div>
+                <button type="button" class="quicknav__openall" id="dt-open-all" aria-pressed="false">Open all</button>
+              </section>
+            </aside>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Allocate space modal -->
+<div class="modal-overlay" id="allocate-overlay">
+  <div class="search-modal" style="width:460px;">
+    <form id="allocate-form">
+      <div style="padding:16px 16px 4px;">
+        <p style="font-family:var(--font-heading);font-weight:700;font-size:16px;margin:0 0 12px;color:var(--color-text-strong);">Allocate space</p>
+        <div id="allocate-error" class="banner banner--error" style="display:none;"></div>
+        <label style="display:block;font-family:var(--font-ui);font-size:12px;color:var(--color-text-soft);margin-bottom:4px;">Available room</label>
+        <select id="allocate-room" style="width:100%;padding:10px 12px;border:1px solid var(--color-border);border-radius:8px;font-family:var(--font-ui);font-size:13px;margin-bottom:12px;"></select>
+        <label style="display:block;font-family:var(--font-ui);font-size:12px;color:var(--color-text-soft);margin-bottom:4px;">Company / Tenant name</label>
+        <input id="allocate-company" type="text" placeholder="e.g. Nimbus Tech Pvt Ltd" style="width:100%;padding:10px 12px;border:1px solid var(--color-border);border-radius:8px;font-family:var(--font-ui);font-size:13px;margin-bottom:12px;" />
+      </div>
+      <div class="search-modal__actions">
+        <button type="button" class="btn" id="cancel-allocate"><svg class="icon" style="width:13px;height:13px;"><use href="#i-x"></use></svg> Cancel</button>
+        <button type="submit" class="btn btn--primary"><svg class="icon icon--fill" style="width:13px;height:13px;color:#fff;"><use href="#i-plus"></use></svg> Allocate</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Search modal (shared pattern) -->
+<div class="modal-overlay" data-search-overlay>
+  <div class="search-modal">
+    <div class="search-modal__field">
+      <svg class="icon"><use href="#i-sparkle"></use></svg>
+      <input type="text" id="search-input" placeholder="Ask anything about your buildings, tenants or payments…" autocomplete="off" />
+    </div>
+    <p class="search-modal__hint">Try "Which rooms are available on Floor 2?" or "Show overdue maintenance"</p>
+    <div class="search-modal__actions">
+      <button type="button" class="btn" data-search-close><svg class="icon" style="width:13px;height:13px;"><use href="#i-x"></use></svg> Cancel</button>
+      <button type="button" class="btn btn--primary" data-search-submit><svg class="icon icon--fill" style="width:13px;height:13px;color:#fff;"><use href="#i-sparkle"></use></svg> Ask AI</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation dialog (Facilio.confirm(...) — see css/base.css / js/app.js) -->
+<div class="modal-overlay create-modal-overlay confirm-modal-overlay" id="confirm-modal">
+  <div class="confirm-modal" role="alertdialog" aria-modal="true">
+    <div class="confirm-modal__icon" id="confirm-modal-icon"><svg class="icon icon--fill"><use href="#i-alert-triangle"></use></svg></div>
+    <h2 class="confirm-modal__title" id="confirm-modal-title">Are you sure?</h2>
+    <p class="confirm-modal__message" id="confirm-modal-message">This action can’t be undone.</p>
+    <div class="confirm-modal__actions">
+      <button type="button" class="btn" data-modal-close id="confirm-modal-cancel">Cancel</button>
+      <button type="button" class="btn btn--primary" id="confirm-modal-confirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-stack" class="toast-stack"></div>
+
+<script src="js/app.js"></script>
+<script src="js/toast.js"></script>
+<script src="js/tableview.js"></script>
+<script src="js/buildings.js"></script>
+<script src="js/summary-drawer.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const overlay = document.querySelector('[data-search-overlay]');
+    const openBtn = document.querySelector('[data-search-trigger]');
+    const closeBtn = document.querySelector('[data-search-close]');
+    const submitBtn = document.querySelector('[data-search-submit]');
+    const searchInput = document.getElementById('search-input');
+    function openSearch() { overlay.classList.add('is-open'); searchInput.value=''; searchInput.focus(); }
+    function closeSearch() { overlay.classList.remove('is-open'); }
+    openBtn.addEventListener('click', openSearch);
+    closeBtn.addEventListener('click', closeSearch);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeSearch(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSearch(); });
+    submitBtn.addEventListener('click', () => {
+      closeSearch();
+      Facilio.toast.info('Search AI', 'This prototype doesn’t call a real AI yet.');
+    });
+
+    document.querySelectorAll('[data-tab-jump]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const btn = document.querySelector(`[data-tab-btn="${link.dataset.tabJump}"]`);
+        if (btn) btn.click();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  });
+</script>
+
+</body>
+</html>

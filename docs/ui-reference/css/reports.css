@@ -1,0 +1,123 @@
+/* Facilio — Reports module styles (12 · Insights - Reports)
+   Reused without redefinition: .module-header, .tab-bar/.tab-item (buildings.css),
+   .select-field/.table-panel__head/__filters/.pagination-row/.pagination
+   (buildings.css), .stat-card family incl. icon color variants (dashboard.css),
+   .data-table + .col-check (business-hub.css), .inbox-search (business-hub.css),
+   .pipeline-stages/.stage-item/.stage-card/.stage-chevron (business-hub.css),
+   .room-badge family incl. --vip (parking.css), .stage-badge family
+   (quotations.css), .btn/.btn--primary/.btn--outline, .card.
+   Only genuinely new classes for this module are defined below. */
+
+/* ---- Small colored status dot shown beside a stat card's label --------- */
+.stat-card__dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-left: auto; }
+.stat-card__dot--blue { background: #3d4ff2; }
+.stat-card__dot--cyan { background: #06b6d4; }
+.stat-card__dot--purple { background: #7c3aed; }
+.stat-card__dot--orange { background: var(--color-warning); }
+.stat-card__dot--green { background: var(--color-success); }
+.stat-card__dot--red { background: var(--color-error); }
+.stat-card__top .stat-card__label-row { display: flex; align-items: center; gap: 6px; }
+
+/* ---- Color modifiers for the small sub-value line under a stat card ---- */
+.stat-card__foot--flat { font-weight: 500; color: var(--color-text-soft); }
+.stat-card__foot--blue { color: #3d4ff2; }
+.stat-card__foot--cyan { color: #0891b2; }
+.stat-card__foot--purple { color: #7c3aed; }
+.stat-card__foot--orange { color: var(--color-warning); }
+.stat-card__foot--green { color: var(--color-success); }
+.stat-card__foot--red { color: var(--color-error); }
+
+/* ---- Report tab panels: only the active one is shown ------------------- */
+.report-tab-panel { display: none; flex-direction: column; gap: 16px; }
+.report-tab-panel.is-active { display: flex; }
+
+/* Leads KPI row has 6 cards (vs. the usual 4-5 elsewhere) — narrow the
+   flex-basis just on this page so all 6 sit on one row like the Figma frame,
+   without touching the shared .stat-card sizing used by every other module. */
+.report-tab-panel .stat-row .stat-card { flex-basis: 150px; max-width: 200px; }
+
+/* ---- Header Export: stroke dropdown ------------------------------------ */
+.rp-export-wrap { position: relative; }
+.rp-export { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 16px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text-strong); font-family: var(--font-ui); font-weight: 600; font-size: 14px; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
+.rp-export .icon { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+.rp-export .rp-export__chev { width: 14px; height: 14px; color: var(--color-text-soft); transition: transform .2s var(--am-ease, ease); }
+.rp-export:hover { border-color: var(--color-primary); }
+.rp-export[aria-expanded="true"] { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-soft); }
+.rp-export[aria-expanded="true"] .rp-export__chev { transform: rotate(180deg); }
+.rp-export-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; min-width: 180px; padding: 6px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: 0 12px 28px rgba(17,24,39,.12); }
+.rp-export-menu button { display: block; width: 100%; text-align: left; padding: 9px 12px; border-radius: 6px; font-family: var(--font-ui); font-size: 13px; color: var(--color-text-strong); }
+.rp-export-menu button:hover { background: var(--color-primary-soft); color: var(--color-primary); }
+
+/* ---- Buildings filter card --------------------------------------------- */
+.rp-filterbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; padding: 16px 19px; }
+.rp-filterbar .field-group { flex: 1 1 200px; margin-bottom: 0; min-width: 0; }
+.rp-filterbar .field-select { width: 100%; }
+.rp-filterbar__actions { display: flex; align-items: center; gap: 14px; height: 40px; }
+.rp-more-btn { height: 40px; }
+.rp-more-btn__count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--color-primary); color: #fff; font-size: 11px; font-weight: 700; }
+.rp-more-btn__count[hidden] { display: none; }
+.rp-clear { height: 40px; display: inline-flex; align-items: center; }
+.rp-chips { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px dashed var(--color-border); }
+.rp-chips[hidden] { display: none; }
+.rp-chips__lbl { font-family: var(--font-ui); font-size: 12px; font-weight: 600; color: var(--color-text-soft); margin-right: 2px; }
+.rp-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px 0 12px; border-radius: 999px; background: var(--color-primary-soft); color: var(--color-primary); font-family: var(--font-ui); font-size: 12px; font-weight: 600; }
+.rp-chip button { width: 18px; height: 18px; border-radius: 50%; line-height: 1; font-size: 14px; color: inherit; }
+.rp-chip button:hover { background: rgba(61,79,242,.15); }
+@media (max-width: 640px) { .rp-filterbar__actions { flex: 1 1 100%; justify-content: space-between; } }
+
+/* Table view in this tab has no inline filters → hide Clear filters */
+#bld-tv .tv-clear { display: none; }
+
+/* ---- Right-side custom filter drawer ----------------------------------- */
+.rp-drawer-overlay { position: fixed; inset: 0; z-index: 180; background: rgba(17,24,39,.38); opacity: 0; pointer-events: none; transition: opacity .25s var(--am-ease, ease); }
+.rp-drawer-overlay.is-open { opacity: 1; pointer-events: auto; }
+.rp-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 190; width: min(420px, 100vw); display: flex; flex-direction: column; background: var(--color-surface); box-shadow: -18px 0 40px rgba(17,24,39,.16); transform: translateX(100%); visibility: hidden; transition: transform .32s var(--am-ease, ease), visibility 0s linear .32s; }
+.rp-drawer.is-open { transform: translateX(0); visibility: visible; transition: transform .32s var(--am-ease, ease); }
+.rp-drawer__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 20px 14px; border-bottom: 1px solid var(--color-border); }
+.rp-drawer__head h2 { margin: 0; font-family: var(--font-ui); font-size: 18px; font-weight: 700; color: var(--color-text-strong); }
+.rp-drawer__head p { margin: 4px 0 0; font-size: 13px; color: var(--color-text-soft); }
+.rp-drawer__close { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; color: var(--color-text-soft); }
+.rp-drawer__close:hover { background: var(--color-primary-soft); color: var(--color-primary); }
+.rp-drawer__close .icon { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
+.rp-drawer__search { display: flex; align-items: center; gap: 8px; margin: 14px 20px 6px; height: 40px; padding: 0 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.rp-drawer__search:focus-within { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-soft); }
+.rp-drawer__search .icon { width: 16px; height: 16px; stroke: var(--color-text-soft); fill: none; stroke-width: 2; flex-shrink: 0; }
+.rp-drawer__search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-family: var(--font-ui); font-size: 13px; }
+.rp-drawer__body { flex: 1; overflow-y: auto; padding: 6px 20px 20px; }
+.rp-group { padding-top: 12px; }
+.rp-group[hidden] { display: none; }
+.rp-group h3 { margin: 0 0 6px; font-family: var(--font-ui); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--color-text-soft); }
+.rp-field { display: flex; align-items: center; gap: 10px; padding: 9px 8px; border-radius: 8px; cursor: pointer; font-family: var(--font-ui); font-size: 14px; color: var(--color-text-strong); }
+.rp-field[hidden], .rp-fieldwrap[hidden] { display: none; }
+.rp-field:hover { background: var(--color-bg, #f7f8fc); }
+.rp-field input { width: 16px; height: 16px; accent-color: var(--color-primary); flex-shrink: 0; }
+.rp-field span { flex: 1; }
+.rp-field em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--color-text-soft); background: var(--color-bg, #f3f4f8); border-radius: 999px; padding: 2px 8px; }
+.rp-fieldwrap .rp-cond { display: none; }
+.rp-fieldwrap.is-on { background: var(--color-primary-soft); border-radius: 10px; margin: 4px 0; }
+.rp-fieldwrap.is-on .rp-cond { display: flex; flex-direction: column; gap: 8px; padding: 0 10px 12px 34px; animation: rp-in .22s var(--am-ease, ease); }
+@keyframes rp-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.rp-in { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); font-family: var(--font-ui); font-size: 13px; color: var(--color-text-strong); }
+.rp-in:focus { outline: 0; border-color: var(--color-primary); }
+.rp-cond__val[hidden], .rp-and[hidden], .rp-in[hidden] { display: none; }
+.rp-cond__nums { display: flex; align-items: center; gap: 8px; }
+.rp-and { font-size: 12px; color: var(--color-text-soft); }
+.rp-cond__opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-opt { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); font-family: var(--font-ui); font-size: 12px; cursor: pointer; }
+.rp-opt input { accent-color: var(--color-primary); }
+.rp-opt:has(input:checked) { border-color: var(--color-primary); color: var(--color-primary); font-weight: 600; }
+.rp-empty { padding: 24px 0; text-align: center; color: var(--color-text-soft); font-size: 13px; }
+.rp-drawer__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 20px; border-top: 1px solid var(--color-border); background: var(--color-surface); }
+.rp-match { display: flex; gap: 14px; font-family: var(--font-ui); font-size: 13px; color: var(--color-text-strong); }
+.rp-match label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.rp-match input { accent-color: var(--color-primary); }
+.rp-drawer__btns { display: flex; gap: 10px; margin-left: auto; }
+.rp-drawer__btns > * { min-width: 120px; }
+@media (max-width: 480px) { .rp-drawer__btns { width: 100%; } .rp-drawer__btns > * { flex: 1; min-width: 0; } }
+@container (min-width: 641px) {
+  #bld-tv .tv-toolbar:not(.is-stacked) { flex-direction: row; flex-wrap: nowrap; align-items: center; }
+  #bld-tv .tv-toolbar:not(.is-stacked) .tv-toolbar__left { width: auto; flex: 1 1 auto; min-width: 0; }
+  #bld-tv .tv-toolbar:not(.is-stacked) .tv-search { flex: 1 1 200px; min-width: 160px; max-width: 420px; }
+  #bld-tv .tv-toolbar:not(.is-stacked) .tv-search input { min-width: 0; width: 100%; }
+  #bld-tv .tv-toolbar:not(.is-stacked) .tv-toolbar__right { width: auto; flex: 0 0 auto; margin-left: auto; }
+}

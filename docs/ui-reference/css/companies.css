@@ -1,0 +1,156 @@
+/* Facilio — Companies module styles (06 · Tenants - Companies)
+   Reused without redefinition: .stat-card family (dashboard.css), .data-table,
+   .module-header, .tab-bar/.tab-item, .table-panel__head/__filters, .chip-row,
+   .pagination-row/.pagination, .room-badge family, .panel/.panel__head,
+   .split-layout/.split-main/.split-side, .kv-grid/.kv-item, .side-summary-card,
+   .callout, .action-pill, .ai-panel__title/.ai-cards/.ai-card, .attention-panel,
+   .insight-list/.insight-row, .opportunity-grid/.opportunity-tile, .log-list/
+   .log-row, .btn--add-lead, .select-field, .icon-btn (business-hub.css),
+   .field-group/.field-label/.field-input/.field-select (spaces.css).
+   Only genuinely new classes for this module are defined below. */
+
+/* ---- Need Attention / Report segmented toggle -------------------------- */
+.segment-toggle { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.segment-toggle__btn {
+  flex: 1 1 260px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px 20px; border-radius: var(--radius-md); border: 1px solid var(--color-border);
+  background: #fff; color: var(--color-text-soft); font-family: var(--font-ui); font-weight: 600; font-size: 14px;
+}
+.segment-toggle__btn.is-active { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.segment-toggle__badge {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px;
+  border-radius: 50%; background: rgba(255,255,255,0.28); font-size: 11.5px; font-weight: 700;
+}
+.segment-toggle__btn:not(.is-active) .segment-toggle__badge { background: var(--color-page-bg); color: var(--color-text-soft); }
+
+/* ---- Stat card sub-icon row (2W / 4W counts) ---------------------------- */
+.stat-card__sub-icons { display: flex; align-items: center; gap: 12px; margin-top: 6px; font-family: var(--font-ui); font-size: 12px; font-weight: 600; color: var(--color-text-soft); }
+.stat-card__sub-icons span { display: inline-flex; align-items: center; gap: 4px; }
+
+/* ---- Company Detail header ---------------------------------------------- */
+.detail-header-icons { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.detail-header-icons .icon-circle {
+  width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--color-border); color: var(--color-text-soft); background: #fff;
+}
+.detail-header-icons .icon-circle:hover { background: var(--color-page-bg); }
+.detail-header-icons .icon-circle--chat { color: #16a34a; }
+.detail-header-icons .icon-circle--mail { color: #dc2626; }
+
+/* ---- Info row list (Company Information / Tenant Health Assessment) ----- */
+.info-row-list { display: flex; flex-direction: column; }
+.info-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--color-border-soft); }
+.info-row:last-child { border-bottom: 0; }
+.info-row__label { font-family: var(--font-ui); font-size: 13px; color: var(--color-text-soft); }
+.info-row__value { font-family: var(--font-ui); font-weight: 700; font-size: 13px; color: var(--color-text-strong); text-align: right; }
+
+/* ---- Floor / space occupancy blocks -------------------------------------- */
+.floor-layout-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.floor-layout-card { flex: 1 1 320px; padding: 18px; }
+.floor-layout-card h3 { font-family: var(--font-heading); font-weight: 700; font-size: 15px; color: var(--color-text-strong); margin: 0 0 14px; }
+.occ-block-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.occ-block {
+  border-radius: var(--radius-md); padding: 16px 10px; text-align: center; border: 1px solid transparent;
+  font-family: var(--font-heading);
+}
+.occ-block__name { font-weight: 700; font-size: 13.5px; }
+.occ-block__pct { font-weight: 600; font-size: 12px; margin-top: 4px; }
+.occ-block--good { background: #dcfce7; border-color: #bbf7d0; color: #15803d; }
+.occ-block--warn { background: #ffedd5; border-color: #fed7aa; color: #c2410c; }
+
+/* ---- Occupancy progress bar (table cells) -------------------------------- */
+.occ-bar-cell { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+.occ-bar-cell .bar-track { flex: 1; height: 6px; border-radius: 999px; background: var(--color-page-bg); overflow: hidden; }
+.occ-bar-cell .bar-fill { height: 100%; border-radius: 999px; background: var(--color-success); }
+.occ-bar-cell span { font-family: var(--font-ui); font-size: 12px; font-weight: 700; color: var(--color-text-strong); white-space: nowrap; }
+
+/* ---- Payment text (plain, non-badge, used in Companies directory table) - */
+.payment-text--pending { font-family: var(--font-ui); font-weight: 700; font-size: 12.5px; color: #c2410c; }
+.payment-text--paid { font-family: var(--font-ui); font-weight: 600; font-size: 12.5px; color: var(--color-text-soft); }
+
+/* ---- Billing invoice list ------------------------------------------------- */
+.invoice-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--color-border-soft); flex-wrap: wrap; }
+.invoice-row:last-child { border-bottom: 0; }
+.invoice-row__left { display: flex; flex-direction: column; gap: 2px; }
+.invoice-row__left strong { font-family: var(--font-ui); font-weight: 700; font-size: 13.5px; color: var(--color-text-strong); }
+.invoice-row__left span { font-family: var(--font-ui); font-size: 12px; color: var(--color-text-soft); }
+.invoice-row__right { display: flex; align-items: center; gap: 12px; }
+.invoice-row__amount { font-family: var(--font-heading); font-weight: 700; font-size: 14px; color: var(--color-text-strong); }
+
+@media (max-width: 960px) {
+  .occ-block-row { grid-template-columns: repeat(2, 1fr); }
+  .segment-toggle { flex-direction: column; }
+}
+
+
+@media (max-width: 560px) { .occ-block-row { grid-template-columns: 1fr; } }
+
+/* ---- v83: quick-action row, table view, Tenant Attention screen ---------- */
+.co-quick { margin-bottom: 16px; }
+.co-quick .quick-action { flex: 1 1 260px; border: 0; cursor: pointer; transition: background .15s ease, box-shadow .15s ease; }
+.co-quick .quick-action.is-active { background: var(--color-primary-dark); box-shadow: 0 0 0 3px var(--color-primary-soft); }
+.co-link { color: var(--color-text-strong); font-weight: 700; }
+.co-link:hover { color: var(--color-primary); text-decoration: underline; }
+.co-sub { display: block; margin-top: 2px; font-size: var(--fs-micro, 11px); font-weight: 500; color: var(--color-text-muted); }
+.co-sub--warn { color: #c2410c; font-weight: 600; }
+.co-req--hot { color: #dc2626; font-weight: 700; }
+.co-muted { color: var(--color-text-muted); }
+#companies-app.is-tv-focus > .stat-row,
+#companies-app.is-tv-focus > .co-quick,
+#companies-app.is-tv-focus > #report-panel-wrap { display: none !important; }
+
+#companies-attention-app > .card { margin-bottom: 16px; }
+.ca-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ca-count { font-family: var(--font-ui); font-size: var(--fs-caption, 12px); font-weight: 700; color: #c2410c; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 999px; padding: 3px 10px; }
+#ca-list .insight-row { gap: 16px; }
+#ca-list .btn-action, #ca-insights .btn-action { flex-shrink: 0; min-width: 176px; }
+.ca-ai-btn { margin-right: 13px; flex-shrink: 0; }
+@media (max-width: 640px) {
+  #ca-list .insight-row, #ca-insights .ai-card { flex-wrap: wrap; }
+  #ca-list .btn-action { margin-left: 30px; }
+  #ca-insights .ai-card { flex-wrap: wrap; }
+  #ca-insights .ai-card__body { flex: 1 1 calc(100% - 30px) !important; min-width: 0; }
+  .ca-ai-btn { margin: 0 0 14px 20px; }
+}
+
+/* ---- v88: compact KPI row (6-up) + inline tenant attention block ------- */
+.main .content .stat-row.co-kpi-row { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1180px) { .main .content .stat-row.co-kpi-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px)  { .main .content .stat-row.co-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.co-kpi { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px 16px; min-height: 0; }
+.co-kpi__head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.co-kpi__ico { width: 30px; height: 30px; border-radius: 8px; background: var(--color-primary-soft); color: var(--color-primary); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.co-kpi__ico .icon { width: 16px; height: 16px; }
+.co-kpi__label { font-family: var(--font-ui); font-size: var(--fs-body-sm, 13px); color: var(--color-text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.co-kpi__value { font-size: var(--fs-kpi, 24px) !important; line-height: 1.1; margin: 0; }
+.co-kpi__pill { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 10px; border-radius: 999px; font-family: var(--font-ui); font-size: var(--fs-caption, 12px); font-weight: 600; white-space: nowrap; }
+.co-kpi__pill .icon { width: 12px; height: 12px; transition: transform .25s var(--am-ease, ease); }
+.co-kpi:hover .co-kpi__pill .icon { transform: translateX(2px); }
+.co-kpi__pill--blue { background: var(--color-primary-soft); color: var(--color-primary); }
+.co-kpi__pill--green { background: #dcfce7; color: #15803d; }
+.co-kpi__pill--red { background: #fde2e2; color: #dc2626; }
+
+.co-attn { margin-bottom: 16px; }
+.co-attn-panel { display: flex; flex-direction: column; height: 100%; }
+.co-attn-panel .insight-list { flex: 1; display: flex; flex-direction: column; justify-content: space-around; }
+.co-attn-panel .panel-foot-link { margin-top: 0; }
+.co-ai-panel { padding: 19px; height: 100%; }
+.co-row { gap: 16px; }
+.co-row .insight-row__left { align-items: center; gap: 12px; min-width: 0; }
+.co-row__ico { width: 30px; height: 30px; border-radius: 8px; background: var(--color-primary-soft); color: var(--color-primary); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.co-row__ico .icon { width: 15px; height: 15px; }
+.co-row__text { font-family: var(--font-ui); font-size: var(--fs-body-sm, 13px); color: var(--color-text-soft); }
+.co-row__text strong { color: var(--color-text-strong); font-weight: 700; }
+.co-row .btn-action { min-width: 156px; height: 32px; flex-shrink: 0; }
+#co-ai-list .btn-action { min-width: 132px; height: 30px; padding: 0 12px; font-size: var(--fs-caption, 12px); }
+#co-ai-list .ca-ai-btn { margin-right: 12px; }
+#co-ai-list .ai-card__title { font-size: var(--fs-body-sm, 13px); }
+#co-ai-list .ai-card__text { font-size: var(--fs-caption, 12px); }
+#companies-app.is-tv-focus > .co-attn { display: none !important; }
+@media (max-width: 640px) {
+  .co-row { flex-wrap: wrap; }
+  .co-row .btn-action { margin-left: 42px; }
+  #co-ai-list .ai-card { flex-wrap: wrap; }
+  #co-ai-list .ai-card__body { flex: 1 1 calc(100% - 30px) !important; min-width: 0; }
+}
+@media (min-width: 1101px) { .main .content .dashboard-columns.co-attn { grid-template-columns: minmax(0, 1.65fr) minmax(340px, 1fr); } }

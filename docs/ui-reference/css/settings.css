@@ -1,0 +1,258 @@
+/* Facilio — Settings module styles (14 · System - Settings)
+   Reused without redefinition: .dashboard (dashboard.css), .module-header,
+   .card, .btn/.btn--outline/.btn--primary, .link-pill--bare, .data-table
+   (business-hub.css), .pagination-row/.pagination (buildings.css),
+   .dropdown-menu/.dropdown-menu.is-open (base.css), .field-group family
+   incl. .field-row/.field-label/.field-input/.field-select/.field-textarea/
+   .field-hint (spaces.css), .form-section family (maintenance.css),
+   .toggle-row/.toggle-switch (maintenance.css), .room-badge family
+   (buildings.css), .segmented-control/.segment (notifications.css),
+   .create-modal family (base.css).
+
+   Genuinely new classes below: the Settings landing tile grid (no
+   equivalent tile-grid exists elsewhere in the app), the sticky bottom
+   save bar for the two Figma-designed forms, a generic table-row kebab
+   wrapper, and the bespoke layouts for the 7 "balance" tabs I designed
+   myself since Figma only covers Building Profile/Preferences — role
+   cards, approval-rule rows, the channel preference matrix, working-hours
+   rows and holiday rows. */
+
+/* ---- Landing page: 8-tile grid (Figma 774:10598) ----------------------- */
+.settings-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+@media (max-width: 1100px) { .settings-tile-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.settings-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background: #e9edf9;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: border-color .15s ease, transform .1s ease;
+}
+.settings-tile:hover { border-color: var(--color-primary); transform: translateY(-1px); }
+.settings-tile__icon-box {
+  width: 44px; height: 44px;
+  border-radius: var(--radius-md);
+  background: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1px;
+  box-shadow: var(--shadow-card);
+}
+.settings-tile__icon-box .icon { width: 18px; height: 18px; color: var(--color-primary); }
+.settings-tile__icon-box span {
+  font-family: var(--font-ui); font-size: 8px; font-weight: 600; letter-spacing: .02em;
+  color: var(--color-text-faint); text-transform: lowercase;
+}
+.settings-tile__title {
+  font-family: var(--font-heading); font-weight: 700; font-size: 14.5px;
+  color: var(--color-text-strong); margin: 0;
+}
+
+/* ---- Breadcrumb + back arrow on the Building Profile detail page ------- */
+.settings-crumb {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  font-family: var(--font-ui); font-size: 12.5px; color: var(--color-text-soft);
+}
+.settings-crumb a { color: var(--color-text-soft); text-decoration: none; }
+.settings-crumb a:hover { color: var(--color-primary); }
+.settings-crumb__back {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: var(--radius-md);
+  border: 1px solid var(--color-border); color: var(--color-text-soft); flex: 0 0 auto;
+}
+.settings-crumb__back:hover { background: var(--color-page-bg); color: var(--color-text-strong); }
+
+/* ---- Section card wrapper (plain card, not a numbered wizard step) ----- */
+.settings-section { padding: 22px; margin-bottom: 16px; }
+.settings-section__head { margin-bottom: 18px; }
+.settings-section__head h2 { font-family: var(--font-heading); font-weight: 700; font-size: 15.5px; color: var(--color-text-strong); margin: 0 0 4px; }
+.settings-section__head p { font-family: var(--font-ui); font-size: 12px; color: var(--color-text-soft); margin: 0; }
+
+/* ---- Sticky bottom action bar (Cancel / Save Changes) ------------------ */
+.settings-savebar {
+  position: sticky; bottom: 0;
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+  padding: 14px 22px; margin-top: 4px;
+  background: var(--color-surface); border-top: 1px solid var(--color-border);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+/* ---- Generic table-row kebab menu (Users / Roles / Approval rows) ------ */
+.kebab-wrap { position: relative; display: inline-block; }
+.kebab-wrap .dropdown-menu { top: calc(100% + 4px); right: 0; }
+.table-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: var(--radius-md); color: var(--color-text-soft);
+}
+.table-icon-btn:hover { background: var(--color-page-bg); color: var(--color-text-strong); }
+
+/* ---- Building Documents rows -------------------------------------------- */
+.doc-row {
+  display: flex; align-items: center; gap: 14px; padding: 14px 0;
+  border-bottom: 1px solid var(--color-border-soft);
+}
+.doc-row:last-child { border-bottom: none; }
+.doc-row__icon {
+  width: 38px; height: 38px; border-radius: var(--radius-md); background: var(--color-page-bg);
+  display: flex; align-items: center; justify-content: center; color: var(--color-primary); flex: 0 0 auto;
+}
+.doc-row__icon.is-missing { color: var(--color-text-faint); }
+.doc-row__body { flex: 1 1 auto; min-width: 0; }
+.doc-row__name { font-family: var(--font-ui); font-weight: 600; font-size: 13px; color: var(--color-text-strong); }
+.doc-row__meta { font-family: var(--font-ui); font-size: 11.5px; color: var(--color-text-soft); margin-top: 2px; }
+.doc-row__actions { display: flex; align-items: center; gap: 14px; flex: 0 0 auto; }
+.doc-row__actions a { font-family: var(--font-ui); font-size: 12px; font-weight: 600; color: var(--color-primary); text-decoration: none; cursor: pointer; }
+.doc-row__actions a:hover { text-decoration: underline; }
+.doc-row__actions a.is-danger { color: var(--color-error); }
+
+/* ---- Branding row (logo / favicon) -------------------------------------- */
+.brand-row { display: flex; align-items: center; gap: 16px; padding: 12px 0; }
+.brand-row:not(:last-child) { border-bottom: 1px solid var(--color-border-soft); margin-bottom: 4px; }
+.brand-row__preview {
+  width: 52px; height: 52px; border-radius: var(--radius-md); background: var(--color-page-bg);
+  border: 1px dashed var(--color-border); display: flex; align-items: center; justify-content: center;
+  color: var(--color-text-faint); flex: 0 0 auto;
+}
+.brand-row__body { flex: 1 1 auto; }
+.brand-row__body strong { display: block; font-family: var(--font-ui); font-size: 13px; color: var(--color-text-strong); }
+.brand-row__body span { font-family: var(--font-ui); font-size: 11.5px; color: var(--color-text-soft); }
+.brand-row__actions { display: flex; gap: 14px; }
+.brand-row__actions a { font-family: var(--font-ui); font-size: 12px; font-weight: 600; color: var(--color-primary); text-decoration: none; cursor: pointer; }
+.brand-row__actions a.is-danger { color: var(--color-error); }
+.brand-row__actions a:hover { text-decoration: underline; }
+
+/* ---- Working hours rows (Preferences sub-tab) --------------------------- */
+.hours-row { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--color-border-soft); }
+.hours-row:last-child { border-bottom: none; }
+.hours-row__day { width: 96px; flex: 0 0 auto; font-family: var(--font-ui); font-weight: 600; font-size: 13px; color: var(--color-text-strong); }
+.hours-row__times { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; }
+.hours-row__times input[type="time"] { width: 130px; }
+.hours-row__closed-pill {
+  background: var(--color-error-bg); color: var(--color-error); font-family: var(--font-ui);
+  font-weight: 600; font-size: 11.5px; padding: 5px 12px; border-radius: var(--radius-pill);
+}
+.hours-row__action { flex: 0 0 auto; }
+.hours-row__action a { font-family: var(--font-ui); font-size: 12px; font-weight: 600; color: var(--color-primary); cursor: pointer; text-decoration: none; }
+.hours-row__action a:hover { text-decoration: underline; }
+
+/* ---- Holiday rows -------------------------------------------------------- */
+.holiday-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--color-border-soft); }
+.holiday-row:last-child { border-bottom: none; }
+.holiday-row__icon { width: 32px; height: 32px; border-radius: var(--radius-md); background: var(--color-page-bg); display: flex; align-items: center; justify-content: center; color: var(--color-primary); flex: 0 0 auto; }
+.holiday-row__body { flex: 1 1 auto; font-family: var(--font-ui); font-size: 13px; color: var(--color-text-strong); }
+.holiday-row__body span { color: var(--color-text-soft); font-weight: 400; }
+.holiday-row__remove { font-family: var(--font-ui); font-size: 12px; font-weight: 600; color: var(--color-error); cursor: pointer; text-decoration: none; }
+.holiday-row__remove:hover { text-decoration: underline; }
+.add-holiday-form { display: flex; align-items: flex-end; gap: 10px; padding: 14px; background: var(--color-page-bg); border-radius: var(--radius-md); margin-top: 12px; }
+.add-holiday-form .field-group { margin-bottom: 0; flex: 1 1 auto; }
+
+/* ---- Users tab ------------------------------------------------------------ */
+.user-cell { display: flex; align-items: center; gap: 10px; }
+.user-cell__avatar {
+  width: 32px; height: 32px; border-radius: 50%; background: var(--color-primary-soft);
+  color: var(--color-primary); font-family: var(--font-heading); font-weight: 700; font-size: 12.5px;
+  display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
+}
+.user-cell__body strong { display: block; font-family: var(--font-ui); font-size: 13px; color: var(--color-text-strong); }
+.user-cell__body span { font-family: var(--font-ui); font-size: 11.5px; color: var(--color-text-soft); }
+.user-status--active { background: var(--color-success-bg); color: var(--color-success); }
+.user-status--invited { background: var(--color-warning-bg); color: var(--color-warning); }
+.user-status--disabled { background: var(--color-error-bg); color: var(--color-error); }
+.user-status { display: inline-block; font-family: var(--font-ui); font-weight: 600; font-size: 11.5px; padding: 4px 10px; border-radius: var(--radius-pill); }
+
+/* ---- Roles & Privileges tab ----------------------------------------------- */
+.role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 1100px) { .role-grid { grid-template-columns: repeat(2, 1fr); } }
+.role-card { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.role-card__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.role-card__head h3 { font-family: var(--font-heading); font-weight: 700; font-size: 14.5px; color: var(--color-text-strong); margin: 0; }
+.role-card__count { font-family: var(--font-ui); font-size: 11px; font-weight: 600; color: var(--color-text-soft); background: var(--color-page-bg); padding: 3px 9px; border-radius: var(--radius-pill); white-space: nowrap; }
+.role-card__desc { font-family: var(--font-ui); font-size: 12px; color: var(--color-text-soft); line-height: 1.5; flex: 1 1 auto; }
+.role-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--color-border-soft); }
+.role-card__foot a { font-family: var(--font-ui); font-size: 12px; font-weight: 600; color: var(--color-primary); cursor: pointer; text-decoration: none; }
+.role-card__foot a:hover { text-decoration: underline; }
+.role-card__foot a.is-danger { color: var(--color-error); }
+
+.perm-grid-table { width: 100%; border-collapse: collapse; }
+.perm-grid-table th, .perm-grid-table td { padding: 9px 8px; border-bottom: 1px solid var(--color-border-soft); text-align: center; }
+.perm-grid-table th { font-family: var(--font-ui); font-size: 11px; font-weight: 600; color: var(--color-text-soft); text-transform: uppercase; letter-spacing: .02em; }
+.perm-grid-table td:first-child, .perm-grid-table th:first-child { text-align: left; font-family: var(--font-ui); font-size: 12.5px; font-weight: 600; color: var(--color-text-strong); }
+.perm-grid-table input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--color-primary); cursor: pointer; }
+
+/* ---- Approval Workflow tab -------------------------------------------- */
+.approval-rule { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--color-border-soft); }
+.approval-rule:last-child { border-bottom: none; }
+.approval-rule__body { flex: 1 1 auto; min-width: 0; }
+.approval-rule__body strong { display: block; font-family: var(--font-ui); font-weight: 600; font-size: 13.5px; color: var(--color-text-strong); }
+.approval-rule__body p { margin: 3px 0 0; font-family: var(--font-ui); font-size: 12px; color: var(--color-text-soft); }
+.approval-rule__config { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+.approval-rule__config .field-input, .approval-rule__config .field-select { width: auto; padding: 7px 10px; font-size: 12.5px; }
+.approval-rule__threshold { display: flex; align-items: center; gap: 6px; font-family: var(--font-ui); font-size: 12px; color: var(--color-text-soft); }
+.approval-rule__threshold input { width: 90px; }
+
+/* ---- Channels & Notifications tab -------------------------------------- */
+.channel-matrix { width: 100%; border-collapse: collapse; }
+.channel-matrix th, .channel-matrix td { padding: 12px 10px; border-bottom: 1px solid var(--color-border-soft); text-align: center; }
+.channel-matrix th { font-family: var(--font-ui); font-size: 11px; font-weight: 600; color: var(--color-text-soft); text-transform: uppercase; letter-spacing: .02em; }
+.channel-matrix td:first-child, .channel-matrix th:first-child { text-align: left; }
+.channel-matrix__label { display: flex; align-items: center; gap: 10px; }
+.channel-matrix__icon { width: 30px; height: 30px; border-radius: var(--radius-md); background: var(--color-page-bg); display: flex; align-items: center; justify-content: center; color: var(--color-primary); flex: 0 0 auto; }
+.channel-matrix__label strong { font-family: var(--font-ui); font-size: 13px; color: var(--color-text-strong); font-weight: 600; }
+
+/* ---- Space & Parking Configuration tab --------------------------------- */
+.config-stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 4px; }
+@media (max-width: 1100px) { .config-stat-row { grid-template-columns: repeat(2, 1fr); } }
+.config-stat { background: var(--color-page-bg); border-radius: var(--radius-md); padding: 14px 16px; }
+.config-stat__label { font-family: var(--font-ui); font-size: 11px; color: var(--color-text-soft); margin-bottom: 4px; }
+.config-stat__value { font-family: var(--font-heading); font-weight: 700; font-size: 18px; color: var(--color-text-strong); }
+.config-stat__sub { font-family: var(--font-ui); font-size: 11px; color: var(--color-text-faint); margin-top: 2px; }
+
+/* ---- Audit Logs tab ------------------------------------------------------ */
+.audit-toolbar { display: flex; align-items: center; gap: 10px; padding: 14px 16px; flex-wrap: wrap; }
+.audit-toolbar .select-field { margin-top: 0; height: 34px; min-width: 140px; font-size: 12px; }
+.audit-toolbar__spacer { flex: 1 1 auto; }
+.audit-module-badge { display: inline-block; font-family: var(--font-ui); font-weight: 600; font-size: 11px; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--color-pill-bg); color: var(--color-pill-text); }
+
+
+@media (max-width: 560px) {
+  .settings-tile-grid { grid-template-columns: 1fr; }
+  .role-grid { grid-template-columns: 1fr; }
+  .config-stat-row { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---- Landing tiles v2: centred icon card + title (matches reference) ---- */
+.settings-tile-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.settings-tile-grid .settings-tile {
+  align-items: center; justify-content: flex-start; text-align: center; gap: 12px;
+  min-height: 94px; padding: 10px 14px 16px;
+  background: #eef4fd; border: 1px solid #d5e3f7; border-radius: 10px;
+  transition: border-color .15s ease, box-shadow .2s var(--am-ease, ease), transform .2s var(--am-ease, ease);
+}
+.settings-tile-grid .settings-tile:hover { border-color: var(--color-primary); box-shadow: 0 6px 16px rgba(29, 63, 184, .08); transform: translateY(-2px); }
+.settings-tile-grid .settings-tile:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.settings-tile-grid .settings-tile__icon-box {
+  width: auto; min-width: 62px; height: 50px; padding: 0 8px; gap: 4px; border-radius: 8px;
+  background: #fff; border: 1px solid #e3e9f3; box-shadow: none;
+}
+.settings-tile-grid .settings-tile__icon-box .icon { width: 17px; height: 17px; color: var(--color-text-body, #334155); }
+.settings-tile-grid .settings-tile__icon-box span {
+  font-family: var(--font-ui); font-size: 10.5px; font-weight: 400; letter-spacing: 0;
+  color: var(--color-text-soft); text-transform: none; line-height: 1;
+}
+.settings-tile-grid .settings-tile__title {
+  font-family: var(--font-ui); font-weight: 600; font-size: 13.5px; line-height: 1.35;
+  color: var(--color-text-strong);
+}
+@media (max-width: 1180px) { .settings-tile-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px)  { .settings-tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+@media (max-width: 560px)  { .settings-tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .settings-tile-grid .settings-tile__title { font-size: 13px; } }
+@media (max-width: 340px)  { .settings-tile-grid { grid-template-columns: 1fr; } }
+@media (min-width: 1800px) { .settings-tile-grid { gap: 16px; } .settings-tile-grid .settings-tile { min-height: 108px; } }

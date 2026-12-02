@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FACILIO — Device Detail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/toast.css" />
+<link rel="stylesheet" href="css/dashboard.css" />
+<link rel="stylesheet" href="css/business-hub.css" />
+<link rel="stylesheet" href="css/buildings.css" />
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M6 21V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v17M6 21h14M13 21v-4h4v4M9 7h.01M9 11h.01M9 15h.01M13 7h1M17 21V11a1 1 0 0 0-1-1h-3"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17h14M5 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm14 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM3 17V11l2-5h14l2 5v6M3 11h18"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm5-2V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1M3 12h18"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m3.3 7 8.7 5 8.7-5M12 22V12M20 7 12 2 4 7v10l8 5 8-5Z"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 4.9L3 17.5 5.5 20l6.3-6.3a4 4 0 0 0 4.9-5.4l-2.6 2.6-2-2Z"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0 6 6M9 13h6M9 17h6M9 9h1"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 2h12a1 1 0 0 1 1 1v18l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21V3a1 1 0 0 1 1-1Zm2 6h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-3M2.5 9V6a2 2 0 0 1 2-2H17M17 14h.01"/></symbol>
+  <symbol id="i-bar-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 17V10M13 17V6M18 17v-4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9ZM13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.65 1.65 0 0 0-1.8-.3 1.65 1.65 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.65 1.65 0 0 0-1-1.5 1.65 1.65 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.65 1.65 0 0 0 .3-1.8 1.65 1.65 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.65 1.65 0 0 0 1.5-1 1.65 1.65 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.65 1.65 0 0 0 1.8.3H9a1.65 1.65 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.65 1.65 0 0 0 1 1.5 1.65 1.65 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.65 1.65 0 0 0-.3 1.8V9a1.65 1.65 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.65 1.65 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2 13.8 9 21 12l-7.2 3L12 22l-1.8-7L3 12l7.2-3Z"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21a8 8 0 1 0-16 0"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-user-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.2 19a6 6 0 0 1 11.6 0"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-trending-up" viewBox="0 0 24 24"><path d="m23 6-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 8v6l-4-2v-4Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-edit-2" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0M12 20h.01"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2s-6 5.5-6 10a6 6 0 0 0 12 0c0-1.5-1-3-2-4 0 1.5-1 2-1.5 1.5C15 8 14 4 12 2Z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+  <symbol id="i-dollar-sign" viewBox="0 0 24 24"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+</svg>
+
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand"><svg class="icon" viewBox="0 0 24 24" style="width:20px;height:20px;"><use href="#i-building"></use></svg> FACILIO</div>
+      <button type="button" class="menu-toggle" data-menu-toggle aria-label="Toggle sidebar"><svg class="icon"><use href="#i-menu"></use></svg></button>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">
+        <p class="nav-section__label">OVERVIEW</p>
+        <a class="nav-item" href="index.html"><svg class="icon icon--fill"><use href="#i-grid"></use></svg> Dashboard</a>
+        <a class="nav-item" href="business-hub.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 15 3.2-3.2 2.6 2.6L17 10"/><path d="M14 10h3v3"/></svg> Business Hub</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">ALLOCATION</p>
+        <a class="nav-item is-active" href="buildings.html"><svg class="icon"><use href="#i-building"></use></svg> Buildings</a>
+        <a class="nav-item" href="spaces.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 11h8V3M11 21v-5h10M15 11h6"/></svg> Spaces</a>
+        <a class="nav-item" href="parking.html"><svg class="icon"><use href="#i-car"></use></svg> Parking</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">TENANTS</p>
+        <a class="nav-item" href="companies.html"><svg class="icon"><use href="#i-briefcase"></use></svg> Companies</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">MANAGEMENT</p>
+        <a class="nav-item" href="asset.html"><svg class="icon"><use href="#i-box"></use></svg> Asset</a>
+        <a class="nav-item" href="maintenance.html"><svg class="icon"><use href="#i-wrench"></use></svg> Maintenance</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">FINANCE</p>
+        <a class="nav-item" href="quotations.html"><svg class="icon"><use href="#i-file-text"></use></svg> Quotations</a>
+        <a class="nav-item" href="billing.html"><svg class="icon"><use href="#i-receipt"></use></svg> Billing</a>
+        <a class="nav-item" href="payments.html"><svg class="icon"><use href="#i-wallet"></use></svg> Payments</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">INSIGHTS</p>
+        <a class="nav-item" href="reports.html"><svg class="icon"><use href="#i-bar-chart"></use></svg> Reports</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">SYSTEM</p>
+        <a class="nav-item" href="notifications.html"><svg class="icon"><use href="#i-bell"></use></svg> Notifications</a>
+        <a class="nav-item" href="settings.html"><svg class="icon"><use href="#i-settings"></use></svg> Settings</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="search-pill" data-search-trigger>
+        <svg class="icon icon--fill" style="width:14px;height:14px;"><use href="#i-sparkle"></use></svg>
+        Search AI
+      </button>
+      <div class="profile-pill" data-profile-menu>
+        <button type="button" data-profile-trigger style="display:flex;align-items:center;gap:9px;">
+          <span class="avatar">K</span>
+          <span class="profile-info"><strong>Kumar</strong><span>Admin</span></span>
+          <svg class="icon icon--fill"><use href="#i-chevron-down"></use></svg>
+        </button>
+        <div class="dropdown-menu">
+          <button type="button"><svg class="icon"><use href="#i-user-circle"></use></svg> Profile</button>
+          <button type="button"><svg class="icon"><use href="#i-settings"></use></svg> Settings</button>
+          <button type="button" class="is-danger" data-action="logout"><svg class="icon"><use href="#i-log-out"></use></svg> Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="dashboard" id="device-detail-app">
+
+        <div class="page-header">
+          <div class="breadcrumb">
+            <a href="buildings.html" style="color:inherit;">Buildings</a> /
+            <a href="buildings.html?tab=infrastructure" style="color:inherit;">Infrastructure</a> /
+            <strong id="device-breadcrumb-id">CCTV-LB-01</strong>
+          </div>
+          <div class="detail-head">
+            <div class="detail-head__left">
+              <a class="back-btn" href="buildings.html?tab=infrastructure" id="device-back" aria-label="Go back"><svg class="icon"><use href="#i-chevron-left"></use></svg></a>
+              <h1 id="device-title">CCTV-LB-01</h1>
+            </div>
+            <button type="button" class="btn-stroke" id="device-edit-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> Edit</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:16px;">
+
+          <section class="card panel">
+            <div class="panel__head"><h2>Device Information</h2><a href="#" id="device-all-details" class="link-pill--bare"><svg class="icon" style="width:12px;height:12px;"><use href="#i-arrow-right"></use></svg> All details</a></div>
+            <div class="kv-grid" id="device-info-grid"></div>
+          </section>
+
+          <section class="card panel">
+            <div class="panel__head"><h2>Location Details</h2><a href="#" id="device-view-location" class="link-pill--bare"><svg class="icon" style="width:12px;height:12px;"><use href="#i-map-pin"></use></svg> View location</a></div>
+            <div class="kv-grid" id="device-location-grid"></div>
+          </section>
+
+          <section class="card panel">
+            <div class="panel__head"><h2>Status &amp; Maintenance</h2></div>
+            <div class="kv-grid" id="device-status-grid"></div>
+          </section>
+
+          <section class="card panel">
+            <div class="panel__head"><h2>Notes &amp; History</h2></div>
+            <p id="device-notes" style="font-family:var(--font-ui);font-size:13px;color:var(--color-text-soft);line-height:1.6;margin:0 0 14px;"></p>
+            <div class="log-list" id="device-log"></div>
+          </section>
+
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Search modal (shared pattern) -->
+<div class="modal-overlay" data-search-overlay>
+  <div class="search-modal">
+    <div class="search-modal__field">
+      <svg class="icon"><use href="#i-sparkle"></use></svg>
+      <input type="text" id="search-input" placeholder="Ask anything about your buildings, tenants or payments…" autocomplete="off" />
+    </div>
+    <p class="search-modal__hint">Try "Which rooms are available on Floor 2?" or "Show overdue maintenance"</p>
+    <div class="search-modal__actions">
+      <button type="button" class="btn" data-search-close><svg class="icon" style="width:13px;height:13px;"><use href="#i-x"></use></svg> Cancel</button>
+      <button type="button" class="btn btn--primary" data-search-submit><svg class="icon icon--fill" style="width:13px;height:13px;color:#fff;"><use href="#i-sparkle"></use></svg> Ask AI</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation dialog (Facilio.confirm(...) — see css/base.css / js/app.js) -->
+<div class="modal-overlay create-modal-overlay confirm-modal-overlay" id="confirm-modal">
+  <div class="confirm-modal" role="alertdialog" aria-modal="true">
+    <div class="confirm-modal__icon" id="confirm-modal-icon"><svg class="icon icon--fill"><use href="#i-alert-triangle"></use></svg></div>
+    <h2 class="confirm-modal__title" id="confirm-modal-title">Are you sure?</h2>
+    <p class="confirm-modal__message" id="confirm-modal-message">This action can’t be undone.</p>
+    <div class="confirm-modal__actions">
+      <button type="button" class="btn" data-modal-close id="confirm-modal-cancel">Cancel</button>
+      <button type="button" class="btn btn--primary" id="confirm-modal-confirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-stack" class="toast-stack"></div>
+
+<script src="js/app.js"></script>
+<script src="js/toast.js"></script>
+<script src="js/buildings.js"></script>
+<script>
+  /* Back arrow: return to the screen you came from; fall back to Buildings › Infrastructure. */
+  document.getElementById('device-back').addEventListener('click', (e) => {
+    let sameSite = false; try { sameSite = document.referrer && new URL(document.referrer).origin === location.origin; } catch (err) {}
+    if (sameSite && history.length > 1) { e.preventDefault(); history.back(); }
+  });
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const overlay = document.querySelector('[data-search-overlay]');
+    const openBtn = document.querySelector('[data-search-trigger]');
+    const closeBtn = document.querySelector('[data-search-close]');
+    const submitBtn = document.querySelector('[data-search-submit]');
+    const searchInput = document.getElementById('search-input');
+    function openSearch() { overlay.classList.add('is-open'); searchInput.value=''; searchInput.focus(); }
+    function closeSearch() { overlay.classList.remove('is-open'); }
+    openBtn.addEventListener('click', openSearch);
+    closeBtn.addEventListener('click', closeSearch);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeSearch(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSearch(); });
+    submitBtn.addEventListener('click', () => {
+      closeSearch();
+      Facilio.toast.info('Search AI', 'This prototype doesn’t call a real AI yet.');
+    });
+  });
+</script>
+
+</body>
+</html>

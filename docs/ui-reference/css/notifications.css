@@ -1,0 +1,148 @@
+/* Facilio — Notifications module styles (13 · Systems - Notifications)
+   Reused without redefinition: .dashboard (dashboard.css), .module-header,
+   .room-badge family incl. --maintenance/--reserved/--blocked/--allocated
+   (buildings.css), .card, .btn/.btn--outline, .link-pill--bare,
+   .dropdown-menu/.dropdown-menu.is-open (base.css).
+   Only genuinely new classes for this module are defined below — mainly
+   because Figma's rounded 3-way segmented control (All/Unread/Read) has no
+   equivalent elsewhere in the app (the closest, .unit-toggle in
+   quotations.css, is a square 2-button toggle, not a pill group), and the
+   notification list/row layout itself is unique to this page. */
+
+/* ---- Toolbar: segmented control + "mark all as read" + bulk-delete ----- */
+.notif-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+}
+.segmented-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--color-page-bg);
+  border-radius: var(--radius-pill);
+}
+.segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-text-soft);
+  white-space: nowrap;
+}
+.segment:hover { color: var(--color-text-body); }
+.segment.is-active { background: var(--color-surface); color: var(--color-primary); box-shadow: var(--shadow-toast); }
+.notif-toolbar__spacer { flex: 1 1 auto; }
+.notif-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  color: var(--color-error);
+  border: 1px solid transparent;
+  flex: 0 0 auto;
+}
+.notif-icon-btn:hover { background: var(--color-error-bg); }
+.notif-icon-btn--ghost { color: var(--color-text-soft); width: 28px; height: 28px; }
+.notif-icon-btn--ghost:hover { background: var(--color-page-bg); color: var(--color-text-body); }
+.notif-kebab-wrap { position: relative; }
+.notif-kebab-wrap .dropdown-menu { top: calc(100% + 4px); }
+
+/* ---- Section header ("Today - (3)") ------------------------------------ */
+.notif-section__header {
+  padding: 10px 16px;
+  background: var(--color-page-bg);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  border-top: 1px solid var(--color-border-soft);
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+/* ---- Notification row --------------------------------------------------- */
+.notification-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  border-bottom: 1px solid var(--color-border-soft);
+  cursor: pointer;
+}
+.notification-row:last-child { border-bottom: 0; }
+.notification-row:hover { background: var(--color-page-bg); }
+.notification-row.is-unread { background: #f2f6ff; }
+.notification-row.is-unread:hover { background: #e9f0ff; }
+.notification-row.is-row-selected { background: #eef2ff; }
+
+.notification-row__dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 8px;
+  background: var(--color-primary);
+  visibility: hidden;
+}
+.notification-row.is-unread .notification-row__dot { visibility: visible; }
+
+.notification-row input[data-row-check] {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.notification-row__icon {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-page-bg);
+  color: var(--color-text-soft);
+}
+.notification-row__icon .icon { width: 17px; height: 17px; }
+.notification-row__icon--payments { background: #fde2e2; color: #dc2626; }
+.notification-row__icon--maintenance { background: #fff3d6; color: #a27d17; }
+.notification-row__icon--leads { background: #ede9fe; color: #6d28d9; }
+.notification-row__icon--quotations { background: #dcfce7; color: #15803d; }
+.notification-row__icon--operations { background: #f1f5f9; color: #475569; }
+.notification-row__icon--documents { background: #e5e7eb; color: #4b5563; }
+.notification-row__icon--companies { background: #dcfce7; color: #15803d; }
+
+.notification-row__body { flex: 1 1 auto; min-width: 0; }
+.notification-row__title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.notification-row__title { font-family: var(--font-heading); font-size: 13.5px; font-weight: 600; color: var(--color-text-strong); }
+.notification-row.is-unread .notification-row__title { font-weight: 700; }
+.notification-row__time { flex: 0 0 auto; font-family: var(--font-ui); font-size: 11.5px; color: var(--color-text-muted); white-space: nowrap; }
+.notification-row__message { font-family: var(--font-ui); font-size: 12.5px; color: var(--color-text-soft); margin: 4px 0 0; line-height: 1.5; }
+
+.notification-row__actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+  opacity: 0;
+  visibility: hidden;
+}
+.notification-row:hover .notification-row__actions,
+.notification-row:focus-within .notification-row__actions { opacity: 1; visibility: visible; }
+
+/* ---- Empty state --------------------------------------------------------- */
+.notif-empty { padding: 48px 16px; text-align: center; font-family: var(--font-ui); font-size: 13px; color: var(--color-text-soft); }

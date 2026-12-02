@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FACILIO — Company Detail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/toast.css" />
+<link rel="stylesheet" href="css/dashboard.css" />
+<link rel="stylesheet" href="css/business-hub.css" />
+<link rel="stylesheet" href="css/buildings.css" />
+<link rel="stylesheet" href="css/companies.css" />
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M6 21V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v17M6 21h14M13 21v-4h4v4M9 7h.01M9 11h.01M9 15h.01M13 7h1M17 21V11a1 1 0 0 0-1-1h-3"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17h14M5 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm14 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM3 17V11l2-5h14l2 5v6M3 11h18"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm5-2V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1M3 12h18"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m3.3 7 8.7 5 8.7-5M12 22V12M20 7 12 2 4 7v10l8 5 8-5Z"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 4.9L3 17.5 5.5 20l6.3-6.3a4 4 0 0 0 4.9-5.4l-2.6 2.6-2-2Z"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0 6 6M9 13h6M9 17h6M9 9h1"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 2h12a1 1 0 0 1 1 1v18l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21V3a1 1 0 0 1 1-1Zm2 6h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-3M2.5 9V6a2 2 0 0 1 2-2H17M17 14h.01"/></symbol>
+  <symbol id="i-bar-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 17V10M13 17V6M18 17v-4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9ZM13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.65 1.65 0 0 0-1.8-.3 1.65 1.65 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.65 1.65 0 0 0-1-1.5 1.65 1.65 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.65 1.65 0 0 0 .3-1.8 1.65 1.65 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.65 1.65 0 0 0 1.5-1 1.65 1.65 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.65 1.65 0 0 0 1.8.3H9a1.65 1.65 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.65 1.65 0 0 0 1 1.5 1.65 1.65 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.65 1.65 0 0 0-.3 1.8V9a1.65 1.65 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.65 1.65 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2 13.8 9 21 12l-7.2 3L12 22l-1.8-7L3 12l7.2-3Z"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21a8 8 0 1 0-16 0"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-user-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.2 19a6 6 0 0 1 11.6 0"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-trending-up" viewBox="0 0 24 24"><path d="m23 6-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-more-vertical" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></symbol>
+  <symbol id="i-message-circle" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-4.8 7.6A8.5 8.5 0 0 1 3 15.5a8.38 8.38 0 0 1 .9-3.8L2 21l5.7-1.9a8.38 8.38 0 0 0 3.8.9h.5a8.5 8.5 0 0 0 8-8.5v0Z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M12 17.5 15 9h4M9 9H6l-1.5 3M9 9l3 4h5"/><path d="M15 9 13 5h-2"/></symbol>
+</svg>
+
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand"><svg class="icon" viewBox="0 0 24 24" style="width:20px;height:20px;"><use href="#i-building"></use></svg> FACILIO</div>
+      <button type="button" class="menu-toggle" data-menu-toggle aria-label="Toggle sidebar"><svg class="icon"><use href="#i-menu"></use></svg></button>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">
+        <p class="nav-section__label">OVERVIEW</p>
+        <a class="nav-item" href="index.html"><svg class="icon icon--fill"><use href="#i-grid"></use></svg> Dashboard</a>
+        <a class="nav-item" href="business-hub.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 15 3.2-3.2 2.6 2.6L17 10"/><path d="M14 10h3v3"/></svg> Business Hub</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">ALLOCATION</p>
+        <a class="nav-item" href="buildings.html"><svg class="icon"><use href="#i-building"></use></svg> Buildings</a>
+        <a class="nav-item" href="spaces.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 11h8V3M11 21v-5h10M15 11h6"/></svg> Spaces</a>
+        <a class="nav-item" href="parking.html"><svg class="icon"><use href="#i-car"></use></svg> Parking</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">TENANTS</p>
+        <a class="nav-item is-active" href="companies.html"><svg class="icon"><use href="#i-briefcase"></use></svg> Companies</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">MANAGEMENT</p>
+        <a class="nav-item" href="asset.html"><svg class="icon"><use href="#i-box"></use></svg> Asset</a>
+        <a class="nav-item" href="maintenance.html"><svg class="icon"><use href="#i-wrench"></use></svg> Maintenance</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">FINANCE</p>
+        <a class="nav-item" href="quotations.html"><svg class="icon"><use href="#i-file-text"></use></svg> Quotations</a>
+        <a class="nav-item" href="billing.html"><svg class="icon"><use href="#i-receipt"></use></svg> Billing</a>
+        <a class="nav-item" href="payments.html"><svg class="icon"><use href="#i-wallet"></use></svg> Payments</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">INSIGHTS</p>
+        <a class="nav-item" href="reports.html"><svg class="icon"><use href="#i-bar-chart"></use></svg> Reports</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">SYSTEM</p>
+        <a class="nav-item" href="notifications.html"><svg class="icon"><use href="#i-bell"></use></svg> Notifications</a>
+        <a class="nav-item" href="settings.html"><svg class="icon"><use href="#i-settings"></use></svg> Settings</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="search-pill" data-search-trigger>
+        <svg class="icon icon--fill" style="width:14px;height:14px;"><use href="#i-sparkle"></use></svg>
+        Search AI
+      </button>
+      <div class="profile-pill" data-profile-menu>
+        <button type="button" data-profile-trigger style="display:flex;align-items:center;gap:9px;">
+          <span class="avatar">K</span>
+          <span class="profile-info"><strong>Kumar</strong><span>Admin</span></span>
+          <svg class="icon icon--fill"><use href="#i-chevron-down"></use></svg>
+        </button>
+        <div class="dropdown-menu">
+          <button type="button"><svg class="icon"><use href="#i-user-circle"></use></svg> Profile</button>
+          <button type="button"><svg class="icon"><use href="#i-settings"></use></svg> Settings</button>
+          <button type="button" class="is-danger" data-action="logout"><svg class="icon"><use href="#i-log-out"></use></svg> Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="dashboard" id="company-detail-app">
+
+        <div class="module-header">
+          <div>
+            <p style="font-family:var(--font-ui);font-size:12px;color:var(--color-text-soft);margin:0 0 6px;">
+              <a href="companies.html" style="color:var(--color-text-soft);text-decoration:none;">Companies</a> /
+              <span id="detail-breadcrumb-name" style="color:var(--color-text-strong);font-weight:600;">Company</span>
+            </p>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <a href="companies.html" class="icon-btn" aria-label="Back to companies" style="border:1px solid var(--color-border);"><svg class="icon" style="width:16px;height:16px;"><use href="#i-chevron-left"></use></svg></a>
+              <h1 id="detail-title" style="margin:0;">Company</h1>
+              <span id="detail-status-badge"></span>
+              <span id="detail-health-badge"></span>
+            </div>
+            <p id="detail-subtitle" style="margin:4px 0 0 34px;">Tenant ID: — • Registered on —</p>
+          </div>
+          <div class="detail-header-icons">
+            <button type="button" class="icon-circle icon-circle--chat" id="header-chat" aria-label="Chat on WhatsApp"><svg class="icon" style="width:17px;height:17px;"><use href="#i-message-circle"></use></svg></button>
+            <button type="button" class="icon-circle icon-circle--mail" id="header-mail" aria-label="Send email"><svg class="icon" style="width:17px;height:17px;"><use href="#i-mail"></use></svg></button>
+            <button type="button" class="icon-circle" id="header-more" aria-label="More actions"><svg class="icon" style="width:17px;height:17px;"><use href="#i-more-vertical"></use></svg></button>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <button type="button" class="tab-item is-active" data-tab-btn="overview">Overview</button>
+          <button type="button" class="tab-item" data-tab-btn="requests">Requests</button>
+          <button type="button" class="tab-item" data-tab-btn="space">Space</button>
+          <button type="button" class="tab-item" data-tab-btn="parking">Parking</button>
+          <button type="button" class="tab-item" data-tab-btn="billing">Billing</button>
+          <button type="button" class="tab-item" data-tab-btn="documents">Documents</button>
+          <button type="button" class="tab-item" data-tab-btn="activity">Activity</button>
+          <button type="button" class="tab-item tab-item--summarize" id="header-summarize" style="border:0;background:none;cursor:pointer;"><svg class="icon icon--fill" style="width:13px;height:13px;"><use href="#i-sparkle"></use></svg> Summarize</button>
+        </div>
+
+        <!-- ================= OVERVIEW ================= -->
+        <div data-tab-panel="overview" style="display:block;">
+          <div class="stat-row" id="overview-stat-row" style="margin-bottom:16px;"></div>
+
+          <div class="dashboard-columns" style="margin-bottom:16px;">
+            <div class="col-main">
+              <section class="card attention-panel">
+                <div class="attention-panel__head"><h2>Action Required</h2></div>
+                <div class="insight-list" id="action-required-list"></div>
+              </section>
+            </div>
+            <aside class="col-side" style="flex:0 0 462px;">
+              <section class="card" style="padding:19px;height:100%;">
+                <div class="ai-panel__title" style="margin-bottom:14px;"><svg class="icon icon--fill"><use href="#i-sparkle"></use></svg> AI Insight</div>
+                <div class="ai-cards" id="ai-insight-panel"></div>
+              </section>
+            </aside>
+          </div>
+
+          <div style="display:flex;gap:16px;flex-wrap:wrap;">
+            <section class="card panel" style="flex:1 1 460px;">
+              <div class="panel__head"><h2>Company Information</h2></div>
+              <div class="info-row-list" id="company-info-rows"></div>
+            </section>
+            <section class="card panel" style="flex:1 1 460px;">
+              <div class="panel__head"><h2>Tenant Health Assessment</h2></div>
+              <div class="info-row-list" id="health-rows"></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ================= REQUESTS ================= -->
+        <div data-tab-panel="requests" style="display:none;">
+          <section class="card">
+            <div class="table-panel__head"><h2 id="requests-count-label">Requests</h2></div>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead><tr><th class="col-check"><input type="checkbox" data-select-all /></th><th>REQUEST</th><th>RAISED BY</th><th>DATE</th><th>PRIORITY</th><th>STATUS</th></tr></thead>
+                <tbody id="requests-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- ================= SPACE ================= -->
+        <div data-tab-panel="space" style="display:none;">
+          <div class="stat-row" id="space-stat-row" style="margin-bottom:16px;"></div>
+          <div class="room-grid-head"><svg class="icon" style="width:16px;height:16px;color:var(--color-text-soft);"><use href="#i-building"></use></svg> Visual Floor Map Layout</div>
+          <div class="floor-layout-row" id="space-floor-row"></div>
+          <section class="card">
+            <div class="table-panel__head"><h2 id="space-count-label">Showing 0 Floors of 0</h2></div>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead><tr><th class="col-check"><input type="checkbox" data-select-all /></th><th>FLOOR</th><th>ROOM</th><th>AREA (SQFT)</th><th>STATUS</th><th>ASSIGNED COMPANY</th><th>OCCUPANCY</th><th>ACTION</th></tr></thead>
+                <tbody id="space-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- ================= PARKING ================= -->
+        <div data-tab-panel="parking" style="display:none;">
+          <div class="stat-row" id="parking-stat-row" style="margin-bottom:16px;"></div>
+          <section class="card">
+            <div class="table-panel__head"><h2 id="parking-count-label">Showing 0 Slots of 0</h2></div>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead><tr><th class="col-check"><input type="checkbox" data-select-all /></th><th>SLOT</th><th>PARKING TYPE</th><th>STATUS</th><th>ALLOCATION DATE</th><th>PAYMENT</th><th>ACTION</th></tr></thead>
+                <tbody id="parking-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- ================= BILLING ================= -->
+        <div data-tab-panel="billing" style="display:none;">
+          <div class="stat-row" id="billing-stat-row" style="margin-bottom:16px;"></div>
+          <section class="card panel">
+            <div class="panel__head"><h2>Recent Invoices</h2></div>
+            <div id="billing-invoice-list"></div>
+          </section>
+        </div>
+
+        <!-- ================= DOCUMENTS ================= -->
+        <div data-tab-panel="documents" style="display:none;">
+          <section class="card">
+            <div class="table-panel__head"><h2>Documents</h2></div>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead><tr><th class="col-check"><input type="checkbox" data-select-all /></th><th>DOCUMENT</th><th>TYPE</th><th>STATUS</th><th>UPLOADED</th><th>ACTION</th></tr></thead>
+                <tbody id="documents-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- ================= ACTIVITY ================= -->
+        <div data-tab-panel="activity" style="display:none;">
+          <section class="card" style="padding:6px 22px;">
+            <div class="log-list" id="activity-log"></div>
+          </section>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Search modal (shared pattern) -->
+<div class="modal-overlay" data-search-overlay>
+  <div class="search-modal">
+    <div class="search-modal__field">
+      <svg class="icon"><use href="#i-sparkle"></use></svg>
+      <input type="text" id="search-input" placeholder="Ask anything about your buildings, tenants or payments…" autocomplete="off" />
+    </div>
+    <p class="search-modal__hint">Try "What's this tenant's payment status?" or "Show open requests"</p>
+    <div class="search-modal__actions">
+      <button type="button" class="btn" data-search-close><svg class="icon" style="width:13px;height:13px;"><use href="#i-x"></use></svg> Cancel</button>
+      <button type="button" class="btn btn--primary" data-search-submit><svg class="icon icon--fill" style="width:13px;height:13px;color:#fff;"><use href="#i-sparkle"></use></svg> Ask AI</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation dialog (Facilio.confirm(...) — see css/base.css / js/app.js) -->
+<div class="modal-overlay create-modal-overlay confirm-modal-overlay" id="confirm-modal">
+  <div class="confirm-modal" role="alertdialog" aria-modal="true">
+    <div class="confirm-modal__icon" id="confirm-modal-icon"><svg class="icon icon--fill"><use href="#i-alert-triangle"></use></svg></div>
+    <h2 class="confirm-modal__title" id="confirm-modal-title">Are you sure?</h2>
+    <p class="confirm-modal__message" id="confirm-modal-message">This action can’t be undone.</p>
+    <div class="confirm-modal__actions">
+      <button type="button" class="btn" data-modal-close id="confirm-modal-cancel">Cancel</button>
+      <button type="button" class="btn btn--primary" id="confirm-modal-confirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-stack" class="toast-stack"></div>
+
+<script src="js/app.js"></script>
+<script src="js/toast.js"></script>
+<script src="js/companies.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const overlay = document.querySelector('[data-search-overlay]');
+    const openBtn = document.querySelector('[data-search-trigger]');
+    const closeBtn = document.querySelector('[data-search-close]');
+    const submitBtn = document.querySelector('[data-search-submit]');
+    const searchInput = document.getElementById('search-input');
+    function openSearch() { overlay.classList.add('is-open'); searchInput.value=''; searchInput.focus(); }
+    function closeSearch() { overlay.classList.remove('is-open'); }
+    openBtn.addEventListener('click', openSearch);
+    closeBtn.addEventListener('click', closeSearch);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeSearch(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSearch(); });
+    submitBtn.addEventListener('click', () => {
+      closeSearch();
+      Facilio.toast.info('Search AI', 'This prototype doesn’t call a real AI yet.');
+    });
+  });
+</script>
+
+</body>
+</html>

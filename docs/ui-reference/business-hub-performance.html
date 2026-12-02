@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FACILIO — Performance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/toast.css" />
+<link rel="stylesheet" href="css/dashboard.css" />
+<link rel="stylesheet" href="css/business-hub.css" />
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M6 21V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v17M6 21h14M13 21v-4h4v4M9 7h.01M9 11h.01M9 15h.01M13 7h1M17 21V11a1 1 0 0 0-1-1h-3"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17h14M5 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm14 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM3 17V11l2-5h14l2 5v6M3 11h18"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm5-2V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1M3 12h18"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m3.3 7 8.7 5 8.7-5M12 22V12M20 7 12 2 4 7v10l8 5 8-5Z"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 4.9L3 17.5 5.5 20l6.3-6.3a4 4 0 0 0 4.9-5.4l-2.6 2.6-2-2Z"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0 6 6M9 13h6M9 17h6M9 9h1"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 2h12a1 1 0 0 1 1 1v18l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21V3a1 1 0 0 1 1-1Zm2 6h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-3M2.5 9V6a2 2 0 0 1 2-2H17M17 14h.01"/></symbol>
+  <symbol id="i-bar-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 17V10M13 17V6M18 17v-4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9ZM13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.65 1.65 0 0 0-1.8-.3 1.65 1.65 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.65 1.65 0 0 0-1-1.5 1.65 1.65 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.65 1.65 0 0 0 .3-1.8 1.65 1.65 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.65 1.65 0 0 0 1.5-1 1.65 1.65 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.65 1.65 0 0 0 1.8.3H9a1.65 1.65 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.65 1.65 0 0 0 1 1.5 1.65 1.65 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.65 1.65 0 0 0-.3 1.8V9a1.65 1.65 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.65 1.65 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2 13.8 9 21 12l-7.2 3L12 22l-1.8-7L3 12l7.2-3Z"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-user-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.2 19a6 6 0 0 1 11.6 0"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</svg>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand"><svg class="icon" viewBox="0 0 24 24" style="width:20px;height:20px;"><use href="#i-building"></use></svg> FACILIO</div>
+      <button type="button" class="menu-toggle" data-menu-toggle aria-label="Toggle sidebar"><svg class="icon"><use href="#i-menu"></use></svg></button>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">
+        <p class="nav-section__label">OVERVIEW</p>
+        <a class="nav-item" href="index.html"><svg class="icon icon--fill"><use href="#i-grid"></use></svg> Dashboard</a>
+        <a class="nav-item is-active" href="business-hub.html"><svg class="icon"><use href="#i-grid"></use></svg> Business Hub</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">ALLOCATION</p>
+        <a class="nav-item" href="buildings.html"><svg class="icon"><use href="#i-building"></use></svg> Buildings</a>
+        <a class="nav-item" href="spaces.html"><svg class="icon icon--fill"><use href="#i-grid"></use></svg> Spaces</a>
+        <a class="nav-item" href="parking.html"><svg class="icon"><use href="#i-car"></use></svg> Parking</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">TENANTS</p>
+        <a class="nav-item" href="companies.html"><svg class="icon"><use href="#i-briefcase"></use></svg> Companies</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">MANAGEMENT</p>
+        <a class="nav-item" href="asset.html"><svg class="icon"><use href="#i-box"></use></svg> Asset</a>
+        <a class="nav-item" href="maintenance.html"><svg class="icon"><use href="#i-wrench"></use></svg> Maintenance</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">FINANCE</p>
+        <a class="nav-item" href="quotations.html"><svg class="icon"><use href="#i-file-text"></use></svg> Quotations</a>
+        <a class="nav-item" href="billing.html"><svg class="icon"><use href="#i-receipt"></use></svg> Billing</a>
+        <a class="nav-item" href="payments.html"><svg class="icon"><use href="#i-wallet"></use></svg> Payments</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">INSIGHTS</p>
+        <a class="nav-item" href="reports.html"><svg class="icon"><use href="#i-bar-chart"></use></svg> Reports</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">SYSTEM</p>
+        <a class="nav-item" href="notifications.html"><svg class="icon"><use href="#i-bell"></use></svg> Notifications</a>
+        <a class="nav-item" href="settings.html"><svg class="icon"><use href="#i-settings"></use></svg> Settings</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="search-pill" data-search-trigger>
+        <svg class="icon icon--fill" style="width:14px;height:14px;"><use href="#i-sparkle"></use></svg>
+        Search AI
+      </button>
+
+      <div class="profile-pill" data-profile-menu>
+        <button type="button" data-profile-trigger style="display:flex;align-items:center;gap:9px;">
+          <span class="avatar">K</span>
+          <span class="profile-info"><strong>Kumar</strong><span>Admin</span></span>
+          <svg class="icon icon--fill"><use href="#i-chevron-down"></use></svg>
+        </button>
+        <div class="dropdown-menu">
+          <button type="button"><svg class="icon"><use href="#i-user-circle"></use></svg> Profile</button>
+          <button type="button"><svg class="icon"><use href="#i-settings"></use></svg> Settings</button>
+          <button type="button" class="is-danger" data-action="logout"><svg class="icon"><use href="#i-log-out"></use></svg> Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="dashboard">
+
+        <div class="page-header">
+          <p class="breadcrumb"><a href="business-hub.html">Business CRM</a> / <strong>Performance</strong></p>
+          <div class="page-header__row">
+            <div class="page-header__left">
+              <a class="back-btn" href="business-hub.html"><svg class="icon" style="width:16px;height:16px;"><use href="#i-chevron-left"></use></svg></a>
+              <h1>Performance</h1>
+            </div>
+          </div>
+        </div>
+
+        <div class="perf-tabs">
+          <button type="button" class="perf-tab is-active" data-tab-btn="leads">Leads &amp; Sales</button>
+          <button type="button" class="perf-tab" data-tab-btn="status">Status &amp; Sectors</button>
+        </div>
+
+        <!-- ===================== TAB 1: Leads & Sales ===================== -->
+        <div data-tab-panel="leads">
+
+          <section class="card" style="padding:19px;margin-bottom:14px;">
+            <h2 style="font-family:var(--font-ui);font-weight:600;font-size:16px;margin:0 0 12px;">Customer / Lead Health</h2>
+            <div class="mini-stat-row">
+              <div class="card mini-stat-card">
+                <span class="stat-card__label">At Risk</span>
+                <span class="mini-stat-card__value">4</span>
+                <span class="mini-stat-card__flag"><span class="dot"></span>7+ days no response</span>
+                <a class="link-pill--bare" href="business-hub-attention.html">Review <svg class="icon" style="width:12px;height:12px;"><use href="#i-arrow-right"></use></svg></a>
+              </div>
+              <div class="card mini-stat-card">
+                <span class="stat-card__label">More Leads</span>
+                <span class="mini-stat-card__value">7</span>
+                <span class="mini-stat-card__flag" style="color:var(--color-warning);"><span class="dot"></span>Mostly IT Sectors</span>
+                <a class="link-pill--bare" href="business-hub.html">Review <svg class="icon" style="width:12px;height:12px;"><use href="#i-arrow-right"></use></svg></a>
+              </div>
+              <div class="card mini-stat-card">
+                <span class="stat-card__label">High Value</span>
+                <span class="mini-stat-card__value">3</span>
+                <span class="mini-stat-card__flag" style="color:var(--color-warning);"><span class="dot"></span>Above ₹5L</span>
+                <a class="link-pill--bare" href="business-hub.html">Review <svg class="icon" style="width:12px;height:12px;"><use href="#i-arrow-right"></use></svg></a>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" style="padding:19px;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <h2 style="font-family:var(--font-ui);font-weight:600;font-size:16px;margin:0;">Lead Sources &amp; Quality</h2>
+              <span class="growth-badge">Best: Website</span>
+            </div>
+            <table class="data-table">
+              <thead><tr><th class="col-check"><input type="checkbox" data-select-all /></th><th>SOURCE</th><th>LEADS</th><th>QUALIFIED</th><th>CONVERTED</th><th>PROFIT</th></tr></thead>
+              <tbody>
+                <tr><td class="col-check"><input type="checkbox" data-row-check="src-website" /></td><td class="strong">Website</td><td class="num">12</td><td class="num">7</td><td class="num">4</td><td class="strong">₹8.2 L</td></tr>
+                <tr><td class="col-check"><input type="checkbox" data-row-check="src-referral" /></td><td class="strong">Referral</td><td class="num">5</td><td class="num">3</td><td class="num">2</td><td class="strong">₹3 L</td></tr>
+                <tr><td class="col-check"><input type="checkbox" data-row-check="src-walkin" /></td><td class="strong">Walk-in</td><td class="num">4</td><td class="num">2</td><td class="num">0</td><td class="strong">₹2 L</td></tr>
+                <tr><td class="col-check"><input type="checkbox" data-row-check="src-tenant" /></td><td class="strong">Existing Tenant</td><td class="num">3</td><td class="num">2</td><td class="num">1</td><td class="strong">₹1.5 L</td></tr>
+              </tbody>
+            </table>
+            <p class="callout" style="margin-top:12px;">
+              <svg class="icon icon--fill" style="width:14px;height:14px;"><use href="#i-sparkle"></use></svg>
+              Best performing source: Website leads have the highest conversion rate this month (33%), generating a profit of ₹8.2 Lakhs — 5% higher than last month.
+            </p>
+          </section>
+
+          <section class="card" style="padding:19px;margin-bottom:14px;">
+            <h2 style="font-family:var(--font-ui);font-weight:600;font-size:16px;margin:0 0 8px;">Sales Team Performance</h2>
+            <table class="data-table">
+              <thead><tr><th class="col-check"><input type="checkbox" data-select-all /></th><th>SALES PERSON</th><th>LEADS</th><th>QUALIFIED</th><th>QUOTATIONS</th><th>WON</th><th>PIPELINE VALUE</th></tr></thead>
+              <tbody>
+                <tr><td class="col-check"><input type="checkbox" data-row-check="rep-arun" /></td><td class="strong">Arun</td><td class="num">12</td><td class="num">7</td><td class="num">5</td><td class="num">3</td><td class="strong">₹8.2L</td></tr>
+                <tr><td class="col-check"><input type="checkbox" data-row-check="rep-ram" /></td><td class="strong">Ram</td><td class="num">9</td><td class="num">5</td><td class="num">4</td><td class="num">2</td><td class="strong">₹5.4L</td></tr>
+                <tr><td class="col-check"><input type="checkbox" data-row-check="rep-kishore" /></td><td class="strong">Kishore</td><td class="num">7</td><td class="num">3</td><td class="num">2</td><td class="num">1</td><td class="strong">₹3.8L</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <div class="bottom-row">
+            <section class="card" style="padding:19px;flex:1 1 640px;">
+              <h2 style="font-family:var(--font-ui);font-weight:600;font-size:16px;margin:0 0 12px;">Space-Based Sales Opportunity</h2>
+              <div class="opportunity-grid">
+                <div class="opportunity-tile">
+                  <div class="opportunity-tile__value">14,220 sqft</div>
+                  <div class="opportunity-tile__label">Available Space</div>
+                  <div class="opportunity-tile__flag" style="color:var(--color-primary);"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;"></span>Ready to allocate</div>
+                </div>
+                <div class="opportunity-tile">
+                  <div class="opportunity-tile__value">5,200 sqft</div>
+                  <div class="opportunity-tile__label">Currently Requested</div>
+                  <div class="opportunity-tile__flag" style="color:var(--color-success);"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;"></span>Active requests</div>
+                </div>
+                <div class="opportunity-tile">
+                  <div class="opportunity-tile__value">3rd &amp; 4th</div>
+                  <div class="opportunity-tile__label">High-Demand Space</div>
+                  <div class="opportunity-tile__flag" style="color:var(--color-warning);"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;"></span>Fastest moving</div>
+                </div>
+                <div class="opportunity-tile">
+                  <div class="opportunity-tile__value">₹12.5L</div>
+                  <div class="opportunity-tile__label">Potential Revenue</div>
+                  <div class="opportunity-tile__flag" style="color:var(--color-success);"><span class="dot" style="width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;"></span>Monthly estimate</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+                <p class="callout" style="margin:0;flex:1;">
+                  <svg class="icon icon--fill" style="width:14px;height:14px;"><use href="#i-sparkle"></use></svg>
+                  Opportunity: 3 companies are currently looking for spaces between 1,000–2,000 sqft.
+                </p>
+                <button type="button" class="btn btn--primary" id="view-matching-spaces"><svg class="icon" style="width:13px;height:13px;color:#fff;"><use href="#i-arrow-right"></use></svg> View Matching Spaces</button>
+              </div>
+            </section>
+
+            <section class="card recent-panel" style="flex:0 0 380px;">
+              <h2>Revenue Opportunity</h2>
+              <div style="display:flex;gap:12px;width:100%;">
+                <div style="flex:1;">
+                  <p style="font-family:var(--font-ui);font-size:12px;color:var(--color-text-muted);margin:0 0 4px;">Pipeline Value</p>
+                  <p style="font-family:var(--font-ui);font-weight:700;font-size:20px;margin:0;color:var(--color-text-strong);">₹28.5L</p>
+                </div>
+                <div style="flex:1;">
+                  <p style="font-family:var(--font-ui);font-size:12px;color:var(--color-text-muted);margin:0 0 4px;">Expected Monthly Revenue</p>
+                  <p style="font-family:var(--font-ui);font-weight:700;font-size:20px;margin:0;color:var(--color-text-strong);">₹18.2L</p>
+                </div>
+              </div>
+              <div style="width:100%;">
+                <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:10px;">
+                  <span style="width:81%;background:var(--color-primary);"></span>
+                  <span style="width:19%;background:var(--color-success);"></span>
+                </div>
+                <div style="display:flex;gap:16px;font-family:var(--font-ui);font-size:12px;color:var(--color-text-body);">
+                  <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--color-primary);margin-right:5px;"></span>Space ₹14.8L</span>
+                  <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--color-success);margin-right:5px;"></span>Parking ₹3.4L</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ===================== TAB 2: Status & Sectors ===================== -->
+        <div data-tab-panel="status" style="display:none;">
+
+          <section class="card" style="padding:19px;margin-bottom:14px;">
+            <h2 style="font-family:var(--font-ui);font-weight:600;font-size:16px;margin:0 0 16px;">Status Distribution</h2>
+            <div class="donut-wrap">
+              <svg width="150" height="150" viewBox="0 0 130 130">
+                <circle cx="65" cy="65" r="54" fill="none" stroke="#eef0f5" stroke-width="16"/>
+                <circle cx="65" cy="65" r="54" fill="none" stroke="#9ca3af" stroke-width="16" stroke-dasharray="39.77 299.53" stroke-dashoffset="0" transform="rotate(-90 65 65)"/>
+                <circle cx="65" cy="65" r="54" fill="none" stroke="#22c55e" stroke-width="16" stroke-dasharray="119.31 220.02" stroke-dashoffset="-39.77" transform="rotate(-90 65 65)"/>
+                <circle cx="65" cy="65" r="54" fill="none" stroke="#a855f7" stroke-width="16" stroke-dasharray="74.25 265.08" stroke-dashoffset="-159.08" transform="rotate(-90 65 65)"/>
+                <circle cx="65" cy="65" r="54" fill="none" stroke="#f59e0b" stroke-width="16" stroke-dasharray="63.62 275.71" stroke-dashoffset="-233.33" transform="rotate(-90 65 65)"/>
+                <circle cx="65" cy="65" r="54" fill="none" stroke="#3b82f6" stroke-width="16" stroke-dasharray="47.72 291.61" stroke-dashoffset="-296.95" transform="rotate(-90 65 65)"/>
+                <text x="65" y="61" text-anchor="middle" font-family="Poppins, sans-serif" font-size="10" fill="var(--color-text-muted)">Total</text>
+                <text x="65" y="78" text-anchor="middle" font-family="Poppins, sans-serif" font-size="20" font-weight="700" fill="var(--color-text-strong)">128</text>
+              </svg>
+              <ul class="donut-legend">
+                <li><span class="swatch" style="background:#9ca3af;"></span>Draft (15)</li>
+                <li><span class="swatch" style="background:#22c55e;"></span>Sent (45)</li>
+                <li><span class="swatch" style="background:#a855f7;"></span>Viewed (28)</li>
+                <li><span class="swatch" style="background:#f59e0b;"></span>Negotiation (24)</li>
+                <li><span class="swatch" style="background:#3b82f6;"></span>Ready (18)</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="card" style="padding:19px;margin-bottom:14px;">
+            <h2 style="font-family:var(--font-ui);font-weight:600;font-size:16px;margin:0 0 16px;">Most Requested Sectors</h2>
+            <div class="bar-row"><span>1. IT / Technology</span><span>42%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:42%;"></div></div>
+            <div class="bar-row"><span>2. Finance</span><span>21%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:21%;"></div></div>
+            <div class="bar-row"><span>3. Manufacturing</span><span>16%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:16%;"></div></div>
+            <div class="bar-row"><span>4. Healthcare</span><span>11%</span></div>
+            <div class="bar-track" style="margin-bottom:0;"><div class="bar-fill" style="width:11%;"></div></div>
+          </section>
+
+          <section class="card" style="padding:19px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <h2 style="font-family:var(--font-ui);font-weight:600;font-size:16px;margin:0;">Sales Performance</h2>
+              <a href="business-hub.html" style="font-family:var(--font-ui);font-size:12px;font-weight:600;color:var(--color-primary);text-decoration:underline;">View All</a>
+            </div>
+            <div class="people-row">
+              <span class="people-avatar">RK</span>
+              <span class="people-info"><strong>Ram Kumar</strong><span>28 Quotations · ₹1.2 Cr value</span></span>
+              <span class="active-count">6 Active</span>
+            </div>
+            <div class="people-row">
+              <span class="people-avatar">PS</span>
+              <span class="people-info"><strong>Priya Sharma</strong><span>22 Quotations · ₹98 Lakhs value</span></span>
+              <span class="active-count">4 Active</span>
+            </div>
+          </section>
+
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Search modal (shared pattern) -->
+<div class="modal-overlay" data-search-overlay>
+  <div class="search-modal">
+    <div class="search-modal__field">
+      <svg class="icon"><use href="#i-sparkle"></use></svg>
+      <input type="text" id="search-input" placeholder="Ask anything about your buildings, tenants or payments…" autocomplete="off" />
+    </div>
+    <p class="search-modal__hint">Try "Which leads need follow-up?" or "Show me this month's pipeline value"</p>
+    <div class="search-modal__actions">
+      <button type="button" class="btn" data-search-close><svg class="icon" style="width:13px;height:13px;"><use href="#i-x"></use></svg> Cancel</button>
+      <button type="button" class="btn btn--primary" data-search-submit><svg class="icon icon--fill" style="width:13px;height:13px;color:#fff;"><use href="#i-sparkle"></use></svg> Ask AI</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation dialog (Facilio.confirm(...) — see css/base.css / js/app.js) -->
+<div class="modal-overlay create-modal-overlay confirm-modal-overlay" id="confirm-modal">
+  <div class="confirm-modal" role="alertdialog" aria-modal="true">
+    <div class="confirm-modal__icon" id="confirm-modal-icon"><svg class="icon icon--fill"><use href="#i-alert-triangle"></use></svg></div>
+    <h2 class="confirm-modal__title" id="confirm-modal-title">Are you sure?</h2>
+    <p class="confirm-modal__message" id="confirm-modal-message">This action can’t be undone.</p>
+    <div class="confirm-modal__actions">
+      <button type="button" class="btn" data-modal-close id="confirm-modal-cancel">Cancel</button>
+      <button type="button" class="btn btn--primary" id="confirm-modal-confirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-stack" class="toast-stack"></div>
+
+<script src="js/app.js"></script>
+<script src="js/toast.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-tab-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-tab-btn]').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        document.querySelectorAll('[data-tab-panel]').forEach(p => {
+          p.style.display = p.dataset.tabPanel === btn.dataset.tabBtn ? 'block' : 'none';
+        });
+      });
+    });
+    const matchBtn = document.getElementById('view-matching-spaces');
+    if (matchBtn) matchBtn.addEventListener('click', () => {
+      Facilio.toast.success('Matches found', '3 available spaces match leads looking for 1,000–2,000 sqft.');
+    });
+
+    const overlay = document.querySelector('[data-search-overlay]');
+    const openBtn = document.querySelector('[data-search-trigger]');
+    const closeBtn = document.querySelector('[data-search-close]');
+    const submitBtn = document.querySelector('[data-search-submit]');
+    const searchInput = document.getElementById('search-input');
+    function openSearch() { overlay.classList.add('is-open'); searchInput.value=''; searchInput.focus(); }
+    function closeSearch() { overlay.classList.remove('is-open'); }
+    openBtn.addEventListener('click', openSearch);
+    closeBtn.addEventListener('click', closeSearch);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeSearch(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSearch(); });
+    submitBtn.addEventListener('click', () => {
+      closeSearch();
+      Facilio.toast.info('Search AI', 'This prototype doesn’t call a real AI yet.');
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,62 @@
+/* Facilio — Billing module styles (10 · Finance - Billing)
+   Reused without redefinition: .stat-card family (dashboard.css), .data-table,
+   .module-header, .table-panel__head/__filters, .pagination-row/.pagination,
+   .room-badge family, .stage-item/.stage-card/.stage-chevron/.pipeline-stages
+   (business-hub.css), .card, .btn/.btn--primary/.btn--outline, .field-group/
+   .field-label/.field-input/.field-select/.field-row, .form-section family
+   (maintenance.css), .items-table/.amount-summary/.amount-row/.unit-toggle/
+   .quote-doc family/.quote-contact-chip (quotations.css), .attention-panel/
+   .insight-list/.insight-row, .ai-panel__title/.ai-cards/.ai-card
+   (dashboard.css/companies.css), .create-modal family (base.css).
+   Only genuinely new classes for this module are defined below. */
+
+/* ---- "Paid" status highlight for the Billing Status Overview row ------- */
+.stage-card--paid { background: var(--color-success-bg); border-color: #bbf7d0; }
+.stage-card--paid .stage-card__label { color: #15803d; }
+.stage-card--paid .stage-card__count { color: var(--color-text-strong); }
+.stage-card--paid .stage-card__value { color: var(--color-success); }
+
+/* ---- Two wide nav/report pill buttons under the stat row --------------- */
+.billing-cta-row { display: flex; gap: 12px; margin-bottom: 16px; }
+.billing-cta {
+  flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  height: 46px; border-radius: var(--radius-md); border: none; cursor: pointer;
+  background: var(--color-primary); color: #fff; font-family: var(--font-ui); font-weight: 600; font-size: 13.5px;
+  text-decoration: none;
+}
+.billing-cta:hover { background: var(--color-primary-dark); }
+.billing-cta__badge { background: rgba(255,255,255,.22); padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+
+/* ---- Payment Reminders: 3-up card grid ---------------------------------- */
+.reminder-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.reminder-card { border: 1px solid var(--color-border-soft); border-radius: var(--radius-md); padding: 14px 16px; }
+.reminder-card__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.reminder-card__name { font-family: var(--font-heading); font-weight: 700; font-size: 13.5px; color: var(--color-text-strong); }
+.reminder-card__status { font-family: var(--font-ui); font-weight: 700; font-size: 11.5px; flex-shrink: 0; }
+.reminder-card__status--overdue { color: var(--color-error); }
+.reminder-card__status--sent { color: var(--color-success); }
+.reminder-card__text { font-family: var(--font-ui); font-size: 12.5px; color: var(--color-text-soft); margin: 0 0 14px; line-height: 1.4; }
+.reminder-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.reminder-card__assignee { font-family: var(--font-ui); font-size: 11.5px; color: var(--color-text-muted); white-space: nowrap; }
+
+/* ---- Read-only tenant / property snapshot inside the Create Bill modal -
+   (uses .kv-grid/.kv-item__label/.kv-item__value from buildings.css inside) */
+.bill-readonly-card { background: var(--color-page-bg); border: 1px solid var(--color-border-soft); border-radius: var(--radius-md); padding: 14px 16px; margin-top: 10px; }
+.bill-readonly-card__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.bill-readonly-card__head strong { font-family: var(--font-heading); font-weight: 700; font-size: 13.5px; color: var(--color-text-strong); }
+
+
+@media (max-width: 860px) { .reminder-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .reminder-grid { grid-template-columns: 1fr; } }
+
+/* ---- v102: Billing overview in the Quotations layout (follow-up cards,
+   pipeline row, table view) + arrow buttons on Needs Your Attention ------ */
+#billing-app { gap: 12px; }
+#billing-app > * { margin-bottom: 0 !important; }
+.bl-status { font-family: var(--font-ui); font-size: var(--fs-caption, 12px); font-weight: 600; }
+.bl-status--overdue { color: var(--color-error); }
+.bl-status--sent { color: var(--color-success); }
+#billing-app.is-tv-focus > *:not(#billing-tv):not(.module-header) { display: none !important; }
+#billing-insights-app .attention-row .bl-act { min-width: 176px; flex-shrink: 0; }
+#billing-insights-app .ai-cards { display: flex; flex-direction: column; gap: 10px; }
+@media (max-width: 640px) { #billing-insights-app .attention-row { flex-wrap: wrap; } #billing-insights-app .attention-row .bl-act { margin-left: 30px; } }

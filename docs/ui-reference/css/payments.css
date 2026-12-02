@@ -1,0 +1,76 @@
+/* ==========================================================================
+   FACILIO — 11 · Finance - Payments
+   Reused across the app (no re-declaration): .stat-card family + its new
+   --success/--warning/--error/--info/--purple icon variants (dashboard.css),
+   .table-panel__head/__filters, .select-field, .inbox-search, .chip-row-tail
+   (business-hub.css / companies.css), .data-table + .col-check checkbox
+   retrofit, .pagination-row/.pagination, .room-badge variants, .kv-grid /
+   .kv-item__label/__value (buildings.css), .reminder-grid/.reminder-card
+   family (billing.css), .ai-insight-card family (quotations.css), .log-list/
+   .log-row (buildings.css), .mini-stat-card (business-hub.css), .split-layout
+   (buildings.css), .form-section/.field-row/.field-group/.field-label/
+   .field-input/.field-select/.field-textarea, .create-modal family (base.css),
+   .icon-btn, .amount-summary/.amount-row (billing.css).
+
+   New classes only:
+   .payment-attention-row family — full-width attention rows with a colored
+   icon badge (Needs Your Attention page has no existing full-width-row
+   component; .attention-row is single-line, .reminder-card is a grid tile).
+   .doc-card family — Payment Documents list (icon + name/subtitle + View/
+   Download buttons); Billing's Documents section used a data-table instead,
+   but this Figma frame is explicitly a card list.
+   .upcoming-card family — small labeled schedule tiles.
+   ========================================================================== */
+
+/* ---- Payment Attention Required rows (Insights page) -------------------- */
+.payment-attention-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--color-border-soft);
+}
+.payment-attention-row:last-child { border-bottom: none; }
+.payment-attention-row__left { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.payment-attention-row__icon {
+  width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+  background: var(--color-primary-soft); color: var(--color-primary);
+  display: flex; align-items: center; justify-content: center;
+}
+.payment-attention-row__icon--warning { background: var(--color-warning-bg); color: var(--color-warning); }
+.payment-attention-row__icon--error { background: var(--color-error-bg); color: var(--color-error); }
+.payment-attention-row__name { font-family: var(--font-heading); font-weight: 700; font-size: 13.5px; color: var(--color-text-strong); margin: 0 0 3px; }
+.payment-attention-row__line { font-family: var(--font-ui); font-size: 12.5px; color: var(--color-text-soft); margin: 0; line-height: 1.5; }
+.payment-attention-row .btn { flex-shrink: 0; }
+
+/* ---- Payment Documents (Payment Detail page) ----------------------------- */
+.doc-card-list { display: flex; flex-direction: column; gap: 10px; }
+.doc-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--color-border-soft); border-radius: var(--radius-md); }
+.doc-card__left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.doc-card__icon { width: 34px; height: 34px; border-radius: 8px; background: var(--color-primary-soft); color: var(--color-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.doc-card__name { font-family: var(--font-ui); font-weight: 600; font-size: 13px; color: var(--color-text-strong); margin: 0 0 2px; }
+.doc-card__sub { font-family: var(--font-ui); font-size: 11.5px; color: var(--color-text-soft); margin: 0; }
+.doc-card__actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+/* ---- Upcoming Payments schedule tiles (Insights page) -------------------- */
+.upcoming-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.upcoming-card { border: 1px solid var(--color-border-soft); border-radius: var(--radius-md); padding: 14px 16px; }
+.upcoming-card__label { display: block; font-family: var(--font-ui); font-weight: 600; font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 8px; }
+.upcoming-card__value { display: block; font-family: var(--font-heading); font-weight: 700; font-size: 20px; color: var(--color-text-strong); margin-bottom: 4px; }
+.upcoming-card__count { font-family: var(--font-ui); font-size: 12px; color: var(--color-text-soft); }
+
+@media (max-width: 900px) {
+  .upcoming-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+
+@media (max-width: 560px) { .upcoming-grid { grid-template-columns: 1fr; } }
+
+/* ---- v104: Quotation-style reminder cards + payments table view -------- */
+#payments-app { gap: 12px; }
+#payments-app > * { margin-bottom: 0 !important; }
+#payments-app.is-tv-focus > *:not(#payments-tv):not(.module-header) { display: none !important; }
+.bl-status { font-family: var(--font-ui); font-size: var(--fs-caption, 12px); font-weight: 600; }
+.bl-status--overdue { color: var(--color-error); }
+.bl-status--sent { color: var(--color-success); }

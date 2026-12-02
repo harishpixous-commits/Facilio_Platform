@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EnterProse — Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/toast.css" />
+<link rel="stylesheet" href="css/login.css" />
+</head>
+<body class="lg-body">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="lgLogoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d8fe1"/><stop offset="1" stop-color="#0b2a6f"/></linearGradient></defs></svg>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="l-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+  <symbol id="l-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></symbol>
+  <symbol id="l-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="l-user" viewBox="0 0 24 24"><path d="M20 21a8 8 0 1 0-16 0"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="l-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="l-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="l-eye-off" viewBox="0 0 24 24"><path d="M17.9 17.9A10 10 0 0 1 12 20c-7 0-11-8-11-8a18 18 0 0 1 5.1-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 11 8 11 8a18 18 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M1 1l22 22"/></symbol>
+  <symbol id="l-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="l-arrow-l" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="l-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></symbol>
+  <symbol id="l-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="l-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="l-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></symbol>
+  <symbol id="l-caps" viewBox="0 0 24 24"><path d="m12 3 8 9h-4v5H8v-5H4Z"/><path d="M8 21h8"/></symbol>
+  <symbol id="l-wa" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Z"/><path d="M8.5 8.5c.5 2.8 2.7 5.5 5.8 6.5l1.2-1.4 2 .9c-.3 1.4-1.4 2-2.6 1.8-3.8-.7-6.9-3.8-7.6-7.6-.2-1.2.4-2.3 1.8-2.6l.9 2Z"/></symbol>
+  <symbol id="l-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></symbol>
+  <symbol id="l-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></symbol>
+</svg>
+
+<div class="lg-bg" aria-hidden="true">
+  <div class="lg-par" data-depth="30">
+    <span class="lg-blob lg-blob--1"></span><span class="lg-blob lg-blob--2"></span><span class="lg-blob lg-blob--3"></span>
+    <span class="lg-blob lg-blob--4"></span><span class="lg-blob lg-blob--5"></span><span class="lg-blob lg-blob--6"></span>
+  </div>
+  <div class="lg-par" data-depth="12">
+    <span class="lg-ring lg-ring--1"></span><span class="lg-ring lg-ring--2"></span><span class="lg-ring lg-ring--3"></span>
+  </div>
+  <div class="lg-par" data-depth="20">
+    <span class="lg-dots lg-dots--tl"></span><span class="lg-dots lg-dots--br"></span>
+    <div class="lg-particles" id="lg-particles"></div>
+  </div>
+</div>
+
+<div class="lg-shell">
+  <header class="lg-top">
+    <button type="button" class="lg-help" id="lg-help"><svg class="lg-icon"><use href="#l-help"></use></svg> Help &amp; Support</button>
+    <div class="lg-lang">
+      <button type="button" class="lg-lang__btn" id="lg-lang-btn" aria-haspopup="menu" aria-expanded="false">
+        <svg class="lg-icon"><use href="#l-globe"></use></svg> <span id="lg-lang-label">English</span> <svg class="lg-icon lg-chev"><use href="#l-chev"></use></svg>
+      </button>
+      <div class="lg-lang__menu" id="lg-lang-menu" role="menu">
+        <button type="button" role="menuitemradio" aria-checked="true" data-lang="English">English</button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-lang="தமிழ்">தமிழ்</button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-lang="हिन्दी">हिन्दी</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="lg-main">
+    <section class="lg-hero" id="lg-hero" aria-roledescription="carousel" aria-label="What you can do in EnterProse">
+      <div class="lg-scene">
+        <svg class="lg-scene__svg" viewBox="0 0 560 440" aria-hidden="true">
+          <defs>
+            <linearGradient id="hSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8c9a6"/><stop offset="1" stop-color="#d99a74"/></linearGradient>
+            <linearGradient id="hBlazer" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34497f"/><stop offset="1" stop-color="#172550"/></linearGradient>
+            <linearGradient id="hShirt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#2346c8"/></linearGradient>
+            <linearGradient id="hPants" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27335f"/><stop offset="1" stop-color="#151d3d"/></linearGradient>
+            <linearGradient id="hHair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b2a22"/><stop offset="1" stop-color="#1c130f"/></linearGradient>
+            <linearGradient id="hDesk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd8f5"/></linearGradient>
+            <linearGradient id="hDeskSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c5ee"/><stop offset="1" stop-color="#8e9fd8"/></linearGradient>
+            <linearGradient id="hBezel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#334155"/><stop offset="1" stop-color="#0f172a"/></linearGradient>
+            <linearGradient id="hScreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef2ff"/></linearGradient>
+            <linearGradient id="hChair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#4c1d95"/></linearGradient>
+            <linearGradient id="hChairBk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3a67"/><stop offset="1" stop-color="#101a3c"/></linearGradient>
+            <radialGradient id="hGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#93c5fd" stop-opacity=".55"/><stop offset="1" stop-color="#93c5fd" stop-opacity="0"/></radialGradient>
+            <filter id="hSoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#050b2e" flood-opacity=".35"/></filter>
+          </defs><g class="lg-stage" transform="translate(1 86) scale(.8)">
+
+          <!-- floor + glow -->
+          <ellipse class="lg-screen-glow" cx="395" cy="215" rx="150" ry="110" fill="url(#hGlow)"/>
+
+          <!-- monitor -->
+          <g filter="url(#hSoft)">
+            <rect x="382" y="276" width="26" height="24" fill="#94a3b8"/>
+            <rect x="360" y="296" width="70" height="7" rx="3" fill="#64748b"/>
+            <rect x="296" y="120" width="198" height="160" rx="12" fill="url(#hBezel)"/>
+            <rect x="305" y="129" width="180" height="138" rx="6" fill="url(#hScreen)"/>
+          </g>
+
+          <!-- screen content: one group per slide -->
+          <g class="lg-screen" data-screen="0">
+            <rect x="313" y="137" width="164" height="18" rx="4" fill="#0e3aab"/><text x="321" y="149.5" class="lg-st lg-st--w">Quotation · QT-0142</text>
+            <rect x="313" y="162" width="96" height="6" rx="3" fill="#cbd5e1"/><rect x="313" y="174" width="130" height="6" rx="3" fill="#e2e8f0"/><rect x="313" y="186" width="110" height="6" rx="3" fill="#e2e8f0"/>
+            <rect x="313" y="200" width="164" height="30" rx="5" fill="#eff6ff"/><text x="320" y="213" class="lg-st">A-203 · 1,800 sq.ft</text><text x="320" y="224" class="lg-st lg-st--b">₹1,12,100 / month</text>
+            <rect class="lg-typing-bar" x="313" y="238" width="0" height="5" rx="2.5" fill="#94a3b8"/>
+            <rect x="413" y="246" width="64" height="15" rx="4" fill="#25d366"/><text x="424" y="256.5" class="lg-st lg-st--w">Send PDF</text>
+          </g>
+          <g class="lg-screen" data-screen="1">
+            <text x="313" y="147" class="lg-st lg-st--b">Leads inbox</text><rect x="427" y="138" width="50" height="12" rx="6" fill="#dcfce7"/><text x="433" y="147" class="lg-st" fill="#15803d">12 new</text>
+            <g><circle cx="321" cy="166" r="6" fill="#0e3aab"/><rect x="332" y="162" width="70" height="5" rx="2.5" fill="#94a3b8"/><rect x="332" y="170" width="48" height="4" rx="2" fill="#e2e8f0"/><circle cx="470" cy="166" r="3.5" fill="#25d366"/></g>
+            <g><circle cx="321" cy="188" r="6" fill="#7c3aed"/><rect x="332" y="184" width="60" height="5" rx="2.5" fill="#94a3b8"/><rect x="332" y="192" width="54" height="4" rx="2" fill="#e2e8f0"/><circle cx="470" cy="188" r="3.5" fill="#e1306c"/></g>
+            <g><circle cx="321" cy="210" r="6" fill="#0f766e"/><rect x="332" y="206" width="74" height="5" rx="2.5" fill="#94a3b8"/><rect x="332" y="214" width="40" height="4" rx="2" fill="#e2e8f0"/><circle cx="470" cy="210" r="3.5" fill="#ea4335"/></g>
+            <rect x="313" y="226" width="164" height="34" rx="5" fill="#f5f3ff"/>
+            <rect class="lg-bar" x="322" y="244" width="10" height="12" rx="2" fill="#a78bfa"/><rect class="lg-bar" x="338" y="238" width="10" height="18" rx="2" fill="#8b5cf6"/><rect class="lg-bar" x="354" y="232" width="10" height="24" rx="2" fill="#7c3aed"/><rect class="lg-bar" x="370" y="240" width="10" height="16" rx="2" fill="#8b5cf6"/>
+            <text x="394" y="240" class="lg-st">AI intent</text><text x="394" y="252" class="lg-st lg-st--b">78% hot</text>
+          </g>
+          <g class="lg-screen" data-screen="2">
+            <text x="313" y="147" class="lg-st lg-st--b">Assign asset</text>
+            <g><rect x="313" y="156" width="46" height="36" rx="5" fill="#eff6ff"/><rect x="323" y="164" width="26" height="12" rx="2" fill="#93c5fd"/><text x="319" y="187" class="lg-st">AC A-12</text></g>
+            <g><rect x="365" y="156" width="46" height="36" rx="5" fill="#f1f5f9"/><rect x="376" y="164" width="24" height="14" rx="2" fill="#cbd5e1"/><text x="372" y="187" class="lg-st">Chairs</text></g>
+            <g><rect x="417" y="156" width="60" height="36" rx="5" fill="#f1f5f9"/><rect x="430" y="163" width="34" height="16" rx="2" fill="#cbd5e1"/><text x="424" y="187" class="lg-st">Printer</text></g>
+            <path class="lg-flow" d="M336 196 C 336 214, 380 214, 395 226" stroke="#0e3aab" stroke-width="1.6" fill="none" stroke-dasharray="3 3"/>
+            <rect x="313" y="226" width="164" height="34" rx="5" fill="#ecfdf5" stroke="#86efac"/><text x="321" y="240" class="lg-st">Floor 3 · Unit 302</text><text x="321" y="252" class="lg-st lg-st--b" fill="#15803d">✓ Assigned to Ravi</text>
+          </g>
+          <g class="lg-screen" data-screen="3">
+            <text x="313" y="147" class="lg-st lg-st--b">Parking · Basement B2</text>
+            <g class="lg-slots">
+              <rect x="313" y="156" width="36" height="24" rx="4" fill="#e2e8f0"/><rect x="355" y="156" width="36" height="24" rx="4" fill="#e2e8f0"/><rect x="397" y="156" width="36" height="24" rx="4" fill="#dcfce7"/><rect x="439" y="156" width="36" height="24" rx="4" fill="#e2e8f0"/>
+              <rect x="313" y="186" width="36" height="24" rx="4" fill="#dcfce7"/><rect class="lg-slot-pick" x="355" y="186" width="36" height="24" rx="4" fill="#0e3aab"/><rect x="397" y="186" width="36" height="24" rx="4" fill="#e2e8f0"/><rect x="439" y="186" width="36" height="24" rx="4" fill="#dcfce7"/>
+              <text x="361" y="201" class="lg-st lg-st--w">B2-14</text>
+            </g>
+            <rect x="313" y="220" width="164" height="40" rx="5" fill="#eff6ff"/><text x="321" y="235" class="lg-st">Allotted to Coral Wave Media</text><text x="321" y="249" class="lg-st lg-st--b">4 slots still free</text>
+          </g>
+          <g class="lg-screen" data-screen="4">
+            <text x="313" y="147" class="lg-st lg-st--b">New maintenance ticket</text>
+            <rect x="313" y="155" width="164" height="54" rx="6" fill="#fff7ed" stroke="#fed7aa"/>
+            <text x="321" y="169" class="lg-st lg-st--b">MT-208 · Lift service</text><text x="321" y="181" class="lg-st">Tower A · Today, 4:00 PM</text>
+            <rect x="321" y="189" width="54" height="12" rx="6" fill="#fef3c7"/><text x="327" y="198" class="lg-st" fill="#b45309">In progress</text>
+            <rect x="313" y="218" width="164" height="6" rx="3" fill="#e2e8f0"/><rect class="lg-progress" x="313" y="218" width="0" height="6" rx="3" fill="#f97316"/>
+            <circle cx="321" cy="244" r="7" fill="#0f766e"/><text x="333" y="241" class="lg-st lg-st--b">Suresh · Technician</text><text x="333" y="252" class="lg-st">Assigned just now</text>
+          </g>
+
+          <!-- 3D pointer that visits each cloud -->
+        </g></svg>
+
+        <svg class="lg-desk" viewBox="0 0 560 440" aria-hidden="true">
+          <defs>
+            <linearGradient id="dTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#cbd5f1"/></linearGradient>
+            <linearGradient id="dFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9b8e8"/><stop offset="1" stop-color="#7486c9"/></linearGradient>
+            <linearGradient id="dLeg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#64748b"/><stop offset="1" stop-color="#334155"/></linearGradient>
+            <linearGradient id="cBack" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34436f"/><stop offset="1" stop-color="#121a38"/></linearGradient>
+            <linearGradient id="cSeat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4b7c"/><stop offset="1" stop-color="#18224a"/></linearGradient>
+            <linearGradient id="wBlazer" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a505c"/><stop offset=".55" stop-color="#2c3038"/><stop offset="1" stop-color="#1b1e24"/></linearGradient>
+            <linearGradient id="wPants" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f4a"/><stop offset="1" stop-color="#23262d"/></linearGradient>
+            <linearGradient id="wSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0c8"/><stop offset="1" stop-color="#f0b894"/></linearGradient>
+            <linearGradient id="wHair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a6238"/><stop offset="1" stop-color="#4f2d17"/></linearGradient>
+          </defs><g class="lg-stage" transform="translate(1 86) scale(.8)">
+          <ellipse cx="300" cy="430" rx="250" ry="9" fill="#050b2e" opacity=".25"/>
+
+          <!-- office chair -->
+          <g class="lg-chair">
+            <rect x="205" y="356" width="9" height="44" rx="3" fill="#475569"/>
+            <path d="M209 398 168 410M209 398 250 410M209 398 209 414" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="168" cy="416" r="6" fill="#0f172a"/><circle cx="250" cy="416" r="6" fill="#0f172a"/><circle cx="209" cy="420" r="6" fill="#0f172a"/>
+            <path d="M166 352 C160 340 158 330 162 318" fill="none" stroke="#334155" stroke-width="7" stroke-linecap="round"/>
+            <path d="M144 226 C143 208 170 204 176 220 L188 316 C190 332 160 336 158 322 Z" fill="url(#cBack)"/>
+            <path d="M152 226 C152 216 166 214 169 224 L178 306" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="3" stroke-linecap="round"/>
+            <rect x="158" y="342" width="108" height="17" rx="8.5" fill="url(#cSeat)"/>
+          </g>
+
+          <!-- far leg -->
+          <g class="lg-leg-far">
+            <path d="M206 338 L292 334 L300 408" fill="none" stroke="#1d2027" stroke-width="23" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M292 404 C300 402 318 406 326 414 C328 419 322 421 316 420 L290 420 C286 414 287 407 292 404 Z" fill="#111318"/>
+          </g>
+
+          <!-- desk -->
+          <rect x="262" y="326" width="12" height="104" rx="4" fill="url(#dLeg)"/>
+          <rect x="522" y="326" width="12" height="104" rx="4" fill="url(#dLeg)"/>
+          <polygon points="262,302 540,302 554,318 250,318" fill="url(#dTop)"/>
+          <rect x="250" y="318" width="304" height="12" rx="3" fill="url(#dFront)"/>
+
+          <!-- near leg -->
+          <g class="lg-leg-near">
+            <path d="M200 346 L282 346 L286 412" fill="none" stroke="url(#wPants)" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M279 408 C288 405 308 409 316 418 C318 424 312 426 306 425 L276 425 C272 418 273 411 279 408 Z" fill="#0b0d11"/>
+            <rect x="274" y="421" width="7" height="8" rx="2" fill="#0b0d11"/>
+          </g>
+
+          <!-- keyboard + mouse -->
+          <polygon points="286,305 372,305 378,314 280,314" fill="#1e293b"/>
+          <g fill="#475569"><rect x="290" y="307" width="80" height="1.6" rx=".8"/><rect x="287" y="310" width="87" height="1.6" rx=".8"/></g>
+          <ellipse class="lg-mouse" cx="394" cy="310" rx="7" ry="4" fill="#1e293b"/>
+
+          <!-- the character: seated, facing the monitor, typing -->
+          <g class="lg-person">
+            <!-- far arm -->
+            <g class="lg-hand lg-hand--far">
+              <path d="M242 246 L258 296 L318 303" fill="none" stroke="#1b1e24" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+              <ellipse cx="326" cy="304" rx="8" ry="4" fill="#e5a987"/>
+            </g>
+            <!-- torso -->
+            <path d="M186 348 C179 302 183 262 196 238 C206 222 234 220 247 236 C257 256 255 302 250 348 Z" fill="url(#wBlazer)"/>
+            <path d="M236 230 L253 252 C256 282 253 312 251 334 L245 334 C247 304 247 272 237 252 Z" fill="#f8fafc"/>
+            <path d="M233 232 L248 266 L240 268 L229 238 Z" fill="#1b1e24" opacity=".6"/>
+            <circle cx="245" cy="300" r="1.8" fill="#9ca3af"/>
+            <!-- neck + head -->
+            <g class="lg-head-w">
+              <path d="M224 204 L239 204 L241 234 L223 234 Z" fill="#eab08e"/>
+              <path d="M223 226 C228 234 236 236 241 230 L241 234 L223 236 Z" fill="#f8fafc"/>
+              <ellipse cx="239" cy="181" rx="25" ry="29" fill="url(#wSkin)"/>
+              <path d="M258 196 C262 205 256 211 247 210 C252 206 256 202 258 196 Z" fill="#f0b894" opacity=".6"/>
+              <ellipse cx="221" cy="188" rx="5" ry="7" fill="#eab08e"/>
+              <!-- hair -->
+              <circle cx="214" cy="148" r="14" fill="url(#wHair)"/>
+              <path d="M207 144 C211 138 220 138 223 146" fill="none" stroke="#3f2412" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M213 170 C212 146 234 134 252 142 C262 147 266 158 264 170 C254 160 238 160 229 170 C224 180 224 196 228 210 C216 206 212 188 213 170 Z" fill="url(#wHair)"/>
+              <path d="M231 157 C246 148 263 156 265 172 C257 163 244 163 236 170 Z" fill="#8a552f"/>
+              <path d="M222 190 C220 200 222 212 230 218" fill="none" stroke="#6b3f22" stroke-width="3" stroke-linecap="round"/>
+              <!-- face -->
+              <path d="M246 170 q7 -3 14 0" fill="none" stroke="#4f2d17" stroke-width="2.4" stroke-linecap="round"/>
+              <circle class="lg-eye" cx="253" cy="183" r="3" fill="#3b2416"/>
+              <circle cx="254.2" cy="181.8" r="1" fill="#fff"/>
+              <circle cx="252" cy="182" r="8.5" fill="#fff" fill-opacity=".14" stroke="#1e293b" stroke-width="2.4"/>
+              <ellipse cx="266" cy="182" rx="3.5" ry="7.5" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+              <path d="M260 181 h3M243.5 182 L224 185" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M262 186 q5 6 -1 8.5" fill="none" stroke="#c98a66" stroke-width="1.8" stroke-linecap="round"/>
+              <ellipse cx="249" cy="195" rx="5" ry="3" fill="#f59e9e" opacity=".45"/>
+              <path d="M252 201 q5 3.5 9.5 -.5" fill="none" stroke="#b45a4a" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <!-- near arm -->
+            <g class="lg-hand lg-hand--near">
+              <path d="M220 246 L232 300 L296 307" fill="none" stroke="url(#wBlazer)" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>
+              <path d="M293 300 L296 314" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+              <ellipse cx="305" cy="307.5" rx="9" ry="4.6" fill="url(#wSkin)"/>
+              <path d="M308 310 h5M306 311.5 h5" stroke="#e5a987" stroke-width="1" stroke-linecap="round"/>
+            </g>
+          </g>
+        </g></svg>
+
+        <div class="lg-pointer" id="lg-pointer" aria-hidden="true">
+          <svg viewBox="0 0 44 40" width="44" height="40">
+            <defs>
+              <linearGradient id="pTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c7d6ff"/></linearGradient>
+              <linearGradient id="pBot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b7cff"/><stop offset="1" stop-color="#1d3aa8"/></linearGradient>
+            </defs>
+            <path d="M40 20 L4 4 L12 20 Z" fill="url(#pTop)"/>
+            <path d="M40 20 L12 20 L4 36 Z" fill="url(#pBot)"/>
+            <path d="M40 20 L4 4 L12 20 L4 36 Z" fill="none" stroke="#0e3aab" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M34 18 L10 8" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
+          </svg>
+          <span class="lg-pointer__ring"></span>
+        </div>
+        <!-- floating clouds (text changes with each slide) -->
+        <div class="lg-cloud lg-cloud--a" data-cloud="a"><svg class="lg-icon"><use href="#l-check"></use></svg><span></span></div>
+        <div class="lg-cloud lg-cloud--b" data-cloud="b"><svg class="lg-icon"><use href="#l-check"></use></svg><span></span></div>
+        <div class="lg-cloud lg-cloud--c" data-cloud="c"><svg class="lg-icon"><use href="#l-check"></use></svg><span></span></div>
+        <div class="lg-cloud lg-cloud--d" data-cloud="d"><svg class="lg-icon"><use href="#l-check"></use></svg><span></span></div>
+      </div>
+
+      <div class="lg-copy">
+        <p class="lg-copy__tag" id="lg-hero-tag">Quotations</p>
+        <h2 id="lg-hero-title">Create quotations in seconds</h2>
+        <p id="lg-hero-text">Pick a space, set the lease term and send a branded PDF quote on WhatsApp or email.</p>
+        <div class="lg-carousel-nav">
+          <button type="button" class="lg-nav-btn" id="lg-hero-prev" aria-label="Previous"><svg class="lg-icon"><use href="#l-arrow-l"></use></svg></button>
+          <div class="lg-dots-nav" id="lg-hero-dots" role="tablist" aria-label="Choose feature"></div>
+          <button type="button" class="lg-nav-btn" id="lg-hero-next" aria-label="Next"><svg class="lg-icon"><use href="#l-arrow-r"></use></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="lg-card" aria-live="polite">
+
+      <!-- ================= View 1 · Username & password ================= -->
+      <div class="lg-view is-active" id="lg-view-login" data-view="login">
+        <div class="lg-head">
+          <div class="lg-logo" aria-label="EnterProse Building Management">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="40" rx="20" ry="6" fill="none" stroke="url(#lgLogoG)" stroke-width="3"/><rect x="10" y="16" width="8" height="22" rx="1" fill="#1d8fe1"/><rect x="20" y="6" width="9" height="32" rx="1" fill="url(#lgLogoG)"/><rect x="31" y="12" width="7" height="26" rx="1" fill="#0e3aab"/><path d="M23 11h3M23 16h3M23 21h3M23 26h3M13 21h2M13 26h2M33 17h2M33 22h2" stroke="#fff" stroke-width="1.5"/></svg>
+            <span class="lg-logo__text"><b>Enter<span>Prose</span></b><small>BUILDING MANAGEMENT</small></span>
+          </div>
+          <div class="lg-title">
+            <h1>Welcome</h1>
+            <p>Sign in to manage your buildings, spaces, tenants and payments.</p>
+          </div>
+        </div>
+
+        <form class="lg-form" id="lg-form" novalidate>
+          <div class="lg-alert lg-alert--error" id="lg-form-alert" role="alert"><svg class="lg-icon"><use href="#l-alert"></use></svg><span id="lg-form-alert-text"></span></div>
+
+          <div class="lg-field" id="lg-f-user">
+            <label class="lg-label" for="lg-user">Username</label>
+            <div class="lg-input">
+              <svg class="lg-icon"><use href="#l-user"></use></svg>
+              <input id="lg-user" name="username" type="text" autocomplete="username" placeholder="Enter your username or email" aria-describedby="lg-user-err" />
+              <svg class="lg-icon lg-state lg-state--ok" aria-hidden="true"><use href="#l-check"></use></svg>
+            </div>
+            <div class="lg-msg lg-msg--error" id="lg-user-err"><svg class="lg-icon"><use href="#l-alert"></use></svg><span></span></div>
+          </div>
+
+          <div class="lg-field" id="lg-f-pass">
+            <label class="lg-label" for="lg-pass">Password</label>
+            <div class="lg-input">
+              <svg class="lg-icon"><use href="#l-lock"></use></svg>
+              <input id="lg-pass" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" aria-describedby="lg-pass-err" />
+              <button type="button" class="lg-eye" id="lg-pass-eye" aria-label="Show password" aria-pressed="false"><svg class="lg-icon"><use href="#l-eye"></use></svg></button>
+            </div>
+            <div class="lg-msg lg-msg--error" id="lg-pass-err"><svg class="lg-icon"><use href="#l-alert"></use></svg><span></span></div>
+            <div class="lg-msg lg-msg--caps" id="lg-caps"><svg class="lg-icon"><use href="#l-caps"></use></svg><span>Caps Lock is on</span></div>
+          </div>
+
+          <div class="lg-options">
+            <label class="lg-check"><input type="checkbox" id="lg-remember" /> Remember me</label>
+            <button type="button" class="lg-link" id="lg-forgot">Forgot password?</button>
+          </div>
+
+          <button type="submit" class="lg-btn lg-btn--primary" id="lg-submit"><span>Login</span><svg class="lg-icon lg-arrow"><use href="#l-arrow-r"></use></svg></button>
+        </form>
+
+        <div class="lg-or">OR</div>
+
+        <button type="button" class="lg-btn lg-btn--secondary" id="lg-to-scan"><svg class="lg-icon"><use href="#l-qr"></use></svg> Scan via Mobile</button>
+        <p class="lg-demo">Demo account: <button type="button" id="lg-fill-demo">kumar.admin@enterprose.in · Admin@123</button></p>
+      </div>
+
+      <!-- ================= View 2 · Scan via Mobile ================= -->
+      <div class="lg-view" id="lg-view-scan" data-view="scan">
+        <div class="lg-head">
+          <div class="lg-logo" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><ellipse cx="24" cy="40" rx="20" ry="6" fill="none" stroke="url(#lgLogoG)" stroke-width="3"/><rect x="10" y="16" width="8" height="22" rx="1" fill="#1d8fe1"/><rect x="20" y="6" width="9" height="32" rx="1" fill="url(#lgLogoG)"/><rect x="31" y="12" width="7" height="26" rx="1" fill="#0e3aab"/><path d="M23 11h3M23 16h3M23 21h3M23 26h3M13 21h2M13 26h2M33 17h2M33 22h2" stroke="#fff" stroke-width="1.5"/></svg>
+            <span class="lg-logo__text"><b>Enter<span>Prose</span></b><small>BUILDING MANAGEMENT</small></span>
+          </div>
+          <div class="lg-title">
+            <h1>Scan to log in</h1>
+            <p>Use the EnterProse mobile app to scan this code and sign in</p>
+          </div>
+        </div>
+
+        <div class="lg-qr-row">
+          <div class="lg-qr" id="lg-qr" role="img" aria-label="Login QR code">
+            <svg class="lg-qr__code" id="lg-qr-code" viewBox="0 0 25 25" shape-rendering="crispEdges"></svg>
+            <span class="lg-qr__badge" aria-hidden="true">E</span>
+            <span class="lg-corner lg-corner--tl"></span><span class="lg-corner lg-corner--tr"></span>
+            <span class="lg-corner lg-corner--bl"></span><span class="lg-corner lg-corner--br"></span>
+            <span class="lg-scanline" aria-hidden="true"></span>
+            <div class="lg-qr__done"><span><svg class="lg-icon"><use href="#l-check"></use></svg></span>Code scanned</div>
+            <div class="lg-qr__expired">This code expired<button type="button" id="lg-qr-refresh"><svg class="lg-icon" style="width:14px;height:14px;"><use href="#l-refresh"></use></svg> Get a new code</button></div>
+          </div>
+        </div>
+        <p class="lg-scan-status" id="lg-scan-status"><span class="lg-pulse"></span> Waiting for your phone · code refreshes in <b id="lg-qr-timer">0:60</b> · <button type="button" class="lg-link" id="lg-simulate">I’ve scanned it</button></p>
+
+        <div class="lg-steps">
+          <div class="lg-step" data-step="1"><span class="lg-step__n">1</span>Open the EnterProse app on your phone</div>
+          <div class="lg-step" data-step="2"><span class="lg-step__n">2</span>Tap Menu&nbsp;&nbsp;→&nbsp;&nbsp;Scan QR to Login</div>
+          <div class="lg-step" data-step="3"><span class="lg-step__n">3</span>Point your camera at this code to confirm</div>
+        </div>
+
+        <button type="button" class="lg-btn lg-btn--secondary" data-back><svg class="lg-icon"><use href="#l-arrow-l"></use></svg> Back to username &amp; password</button>
+      </div>
+
+      <!-- ================= View 3 · Pass key (PIN) ================= -->
+      <div class="lg-view lg-view--pass" id="lg-view-pass" data-view="pass">
+        <div class="lg-head">
+          <div class="lg-logo" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><ellipse cx="24" cy="40" rx="20" ry="6" fill="none" stroke="url(#lgLogoG)" stroke-width="3"/><rect x="10" y="16" width="8" height="22" rx="1" fill="#1d8fe1"/><rect x="20" y="6" width="9" height="32" rx="1" fill="url(#lgLogoG)"/><rect x="31" y="12" width="7" height="26" rx="1" fill="#0e3aab"/><path d="M23 11h3M23 16h3M23 21h3M23 26h3M13 21h2M13 26h2M33 17h2M33 22h2" stroke="#fff" stroke-width="1.5"/></svg>
+            <span class="lg-logo__text"><b>Enter<span>Prose</span></b><small>BUILDING MANAGEMENT</small></span>
+          </div>
+        </div>
+        <form class="lg-narrow" id="lg-pin-form" novalidate>
+          <div class="lg-profile">
+            <span class="lg-profile__av">S</span>
+            <b>Sudhan</b>
+            <span>Building Administrator</span>
+          </div>
+          <div class="lg-field" id="lg-f-pin">
+            <label class="lg-pin-label" for="lg-pin">Enter pin</label>
+            <div class="lg-input">
+              <input id="lg-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="4-digit PIN" aria-describedby="lg-pin-err" />
+              <button type="button" class="lg-eye" id="lg-pin-eye" aria-label="Show PIN" aria-pressed="false"><svg class="lg-icon"><use href="#l-eye"></use></svg></button>
+            </div>
+            <div class="lg-msg lg-msg--error" id="lg-pin-err"><svg class="lg-icon"><use href="#l-alert"></use></svg><span></span></div>
+          </div>
+          <div class="lg-pin-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <button type="submit" class="lg-btn lg-btn--primary" id="lg-pin-submit"><span>Login</span></button>
+          <p class="lg-demo" style="margin:-6px 0 0;">Demo PIN: <button type="button" id="lg-fill-pin">1245</button></p>
+        </form>
+        <div class="lg-or">OR</div>
+        <button type="button" class="lg-btn lg-btn--secondary" data-back><svg class="lg-icon"><use href="#l-arrow-l"></use></svg> Back to username &amp; password</button>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="lg-foot">© 2026 Developed by pixous technologies</footer>
+</div>
+
+<!-- Login success -->
+<div class="lg-success" id="lg-success" role="dialog" aria-modal="true" aria-labelledby="lg-success-title">
+  <div class="lg-success__card">
+    <div class="lg-success__tick"><svg class="lg-icon"><use href="#l-check"></use></svg></div>
+    <h2 id="lg-success-title">Login successful</h2>
+    <span class="lg-success__loader" role="status" aria-label="Loading dashboard"></span>
+  </div>
+</div>
+
+<div id="toast-stack" class="toast-stack"></div>
+
+<script src="js/toast.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

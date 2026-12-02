@@ -1,0 +1,72 @@
+/* ==========================================================================
+   FACILIO — Design tokens
+   Extracted from the Figma file "FACILIO" → 01 · Overview - Dashboard.
+   Keep every module's CSS pointed at these variables (never hard-code a
+   color/spacing value in a page-level stylesheet) so the whole app stays in
+   sync with the design system as more modules are added.
+   ========================================================================== */
+
+:root {
+  /* ---- Brand / primary ---------------------------------------------- */
+  --color-primary: #0e3aab;
+  --color-primary-dark: #1d197d;
+  --color-primary-soft: #eff6ff;      /* icon chips on stat cards */
+  --color-pill-bg: #f0f4fb;           /* "18 spaces available" pill bg */
+  --color-pill-text: #3a56bd;
+
+  /* ---- Surfaces & structure ------------------------------------------ */
+  --color-page-bg: #fcfdff;
+  --color-surface: #ffffff;
+  --color-border: #e5e7eb;
+  --color-border-soft: #f1f1f1;
+  --color-border-topbar: #d8d7d7;
+
+  /* ---- Text ------------------------------------------------------------ */
+  --color-text-strong: #111827;   /* stat values, card headings */
+  --color-text-body: #374151;     /* attention list copy */
+  --color-text-muted: #6b7280;    /* stat card labels */
+  --color-text-soft: #616286;     /* nav links, subtitles */
+  --color-text-faint: #aaaab7;    /* nav section labels */
+  --color-text-heading: #1a1a1f;  /* chart title */
+  --color-text-heading-alt: #1a1a1a;
+  --color-text-dark: #212121;     /* recent activity copy */
+  --color-text-timestamp: #737373;
+  --color-text-ai-title: #292938;
+
+  /* ---- Status colors (design system, applied consistently) ------------ */
+  --color-success: #15803d;
+  --color-success-bg: #effff4;
+  --color-warning: #a27d17;
+  --color-warning-bg: #fff8e8;
+  --color-error: #dc2626;
+  --color-error-bg: #fef2f2;
+  --color-info: #0e3aab;
+  --color-info-bg: #eff6ff;
+
+  /* ---- Accents used on the dashboard ----------------------------------- */
+  --color-search-border: #4cbbe3;
+  --color-search-text: #3d39ae;
+  --color-ai-panel-border: #748eb8;
+  --color-ai-card-border: #173053;
+  --color-chart-line: #3d4ff2;
+  --color-chart-axis: #8c919e;
+  --color-chart-label: #737885;
+
+  /* ---- Typography -------------------------------------------------- */
+  --font-heading: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ui: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* ---- Layout -------------------------------------------------------- */
+  --sidebar-width: 211px;
+  --topbar-height: 64px;
+  --radius-sm: 4px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --radius-xl: 18px;
+  --radius-pill: 999px;
+
+  /* ---- Elevation --------------------------------------------------- */
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-profile: 0 0 6px rgba(0, 0, 0, 0.08);
+  --shadow-toast: 0 10px 30px rgba(16, 24, 40, 0.16);
+}

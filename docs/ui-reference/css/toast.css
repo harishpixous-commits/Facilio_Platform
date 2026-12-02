@@ -1,0 +1,113 @@
+/* ==========================================================================
+   FACILIO — Toast / inline alert notifications
+   Reused by every module for success + error (+ warning/info) feedback.
+   ========================================================================== */
+
+.toast-stack {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 340px;
+  max-width: calc(100vw - 40px);
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-toast);
+  transform: translateX(12px);
+  opacity: 0;
+  animation: toast-in .22s ease forwards;
+}
+.toast.is-leaving {
+  animation: toast-out .18s ease forwards;
+}
+
+@keyframes toast-in {
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes toast-out {
+  to { transform: translateX(12px); opacity: 0; }
+}
+
+.toast__icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.toast__icon .icon { width: 16px; height: 16px; }
+
+.toast--success .toast__icon { background: var(--color-success-bg); color: var(--color-success); }
+.toast--error .toast__icon { background: var(--color-error-bg); color: var(--color-error); }
+.toast--warning .toast__icon { background: var(--color-warning-bg); color: var(--color-warning); }
+.toast--info .toast__icon { background: var(--color-info-bg); color: var(--color-info); }
+
+.toast__body { flex: 1 1 auto; min-width: 0; }
+.toast__title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--color-text-strong);
+  margin: 0 0 2px 0;
+}
+.toast__message {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--color-text-soft);
+  margin: 0;
+}
+
+.toast__close {
+  color: var(--color-text-faint);
+  padding: 2px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.toast__close:hover { background: var(--color-page-bg); color: var(--color-text-body); }
+.toast__close .icon { width: 14px; height: 14px; }
+
+.toast__accent {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+}
+.toast { position: relative; overflow: hidden; padding-left: 17px; }
+.toast--success .toast__accent { background: var(--color-success); }
+.toast--error .toast__accent { background: var(--color-error); }
+.toast--warning .toast__accent { background: var(--color-warning); }
+.toast--info .toast__accent { background: var(--color-info); }
+
+/* ---------------------------------------------------------------------
+   Inline banner variant (for page-level success/error states, e.g. a
+   form save confirmation that should persist rather than auto-dismiss)
+--------------------------------------------------------------------- */
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+.banner .icon { width: 16px; height: 16px; margin-top: 1px; }
+.banner--success { background: var(--color-success-bg); color: var(--color-success); }
+.banner--error { background: var(--color-error-bg); color: var(--color-error); }
+.banner--warning { background: var(--color-warning-bg); color: var(--color-warning); }
+.banner--info { background: var(--color-info-bg); color: var(--color-info); }

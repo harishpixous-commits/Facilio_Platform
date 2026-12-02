@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title id="page-title">FACILIO — Lead Upload</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/toast.css" />
+<link rel="stylesheet" href="css/dashboard.css" />
+<link rel="stylesheet" href="css/business-hub.css" />
+<link rel="stylesheet" href="css/spaces.css" />
+<link rel="stylesheet" href="css/maintenance.css" />
+<link rel="stylesheet" href="css/settings.css" />
+<link rel="stylesheet" href="css/lead-upload.css" />
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M6 21V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v17M6 21h14M13 21v-4h4v4M9 7h.01M9 11h.01M9 15h.01M13 7h1M17 21V11a1 1 0 0 0-1-1h-3"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 17h14M5 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm14 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM3 17V11l2-5h14l2 5v6M3 11h18"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm5-2V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1M3 12h18"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m3.3 7 8.7 5 8.7-5M12 22V12M20 7 12 2 4 7v10l8 5 8-5Z"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 4.9L3 17.5 5.5 20l6.3-6.3a4 4 0 0 0 4.9-5.4l-2.6 2.6-2-2Z"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0 6 6M9 13h6M9 17h6M9 9h1"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 2h12a1 1 0 0 1 1 1v18l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21V3a1 1 0 0 1 1-1Zm2 6h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 7H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-3M2.5 9V6a2 2 0 0 1 2-2H17M17 14h.01"/></symbol>
+  <symbol id="i-bar-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 17V10M13 17V6M18 17v-4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9ZM13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.65 1.65 0 0 0-1.8-.3 1.65 1.65 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.65 1.65 0 0 0-1-1.5 1.65 1.65 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.65 1.65 0 0 0 .3-1.8 1.65 1.65 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.65 1.65 0 0 0 1.5-1 1.65 1.65 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.65 1.65 0 0 0 1.8.3H9a1.65 1.65 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.65 1.65 0 0 0 1 1.5 1.65 1.65 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.65 1.65 0 0 0-.3 1.8V9a1.65 1.65 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.65 1.65 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2 13.8 9 21 12l-7.2 3L12 22l-1.8-7L3 12l7.2-3Z"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21a8 8 0 1 0-16 0"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-user-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.2 19a6 6 0 0 1 11.6 0"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="m22 6-10 7L2 6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.5 2.1L8 9.7a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2Z"/></symbol>
+  <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-credit-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/></symbol>
+  <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></symbol>
+  <symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6h16Z"/><path d="M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-move-icon" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 9l-3 3 3 3M19 9l3 3-3 3M9 5l3-3 3 3M9 19l3 3 3-3"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></symbol>
+</svg>
+
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand"><svg class="icon" viewBox="0 0 24 24" style="width:20px;height:20px;"><use href="#i-building"></use></svg> FACILIO</div>
+      <button type="button" class="menu-toggle" data-menu-toggle aria-label="Toggle sidebar"><svg class="icon"><use href="#i-menu"></use></svg></button>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">
+        <p class="nav-section__label">OVERVIEW</p>
+        <a class="nav-item" href="index.html"><svg class="icon icon--fill"><use href="#i-grid"></use></svg> Dashboard</a>
+        <a class="nav-item" href="business-hub.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 15 3.2-3.2 2.6 2.6L17 10"/><path d="M14 10h3v3"/></svg> Business Hub</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">ALLOCATION</p>
+        <a class="nav-item" href="buildings.html"><svg class="icon"><use href="#i-building"></use></svg> Buildings</a>
+        <a class="nav-item" href="spaces.html"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 11h8V3M11 21v-5h10M15 11h6"/></svg> Spaces</a>
+        <a class="nav-item" href="parking.html"><svg class="icon"><use href="#i-car"></use></svg> Parking</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">TENANTS</p>
+        <a class="nav-item" href="companies.html"><svg class="icon"><use href="#i-briefcase"></use></svg> Companies</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">MANAGEMENT</p>
+        <a class="nav-item" href="asset.html"><svg class="icon"><use href="#i-box"></use></svg> Asset</a>
+        <a class="nav-item" href="maintenance.html"><svg class="icon"><use href="#i-wrench"></use></svg> Maintenance</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">FINANCE</p>
+        <a class="nav-item" href="quotations.html"><svg class="icon"><use href="#i-file-text"></use></svg> Quotations</a>
+        <a class="nav-item" href="billing.html"><svg class="icon"><use href="#i-receipt"></use></svg> Billing</a>
+        <a class="nav-item" href="payments.html"><svg class="icon"><use href="#i-wallet"></use></svg> Payments</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">INSIGHTS</p>
+        <a class="nav-item" href="reports.html"><svg class="icon"><use href="#i-bar-chart"></use></svg> Reports</a>
+      </div>
+      <div class="nav-section">
+        <p class="nav-section__label">SYSTEM</p>
+        <a class="nav-item" href="notifications.html"><svg class="icon"><use href="#i-bell"></use></svg> Notifications</a>
+        <a class="nav-item is-active" href="settings.html"><svg class="icon"><use href="#i-settings"></use></svg> Settings</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="search-pill" data-search-trigger>
+        <svg class="icon icon--fill" style="width:14px;height:14px;"><use href="#i-sparkle"></use></svg>
+        Search AI
+      </button>
+      <div class="profile-pill" data-profile-menu>
+        <button type="button" data-profile-trigger style="display:flex;align-items:center;gap:9px;">
+          <span class="avatar">K</span>
+          <span class="profile-info"><strong>Kumar</strong><span>Admin</span></span>
+          <svg class="icon icon--fill"><use href="#i-chevron-down"></use></svg>
+        </button>
+        <div class="dropdown-menu">
+          <button type="button"><svg class="icon"><use href="#i-user-circle"></use></svg> Profile</button>
+          <button type="button"><svg class="icon"><use href="#i-settings"></use></svg> Settings</button>
+          <button type="button" class="is-danger" data-action="logout"><svg class="icon"><use href="#i-log-out"></use></svg> Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="dashboard" id="lead-review-app">
+
+        <div class="page-header">
+          <p class="breadcrumb"><a href="settings.html">Settings</a> / <a href="lead-upload.html">Lead Dashboard</a> / <strong id="lead-breadcrumb-current">Lead upload</strong></p>
+          <div class="page-header__row">
+            <div class="page-header__left">
+              <a class="back-btn" href="lead-upload.html" aria-label="Back to the Lead Dashboard"><svg class="icon" style="width:16px;height:16px;"><use href="#i-chevron-left"></use></svg></a>
+              <h1 id="lead-review-title">Lead upload</h1>
+            </div>
+            <div class="page-header__actions">
+              <button type="button" class="btn btn--outline" id="saveDraftBtn"><svg class="icon" style="width:14px;height:14px;"><use href="#i-save"></use></svg> Save draft</button>
+              <button type="button" class="btn btn--primary" id="moveToLeadBtn"><svg class="icon icon--fill" style="width:13px;height:13px;color:#fff;"><use href="#i-check"></use></svg> Move to lead</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lead-upload-layout">
+          <div class="lead-upload-main">
+            <section class="card contact-card">
+              <div class="warning-banner" id="lead-card-banner" style="display:none;">
+                <svg class="icon" style="width:18px;height:18px;flex-shrink:0;"><use href="#i-alert-triangle"></use></svg>
+                <div>
+                  <strong id="lead-card-banner-title">Possible duplicate</strong>
+                  <span id="lead-card-banner-message"></span>
+                </div>
+              </div>
+
+              <h2 class="contact-card__section-title">Contact details</h2>
+
+              <div class="field-row-2">
+                <div class="field-group">
+                  <label class="field-label">Full Name *</label>
+                  <div class="field-input field-input--icon">
+                    <svg class="icon"><use href="#i-user"></use></svg>
+                    <input type="text" id="lead-name" />
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Designation</label>
+                  <div class="field-input field-input--icon">
+                    <svg class="icon"><use href="#i-briefcase"></use></svg>
+                    <input type="text" id="lead-designation" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="field-row-2">
+                <div class="field-group">
+                  <label class="field-label">Company *</label>
+                  <div class="field-input field-input--icon" id="lead-company-field">
+                    <svg class="icon"><use href="#i-building"></use></svg>
+                    <input type="text" id="lead-company" />
+                  </div>
+                  <p class="field-hint field-hint--warning is-cleared" id="lead-company-hint">
+                    <svg class="icon"><use href="#i-alert-triangle"></use></svg>
+                    <span></span>
+                  </p>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Email</label>
+                  <div class="field-input field-input--icon" id="lead-email-field">
+                    <svg class="icon"><use href="#i-mail"></use></svg>
+                    <input type="text" id="lead-email" />
+                  </div>
+                  <p class="field-hint field-hint--warning is-cleared" id="lead-email-hint">
+                    <svg class="icon"><use href="#i-alert-triangle"></use></svg>
+                    <span></span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="field-row-2">
+                <div class="field-group">
+                  <label class="field-label">Phone</label>
+                  <div class="field-input field-input--icon">
+                    <svg class="icon"><use href="#i-phone"></use></svg>
+                    <input type="text" id="lead-phone" />
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Website</label>
+                  <div class="field-input field-input--icon">
+                    <svg class="icon"><use href="#i-globe"></use></svg>
+                    <input type="text" id="lead-website" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="field-row-2">
+                <div class="field-group">
+                  <label class="field-label">Address</label>
+                  <div class="field-input field-input--icon">
+                    <svg class="icon"><use href="#i-map-pin"></use></svg>
+                    <input type="text" id="lead-address" />
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Source</label>
+                  <div class="field-input field-input--icon">
+                    <svg class="icon"><use href="#i-credit-card"></use></svg>
+                    <select id="lead-source" style="appearance:none;">
+                      <option>Business Card</option>
+                      <option>PDF</option>
+                      <option>Image</option>
+                      <option>Drive</option>
+                      <option>Manual entry</option>
+                    </select>
+                    <svg class="icon"><use href="#i-chevron-down"></use></svg>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Remarks</label>
+                <textarea class="field-textarea-box" id="lead-remarks" rows="2"></textarea>
+              </div>
+
+              <button type="button" class="add-field-link" id="addFieldLink" title="Alternate phone, LinkedIn, GST …"><svg class="icon" style="width:13px;height:13px;"><use href="#i-plus"></use></svg> Add another field</button>
+
+              <hr />
+
+              <h2 class="contact-card__section-title">Requirements details</h2>
+              <div class="field-group">
+                <label class="field-label">Client requirements</label>
+                <textarea class="field-textarea-box" id="lead-requirements" rows="2"></textarea>
+              </div>
+            </section>
+          </div>
+
+          <div class="lead-upload-side">
+            <section class="card source-doc-card">
+              <h2>Source document</h2>
+
+              <div class="source-doc-preview" id="source-doc-preview" data-view-full>
+                <div class="source-doc-card__cardgfx">
+                  <span class="avatar" id="source-doc-avatar">AK</span>
+                  <div class="source-doc-card__cardgfx-lines"><span></span><span></span><span></span></div>
+                </div>
+                <div class="source-doc-preview__zoom"><svg class="icon" style="width:14px;height:14px;color:#fff;"><use href="#i-eye"></use></svg></div>
+              </div>
+
+              <div class="source-doc-info-row">
+                <span>Source</span>
+                <span id="source-doc-badge"></span>
+              </div>
+              <div class="source-doc-info-row">
+                <span>Captured</span>
+                <strong id="source-doc-meta-text"></strong>
+              </div>
+
+              <div class="source-doc-actions">
+                <button type="button" class="btn btn--outline" data-view-full><svg class="icon" style="width:13px;height:13px;"><use href="#i-eye"></use></svg> View full image</button>
+                <button type="button" class="btn btn--outline" id="reuploadBtn"><svg class="icon" style="width:13px;height:13px;"><use href="#i-refresh-cw"></use></svg> Re upload</button>
+              </div>
+              <input type="file" id="reuploadInput" accept="image/*" style="display:none;" />
+
+              <div class="source-doc-actions--secondary">
+                <button type="button" class="btn" id="cancelDocBtn"><svg class="icon" style="width:12px;height:12px;"><use href="#i-x"></use></svg> Cancel</button>
+                <button type="button" class="btn btn--danger" id="removeDocBtn"><svg class="icon" style="width:12px;height:12px;"><use href="#i-trash-2"></use></svg> Remove</button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- "View full image" crop/scan editor — click a card thumbnail, drag on the
+     right to mark the region to rescan, then Scan (new concept per user
+     request, not present in the Figma "16 · System - contact upload" flow). -->
+<div class="modal-overlay create-modal-overlay" id="crop-scan-modal">
+  <div class="create-modal crop-modal" role="dialog" aria-modal="true">
+    <div class="create-modal__head">
+      <div><h2>View full image</h2><p class="create-modal__sub">Pick a card, then drag on it to mark the area you want re-scanned</p></div>
+      <button type="button" class="icon-btn" data-modal-close><svg class="icon"><use href="#i-x"></use></svg></button>
+    </div>
+    <div class="crop-modal__body">
+      <div class="crop-gallery">
+        <div class="crop-gallery__item is-active" data-card-thumb="1">
+          <div class="crop-gallery__thumb">
+            <div class="source-doc-card__cardgfx"><span class="avatar" id="crop-thumb-avatar-1">AK</span><div class="source-doc-card__cardgfx-lines"><span></span><span></span><span></span></div></div>
+          </div>
+          <p class="crop-gallery__label">Card 1 — Front</p>
+        </div>
+        <div class="crop-gallery__item" data-card-thumb="2">
+          <div class="crop-gallery__thumb">
+            <div class="source-doc-card__cardgfx"><span class="avatar" id="crop-thumb-avatar-2" style="background:linear-gradient(135deg,#30bc37,#1d8a22);">AK</span><div class="source-doc-card__cardgfx-lines"><span></span><span></span><span></span></div></div>
+          </div>
+          <p class="crop-gallery__label">Card 2 — Back</p>
+        </div>
+      </div>
+      <div class="crop-editor">
+        <p class="crop-editor__hint"><svg class="icon" style="width:13px;height:13px;"><use href="#i-move-icon"></use></svg> Drag anywhere on the image to draw a selection</p>
+        <div class="crop-canvas" id="crop-canvas">
+          <div class="source-doc-card__cardgfx" id="crop-canvas-card"><span class="avatar" id="crop-canvas-avatar">AK</span><div class="source-doc-card__cardgfx-lines"><span></span><span></span><span></span></div></div>
+          <div class="crop-selection" id="crop-selection"><span class="crop-selection__handle crop-selection__handle--br"></span></div>
+        </div>
+        <div class="crop-editor__toolbar">
+          <button type="button" class="crop-editor__reset" id="crop-reset"><svg class="icon" style="width:12px;height:12px;"><use href="#i-refresh-cw"></use></svg> Reset selection</button>
+          <span class="field-hint" id="crop-dims">No area selected yet</span>
+        </div>
+        <div class="crop-editor__actions">
+          <button type="button" class="btn" data-modal-close>Cancel</button>
+          <button type="button" class="btn btn--primary" id="scan-btn"><svg class="icon icon--fill" style="width:13px;height:13px;color:#fff;"><use href="#i-camera"></use></svg> Scan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scan progress popup -->
+<div class="modal-overlay create-modal-overlay confirm-modal-overlay" id="scan-progress-modal">
+  <div class="scan-progress-modal" role="alertdialog" aria-modal="true">
+    <div class="scan-progress-modal__icon"><svg class="icon"><use href="#i-camera"></use></svg></div>
+    <h2>Scanning business card…</h2>
+    <p>Reading the selected area</p>
+    <div class="progress-track"><div class="progress-fill" id="scan-progress-fill" style="width:0%"></div></div>
+    <p class="scan-progress-modal__pct" id="scan-progress-pct">0%</p>
+  </div>
+</div>
+
+<!-- Search modal (shared pattern) -->
+<div class="modal-overlay" data-search-overlay>
+  <div class="search-modal">
+    <div class="search-modal__field">
+      <svg class="icon"><use href="#i-sparkle"></use></svg>
+      <input type="text" id="search-input" placeholder="Ask anything about your buildings, tenants or payments…" autocomplete="off" />
+    </div>
+    <p class="search-modal__hint">Try "Which payments are overdue?" or "Show maintenance tasks awaiting approval"</p>
+    <div class="search-modal__actions">
+      <button type="button" class="btn" data-search-close><svg class="icon" style="width:13px;height:13px;"><use href="#i-x"></use></svg> Cancel</button>
+      <button type="button" class="btn btn--primary" data-search-submit><svg class="icon icon--fill" style="width:13px;height:13px;color:#fff;"><use href="#i-sparkle"></use></svg> Ask AI</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation dialog (Facilio.confirm(...) — see css/base.css / js/app.js) -->
+<div class="modal-overlay create-modal-overlay confirm-modal-overlay" id="confirm-modal">
+  <div class="confirm-modal" role="alertdialog" aria-modal="true">
+    <div class="confirm-modal__icon" id="confirm-modal-icon"><svg class="icon icon--fill"><use href="#i-alert-triangle"></use></svg></div>
+    <h2 class="confirm-modal__title" id="confirm-modal-title">Are you sure?</h2>
+    <p class="confirm-modal__message" id="confirm-modal-message">This action can’t be undone.</p>
+    <div class="confirm-modal__actions">
+      <button type="button" class="btn" data-modal-close id="confirm-modal-cancel">Cancel</button>
+      <button type="button" class="btn btn--primary" id="confirm-modal-confirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-stack" class="toast-stack"></div>
+
+<script src="js/app.js"></script>
+<script src="js/toast.js"></script>
+<script src="js/leads-data.js"></script>
+<script src="js/lead-review.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const overlay = document.querySelector('[data-search-overlay]');
+    const openBtn = document.querySelector('[data-search-trigger]');
+    const closeBtn = document.querySelector('[data-search-close]');
+    const submitBtn = document.querySelector('[data-search-submit]');
+    const searchInput = document.getElementById('search-input');
+    function openSearch() { overlay.classList.add('is-open'); searchInput.value=''; searchInput.focus(); }
+    function closeSearch() { overlay.classList.remove('is-open'); }
+    openBtn.addEventListener('click', openSearch);
+    closeBtn.addEventListener('click', closeSearch);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeSearch(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSearch(); });
+    submitBtn.addEventListener('click', () => {
+      closeSearch();
+      Facilio.toast.info('Search AI', 'This prototype doesn’t call a real AI yet.');
+    });
+  });
+</script>
+
+</body>
+</html>
