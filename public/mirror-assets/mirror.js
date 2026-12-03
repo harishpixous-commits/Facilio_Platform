@@ -211,6 +211,55 @@
     window.addEventListener('scroll', onScroll, { passive: true });
   }
 
+  /* ---- Atom Suite accordion: highlight the matching isometric layer ---- */
+  (function pex() {
+    var body = document.querySelector('.hp26-pex__body');
+    if (!body) return;
+    var items = Array.prototype.slice.call(body.querySelectorAll('.hp26-pex__item'));
+    var layers = Array.prototype.slice.call(body.querySelectorAll('.hp26-pex__layer'));
+    var chipsets = Array.prototype.slice.call(body.querySelectorAll('.hp26-pex__chipset'));
+    var triggers = items.map(function (item) { return item.querySelector('.hp26-pex__trigger'); });
+    var locked = 0;
+    var activate = function (index) {
+      layers.forEach(function (layer, i) { layer.classList.toggle('is-lit', i === 2 - index); });
+      chipsets.forEach(function (chipset, i) { chipset.classList.toggle('is-lit', i === index); });
+    };
+    triggers.forEach(function (button, i) {
+      if (!button) return;
+      button.addEventListener('click', function () {
+        locked = Date.now();
+        items.forEach(function (item, j) {
+          if (j === i) return;
+          item.classList.remove('is-open');
+          var panel = item.querySelector('.hp26-pex__panel');
+          if (panel) panel.setAttribute('aria-hidden', 'true');
+          if (triggers[j]) triggers[j].setAttribute('aria-expanded', 'false');
+        });
+        activate(i);
+      });
+    });
+    if (!('IntersectionObserver' in window)) return;
+    var observer = new IntersectionObserver(function (entries) {
+      if (Date.now() - locked < 1500) return;
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) activate(items.indexOf(entry.target));
+      });
+    }, { rootMargin: '-38% 0px -38% 0px', threshold: 0 });
+    items.forEach(function (item) { observer.observe(item); });
+  })();
+
+  /* ---- Product cards open their overview page like the site's dialog ---- */
+  (function productCards() {
+    var routes = ['/mirror/product/cmms-software/index.html', '/mirror/product/energy-management-software/index.html', '/mirror/product/connected-refrigeration/index.html'];
+    Array.prototype.slice.call(document.querySelectorAll('.hp26-sw__card')).forEach(function (card, i) {
+      var go = function () { if (routes[i]) window.location.href = routes[i]; };
+      card.addEventListener('click', go);
+      card.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); go(); }
+      });
+    });
+  })();
+
   /* ---- Assistant launcher and panel (the published page renders this client side) ---- */
   (function assistant() {
     if (document.getElementById('aim-root')) return;
