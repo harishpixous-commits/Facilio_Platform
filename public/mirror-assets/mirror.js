@@ -218,11 +218,11 @@
     var glow = '/mirror-assets/images/ai-orb-glow.webp';
     var css = document.createElement('style');
     css.textContent = [
-      '#aim-root{position:fixed;right:26px;bottom:24px;z-index:140;font-family:Inter,"Helvetica Neue",Arial,sans-serif}',
+      '#aim-root{position:fixed;right:24px;bottom:24px;z-index:140;font-family:Inter,"Helvetica Neue",Arial,sans-serif}',
       '.aim-launcher{display:flex;align-items:center;gap:12px;height:56px;padding:8px 20px 8px 8px;border:1px solid #e6e2d9;border-radius:999px;background:#fff;box-shadow:0 18px 44px rgba(30,20,80,.18);cursor:pointer}',
-      '.aim-launcher .aim-liquid{width:40px;height:40px}',
+      '.aim-launcher.is-hidden{opacity:0;visibility:hidden;pointer-events:none}',
       '.aim-launcher span{font-size:16px;font-weight:500;color:#141414;letter-spacing:-.01em}',
-      '.aim-panel{position:absolute;right:0;bottom:70px;width:404px;max-width:calc(100vw - 32px);max-height:calc(100vh - 120px);overflow:auto;border:1px solid #eceadf;border-radius:22px;background:#fff;box-shadow:0 40px 90px rgba(0,0,0,.22)}',
+      '.aim-panel{position:absolute;right:0;bottom:0;width:400px;max-width:calc(100vw - 20px);height:auto;max-height:calc(100vh - 48px);overflow:auto;border:1px solid #e5e5e5;border-radius:40px;background:#fff;box-shadow:0 30px 70px rgba(0,0,0,.12)}',
       '.aim-panel[hidden]{display:none}',
       '.aim-head{display:flex;align-items:flex-start;justify-content:space-between;padding:18px 20px 4px}',
       '.aim-title strong{display:block;font-size:15px;font-weight:600;color:#141414}',
@@ -282,8 +282,15 @@
     document.body.appendChild(root);
 
     var panel = root.querySelector('.aim-panel');
-    var open = function () { panel.hidden = false; root.querySelector('.aim-input input').focus(); };
-    var close = function () { panel.hidden = true; };
+    var launcher = root.querySelector('.aim-launcher');
+    var open = function () {
+      panel.hidden = false;
+      panel.scrollTop = 0;
+      launcher.classList.add('is-hidden');
+      var input = root.querySelector('.aim-input input');
+      input.focus({ preventScroll: true });
+    };
+    var close = function () { panel.hidden = true; launcher.classList.remove('is-hidden'); };
     root.querySelector('.aim-launcher').addEventListener('click', function () { panel.hidden ? open() : close(); });
     root.querySelector('.aim-close').addEventListener('click', close);
     root.querySelector('.aim-reset').addEventListener('click', function () {
