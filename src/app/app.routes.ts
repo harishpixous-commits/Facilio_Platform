@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { MainLayoutComponent } from './shared/layouts/main-layout/main-layout.component';
 import { AuthLayoutComponent } from './shared/layouts/auth-layout/auth-layout.component';
+import { MirrorRedirectComponent } from './features/marketing/mirror-redirect.component';
 
 /// Console paths that existed before the marketing site took the root; they keep
 /// working so old links and bookmarks still land on the right screen.
@@ -32,43 +33,21 @@ const LEGACY_CONSOLE_PATHS = [
 ];
 
 export const routes: Routes = [
-  // ---- Marketing site (no shell) ----
-  {
-    path: '',
-    pathMatch: 'full',
-    loadComponent: () =>
-      import('./features/marketing/landing/landing.component').then(m => m.LandingComponent)
-  },
-
-  // ---- Marketing pages ----
-  {
-    path: 'pricing',
-    loadComponent: () => import('./features/marketing/pricing/pricing.component').then(m => m.PricingComponent)
-  },
-  {
-    path: 'platform/:slug',
-    loadComponent: () => import('./features/marketing/platform/platform.component').then(m => m.PlatformComponent)
-  },
-  {
-    path: 'customers',
-    data: { page: 'customers' },
-    loadComponent: () => import('./features/marketing/info/info.component').then(m => m.InfoComponent)
-  },
-  {
-    path: 'resources',
-    data: { page: 'resources' },
-    loadComponent: () => import('./features/marketing/info/info.component').then(m => m.InfoComponent)
-  },
-  {
-    path: 'company',
-    data: { page: 'company' },
-    loadComponent: () => import('./features/marketing/info/info.component').then(m => m.InfoComponent)
-  },
-  {
-    path: 'contact',
-    loadComponent: () => import('./features/marketing/contact/contact.component').then(m => m.ContactComponent)
-  },
-  { path: 'demos', redirectTo: 'contact', pathMatch: 'full' },
+  // ---- Public site: the mirrored facilio.com pages (served from public/mirror) ----
+  { path: '', pathMatch: 'full', data: { target: '' }, component: MirrorRedirectComponent },
+  { path: 'pricing', pathMatch: 'full', data: { target: 'pricing' }, component: MirrorRedirectComponent },
+  { path: 'request-demo', pathMatch: 'full', data: { target: 'request-demo' }, component: MirrorRedirectComponent },
+  { path: 'about', pathMatch: 'full', data: { target: 'about' }, component: MirrorRedirectComponent },
+  { path: 'security', pathMatch: 'full', data: { target: 'security' }, component: MirrorRedirectComponent },
+  { path: 'contact', pathMatch: 'full', data: { target: 'contact' }, component: MirrorRedirectComponent },
+  { path: 'customers', pathMatch: 'full', data: { target: 'case-study' }, component: MirrorRedirectComponent },
+  { path: 'resources', pathMatch: 'full', data: { target: 'resources' }, component: MirrorRedirectComponent },
+  { path: 'company', pathMatch: 'full', data: { target: 'about' }, component: MirrorRedirectComponent },
+  { path: 'demos', pathMatch: 'full', data: { target: 'request-demo' }, component: MirrorRedirectComponent },
+  { path: 'platform', pathMatch: 'full', data: { target: 'platform-overview' }, component: MirrorRedirectComponent },
+  { path: 'platform/:slug', data: { mirrorRoot: 'product', fallback: 'platform-overview' }, component: MirrorRedirectComponent },
+  { path: 'product/:slug', data: { mirrorRoot: 'product', fallback: 'platform-overview' }, component: MirrorRedirectComponent },
+  { path: 'industry/:slug', data: { mirrorRoot: 'industry', fallback: 'platform-overview' }, component: MirrorRedirectComponent },
 
   // ---- Auth routes (no sidebar/topbar) ----
   {

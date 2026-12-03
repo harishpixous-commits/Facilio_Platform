@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="Sparkle" d="M12 0C12.9 7 17 11.1 24 12C17 12.9 12.9 17 12 24C11.1 17 7 12.9 0 12C7 11.1 11.1 7 12 0Z" fill="url(#paint0_linear_0_4)"/>
+<defs>
+<linearGradient id="paint0_linear_0_4" x1="2.45977e-06" y1="12" x2="19.9744" y2="21.3943" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF6700"/>
+<stop offset="0.25" stop-color="#ED2780"/>
+<stop offset="0.65" stop-color="#0024D6"/>
+<stop offset="1" stop-color="#34C0CE"/>
+</linearGradient>
+</defs>
+</svg>

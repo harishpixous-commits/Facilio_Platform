@@ -1,0 +1,19 @@
+<svg width="100" height="20" viewBox="0 0 100 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<mask id="mask0_302_121" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="20">
+<path d="M100 0.716919H0V19.2831H100V0.716919Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_302_121)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M0.353516 1.41077V17.4694H12.2559V14.3758H3.77777V11.0933H11.2877V7.99959H3.77777V4.50437H12.2559V1.41077H0.353516Z" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M52.3526 10.1721C52.3526 14.9663 49.4713 17.8237 45.0789 17.8237C40.7099 17.8237 37.8525 14.9663 37.8525 10.1721V1.41077H41.2532V10.1958C41.2532 12.8644 42.7882 14.6356 45.0789 14.6356C47.4168 14.6356 48.952 12.8644 48.952 10.1958V1.41077H52.3526V10.1721Z" fill="white"/>
+<mask id="mask1_302_121" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="1" width="101" height="17">
+<path d="M0.353516 17.8241H100.317V1.08057H0.353516V17.8241Z" fill="white"/>
+</mask>
+<g mask="url(#mask1_302_121)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M57.6665 17.4694H61.0909V1.41077H57.6665V17.4694Z" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M70.0411 7.9995H77.5509V11.0932H70.0411V14.3758H78.5191V17.4693H66.6167V1.41077H78.5191V4.50427H70.0411V7.9995Z" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M100.317 17.4694H96.8932V8.75518L92.8785 15.0606H90.8712V15.0369L86.8328 8.6844L86.8801 17.4694H83.4321V1.41077H85.8882L91.8866 10.857L97.8849 1.41077H100.317V17.4694Z" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M27.9498 9.45203H24.751C24.751 14.0756 28.4991 17.8238 33.1228 17.8238V14.625C30.2659 14.625 27.9498 12.309 27.9498 9.45203Z" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M24.7501 14.6253C21.8932 14.6253 19.5772 12.3092 19.5772 9.45229C19.5772 6.59537 21.8932 4.27932 24.7501 4.27932C27.6071 4.27932 29.9231 6.59537 29.9231 9.45229H33.1219C33.1219 4.8287 29.3737 1.08057 24.7501 1.08057C20.1266 1.08057 16.3784 4.8287 16.3784 9.45229C16.3784 14.0759 20.1266 17.824 24.7501 17.824V14.6253Z" fill="white"/>
+</g>
+</g>
+</svg>

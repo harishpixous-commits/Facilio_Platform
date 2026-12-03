@@ -1,0 +1,12 @@
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- the AI gradient at 135deg, spanning only the star's own diagonal (its points sit at 25% and 75% of the box), so all four stops show -->
+<defs>
+<linearGradient id="spark-ai" x1="4" y1="4" x2="12" y2="12" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#f2780d"/>
+<stop offset="0.3333" stop-color="#db0000"/>
+<stop offset="0.6667" stop-color="#480bcb"/>
+<stop offset="1" stop-color="#38d7ff"/>
+</linearGradient>
+</defs>
+<path d="M8 0C8 0 8.02933 4.40894 9.81019 6.18981C11.5911 7.97067 16 8 16 8C16 8 11.5911 8.02933 9.81019 9.81019C8.02933 11.5911 8 16 8 16C8 16 7.97067 11.5911 6.18981 9.81019C4.40894 8.02933 0 8 0 8C0 8 4.40894 7.97067 6.18981 6.18981C7.97067 4.40894 8 0 8 0Z" fill="url(#spark-ai)"/>
+</svg>
