@@ -220,7 +220,7 @@
     css.textContent = [
       '#aim-root{position:fixed;right:26px;bottom:24px;z-index:140;font-family:Inter,"Helvetica Neue",Arial,sans-serif}',
       '.aim-launcher{display:flex;align-items:center;gap:12px;height:56px;padding:8px 20px 8px 8px;border:1px solid #e6e2d9;border-radius:999px;background:#fff;box-shadow:0 18px 44px rgba(30,20,80,.18);cursor:pointer}',
-      '.aim-launcher img{width:40px;height:40px;object-fit:contain}',
+      '.aim-launcher .aim-liquid{width:40px;height:40px}',
       '.aim-launcher span{font-size:16px;font-weight:500;color:#141414;letter-spacing:-.01em}',
       '.aim-panel{position:absolute;right:0;bottom:70px;width:404px;max-width:calc(100vw - 32px);max-height:calc(100vh - 120px);overflow:auto;border:1px solid #eceadf;border-radius:22px;background:#fff;box-shadow:0 40px 90px rgba(0,0,0,.22)}',
       '.aim-panel[hidden]{display:none}',
@@ -262,15 +262,16 @@
       ['Atom AI Suite', 'AI agents for facility ops', '/mirror/product/atom-ai-assistants/index.html']
     ];
 
+    var blobs = '<span class="hd-liquid__blob hd-liquid__blob--a"></span><span class="hd-liquid__blob hd-liquid__blob--b"></span><span class="hd-liquid__blob hd-liquid__blob--c"></span><span class="hd-liquid__blob hd-liquid__blob--d"></span><span class="hd-liquid__blob hd-liquid__blob--e"></span>';
     var root = document.createElement('div');
     root.id = 'aim-root';
     root.innerHTML =
-      '<button class="aim-launcher" aria-haspopup="dialog"><img src="' + orb + '" alt=""><span>Ask Facilio AI</span></button>' +
+      '<button class="aim-launcher" aria-haspopup="dialog"><span class="aim-liquid aim-liquid--launcher" aria-hidden="true"><span class="hd-liquid hd-liquid--violet"><span class="hd-liquid__fluid">' + blobs + '</span></span></span><span>Ask Facilio AI</span></button>' +
       '<div class="aim-panel" hidden>' +
         '<header class="aim-head"><div class="aim-title"><strong>Facilio AI</strong><span>AI assistant</span></div>' +
         '<div class="aim-tools"><button title="Appearance">☾</button><button class="aim-reset" title="Reset chat">⤢</button><button class="aim-close" title="Close">×</button></div></header>' +
         '<div class="aim-body">' +
-          '<div class="aim-orb"><span class="halo"></span><span class="ring r3"></span><span class="ring r1"></span><span class="ring r2"></span><img class="ball" src="' + orb + '" alt=""></div>' +
+          '<div class="aim-orb"><span class="halo"></span><span class="ring r3"></span><span class="ring r1"></span><span class="ring r2"></span><span class="aim-liquid aim-liquid--panel" aria-hidden="true"><span class="hd-liquid hd-liquid--violet" style="--hd-liquid-blur:3px"><span class="hd-liquid__fluid">' + blobs + '</span></span></span></div>' +
           '<h2>What can I help with?</h2><p class="aim-sub">Ask about Facilio\'s products, pricing or integrations.</p>' +
           '<div class="aim-cards">' + cards.map(function (c) { return '<a class="aim-card" href="' + c[2] + '"><strong>' + c[0] + '</strong><span>' + c[1] + '</span></a>'; }).join('') + '</div>' +
           '<div class="aim-ctas"><a class="aim-pill dark" href="/mirror/product/atom-ai-assistants/index.html">See AI agents in action</a><a class="aim-pill" href="/mirror/request-demo/index.html">Request a demo</a></div>' +
