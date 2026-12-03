@@ -11,7 +11,7 @@
 
 <header class="site-header">
   <a class="brand" routerLink="/">
-    <span class="brand-mark">facilio</span>
+    <img class="brand-logo" src="assets/facilio/assets/images/new-facilio-logo-dark.svg" alt="Facilio" />
   </a>
 
   <nav class="site-nav" [class.open]="mobileNavOpen()">
@@ -73,7 +73,7 @@
 <ng-content />
 
 <footer class="site-footer">
-  <span class="brand-mark small">facilio</span>
+  <img class="brand-logo small" src="assets/facilio/images/facilio-logo-white.svg" alt="Facilio" />
   <p>© 2026 PIXOUS Technologies · Facilio v1.0</p>
   <div class="footer-links">
     <a routerLink="/pricing">Pricing</a>
@@ -92,6 +92,7 @@
           <span>AI assistant</span>
         </div>
         <div class="assistant-tools">
+          <button title="Appearance">☾</button>
           <button title="Reset chat" (click)="resetChat()">⤢</button>
           <button title="Close" (click)="assistantOpen.set(false)">×</button>
         </div>
@@ -99,7 +100,13 @@
 
       @if (!messages().length) {
         <div class="assistant-body">
-          <div class="orb-wrap"><span class="orb"></span></div>
+          <div class="orb-wrap" aria-hidden="true">
+            <span class="aura"></span>
+            <span class="ring r3"></span>
+            <span class="ring r1"></span>
+            <span class="ring r2"></span>
+            <span class="orb"></span>
+          </div>
           <h2>What can I help with?</h2>
           <p class="assistant-sub">Ask about Facilio's products, pricing or integrations.</p>
 
@@ -113,8 +120,8 @@
           </div>
 
           <div class="assistant-ctas">
-            <a class="btn btn-dark small" routerLink="/platform/atom">See AI agents in action</a>
-            <a class="btn btn-outline small" routerLink="/contact">Request a demo</a>
+            <a class="assistant-pill dark" routerLink="/platform/atom">See AI agents in action</a>
+            <a class="assistant-pill" routerLink="/contact">Request a demo</a>
           </div>
         </div>
       } @else {
@@ -145,7 +152,7 @@
   } @else {
     <button class="assistant-launcher" (click)="assistantOpen.set(true)">
       <span class="launcher-orb"></span>
-      Ask Facilio AI
+      <span class="launcher-text">Ask Facilio AI</span>
     </button>
   }
 </div>

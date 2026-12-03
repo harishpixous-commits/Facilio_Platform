@@ -535,3 +535,256 @@
   .site-footer { flex-direction: column; align-items: flex-start; }
   .footer-links { margin-left: 0; flex-wrap: wrap; }
 }
+
+/* ── Glowing AI orb and assistant, matched to the reference ─────────── */
+:host ::ng-deep .assistant-launcher {
+  height: 58px;
+  padding: 9px 22px 9px 9px;
+  gap: 13px;
+  border-radius: 999px;
+  border: 1px solid #e8e4dc;
+  box-shadow: 0 18px 44px rgba(30, 20, 80, 0.16);
+}
+
+:host ::ng-deep .launcher-text {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #141414;
+}
+
+:host ::ng-deep .launcher-orb {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 66% 74%, rgba(48, 32, 116, 0.9) 0%, rgba(58, 42, 128, 0.4) 40%, transparent 66%),
+    radial-gradient(circle at 34% 28%, #ffffff 0%, #e8e2ff 12%, #b3a4f7 34%, #6f5bd6 60%, #3d2b86 84%, #1c1440 100%);
+  box-shadow:
+    inset -4px -6px 10px rgba(24, 16, 60, 0.55),
+    inset 4px 3px 8px rgba(255, 255, 255, 0.4),
+    0 6px 14px rgba(90, 66, 200, 0.28);
+}
+
+:host ::ng-deep .assistant-card {
+  width: 404px;
+  border-radius: 22px;
+  border-color: #eceadf;
+}
+
+:host ::ng-deep .assistant-head {
+  padding: 20px 20px 4px;
+}
+
+:host ::ng-deep .assistant-tools button {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border-color: #e9e6dd;
+  color: #5f5a51;
+  font-size: 14px;
+}
+
+:host ::ng-deep .assistant-body {
+  padding: 4px 18px 0;
+}
+
+:host ::ng-deep .orb-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 214px;
+  padding: 0;
+  margin: 4px 0 6px;
+}
+
+:host ::ng-deep .aura {
+  position: absolute;
+  width: 196px;
+  height: 196px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(150, 132, 255, 0.5) 0%, rgba(124, 104, 240, 0.22) 46%, rgba(124, 104, 240, 0) 72%);
+  filter: blur(16px);
+  animation: aura-pulse 6s ease-in-out infinite;
+}
+
+@keyframes aura-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+:host ::ng-deep .ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(124, 104, 220, 0.22);
+}
+
+:host ::ng-deep .r1 { width: 152px; height: 152px; border-color: rgba(124, 104, 220, 0.26); }
+:host ::ng-deep .r2 { width: 188px; height: 188px; border-color: rgba(124, 104, 220, 0.13); }
+:host ::ng-deep .r3 { width: 122px; height: 122px; border-color: rgba(124, 104, 220, 0.34); }
+
+:host ::ng-deep .orb {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 70% 76%, rgba(30, 20, 78, 0.95) 0%, rgba(54, 38, 118, 0.6) 36%, transparent 64%),
+    radial-gradient(circle at 34% 28%, #ffffff 0%, #e9e3ff 13%, #b3a4f7 34%, #6f5bd6 60%, #3d2b86 84%, #1c1440 100%);
+  box-shadow:
+    inset -11px -14px 26px rgba(22, 14, 58, 0.6),
+    inset 12px 12px 24px rgba(255, 255, 255, 0.35),
+    0 20px 44px rgba(84, 62, 190, 0.34);
+  animation: orb-float 6s ease-in-out infinite;
+}
+
+:host ::ng-deep .orb::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  top: 16%;
+  width: 32%;
+  height: 26%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 72%);
+  filter: blur(2px);
+}
+
+@keyframes orb-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-6px) scale(1.03); }
+}
+
+:host ::ng-deep .assistant-body h2 {
+  margin: 0 0 10px;
+  font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+:host ::ng-deep .assistant-sub {
+  max-width: 320px;
+  margin: 0 auto 20px;
+  font-size: 14px;
+  color: #6f6b63;
+}
+
+:host ::ng-deep .suggestion-grid { gap: 12px; }
+
+:host ::ng-deep .suggestion {
+  padding: 16px 16px 18px;
+  border-radius: 12px;
+  border-color: #e9e6de;
+  gap: 5px;
+}
+
+:host ::ng-deep .suggestion strong { font-size: 13.5px; }
+:host ::ng-deep .suggestion span { font-size: 12.5px; color: #6f6b63; }
+
+:host ::ng-deep .assistant-ctas {
+  padding: 18px 0 6px;
+  gap: 10px;
+}
+
+:host ::ng-deep .assistant-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid #dcd7cc;
+  background: #fff;
+  color: #141414;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+:host ::ng-deep .assistant-pill.dark {
+  background: #0a0a0a;
+  border-color: #0a0a0a;
+  color: #fff;
+}
+
+:host ::ng-deep .assistant-input {
+  margin: 8px 16px 0;
+  height: 54px;
+  padding: 6px 6px 6px 18px;
+  border-radius: 999px;
+  border-color: #e6e2d9;
+}
+
+:host ::ng-deep .assistant-input input { font-size: 14px; }
+
+:host ::ng-deep .assistant-input .send {
+  width: 42px;
+  height: 42px;
+  background: #f0eee7;
+  color: #6c675d;
+  font-size: 17px;
+}
+
+:host ::ng-deep .assistant-note {
+  margin: 12px 0 16px;
+  font-size: 10.5px;
+  color: #8f8a80;
+}
+
+:host ::ng-deep .assistant-note a { color: #7a5cd6; }
+
+/* ── Detail pass: banner link, arrow chip, panel fit ────────────────── */
+:host ::ng-deep .announce-cta {
+  display: inline;
+  padding: 0;
+  margin-left: 20px;
+  background: none;
+  border: 0;
+  color: #141414;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:host ::ng-deep .btn-arrow {
+  display: inline;
+  width: auto;
+  height: auto;
+  background: none;
+  border: 0;
+  color: currentColor;
+  font-size: 14px;
+  line-height: 1;
+  margin-left: 8px;
+}
+
+:host ::ng-deep .assistant-card {
+  max-height: calc(100vh - 40px);
+}
+
+:host ::ng-deep .assistant.open .assistant-card {
+  overflow-y: auto;
+}
+
+:host ::ng-deep .orb-wrap { height: 186px; }
+:host ::ng-deep .assistant-body h2 { font-size: 25px; }
+:host ::ng-deep .assistant-sub { margin-bottom: 14px; font-size: 13.5px; }
+:host ::ng-deep .assistant-ctas { padding: 14px 0 4px; }
+
+/* Anchor buttons must keep their own foreground colour. */
+:host ::ng-deep a.btn-dark { color: #fff; }
+:host ::ng-deep a.btn-outline { color: var(--ink); }
+
+/* Real wordmark from the live site */
+:host ::ng-deep .brand-logo {
+  display: block;
+  height: 27px;
+  width: auto;
+}
+
+:host ::ng-deep .brand-logo.small {
+  height: 22px;
+  opacity: 0.9;
+}

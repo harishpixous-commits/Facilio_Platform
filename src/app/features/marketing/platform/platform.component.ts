@@ -19,7 +19,7 @@ const PAGES: Record<string, ProductPage> = {
     title: 'Maintenance that runs itself',
     intro:
       'Planned and reactive work on one board: work orders, asset hierarchies, preventive schedules, technician dispatch and SLA tracking — with agents that triage requests before they pile up.',
-    image: 'assets/marketing/cmms-dashboard.jpg',
+    image: 'assets/facilio/images/homepage-2026/products/cmms.webp',
     bullets: ['Work orders and checklists', 'Asset and inventory records', 'Preventive schedules', 'SLA and escalation'],
     features: [
       { title: 'Triage agent', text: 'Reads each tenant request, classifies it and assigns the right trade with the right priority.' },
@@ -32,7 +32,7 @@ const PAGES: Record<string, ProductPage> = {
     title: 'Energy, water and emissions in one place',
     intro:
       'Connect meters, BMS and IoT sensors to see consumption by building, catch anomalies the day they start, and report sustainability from live data instead of spreadsheets.',
-    image: 'assets/marketing/energy-insights.jpg',
+    image: 'assets/facilio/images/homepage-2026/products/buildings.webp',
     bullets: ['Meter and BMS ingestion', 'Anomaly detection', 'Carbon and ESG reporting', 'Utility bill reconciliation'],
     features: [
       { title: 'Live baselines', text: 'Degree-day normalised baselines per building, so savings are measured, not estimated.' },
@@ -45,7 +45,7 @@ const PAGES: Record<string, ProductPage> = {
     title: 'Cold chain compliance without the clipboard',
     intro:
       'Temperature, defrost cycles and alarms across retail refrigeration, escalated to the right technician with evidence attached to every excursion.',
-    image: 'assets/marketing/cmms-dashboard.jpg',
+    image: 'assets/facilio/images/homepage-2026/products/refrigeration.webp',
     bullets: ['Temperature monitoring', 'Alarm escalation', 'Compliance logs', 'Store-level dashboards'],
     features: [
       { title: 'Excursion workflow', text: 'A temperature breach becomes a task with an owner, deadline and photo evidence.' },
@@ -58,7 +58,7 @@ const PAGES: Record<string, ProductPage> = {
     title: 'Agents that work inside your permissions',
     intro:
       'AP processing, work-order triage, energy follow-up and portfolio Q&A. Agents act with the same role permissions as your team, and every action lands in the audit trail.',
-    image: 'assets/marketing/energy-insights.jpg',
+    image: 'assets/facilio/images/homepage-2026/results/after-invoice.webp',
     bullets: ['AP invoice processing', 'Work-order triage', 'Portfolio Q&A', 'Full audit trail'],
     features: [
       { title: 'Grounded answers', text: 'Every answer is built from org-scoped queries first, so it cannot invent a number.' },

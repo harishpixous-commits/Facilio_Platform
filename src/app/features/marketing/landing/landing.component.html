@@ -1,5 +1,5 @@
 <app-site-chrome>
-  <main class="hero">
+  <main class="hero" [class.is-day]="heroDay()">
     <div class="hero-inner">
       <span class="hero-pill" appReveal>#1 Facility Management Software</span>
       <h1 class="hero-title" appReveal data-reveal-delay="60">
@@ -20,62 +20,136 @@
       </p>
     </div>
 
-    <div class="hero-logos" appReveal data-reveal-delay="300" aria-hidden="true">
-      <span>NEXUS</span><span>GRIDWORKS</span><span>HOLLOWAY</span><span>WESTFIELD</span><span>ATLAS</span>
-    </div>
+    <button class="hero-time" (click)="toggleHero()" [attr.aria-label]="heroDay() ? 'Show night view' : 'Show day view'">
+      {{ heroDay() ? '☀' : '☾' }}
+    </button>
   </main>
 
-  <section class="strip">
-    @for (stat of stats; track stat.label) {
-      <article class="strip-card" appReveal>
-        <h3>{{ stat.value }}</h3>
-        <p>{{ stat.label }}</p>
-      </article>
-    }
+  <section class="logos">
+    <header class="section-head small" appReveal>
+      <h2>Trusted by forward-thinking enterprises globally</h2>
+    </header>
+    <div class="logos-grid" appReveal data-reveal-delay="60">
+      @for (logo of logos; track logo) {
+        <div class="logo-cell">
+          <img [src]="'assets/facilio/images/homepage-2026/logos/' + logo + '.webp'" [alt]="logo" loading="lazy" />
+        </div>
+      }
+    </div>
   </section>
 
-  <section class="showcase">
+  <section class="suites">
     <header class="section-head" appReveal>
-      <span class="eyebrow">One platform</span>
-      <h2>Every facility workflow, connected</h2>
-      <p>Maintenance, energy, refrigeration and AI agents run on the same data model.</p>
+      <h2>Everything you need to run facilities, from AI agents to connected apps</h2>
+      <p>
+        Years of connecting facilities, systems and workflows shaped the platform we offer today. A
+        proven FM software, a powerful suite of AI agents and customisable applications, all in one
+        place.
+      </p>
     </header>
 
-    <div class="showcase-grid">
-      @for (product of products; track product.title; let index = $index) {
-        <article class="product-card" appReveal [attr.data-reveal-delay]="index * 90">
-          <img [src]="product.image" [alt]="product.title" />
-          <div class="product-body">
-            <h3>{{ product.title }}</h3>
-            <p>{{ product.text }}</p>
-            <a class="product-link" [routerLink]="product.link">Explore {{ product.title }} →</a>
+    <div class="suite-grid">
+      @for (suite of suites; track suite.title; let index = $index) {
+        <article class="suite" appReveal [attr.data-reveal-delay]="index * 90">
+          <div class="suite-media">
+            <img [src]="suite.image" [alt]="suite.eyebrow" />
+          </div>
+          <span class="suite-eyebrow">{{ suite.eyebrow }}</span>
+          <h3>{{ suite.title }}</h3>
+          <p>{{ suite.text }}</p>
+          <a class="product-link" [routerLink]="suite.link">Explore {{ suite.eyebrow }} →</a>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="agents">
+    <header class="section-head" appReveal>
+      <h2>AI agents that keep operations moving 24/7 without interruption</h2>
+      <p>
+        From the first service request to invoice approval, agents reduce manual handoffs and
+        follow-ups so your team can focus on delivery.
+      </p>
+    </header>
+
+    <div class="agent-grid">
+      @for (agent of agents; track agent.name; let index = $index) {
+        <article class="agent" appReveal [attr.data-reveal-delay]="index * 60">
+          <span class="agent-icon"><img [src]="agent.icon" [alt]="" aria-hidden="true" /></span>
+          <h3>{{ agent.name }}</h3>
+          <p>{{ agent.text }}</p>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="mcp">
+    <header class="section-head" appReveal>
+      <h2>Run your facilities from the AI you already use</h2>
+      <p>
+        Connect Facilio through MCP and keep working in the assistant your team has open — the agents
+        act on live facility data.
+      </p>
+    </header>
+    <div class="mcp-grid" appReveal data-reveal-delay="60">
+      @for (app of mcpApps; track app.name) {
+        <div class="mcp-chip"><img [src]="app.logo" [alt]="app.name" /></div>
+      }
+    </div>
+  </section>
+
+  <section class="results">
+    <header class="section-head" appReveal>
+      <h2>What AI is already taking off facilities teams’ plates</h2>
+      <p>See how our AI streamlines building operations effortlessly.</p>
+    </header>
+
+    <div class="result-grid">
+      @for (result of results; track result.title; let index = $index) {
+        <article class="result" appReveal [attr.data-reveal-delay]="index * 90">
+          <img [src]="result.image" [alt]="result.title" loading="lazy" />
+          <div class="result-body">
+            <h3>{{ result.title }}</h3>
+            <p>{{ result.text }}</p>
           </div>
         </article>
       }
     </div>
   </section>
 
-  <section class="quotes">
-    <header class="section-head" appReveal>
-      <span class="eyebrow">Customers</span>
-      <h2>Teams already running on Facilio</h2>
-      <p>Swipe or let the rail scroll — every card is a live portfolio.</p>
-    </header>
-
-    <div class="marquee" appReveal>
-      <div class="marquee-track">
-        @for (pass of [0, 1]; track pass) {
-          @for (item of quotes; track item.quote) {
-            <article class="quote-card" [attr.aria-hidden]="pass === 1">
-              <p class="quote-text">“{{ item.quote }}”</p>
-              <div class="quote-meta">
-                <strong>{{ item.name }}</strong>
-                <span>{{ item.org }}</span>
-              </div>
-            </article>
+  <section class="security">
+    <div class="security-inner">
+      <div appReveal>
+        <h2>Secure by design. Connected by default.</h2>
+        <ul class="security-list">
+          @for (point of security; track point) {
+            <li>{{ point }}</li>
           }
-        }
+        </ul>
+        <a class="btn btn-dark" routerLink="/contact">Book a demo <span class="btn-arrow">→</span></a>
       </div>
+      <img class="security-art" appReveal data-reveal-delay="90"
+        src="assets/facilio/images/homepage-2026/security-badges.webp"
+        alt="Security certifications" />
+    </div>
+  </section>
+
+  <section class="faq">
+    <header class="section-head" appReveal>
+      <h2>Frequently asked questions</h2>
+    </header>
+    <div class="faq-list" appReveal data-reveal-delay="60">
+      @for (item of faqs; track item.q; let index = $index) {
+        <article class="faq-item" [class.open]="openFaq() === index">
+          <button class="faq-q" (click)="toggleFaq(index)">
+            <span>{{ item.q }}</span>
+            <i>{{ openFaq() === index ? '−' : '+' }}</i>
+          </button>
+          @if (openFaq() === index) {
+            <p class="faq-a">{{ item.a }}</p>
+          }
+        </article>
+      }
     </div>
   </section>
 
