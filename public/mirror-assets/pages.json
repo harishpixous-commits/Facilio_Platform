@@ -1,0 +1,342 @@
+[
+ {
+  "path": "/",
+  "title": "Agentic AI Platform for Facilities Management | Facilio"
+ },
+ {
+  "path": "/about/",
+  "title": "About Facilio | The AI Platform Behind Every Building"
+ },
+ {
+  "path": "/ai-suite/",
+  "title": "Facilio Atom: Agentic AI for Facility Operations"
+ },
+ {
+  "path": "/ai-suite/mcp/",
+  "title": "Facilio MCP — Industry-first AI Connector for CMMS"
+ },
+ {
+  "path": "/blog/",
+  "title": "Facilio Blog"
+ },
+ {
+  "path": "/blog/best-cmms-software/",
+  "title": "Best CMMS Software in 2027: Top 12 Compared and Rated"
+ },
+ {
+  "path": "/blog/maintenance-kpis/",
+  "title": "Top 6 Maintenance KPIs: Advanced Metrics &amp; AI Tracking Guide"
+ },
+ {
+  "path": "/careers/",
+  "title": "Careers at Facilio | Jobs in AI for Facilities"
+ },
+ {
+  "path": "/case-study/",
+  "title": "Customer Case Studies and Success Stories | Facilio"
+ },
+ {
+  "path": "/case-study/berkeley/",
+  "title": "Berkeley Unlocks 2× Faster Client Onboarding with Facilio"
+ },
+ {
+  "path": "/case-study/connected-skyscraper/",
+  "title": "ICD Brookfield Place Dubai: Connected Buildings Case Study"
+ },
+ {
+  "path": "/case-study/dwtc/",
+  "title": "Enhancing Operational Efficiency at DWTC | Facilio"
+ },
+ {
+  "path": "/case-study/investa/",
+  "title": "Investa Transforms Office Management with Facilio CMMS"
+ },
+ {
+  "path": "/case-study/q3/",
+  "title": "Q3: UK Facilities Management Leader Adopts Connected CMMS"
+ },
+ {
+  "path": "/case-study/quality-fm/",
+  "title": "Quality FM Cuts Escalations 85% with Facilio"
+ },
+ {
+  "path": "/cmms-integrations/",
+  "title": "Facilio CMMS Integrations: ERP, IoT & Vendor Tools"
+ },
+ {
+  "path": "/cmms-reports-and-dashboards/",
+  "title": "Real-time CMMS Report and Dashboard for Facility Leaders"
+ },
+ {
+  "path": "/compare/accruent-vs-facilio/",
+  "title": "Accruent vs Facilio: CMMS Platform Comparison"
+ },
+ {
+  "path": "/compare/maintainx-vs-facilio/",
+  "title": "MaintainX vs Facilio: Feature & Pricing Comparison"
+ },
+ {
+  "path": "/compare/maximo-vs-facilio/",
+  "title": "Facilio vs IBM Maximo: See Why FM Teams Switch"
+ },
+ {
+  "path": "/compare/planon-vs-facilio/",
+  "title": "Planon vs Facilio: Features, Deployment & TCO Compared"
+ },
+ {
+  "path": "/compliance-ai/building-compliance/",
+  "title": "AI Building Compliance Agent for Audit Reports | Facilio"
+ },
+ {
+  "path": "/connected-people/",
+  "title": "Connected CMMS for Stakeholder Collaboration | Facilio"
+ },
+ {
+  "path": "/contact/",
+  "title": "Contact Facilio | Sales, Support and Partnerships"
+ },
+ {
+  "path": "/cookie-policy/",
+  "title": "Cookie Policy | Facilio"
+ },
+ {
+  "path": "/ebooks/",
+  "title": "Ebooks, Guides and Reports for Operations Teams | Facilio"
+ },
+ {
+  "path": "/events/",
+  "title": "Facilio Events"
+ },
+ {
+  "path": "/finance-ai/invoice-validation/",
+  "title": "AI Invoice Validation: Agent for Facilities | Facilio"
+ },
+ {
+  "path": "/futureproof-fm-community/",
+  "title": "FutureProof: Facilities Management Community | Facilio"
+ },
+ {
+  "path": "/helpdesk-ai/",
+  "title": "Helpdesk AI: A Helpdesk That Never Clocks Off | Facilio"
+ },
+ {
+  "path": "/helpdesk-ai/dispatch/",
+  "title": "Service Dispatch AI: Right Technician, Every Job | Facilio"
+ },
+ {
+  "path": "/helpdesk-ai/service-intake/",
+  "title": "Service Intake AI: Every Request on First Contact | Facilio"
+ },
+ {
+  "path": "/helpdesk-ai/vendor-coordination/",
+  "title": "Vendor Coordination AI: Every Vendor Job Evidenced | Facilio"
+ },
+ {
+  "path": "/industry/commercial-portfolios/",
+  "title": "Smart Solutions for Commercial Building Portfolios"
+ },
+ {
+  "path": "/industry/corporate-facilities/",
+  "title": "Corporate Facilities Management Software | Facilio"
+ },
+ {
+  "path": "/industry/education/",
+  "title": "Education Facility Management Software | Facilio"
+ },
+ {
+  "path": "/industry/facility-management-services/",
+  "title": "Enterprise CMMS for Facility Management Services | Facilio"
+ },
+ {
+  "path": "/industry/healthcare/",
+  "title": "Healthcare Facilities Management Software | Facilio CMMS"
+ },
+ {
+  "path": "/industry/retail/",
+  "title": "Unified Retail Operations Platform | Facilio"
+ },
+ {
+  "path": "/learn/",
+  "title": "Explore Facilio&#x27;s Facility Management Knowledge Hub"
+ },
+ {
+  "path": "/learn/cmms-implementation-guide/",
+  "title": "CMMS Implementation Guide: Steps, Timeline &amp; Checklist"
+ },
+ {
+  "path": "/learn/what-is-cmms/",
+  "title": "What is a CMMS? Definition, Features &amp; Benefits"
+ },
+ {
+  "path": "/newsroom/",
+  "title": "Facilio Newsroom: Press Releases and Media Coverage"
+ },
+ {
+  "path": "/partners/",
+  "title": "Join Facilio’s Global Partnership Network"
+ },
+ {
+  "path": "/platform-overview/",
+  "title": "Centralised Data Platform for Buildings | Facilio"
+ },
+ {
+  "path": "/pricing/",
+  "title": "Facilio Pricing & Plans | CMMS, Buildings, & Compliance"
+ },
+ {
+  "path": "/privacy-policy/",
+  "title": "Privacy Policy | Facilio's Data Commitment"
+ },
+ {
+  "path": "/product/atom-ai-assistants/",
+  "title": "Atom Assistants — AI Built Into Facilio CMMS"
+ },
+ {
+  "path": "/product/cafm-software/",
+  "title": "Powerful CAFM System for Modern Facility Ops"
+ },
+ {
+  "path": "/product/cmms-software/",
+  "title": "CMMS Software Built For Your Enterprise-Grade FM Ops Team"
+ },
+ {
+  "path": "/product/cmms-workflow-automation/",
+  "title": "Workflow Automation to Streamline Modern Maintenance Ops"
+ },
+ {
+  "path": "/product/connected-refrigeration/",
+  "title": "Muti-site Refrigeration Optimization Software | Facilio"
+ },
+ {
+  "path": "/product/energy-analytics/",
+  "title": "Facilio Energy Analytics: Unlock Building Insights"
+ },
+ {
+  "path": "/product/energy-management-software/",
+  "title": "Save Energy Costs with Real-time Utilities Monitoring"
+ },
+ {
+  "path": "/product/energy-optimization/",
+  "title": "Facilio: Drive Efficiency with Energy Optimization"
+ },
+ {
+  "path": "/product/enterprise-asset-management-software/",
+  "title": "Enterprise Asset Management Software | Modern EAM Platform"
+ },
+ {
+  "path": "/product/fault-detection-diagnostics/",
+  "title": "Fault Detection & Diagnostics Software | Facilio"
+ },
+ {
+  "path": "/product/field-service-management-software/",
+  "title": "Field Service Management Software for Multi-Site FM Teams"
+ },
+ {
+  "path": "/product/inspection-management-software/",
+  "title": "Inspection Management Software for Compliance | Facilio"
+ },
+ {
+  "path": "/product/mobile-cmms-app/",
+  "title": "Mobile CMMS | Maintenance Management On The Go"
+ },
+ {
+  "path": "/product/parts-inventory-management-software/",
+  "title": "Parts Inventory Management Software for Modern Facilities"
+ },
+ {
+  "path": "/product/preventive-maintenance-software/",
+  "title": "Preventive Maintenance Software for Enterprises | Facilio"
+ },
+ {
+  "path": "/product/refrigerant-leak-compliance/",
+  "title": "Refrigerant Compliance and Leak Detection Software | Facilio"
+ },
+ {
+  "path": "/product/refrigeration-compliance/",
+  "title": "Refrigerant Compliance Management Platform | Facilio"
+ },
+ {
+  "path": "/product/refrigeration-monitoring/",
+  "title": "Multi-site Remote Energy Monitoring for the Retail Industry"
+ },
+ {
+  "path": "/product/refrigeration-optimization/",
+  "title": "Multi-Site Energy and Refrigeration Optimization for Retail"
+ },
+ {
+  "path": "/product/service-request-software/",
+  "title": "Service Request Management for Smart Buildings"
+ },
+ {
+  "path": "/product/vendor-management-software/",
+  "title": "Streamline Vendor Operations with Facilio Software"
+ },
+ {
+  "path": "/product/visitor-management-software/",
+  "title": "Visitor Management Software: Secure & Touchless | Facilio"
+ },
+ {
+  "path": "/product/work-order-software/",
+  "title": "Work Order Software for Multi-Site Facility Maintenance Ops"
+ },
+ {
+  "path": "/product/workplace-management-software/",
+  "title": "All-in-one workplace management software for modern offices"
+ },
+ {
+  "path": "/reporting-ai/",
+  "title": "AI Reporting for Facilities: Monthly Reports | Facilio"
+ },
+ {
+  "path": "/request-demo/",
+  "title": "Book a demo | See Facilio in action"
+ },
+ {
+  "path": "/resources/",
+  "title": "Discover every Facilio Resource in one place"
+ },
+ {
+  "path": "/resources/cmms-roi-calculator/",
+  "title": "Calculate your personalized Connected CMMS ROI"
+ },
+ {
+  "path": "/security/",
+  "title": "Secure, Compliant, Trusted | Facilio Security"
+ },
+ {
+  "path": "/sustainability-management/",
+  "title": "Building Energy Management Software | Facilio"
+ },
+ {
+  "path": "/templates/",
+  "title": "Facility Management Templates & Checklists | Facilio"
+ },
+ {
+  "path": "/terms-of-service/",
+  "title": "Terms of Service | Facilio User Agreement"
+ },
+ {
+  "path": "/video-library/",
+  "title": "Video Library: AI Agents Running Facilities | Facilio"
+ },
+ {
+  "path": "/webinar/",
+  "title": "Webinars, Live Demos and Customer Sessions | Facilio"
+ },
+ {
+  "path": "/webinar/finance-ai-demo-day/",
+  "title": "Finance AI Demo Day: AP Processing Agent | Facilio"
+ },
+ {
+  "path": "/webinar/tech-led-fm-growth-winning-formula-scaling-operations-risking-service-quality/",
+  "title": "Tech-Led FM Growth: Scale Ops Without Risking Quality"
+ },
+ {
+  "path": "/webinar/the-autonomous-era-of-fm-is-here/",
+  "title": "The Autonomous Era: AI Agents for Operations | Facilio"
+ },
+ {
+  "path": "/webinar/unlocking-true-automation-for-sfg20-compliance-and-fm-efficiency/",
+  "title": "SFG20 Compliance Automation for FM Efficiency | Webinar"
+ }
+]
