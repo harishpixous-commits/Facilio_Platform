@@ -28,6 +28,7 @@ export class SettingsComponent {
     { title: 'Space and Parking Configuration', description: 'Default rates, space types, parking types, waitlist and reallocation rules', icon: 'pi-th-large', route: '/app/settings/spaces', iconBg: '#ecfdf5', iconColor: '#15803d' },
     { title: 'Billing and Payment Configuration', description: 'Invoice defaults, billing cycle, late fees, GST, payment methods and reminders', icon: 'pi-credit-card', route: '/app/settings/billing', iconBg: '#fff8e8', iconColor: '#a27d17' },
     { title: 'AI Agent', description: 'Choose the provider and model behind the assistant, and tune its prompt', icon: 'pi-microchip-ai', route: '/app/settings/ai-agent', iconBg: '#f5f3ff', iconColor: '#5b47c9' },
+    { title: 'Site Content', description: 'Change the logo, announcement, navigation labels, AI agents and any page text, image, video or link', icon: 'pi-globe', route: '/app/settings/site-content', iconBg: '#eff6ff', iconColor: '#0e3aab' },
     { title: 'Audit Logs', description: 'View who changed what, filter by module and user, export CSV', icon: 'pi-history', route: '/app/settings/audit', iconBg: '#f3f4f6', iconColor: '#6b7280' },
     { title: 'Contact Upload', description: 'Import leads from CSV, Excel or external files', icon: 'pi-upload', route: '/app/settings/contact-upload', iconBg: '#eff6ff', iconColor: '#0e3aab' },
     { title: 'Archived Data', description: 'View and restore archived or deleted records across all modules', icon: 'pi-folder', route: '/app/settings/archive', iconBg: '#f3f4f6', iconColor: '#6b7280' },

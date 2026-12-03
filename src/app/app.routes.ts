@@ -129,6 +129,7 @@ export const routes: Routes = [
           { path: 'spaces', loadComponent: () => import('./features/settings/spaces-config/spaces-config.component').then(m => m.SpacesConfigComponent) },
           { path: 'billing', loadComponent: () => import('./features/settings/billing-config/billing-config.component').then(m => m.BillingConfigComponent) },
           { path: 'ai-agent', loadComponent: () => import('./features/settings/ai-agent/ai-agent.component').then(m => m.AiAgentComponent) },
+          { path: 'site-content', loadComponent: () => import('./features/settings/site-content/site-content.component').then(m => m.SiteContentComponent) },
           { path: 'audit', loadComponent: () => import('./features/settings/audit/audit.component').then(m => m.AuditComponent) },
           { path: 'archive', loadComponent: () => import('./features/settings/archive/archive.component').then(m => m.ArchiveComponent) },
           { path: 'contact-upload', loadComponent: () => import('./features/settings/contact-upload/contact-upload.component').then(m => m.ContactUploadComponent) },
