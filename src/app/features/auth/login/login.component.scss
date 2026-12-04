@@ -749,3 +749,88 @@
   .blob, .ring, .qr-scanline, .pulse-dot, .spinner { animation: none !important; }
   .dot.active .dot-fill { animation-duration: 0.01s; }
 }
+
+// ---- Demo logins ----
+.demo-logins {
+  border: 1px solid t.$color-border;
+  border-radius: 10px;
+  padding: 12px;
+  background: #fcfcfd;
+}
+
+.demo-logins-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: t.$color-primary;
+
+  i { font-size: 12px; margin-right: 4px; }
+}
+
+.demo-fill {
+  border: 1px solid #c7d2fe;
+  background: #eff6ff;
+  color: t.$color-primary;
+  border-radius: t.$radius-pill;
+  padding: 4px 9px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  &:hover { background: #e0eaff; }
+}
+
+.demo-logins-hint {
+  margin: 6px 0 8px;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: #9ca3af;
+}
+
+.demo-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 6px;
+  border: none;
+  border-top: 1px solid #f1f5f9;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover { background: #f8faff; }
+}
+
+.demo-who {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+
+  b { font-size: 11.5px; color: t.$color-text-strong; }
+  small { font-size: 9.5px; color: #9ca3af; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.demo-row code {
+  font: 600 10px/1 Consolas, monospace;
+  color: #4b5563;
+  background: #f3f4f6;
+  border-radius: 4px;
+  padding: 4px 6px;
+  white-space: nowrap;
+}
+
+.demo-book {
+  display: block;
+  text-align: center;
+  margin-top: 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: t.$color-primary;
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+}

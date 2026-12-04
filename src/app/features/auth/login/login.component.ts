@@ -1,7 +1,8 @@
-import { Component, signal, OnInit, OnDestroy } from '@angular/core';
+import { Component, signal, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { DEMO_ACCOUNTS, DemoAccount, DemoStore } from '../../../core/demo/demo.store';
 
 interface CarouselSlide {
   tag: string;
@@ -43,6 +44,9 @@ export class LoginComponent implements OnInit, OnDestroy {
     { tag: 'Maintenance', title: 'Fix issues faster', text: 'Tenant requests become tasks with owners and deadlines. SLA tracking keeps everything on time.', icon: 'pi-wrench' },
   ];
 
+  private readonly demo = inject(DemoStore);
+  readonly demoAccounts = DEMO_ACCOUNTS;
+
   constructor(private router: Router) {}
 
   ngOnInit() { this.startCarousel(); }
@@ -81,16 +85,32 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   onLogin() {
     if (!this.email() || !this.password()) { this.loginError.set('Please enter your email and password.'); return; }
+    const account = DEMO_ACCOUNTS.find(item => item.email.toLowerCase() === this.email().trim().toLowerCase());
+    if (account && account.password !== this.password()) {
+      this.loginError.set('That demo password does not match the account. Use the password shown on the demo row.');
+      return;
+    }
+    if (account) this.demo.startDemo(account);
+    else this.demo.endSession();
     this.isLoading.set(true);
     this.loginError.set('');
-    setTimeout(() => { this.isLoading.set(false); this.router.navigate(['/app']); }, 1200);
+    setTimeout(() => { this.isLoading.set(false); this.router.navigate(['/app']); }, 900);
+  }
+
+  fillDemo(account: DemoAccount) {
+    this.email.set(account.email);
+    this.password.set(account.password);
+    this.loginError.set('');
+  }
+
+  fillTestLogin() {
+    const first = DEMO_ACCOUNTS[0];
+    if (first) this.fillDemo(first);
   }
 
   onDemoLogin() {
-    this.email.set('demo@pixous.com');
-    this.password.set('Demo@2026');
-    this.isLoading.set(true);
-    setTimeout(() => { this.isLoading.set(false); this.router.navigate(['/app']); }, 1000);
+    this.fillTestLogin();
+    this.onLogin();
   }
 
   togglePassword() { this.showPassword.set(!this.showPassword()); }

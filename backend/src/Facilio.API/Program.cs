@@ -41,6 +41,7 @@ builder.Services.AddSingleton<DatabaseMigrator>();
 builder.Services.AddScoped(typeof(CrudRepository<>));
 builder.Services.AddScoped<AuthRepository>();
 builder.Services.AddScoped<LedgerRepository>();
+builder.Services.AddScoped<DemoRepository>();
 
 // ── Services ────────────────────────────────────────────────────────────
 builder.Services.AddScoped<AuditService>();
@@ -59,6 +60,7 @@ builder.Services.AddScoped<MaintenanceService>();
 builder.Services.AddScoped<AiService>();
 builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<DemoService>();
 builder.Services.AddScoped<StartupSeeder>();
 
 // ── HTTP ────────────────────────────────────────────────────────────────

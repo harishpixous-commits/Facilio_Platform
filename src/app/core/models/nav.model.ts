@@ -58,6 +58,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'System',
     items: [
       { label: 'Notifications', icon: 'pi pi-bell', route: '/app/notifications' },
+      { label: 'Demo and Payments', icon: 'pi pi-credit-card', route: '/app/settings/demo-sales' },
       { label: 'Settings', icon: 'pi pi-cog', route: '/app/settings' },
     ]
   }

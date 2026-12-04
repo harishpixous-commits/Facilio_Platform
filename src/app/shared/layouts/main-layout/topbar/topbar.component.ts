@@ -1,6 +1,7 @@
-import { Component, Output, EventEmitter, signal } from '@angular/core';
+import { Component, OnDestroy, Output, EventEmitter, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
+import { DemoStore } from '../../../../core/demo/demo.store';
 
 @Component({
   selector: 'app-topbar',
@@ -22,6 +23,14 @@ import { RouterModule } from '@angular/router';
       </div>
 
       <div class="topbar-right">
+        @if (isDemo()) {
+          <span class="session-chip" title="The demo closes automatically">
+            <i class="pi pi-clock"></i> Demo {{ demoLeft() }}
+          </span>
+        } @else if (current()) {
+          <span class="session-chip paid"><i class="pi pi-verified"></i> Paid workspace</span>
+        }
+
         <!-- Building Selector -->
         <button class="topbar-building">
           <i class="pi pi-building"></i>
@@ -37,10 +46,10 @@ import { RouterModule } from '@angular/router';
 
         <!-- User menu -->
         <button class="topbar-user" (click)="showUserMenu.set(!showUserMenu())">
-          <div class="user-avatar">JD</div>
+          <div class="user-avatar">{{ initials() }}</div>
           <div class="user-info">
-            <span class="user-name">John Doe</span>
-            <span class="user-role">Owner</span>
+            <span class="user-name">{{ displayName() }}</span>
+            <span class="user-role">{{ displayRole() }}</span>
           </div>
           <i class="pi pi-chevron-down" style="font-size: 11px;"></i>
         </button>
@@ -48,17 +57,26 @@ import { RouterModule } from '@angular/router';
         @if (showUserMenu()) {
           <div class="user-dropdown">
             <div class="dropdown-header">
-              <div class="user-avatar user-avatar-lg">JD</div>
+              <div class="user-avatar user-avatar-lg">{{ initials() }}</div>
               <div>
-                <div class="user-name">John Doe</div>
-                <div class="user-email">john&#64;pixous.com</div>
+                <div class="user-name">{{ displayName() }}</div>
+                <div class="user-email">{{ displayEmail() }}</div>
               </div>
             </div>
+            @if (isDemo()) {
+              <div class="dropdown-demo">
+                <i class="pi pi-clock"></i>
+                Demo ends in {{ demoLeft() }}. Then choose a plan to keep the workspace.
+              </div>
+            }
             <div class="dropdown-divider"></div>
             <a class="dropdown-item"><i class="pi pi-user"></i> Profile</a>
             <a class="dropdown-item"><i class="pi pi-list"></i> Sessions</a>
+            @if (current()) {
+              <a class="dropdown-item" routerLink="/products"><i class="pi pi-credit-card"></i> Plans and billing</a>
+            }
             <div class="dropdown-divider"></div>
-            <a class="dropdown-item dropdown-item-danger" routerLink="/login">
+            <a class="dropdown-item dropdown-item-danger" routerLink="/login" (click)="signOut()">
               <i class="pi pi-sign-out"></i> Sign out
             </a>
           </div>
@@ -68,8 +86,48 @@ import { RouterModule } from '@angular/router';
   `,
   styleUrl: './topbar.component.scss'
 })
-export class TopbarComponent {
+export class TopbarComponent implements OnDestroy {
   @Output() toggleSidebar = new EventEmitter<void>();
+
+  private readonly demo = inject(DemoStore);
+  private readonly router = inject(Router);
+
   showSearch = signal(false);
   showUserMenu = signal(false);
+  private readonly tick = signal(Date.now());
+  private readonly timer = window.setInterval(() => {
+    this.tick.set(Date.now());
+    const session = this.demo.session();
+    if (session && session.mode === 'demo' && this.demo.expired(session)) {
+      this.demo.endSession();
+      void this.router.navigate(['/products'], { queryParams: { expired: 1 } });
+    }
+  }, 1000);
+
+  readonly current = this.demo.session;
+  readonly isDemo = computed(() => this.demo.session()?.mode === 'demo');
+  readonly displayName = computed(() => this.current()?.account.name ?? 'John Doe');
+  readonly displayRole = computed(() => this.current()?.account.role ?? 'Owner');
+  readonly displayEmail = computed(() => this.current()?.account.email ?? 'john@pixous.com');
+  readonly initials = computed(() => {
+    const name = this.displayName().trim();
+    return name.split(/\s+/).map(part => part.charAt(0)).slice(0, 2).join('').toUpperCase() || 'JD';
+  });
+  readonly demoLeft = computed(() => {
+    this.tick();
+    const session = this.demo.session();
+    if (!session || session.mode !== 'demo') return '';
+    const total = this.demo.remainingSeconds(session);
+    const minutes = Math.floor(total / 60);
+    const seconds = total % 60;
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  });
+
+  signOut() {
+    this.demo.endSession();
+  }
+
+  ngOnDestroy() {
+    window.clearInterval(this.timer);
+  }
 }

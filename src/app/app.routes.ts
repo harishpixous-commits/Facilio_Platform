@@ -49,6 +49,11 @@ export const routes: Routes = [
   { path: 'product/:slug', data: { mirrorRoot: 'product', fallback: 'platform-overview' }, component: MirrorRedirectComponent },
   { path: 'industry/:slug', data: { mirrorRoot: 'industry', fallback: 'platform-overview' }, component: MirrorRedirectComponent },
 
+  // ---- Demo access and products (worked examples with the admin panel) ----
+  { path: 'demo/access', data: { access: true }, loadComponent: () => import('./features/demo/demo-portal.component').then(m => m.DemoPortalComponent) },
+  { path: 'demo', loadComponent: () => import('./features/demo/demo-portal.component').then(m => m.DemoPortalComponent) },
+  { path: 'products', loadComponent: () => import('./features/products/products.component').then(m => m.ProductsComponent) },
+
   // ---- Auth routes (no sidebar/topbar) ----
   {
     path: 'login',
@@ -133,6 +138,7 @@ export const routes: Routes = [
           { path: 'audit', loadComponent: () => import('./features/settings/audit/audit.component').then(m => m.AuditComponent) },
           { path: 'archive', loadComponent: () => import('./features/settings/archive/archive.component').then(m => m.ArchiveComponent) },
           { path: 'contact-upload', loadComponent: () => import('./features/settings/contact-upload/contact-upload.component').then(m => m.ContactUploadComponent) },
+          { path: 'demo-sales', loadComponent: () => import('./features/settings/demo-sales/demo-sales.component').then(m => m.DemoSalesComponent) },
         ]
       },
 

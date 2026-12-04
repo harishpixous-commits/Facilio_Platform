@@ -167,8 +167,22 @@
               Scan via Mobile
             </button>
 
-            <div class="login-demo">
-              Try the platform? <button (click)="onDemoLogin()">Demo account</button>
+            <div class="demo-logins">
+              <div class="demo-logins-head">
+                <span><i class="pi pi-bolt"></i> Demo logins</span>
+                <button type="button" class="demo-fill" (click)="fillTestLogin()">Fill test login</button>
+              </div>
+              <p class="demo-logins-hint">Five ready accounts. Pick one, then press Sign in to open the console as that role.</p>
+              @for (account of demoAccounts; track account.email) {
+                <button type="button" class="demo-row" (click)="fillDemo(account)">
+                  <span class="demo-who">
+                    <b>{{ account.name }}</b>
+                    <small>{{ account.role }} · {{ account.product }}</small>
+                  </span>
+                  <code>{{ account.password }}</code>
+                </button>
+              }
+              <a class="demo-book" routerLink="/demo">Need a guided demo? Book a slot</a>
             </div>
           </div>
         }
