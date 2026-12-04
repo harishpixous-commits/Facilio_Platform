@@ -1,6 +1,8 @@
 import { Component, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
+import { filter } from 'rxjs';
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { TopbarComponent } from './topbar/topbar.component';
 
@@ -10,9 +12,11 @@ import { TopbarComponent } from './topbar/topbar.component';
   imports: [CommonModule, RouterModule, SidebarComponent, TopbarComponent],
   template: `
     <div class="app-shell" [class.sidebar-collapsed]="sidebarCollapsed()">
+      <div class="sidebar-backdrop" (click)="sidebarCollapsed.set(true)"></div>
       <app-sidebar
         [collapsed]="sidebarCollapsed()"
         (toggleCollapse)="sidebarCollapsed.set(!sidebarCollapsed())"
+        (click)="onSidebarClick($event)"
       />
       <div class="app-main">
         <app-topbar (toggleSidebar)="sidebarCollapsed.set(!sidebarCollapsed())" />
@@ -25,5 +29,22 @@ import { TopbarComponent } from './topbar/topbar.component';
   styleUrl: './main-layout.component.scss'
 })
 export class MainLayoutComponent {
-  sidebarCollapsed = signal(false);
+  /** On phones and tablets the sidebar is a drawer: closed at start and after each navigation. */
+  private static readonly drawerWidth = 1100;
+  sidebarCollapsed = signal(MainLayoutComponent.isDrawer());
+
+  constructor(router: Router) {
+    router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed()).subscribe(() => {
+      if (MainLayoutComponent.isDrawer()) this.sidebarCollapsed.set(true);
+    });
+  }
+
+  /** A tapped link closes the drawer even when it points at the current page. */
+  onSidebarClick(event: Event): void {
+    if (MainLayoutComponent.isDrawer() && (event.target as HTMLElement | null)?.closest('a')) this.sidebarCollapsed.set(true);
+  }
+
+  private static isDrawer(): boolean {
+    return typeof window !== 'undefined' && window.innerWidth <= MainLayoutComponent.drawerWidth;
+  }
 }

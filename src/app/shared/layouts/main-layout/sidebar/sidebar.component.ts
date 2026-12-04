@@ -39,7 +39,7 @@ import { NAV_GROUPS, NavGroup } from '../../../../core/models/nav.model';
               <a class="nav-item"
                  [routerLink]="item.route"
                  routerLinkActive="active"
-                 [routerLinkActiveOptions]="{ exact: item.route === '/' }"
+                 [routerLinkActiveOptions]="{ exact: item.route === '/app' }"
                  [title]="item.label">
                 <i [class]="item.icon"></i>
                 @if (!collapsed) {

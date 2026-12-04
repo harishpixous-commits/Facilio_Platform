@@ -32,7 +32,16 @@
 }
 
 @include m.desktop {
-  .app-main {
+  .app-main,
+  .sidebar-collapsed .app-main {
     margin-left: 0;
+  }
+}
+
+// Drawer backdrop on phones and tablets while the sidebar is open.
+.sidebar-backdrop { display: none; }
+@include m.desktop {
+  .app-shell:not(.sidebar-collapsed) .sidebar-backdrop {
+    display: block; position: fixed; inset: 0; z-index: 99; background: rgba(15, 23, 42, 0.35);
   }
 }

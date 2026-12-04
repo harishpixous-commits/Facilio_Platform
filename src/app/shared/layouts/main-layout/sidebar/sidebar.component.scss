@@ -24,6 +24,13 @@
     .nav-item i { margin: 0; }
     .sidebar-toggle { position: static; }
   }
+
+  // Phones and tablets: a full-width drawer that slides away when collapsed.
+  @include m.desktop {
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: t.$shadow-raised;
+    &.collapsed { width: t.$sidebar-width; transform: translateX(-100%); box-shadow: none; }
+  }
 }
 
 .sidebar-brand {

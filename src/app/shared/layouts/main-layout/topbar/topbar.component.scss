@@ -292,3 +292,12 @@
 
   i { margin-top: 1px; font-size: 11px; }
 }
+
+// Phones: keep the bar inside the screen (icons only for the building picker and user).
+@include m.mobile {
+  .topbar-right { gap: 4px; min-width: 0; }
+  .topbar-building { padding: 0 8px; span, .pi-chevron-down { display: none; } }
+  .session-chip { padding: 4px 8px; font-size: 11px; }
+  .user-info, .topbar-right > .user-menu .pi-chevron-down { display: none; }
+  .topbar-search span, .topbar-search kbd { display: none; }
+}
