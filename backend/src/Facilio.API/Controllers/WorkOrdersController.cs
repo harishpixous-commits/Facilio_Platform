@@ -1,0 +1,172 @@
+using Facilio.API.Infrastructure;
+using Facilio.BAL.Services;
+using Facilio.Model.Common;
+using Facilio.Model.Constants;
+using Facilio.Model.Dtos;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Facilio.API.Controllers;
+
+/// <summary>Connected CMMS work orders, teams and SLA policies (V015).</summary>
+[ApiController]
+[Authorize]
+[Route("api/v1")]
+public sealed class WorkOrdersController(WorkOrderService workOrders) : ControllerBase
+{
+    private static readonly HashSet<string> Actions =
+        ["assign", "start", "hold", "resume", "complete", "verify", "reopen", "cancel"];
+
+    [RequirePermission(Permissions.MaintenanceView)]
+    [HttpGet("work-orders")]
+    public async Task<IActionResult> List([FromQuery] WorkOrderQuery query, CancellationToken ct)
+    {
+        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
+        return Ok(await workOrders.ListAsync(orgId, query, ct));
+    }
+
+    [RequirePermission(Permissions.MaintenanceView)]
+    [HttpGet("work-orders/kpis")]
+    public async Task<IActionResult> Kpis([FromQuery(Name = "building_id")] Guid? buildingId, CancellationToken ct)
+    {
+        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
+        return Ok(await workOrders.KpisAsync(orgId, buildingId, ct));
+    }
+
+    [RequirePermission(Permissions.MaintenanceView)]
+    [HttpGet("work-orders/options")]
+    public async Task<IActionResult> Options(CancellationToken ct)
+    {
+        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
+        return Ok(await workOrders.OptionsAsync(orgId, ct));
+    }
+
+    [RequirePermission(Permissions.MaintenanceView)]
+    [HttpGet("work-orders/{id:guid}")]
+    public async Task<IActionResult> Get(Guid id, CancellationToken ct)
+    {
+        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
+        return ApiResult.From(await workOrders.GetAsync(orgId, id, ct));
+    }
+
+    [RequirePermission(Permissions.MaintenanceCreate)]
+    [HttpPost("work-orders")]
+    public async Task<IActionResult> Create([FromBody] WorkOrderCreateRequest request, CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        return ApiResult.From(await workOrders.CreateAsync(orgId, userId, request, ct), 201);
+    }
+
+    [RequirePermission(Permissions.MaintenanceEdit)]
+    [HttpPost("work-orders/{id:guid}/{verb}")]
+    public async Task<IActionResult> Act(Guid id, string verb, [FromBody] WorkOrderActionRequest? request,
+        CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        if (!Actions.Contains(verb)) return NotFound();
+        return ApiResult.From(await workOrders.ActAsync(orgId, id, verb, request ?? new(), userId, ct));
+    }
+
+    [RequirePermission(Permissions.MaintenanceEdit)]
+    [HttpPost("work-orders/{id:guid}/comments")]
+    public async Task<IActionResult> Comment(Guid id, [FromBody] WorkOrderActionRequest request, CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        return ApiResult.From(await workOrders.CommentAsync(orgId, id, request.Note, request.FileId, userId, ct));
+    }
+
+    // ── Checklist ───────────────────────────────────────────────────
+    [RequirePermission(Permissions.MaintenanceEdit)]
+    [HttpPost("work-orders/{id:guid}/checklist")]
+    public async Task<IActionResult> AddChecklist(Guid id, [FromBody] ChecklistItemRequest request, CancellationToken ct)
+    {
+        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
+        return ApiResult.From(await workOrders.AddChecklistItemAsync(orgId, id, request, ct));
+    }
+
+    [RequirePermission(Permissions.MaintenanceEdit)]
+    [HttpPut("work-orders/{id:guid}/checklist/{itemId:guid}")]
+    public async Task<IActionResult> ToggleChecklist(Guid id, Guid itemId, [FromBody] ChecklistToggleRequest request,
+        CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        return ApiResult.From(await workOrders.ToggleChecklistItemAsync(orgId, id, itemId, request, userId, ct));
+    }
+
+    [RequirePermission(Permissions.MaintenanceEdit)]
+    [HttpDelete("work-orders/{id:guid}/checklist/{itemId:guid}")]
+    public async Task<IActionResult> RemoveChecklist(Guid id, Guid itemId, CancellationToken ct)
+    {
+        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
+        return ApiResult.From(await workOrders.RemoveChecklistItemAsync(orgId, id, itemId, ct));
+    }
+
+    // ── Labour ──────────────────────────────────────────────────────
+    [RequirePermission(Permissions.MaintenanceEdit)]
+    [HttpPost("work-orders/{id:guid}/labour")]
+    public async Task<IActionResult> AddLabour(Guid id, [FromBody] LabourRequest request, CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        return ApiResult.From(await workOrders.AddLabourAsync(orgId, id, request, userId, ct));
+    }
+
+    [RequirePermission(Permissions.MaintenanceEdit)]
+    [HttpPost("work-orders/{id:guid}/labour/{entryId:guid}/stop")]
+    public async Task<IActionResult> StopLabour(Guid id, Guid entryId, CancellationToken ct)
+    {
+        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
+        return ApiResult.From(await workOrders.StopLabourAsync(orgId, id, entryId, ct));
+    }
+
+    // ── Admin: teams and SLA policies ───────────────────────────────
+    [RequirePermission(Permissions.SettingsCmmsView, Permissions.MaintenanceView)]
+    [HttpGet("cmms/teams")]
+    public async Task<IActionResult> Teams(CancellationToken ct)
+    {
+        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
+        return Ok(await workOrders.TeamsAsync(orgId, ct));
+    }
+
+    [RequirePermission(Permissions.SettingsCmmsEdit)]
+    [HttpPost("cmms/teams")]
+    public async Task<IActionResult> CreateTeam([FromBody] TeamRequest request, CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        return ApiResult.From(await workOrders.SaveTeamAsync(orgId, null, request, userId, ct), 201);
+    }
+
+    [RequirePermission(Permissions.SettingsCmmsEdit)]
+    [HttpPut("cmms/teams/{id:guid}")]
+    public async Task<IActionResult> UpdateTeam(Guid id, [FromBody] TeamRequest request, CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        return ApiResult.From(await workOrders.UpdateTeamAsync(orgId, id, request, userId, ct));
+    }
+
+    [RequirePermission(Permissions.SettingsCmmsView)]
+    [HttpGet("cmms/sla-policies")]
+    public async Task<IActionResult> SlaPolicies(CancellationToken ct)
+    {
+        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
+        return Ok(await workOrders.SlaPoliciesAsync(orgId, ct));
+    }
+
+    [RequirePermission(Permissions.SettingsCmmsEdit)]
+    [HttpPost("cmms/sla-policies")]
+    public async Task<IActionResult> CreateSla([FromBody] SlaPolicyRequest request, CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        return ApiResult.From(await workOrders.SaveSlaPolicyAsync(orgId, null, request, userId, ct), 201);
+    }
+
+    [RequirePermission(Permissions.SettingsCmmsEdit)]
+    [HttpPut("cmms/sla-policies/{id:guid}")]
+    public async Task<IActionResult> UpdateSla(Guid id, [FromBody] SlaPolicyRequest request, CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        return ApiResult.From(await workOrders.SaveSlaPolicyAsync(orgId, id, request, userId, ct));
+    }
+
+    private IActionResult MissingOrg() =>
+        ApiResult.Unauthorized("invalid_token", "The access token is missing its org claim.");
+}

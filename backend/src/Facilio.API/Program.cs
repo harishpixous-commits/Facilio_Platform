@@ -65,6 +65,7 @@ builder.Services.AddScoped<LeadService>();
 builder.Services.AddScoped<QuotationService>();
 builder.Services.AddScoped<BillingService>();
 builder.Services.AddScoped<MaintenanceService>();
+builder.Services.AddScoped<WorkOrderService>();
 builder.Services.AddScoped<AiService>();
 builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<DashboardService>();

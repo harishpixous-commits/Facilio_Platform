@@ -114,6 +114,9 @@ public static class Permissions
     public const string SettingsSiteView = "settings_site.view";
     public const string SettingsSiteEdit = "settings_site.edit";
     public const string SettingsSiteExport = "settings_site.export";
+    // Added by V015: Settings > Maintenance setup (teams, SLA policies).
+    public const string SettingsCmmsView = "settings_cmms.view";
+    public const string SettingsCmmsEdit = "settings_cmms.edit";
     public const string ArchiveView = "archive.view";
     public const string ArchiveEdit = "archive.edit";
     public const string ArchiveDelete = "archive.delete";
@@ -129,8 +132,8 @@ public static class Statuses
     public static readonly string[] Lease = ["draft", "active", "expiring", "expired", "terminated"];
     public static readonly string[] Invoice = ["draft", "sent", "due", "overdue", "partially_paid", "paid", "cancelled"];
     public static readonly string[] Payment = ["paid", "pending", "partial", "overdue", "failed"];
-    public static readonly string[] Maintenance = ["scheduled", "in_progress", "overdue", "awaiting_approval",
-        "completed", "under_amc", "cancelled"];
+    public static readonly string[] Maintenance = ["open", "scheduled", "assigned", "in_progress", "on_hold", "overdue", "awaiting_approval",
+        "completed", "verified", "under_amc", "cancelled"];
     public static readonly string[] Asset = ["active", "maintenance", "pending", "inactive"];
     public static readonly string[] ApprovalRequest = ["pending", "approved", "rejected", "cancelled"];
 }

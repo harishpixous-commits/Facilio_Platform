@@ -84,23 +84,41 @@ public sealed class PmSchedule : Entity
 public sealed class MaintenanceTask : Entity
 {
     public string TaskNo { get; set; } = string.Empty;
+    /// <summary>Short subject of the work order (V015).</summary>
+    public string? Title { get; set; }
     public Guid? AssetId { get; set; }
     public Guid BuildingId { get; set; }
     public string? LocationText { get; set; }
     public string MaintenanceType { get; set; } = "repair";
+    public string? Category { get; set; }
+    /// <summary>manual, portal, email, whatsapp, phone, qr, pm, inspection, ai, api (V015).</summary>
+    public string Source { get; set; } = "manual";
+    public string? RequesterName { get; set; }
+    public string? RequesterEmail { get; set; }
+    public string? RequesterPhone { get; set; }
     public string Priority { get; set; } = "medium";
     public string Status { get; set; } = "scheduled";
     public Guid? AssignedTo { get; set; }
+    public Guid? TeamId { get; set; }
     public Guid? VendorId { get; set; }
     public DateTime? DueDate { get; set; }
     public DateTime? StartedAt { get; set; }
     public DateTime? CompletedAt { get; set; }
+    public DateTime? VerifiedAt { get; set; }
+    public Guid? VerifiedBy { get; set; }
+    public int? Rating { get; set; }
     public decimal? EstimatedCost { get; set; }
     public decimal? ActualCost { get; set; }
+    public decimal LabourCost { get; set; }
     public Guid? PmScheduleId { get; set; }
     public Guid? TenantRequestId { get; set; }
     public Guid? ApprovalRequestId { get; set; }
+    /// <summary>Resolution target.</summary>
     public DateTime? SlaDueAt { get; set; }
+    public Guid? SlaPolicyId { get; set; }
+    public DateTime? ResponseDueAt { get; set; }
+    public DateTime? RespondedAt { get; set; }
+    public string? OnHoldReason { get; set; }
     public string? Description { get; set; }
 }
 
