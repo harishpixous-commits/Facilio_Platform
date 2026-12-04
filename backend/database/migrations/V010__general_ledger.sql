@@ -120,4 +120,4 @@ CROSS JOIN (
   UNION ALL SELECT 'BAD_DEBT_EXPENSE',   'Bad debt write-off',       'EXPENSE',   'WRITE_OFF'
   UNION ALL SELECT 'MISC_EXPENSE',       'Miscellaneous expense',    'EXPENSE',   'OTHER'
 ) c
-WHERE o.deleted_at IS NULL;
+WHERE o.status = 'active';

@@ -72,6 +72,7 @@ public sealed class DemoRepository(MySqlConnectionFactory factory)
             UPDATE demo_requests
             SET status = 'completed', access_used_at = UTC_TIMESTAMP(6)
             WHERE id = @Id AND access_used_at IS NULL
+              AND access_code_hash IS NOT NULL AND status = 'scheduled'
             """, new { Id = id }, ct);
 
     public Task InsertOrderAsync(DemoOrder order, CancellationToken ct = default) =>

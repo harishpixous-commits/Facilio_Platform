@@ -78,6 +78,8 @@ public sealed class CrudRepository<T>(MySqlConnectionFactory factory) where T : 
 
     private static IEnumerable<string> InsertColumns()
     {
+        // Every Facilio table uses an application-generated CHAR(36) primary key.
+        yield return "id";
         if (Meta.Has(EntityTraits.OrgScoped)) yield return "org_id";
         foreach (var property in OwnColumns) yield return ToSnakeCase(property.Name);
         if (Meta.Has(EntityTraits.Audit) || Meta.Has(EntityTraits.CreatedOnly))

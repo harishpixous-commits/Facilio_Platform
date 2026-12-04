@@ -3,28 +3,30 @@
 // ==========================================================================
 
 // ---- Brand / Primary ----
-$color-primary:       #0e3aab;
-$color-primary-dark:  #1d197d;
-$color-primary-soft:  #eff6ff;
-$color-primary-hover: #0c2f8c;
-$color-pill-bg:       #f0f4fb;
-$color-pill-text:     #3a56bd;
-$color-accent:        #3d39ae;
+$color-primary:       #4e2fcc;
+$color-primary-dark:  #291878;
+$color-primary-soft:  #f1ecff;
+$color-primary-hover: #3b23a2;
+$color-pill-bg:       #efe9ff;
+$color-pill-text:     #4e2fcc;
+$color-accent:        #623cf6;
+$color-brand-mint:    #b9f8cf;
+$color-brand-lavender:#c0adfb;
 
 // ---- Surfaces ----
-$color-page-bg:       #fcfdff;
+$color-page-bg:       #fafaf8;
 $color-surface:       #ffffff;
-$color-border:        #e5e7eb;
-$color-border-soft:   #f1f1f1;
-$color-sidebar-bg:    #fafafc;
+$color-border:        #e6e2d9;
+$color-border-soft:   #f1eee7;
+$color-sidebar-bg:    #f7f5ef;
 
 // ---- Text ----
-$color-text-strong:   #111827;
-$color-text-body:     #374151;
-$color-text-muted:    #6b7280;
-$color-text-soft:     #616286;
-$color-text-faint:    #aaaab7;
-$color-text-heading:  #1a1a1f;
+$color-text-strong:   #0a0a0a;
+$color-text-body:     #404040;
+$color-text-muted:    #737373;
+$color-text-soft:     #4e2fcc;
+$color-text-faint:    #a1a1a1;
+$color-text-heading:  #0a0a0a;
 
 // ---- Status colors (spec page 2: green/amber/blue/red/grey) ----
 $color-success:       #15803d;
@@ -33,15 +35,15 @@ $color-warning:       #a27d17;
 $color-warning-bg:    #fff8e8;
 $color-error:         #dc2626;
 $color-error-bg:      #fef2f2;
-$color-info:          #0e3aab;
-$color-info-bg:       #eff6ff;
+$color-info:          #4e2fcc;
+$color-info-bg:       #f1ecff;
 $color-pending:       #d97706;
 $color-pending-bg:    #fffbeb;
 $color-inactive:      #6b7280;
 $color-inactive-bg:   #f3f4f6;
 
 // ---- Chart / AI ----
-$color-chart-line:    #3d4ff2;
+$color-chart-line:    #623cf6;
 $color-chart-axis:    #8c919e;
 $color-search-border: #4cbbe3;
 $color-ai-border:     #748eb8;
@@ -74,14 +76,16 @@ $bp-desktop:  1100px;
 $bp-wide:     1400px;
 
 // ---- Gradients ----
-$gradient-login: linear-gradient(152deg, #071c54 14%, #0e3aab 46%, #3d39ae 86%);
-$gradient-primary: linear-gradient(90deg, #0e3aab, #3d39ae);
+$gradient-login: linear-gradient(152deg, #1e0e4f 14%, #291878 46%, #4e2fcc 86%);
+$gradient-primary: linear-gradient(90deg, #4e2fcc, #623cf6);
 
 // ---- CSS Custom Properties (exposed for runtime theming) ----
 :root {
   --color-primary: #{$color-primary};
   --color-primary-dark: #{$color-primary-dark};
   --color-primary-soft: #{$color-primary-soft};
+  --color-brand-mint: #{$color-brand-mint};
+  --color-brand-lavender: #{$color-brand-lavender};
   --color-surface: #{$color-surface};
   --color-page-bg: #{$color-page-bg};
   --color-border: #{$color-border};
