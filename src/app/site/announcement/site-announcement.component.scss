@@ -1,0 +1,13 @@
+/* Announcement bar styles from the facilio.com event-banner component (Vue scoped CSS). */
+.evb{position:relative;z-index:101;background:conic-gradient(rgba(0,0,0,.015) 25%,transparent 25%,transparent 50%,rgba(0,0,0,.015) 50%,rgba(0,0,0,.015) 75%,transparent 75%) 50%/16px 16px,linear-gradient(90deg,rgba(242,120,13,.05),rgba(255,77,77,.05) 33%,rgba(155,123,255,.05) 66%,rgba(56,215,255,.05)),#fff;background:conic-gradient(rgba(0,0,0,.015) 25%,transparent 25% 50%,rgba(0,0,0,.015) 50% 75%,transparent 75%) 50%/16px 16px,linear-gradient(90deg,rgba(242,120,13,.05),rgba(255,77,77,.05) 33%,rgba(155,123,255,.05) 66%,rgba(56,215,255,.05)),#fff;border-bottom:1px solid #e5e5e5;color:#000}
+.evb__wrap{max-width:1360px;height:56px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:center;grid-gap:32px;gap:32px;overflow:hidden}
+.evb__copy{margin:0;min-width:0;font-family:Libre Caslon Condensed,Georgia,serif;font-weight:500;font-size:24px;line-height:32px;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evb__title{background:linear-gradient(90deg,#d9480f,#e03131 33.333%,#6d4aff 66.667%,#0b7fbf);-webkit-background-clip:text;background-clip:text;color:transparent}
+.evb__cta{flex:none;height:40px;padding:0 18px;display:inline-flex;align-items:center;background:#000;color:#fff!important;font:500 14px/22px Inter,sans-serif;text-decoration:none!important;transition:background-color .2s ease}
+.evb__cta:hover{background:#262626}
+.evb__cta:focus-visible{outline:2px solid #000;outline-offset:3px}
+@media (max-width:899px){.evb__wrap{grid-gap:16px;gap:16px}}
+@media (max-width:767px){.evb{display:none}}
+@media (prefers-reduced-motion:reduce){.evb__cta{transition:none}}
+
+:host { display: contents; }

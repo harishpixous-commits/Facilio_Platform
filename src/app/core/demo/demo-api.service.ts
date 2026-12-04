@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { API_BASE_URL, readApiToken, writeApiToken } from '../api/api.config';
 import {
   DemoAccount,
   DemoProduct,
@@ -10,8 +11,6 @@ import {
   ProductOrder
 } from './demo.store';
 
-const API_BASE = 'http://127.0.0.1:5143/api/v1';
-const TOKEN_KEY = 'facilio.api.token';
 
 interface ApiDemoRequest {
   id: string;
@@ -97,22 +96,14 @@ function camelize<T>(value: unknown): T {
 @Injectable({ providedIn: 'root' })
 export class DemoApiService {
   private readonly http = inject(HttpClient);
+  private readonly base = inject(API_BASE_URL);
 
   get token(): string | null {
-    try {
-      return localStorage.getItem(TOKEN_KEY);
-    } catch {
-      return null;
-    }
+    return readApiToken();
   }
 
   setToken(token: string | null) {
-    try {
-      if (token) localStorage.setItem(TOKEN_KEY, token);
-      else localStorage.removeItem(TOKEN_KEY);
-    } catch {
-      /* private mode */
-    }
+    writeApiToken(token);
   }
 
   async login(email: string, password: string): Promise<void> {
@@ -244,7 +235,7 @@ export class DemoApiService {
     if (this.token) headers = headers.set('Authorization', `Bearer ${this.token}`);
     try {
       const response = await firstValueFrom(
-        this.http.request<unknown>(method, `${API_BASE}${path}`, { body, headers })
+        this.http.request<unknown>(method, `${this.base}${path}`, { body, headers })
       );
       return camelize<T>(response);
     } catch (error) {
@@ -254,7 +245,7 @@ export class DemoApiService {
           payload?.message ||
           payload?.title ||
           (error.status === 0
-            ? 'The Facilio API is not reachable. Start it on http://127.0.0.1:5143.'
+            ? 'The Facilio API is not reachable. Check that it is running.'
             : `The API returned ${error.status}.`);
         throw new Error(message);
       }

@@ -1,0 +1,46 @@
+/* Mega menu styles from the facilio.com mobile mega-menu component (Vue scoped CSS). */
+.mm{padding:0 0 8px;font-family:Inter,sans-serif;color:#171717}
+.mm p{margin:0}
+.mm a{color:inherit;text-decoration:none}
+.mm-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.mm-overline{padding:12px 16px 4px;font-size:10px;font-weight:500;line-height:14px;letter-spacing:.6px;text-transform:uppercase;color:#737373}
+.mm-group--ruled{margin-top:8px;padding-top:8px;border-top:1px solid #e5e5e5}
+.mm-toggle{display:flex;align-items:center;grid-gap:12px;gap:12px;width:100%;min-height:44px;padding:12px 16px;border:0;background:none;font:inherit;font-size:14px;font-weight:500;line-height:18px;color:#171717;text-align:left;cursor:pointer}
+.mm-section.is-open>.mm-toggle{background:#f5f5f5}
+.mm-label{flex:1;min-width:0}
+.mm-chevron{transition:transform .2s ease}
+.mm-section.is-open .mm-chevron{transform:rotate(90deg)}
+.mm-panel{display:flex;flex-direction:column;grid-gap:4px;gap:4px;padding:8px 8px 12px 24px}
+.mm-item{display:flex;align-items:center;grid-gap:12px;gap:12px;min-height:44px;padding:6px 8px;border-radius:4px}
+.mm-item:active{background:#f5f5f5}
+.mm-tile{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex-shrink:0;background:#fff;border:1px solid #e5e5e5;border-radius:4px}
+.mm-tile--buildings, .mm-tile--cmms, .mm-tile--refrigeration{border:0}
+.mm-tile--buildings img, .mm-tile--cmms img, .mm-tile--refrigeration img{filter:brightness(0) invert(1)}
+.mm-tile--cmms{background:linear-gradient(135deg,#638a4b,#7da66d)}
+.mm-tile--buildings{background:linear-gradient(135deg,#8c7f4c,#ac996e)}
+.mm-tile--refrigeration{background:linear-gradient(135deg,#a77084,#c089b7)}
+.mm-text{display:flex;flex-direction:column;grid-gap:2px;gap:2px;min-width:0}
+.mm-name{display:inline-flex;align-items:center;flex-wrap:wrap;grid-gap:8px;gap:8px;font-size:14px;font-weight:500;line-height:18px;color:#171717}
+.mm-desc{color:#737373}
+.mm-badge, .mm-desc{font-size:12px;line-height:16px}
+.mm-badge{padding:1px 8px;border-radius:999px;font-weight:500;white-space:nowrap}
+.mm-badge--ai{color:#fff;background-image:linear-gradient(122deg,#ff6700,#ed2780 30%,#0024d6 68%,#34c0ce)}
+.mm-badge--new{color:#fff;background:#000}
+.mm-agent{display:flex;flex-direction:column}
+.mm-agent.is-upcoming{opacity:.5}
+.mm-pages{display:flex;flex-direction:column;padding:0 0 8px 60px}
+.mm-page{padding:6px 0;font-size:14px;line-height:18px}
+.mm-more, .mm-page{font-weight:500;color:#000}
+.mm-more{display:inline-flex;align-items:center;grid-gap:8px;gap:8px;align-self:flex-start;margin:4px 0 0 8px;padding:8px 0;font-size:12px;line-height:16px}
+.mm>.mm-item{margin:0 8px}
+@media(prefers-reduced-motion:no-preference){.mm-panel>*, .mm>.mm-item{animation:mm-rise-data-v-5aae7ca8 .45s cubic-bezier(.33,1,.68,1) both}.mm-panel>:nth-child(2), .mm>.mm-item:nth-child(2){animation-delay:25ms}.mm-panel>:nth-child(3), .mm>.mm-item:nth-child(3){animation-delay:50ms}.mm-panel>:nth-child(4), .mm>.mm-item:nth-child(4){animation-delay:75ms}.mm-panel>:nth-child(5), .mm>.mm-item:nth-child(5){animation-delay:.1s}.mm-panel>:nth-child(6), .mm>.mm-item:nth-child(6){animation-delay:125ms}.mm-panel>:nth-child(7), .mm>.mm-item:nth-child(7){animation-delay:.15s}.mm-panel>:nth-child(8), .mm>.mm-item:nth-child(8){animation-delay:175ms}.mm-panel>:nth-child(9), .mm>.mm-item:nth-child(9){animation-delay:.2s}.mm-panel>:nth-child(10), .mm>.mm-item:nth-child(10){animation-delay:225ms}.mm-panel>:nth-child(11), .mm>.mm-item:nth-child(11){animation-delay:.25s}.mm-panel>:nth-child(12), .mm>.mm-item:nth-child(12){animation-delay:275ms}.mm-panel>:nth-child(13), .mm>.mm-item:nth-child(13){animation-delay:.3s}.mm-panel>:nth-child(14), .mm>.mm-item:nth-child(14){animation-delay:325ms}.mm-toggle{transition:background-color .2s ease}.mm-chevron{transition:transform .25s cubic-bezier(.33,1,.68,1)}}
+@keyframes mm-rise-data-v-5aae7ca8{0%{opacity:0;transform:translateY(8px)}}
+:host { display: block; }
+.mm-toggle[disabled] { cursor: default; color: inherit; opacity: 1; }
+
+/* Desktop dropdown (expanded): every section open, three columns (from the old mirror.js panel). */
+:host(.is-expanded) .mm { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; max-width: 1200px; margin: 0 auto; padding: 0; }
+:host(.is-expanded) .mm-toggle { border: 0; background: none; cursor: default; }
+:host(.is-expanded) .mm-chevron { display: none; }
+:host(.is-expanded) .mm-section { margin-bottom: 14px; }
+:host(.is-expanded) .mm-panel { display: flex; }

@@ -1,0 +1,40 @@
+// Website shell styles. ViewEncapsulation.None: these classes only exist on the website.
+
+// The page body is rendered straight into the layout wrapper, as on facilio.com.
+.site-content { display: contents; }
+
+// Thin progress bar while the next page loads.
+.site-progress {
+  position: fixed; inset: 0 0 auto; height: 2px; z-index: 1000; pointer-events: none;
+  background: linear-gradient(90deg, #6e46ff, #0b7fbf); transform-origin: left; transform: scaleX(0); opacity: 0;
+  &.is-active { opacity: 1; animation: site-progress 1.6s ease-out forwards; }
+}
+@keyframes site-progress { from { transform: scaleX(0); } to { transform: scaleX(.85); } }
+
+// 404, load errors and the first paint without a prerendered page.
+.site-message {
+  min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 96px 24px; text-align: center; font-family: Inter, 'Helvetica Neue', Arial, sans-serif; color: #141414;
+  h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
+  p { margin: 0; max-width: 520px; font-size: 16px; line-height: 1.55; color: #5c5c5c; }
+  &--loading { min-height: 100vh; }
+}
+.site-message__code { font-size: 13px !important; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #6e46ff !important; }
+.site-message__actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+.site-message__btn {
+  display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border: 1px solid #d4d4d4; background: #fff;
+  color: #141414; font: 500 15px/1 Inter, sans-serif; text-decoration: none; cursor: pointer;
+  &--dark { background: #0a0a0a; border-color: #0a0a0a; color: #fff; }
+  &:focus-visible { outline: 2px solid #141414; outline-offset: 3px; }
+}
+
+// Website forms (src/app/site/behaviors/site-forms.ts).
+.site-form-hp { position: absolute !important; left: -10000px !important; width: 1px; height: 1px; opacity: 0; }
+.site-form-message {
+  display: block; margin: 10px 0 0; font: 500 14px/1.45 Inter, sans-serif;
+  &--success { padding: 16px 18px; border: 1px solid #c8e6d0; background: #f2fbf5; color: #14532d; }
+  &--error { color: #b42318; }
+  &--field { margin: 6px 0 0; font-size: 12.5px; color: #b42318; }
+}
+[aria-invalid='true'] { border-color: #d92d20 !important; }
+form[aria-busy='true'] { opacity: .7; pointer-events: none; }

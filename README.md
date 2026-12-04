@@ -13,12 +13,21 @@ A complete enterprise platform for commercial building management: leasing, tena
 | **Database** | MySQL with versioned migrations |
 | **Hosting** | IIS-ready (serves API + Angular together) |
 
+## Public website
+
+The facilio.com pages (home, products, AI agents, industries, pricing, case
+studies, blog, Knowledge Hub…) are an Angular feature (`src/app/site`) backed
+by the .NET API and MySQL (`site_pages`, `site_settings`, `site_submissions`).
+Edit them in the console under **Settings › Site content**; website forms land
+there too. See `docs/site-architecture.md`.
+
 ## Project Structure
 
 ```
 src/
 ├── app/
-│   ├── core/           # Guards, interceptors, services, models
+│   ├── site/           # Public website: page renderer, header, assistant, behaviours
+│   ├── core/           # API config, PrimeNG setup, demo services, models
 │   ├── shared/         # Reusable components, pipes, layouts
 │   │   └── layouts/    # Main layout (sidebar+topbar), Auth layout
 │   └── features/       # Lazy-loaded feature modules
@@ -80,8 +89,9 @@ npm start            # dev server on http://127.0.0.1:4200
 npm run build        # production build to dist/
 ```
 
-Open `http://127.0.0.1:4200/login` for the sign-in screen and
-`http://127.0.0.1:4200/` for the dashboard shell. PrimeNG 22 is a licensed
+`npm start` proxies `/api` to the API on `http://127.0.0.1:5143`
+(`proxy.conf.json`). Open `http://127.0.0.1:4200/` for the website,
+`/login` for the sign-in screen and `/app` for the console. PrimeNG 22 is a licensed
 release: without a PrimeUI licence the library shows its "Invalid PrimeUI
 License" badge in the corner. It does not affect the pages.
 
@@ -92,12 +102,18 @@ dotnet build backend/Facilio.slnx          # all five projects
 dotnet run --project backend/src/Facilio.API
 ```
 
+To host everything from the API (one IIS site), run `npm run build:api` first:
+it copies the Angular build into `backend/src/Facilio.API/wwwroot`, and the API
+serves the website, the console and `/api/v1` together.
+
 The API reads `ConnectionStrings:Facilio` (MySQL 8) and `Jwt:Secret` from
 `backend/src/Facilio.API/appsettings.Development.json`. On first start it
 applies `backend/database/migrations/*.sql` in order and records each applied
 version in `schema_migrations`. Migrations `V001`–`V007` create the 64 tables,
 `V008` seeds roles, the 150 permission keys and lookups, `V009` seeds a demo
-organisation. Never commit credentials.
+organisation, `V014` adds the website tables and `settings_site.*` permissions;
+the website content is then seeded from `backend/database/site`. Never commit
+credentials.
 
 ## Build Phases
 

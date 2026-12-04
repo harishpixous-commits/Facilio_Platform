@@ -1,615 +1,537 @@
-import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { Observable, firstValueFrom } from 'rxjs';
+import { apiErrorMessage, apiFieldErrors, readApiToken } from '../../../core/api/api.config';
+import { SiteAdminService } from '../../../site/data/site-admin.service';
+import {
+  SiteAssistantAnswer,
+  SiteMediaItem,
+  SiteNavItem,
+  SitePageAdmin,
+  SitePageStatus,
+  SitePageSummary,
+  SiteSettings,
+  SiteSubmissionPage,
+  SiteSubmissionRow,
+  SiteSubmissionStatus
+} from '../../../site/data/site.models';
 
-interface PageEntry {
-  path: string;
-  title: string;
-}
+type Tab = 'pages' | 'header' | 'agents' | 'media' | 'forms';
+type FieldKind = 'text' | 'href' | 'src' | 'alt' | 'poster';
 
-type FieldKind = 'text' | 'src' | 'href';
-
-interface Field {
-  selector: string;
+/** One editable value inside a page body, found by its position among the body's elements. */
+interface ContentField {
+  index: number;
   kind: FieldKind;
+  tag: string;
   label: string;
   value: string;
   original: string;
 }
 
-interface AgentSetting {
-  name: string;
-  description: string;
+interface KnowledgeRow {
+  keywords: string;
+  answer: string;
+  linkLabel: string;
+  linkHref: string;
 }
 
-interface MediaEntry {
-  url: string;
-  size: number;
-  type: string;
-}
+const TEXT_TAGS = new Set([
+  'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'li', 'a', 'button', 'span', 'strong', 'em', 'small',
+  'figcaption', 'blockquote', 'td', 'th', 'label', 'dt', 'dd', 'summary', 'b', 'div'
+]);
 
-interface GlobalSettings {
-  logo: string;
-  announcement: string;
-  announcementHref: string;
-  ctaLabel: string;
-  ctaHref: string;
-  contactLabel: string;
-  contactHref: string;
-  nav: string[];
-  agents: AgentSetting[];
-  media: Record<string, string>;
-}
-
-interface StoredField {
-  s: string;
-  k: FieldKind;
-  v: string;
-}
-
-interface CmsStore {
-  globals?: Partial<GlobalSettings>;
-  pages?: Record<string, StoredField[]>;
-}
-
-const STORAGE_KEY = 'facilio.cms.v1';
-
-const AGENT_NAMES = [
-  'Service intake agent',
-  'Service dispatch agent',
-  'Vendor coordination agent',
-  'Invoice processing agent',
-  'Building compliance agent',
-  'Procurement & sourcing agent',
-  'Reporting agent',
-  'Alarm and fault triage agent'
-];
-
-const DEFAULT_GLOBALS: GlobalSettings = {
-  logo: '',
-  announcement: '',
-  announcementHref: '',
-  ctaLabel: 'Book a demo',
-  ctaHref: '/mirror/request-demo/index.html',
-  contactLabel: 'Contact us',
-  contactHref: '/mirror/contact/index.html',
-  nav: ['Platform', 'Resources', 'Demos', 'Customers', 'Company'],
-  agents: AGENT_NAMES.map(name => ({ name, description: '' })),
-  media: {}
-};
-
+/**
+ * Settings > Site content: edits the public website stored in MySQL through
+ * /api/v1/site/admin. Pages (title, description, status, text, links, images
+ * or raw HTML), the header and announcement bar, the AI agents and assistant,
+ * replaced images and videos, and the forms visitors send from the site.
+ */
 @Component({
   selector: 'app-site-content',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule],
-  template: `
-    <section class="site-admin">
-      <header class="page-head">
-        <div>
-          <h1>Site content</h1>
-          <p>Change the logo, the announcement, the navigation labels, the eight AI agents and any text, image, video or link on a public page.</p>
-        </div>
-        <a class="btn" routerLink="/app/settings">Back to settings</a>
-      </header>
-
-      <div class="status">
-        <span class="dot"></span>
-        Edits are stored in this browser under <code>{{ storageKey }}</code> and the public pages read them on load.
-        <button class="link" type="button" (click)="resetAll()">Reset everything</button>
-      </div>
-
-      <div class="card">
-        <h2>Brand, announcement and navigation</h2>
-        <div class="grid">
-          <label class="wide">
-            <span>Logo URL</span>
-            <input type="text" placeholder="/mirror-assets/assets/images/new-facilio-logo-dark.svg"
-                   [ngModel]="globals().logo" (ngModelChange)="setLogo($event)" />
-            <small>Leave blank for the current logo. Any image path inside the site works.</small>
-          </label>
-
-          <label>
-            <span>Announcement text</span>
-            <input type="text" placeholder="Finance AI Demo Day: watch the AP agent live"
-                   [ngModel]="globals().announcement" (ngModelChange)="setAnnouncement($event)" />
-            <small>Shown as a bar above the header on every page.</small>
-          </label>
-
-          <label>
-            <span>Announcement link</span>
-            <input type="text" placeholder="/mirror/request-demo/index.html"
-                   [ngModel]="globals().announcementHref" (ngModelChange)="setAnnouncementHref($event)" />
-            <small>Where the announcement points when clicked.</small>
-          </label>
-
-          <label>
-            <span>Header button label</span>
-            <input type="text" placeholder="Book a demo"
-                   [ngModel]="globals().ctaLabel" (ngModelChange)="setGlobalValue('ctaLabel', $event)" />
-            <small>The main button in the desktop and mobile header on every page.</small>
-          </label>
-
-          <label>
-            <span>Header button link</span>
-            <input type="text" placeholder="/mirror/request-demo/index.html"
-                   [ngModel]="globals().ctaHref" (ngModelChange)="setGlobalValue('ctaHref', $event)" />
-            <small>Where the main header button points.</small>
-          </label>
-
-          <label>
-            <span>Secondary header label</span>
-            <input type="text" placeholder="Contact us"
-                   [ngModel]="globals().contactLabel" (ngModelChange)="setGlobalValue('contactLabel', $event)" />
-            <small>The quieter header button shown next to the main one.</small>
-          </label>
-
-          <label>
-            <span>Secondary header link</span>
-            <input type="text" placeholder="/mirror/contact/index.html"
-                   [ngModel]="globals().contactHref" (ngModelChange)="setGlobalValue('contactHref', $event)" />
-            <small>Where the secondary header button points.</small>
-          </label>
-
-          @for (label of globals().nav; track $index) {
-            <label>
-              <span>Navigation label {{ $index + 1 }}</span>
-              <input type="text" [ngModel]="globals().nav[$index]" (ngModelChange)="setNav($index, $event)" />
-            </label>
-          }
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>AI agents</h2>
-        <p class="hint">The home page tabs and the AI suite agent cards use these names and descriptions.</p>
-        <div class="agents">
-          @for (agent of globals().agents; track $index) {
-            <div class="agent">
-              <label>
-                <span>Agent {{ $index + 1 }} name</span>
-                <input type="text" [ngModel]="globals().agents[$index].name"
-                       (ngModelChange)="setAgent($index, 'name', $event)" />
-              </label>
-              <label>
-                <span>Agent {{ $index + 1 }} description</span>
-                <input type="text" [ngModel]="globals().agents[$index].description"
-                       (ngModelChange)="setAgent($index, 'description', $event)" />
-              </label>
-            </div>
-          }
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Images and videos</h2>
-        <p class="hint">Replace an image or video once and every page that shows it picks up the new file. The path on the left is what the public pages use; type a new URL or path on the right, or leave it blank to keep the current file.</p>
-        <label class="wide">
-          <span>Search images and videos</span>
-          <input type="search" placeholder="hero, logo, case-study, webinar…"
-                 [ngModel]="mediaQuery()" (ngModelChange)="setMediaQuery($event)" />
-        </label>
-        <p class="count">
-          Showing {{ visibleMedia().length }} of {{ filteredMedia().length }} files · {{ changedMedia() }} replaced
-        </p>
-        <div class="media-list">
-          @for (item of visibleMedia(); track item.url) {
-            <div class="media-row">
-              <div class="media-thumb">
-                @if (item.type === 'image') {
-                  <img [src]="mediaPath(item.url)" alt="" loading="lazy" />
-                } @else {
-                  <span class="kind">video</span>
-                }
-              </div>
-              <div class="media-info">
-                <span class="media-path" [title]="mediaPath(item.url)">{{ mediaPath(item.url) }}</span>
-                <input type="text" placeholder="New image or video URL"
-                       [ngModel]="mediaValue(item.url)" (ngModelChange)="setMedia(item.url, $event)" />
-              </div>
-            </div>
-          }
-        </div>
-        @if (filteredMedia().length > visibleMedia().length) {
-          <button class="btn" type="button" (click)="showMoreMedia()">Show more</button>
-        }
-      </div>
-
-      <div class="card">
-        <h2>Page content</h2>
-        <div class="page-picker">
-          <label class="wide">
-            <span>Find a page</span>
-            <input type="search" placeholder="pricing, case-study, webinar…"
-                   [ngModel]="pageQuery()" (ngModelChange)="setPageQuery($event)" />
-          </label>
-          <label class="wide">
-            <span>Page</span>
-            <select [ngModel]="activePath()" (ngModelChange)="openPage($event)">
-              @for (page of filteredPages(); track page.path) {
-                <option [value]="page.path">{{ page.path }} — {{ page.title }}</option>
-              }
-            </select>
-            <small>{{ filteredPages().length }} of {{ pages().length }} pages</small>
-          </label>
-          <div class="page-actions">
-            <button class="btn primary" type="button" (click)="loadFields()">Load fields</button>
-            <a class="btn" *ngIf="activePath()" [href]="pageUrl(activePath())" target="_blank" rel="noopener">Open page</a>
-            <button class="btn" type="button" (click)="resetPage()">Reset this page</button>
-            <span class="count" *ngIf="fields().length">{{ fields().length }} editable fields</span>
-          </div>
-        </div>
-
-        <p class="empty" *ngIf="!fields().length">
-          Choose a page and load its fields to edit headings, paragraphs, images, videos and links.
-        </p>
-
-        <div class="fields">
-          @for (field of fields(); track field.selector + field.kind) {
-            <div class="field">
-              <div class="field-head">
-                <span class="badge">{{ field.kind }}</span>
-                <span class="field-label">{{ field.label }}</span>
-              </div>
-              <textarea rows="2" [ngModel]="field.value" (ngModelChange)="setFieldValue($index, $event)"></textarea>
-              <small>{{ field.selector }}</small>
-            </div>
-          }
-        </div>
-      </div>
-
-      <div class="actions">
-        <button class="btn primary" type="button" (click)="save()">Save changes</button>
-        <span class="saved" *ngIf="message()">{{ message() }}</span>
-      </div>
-    </section>
-  `,
-  styles: [`
-    .site-admin { padding: 28px 32px 80px; max-width: 1120px; color: #0a0a0a; }
-    .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
-    .page-head h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
-    .page-head p { margin: 0; color: #737373; font-size: 14px; max-width: 640px; line-height: 1.55; }
-    .status { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border: 1px solid #e5e5e5; border-radius: 10px; background: #fafafa; font-size: 13.5px; margin-bottom: 22px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #2e9e5b; flex: none; }
-    .link { margin-left: auto; background: none; border: 0; color: #352366; font-weight: 600; cursor: pointer; }
-    code { background: #f4f2ec; padding: 2px 6px; border-radius: 4px; font-size: 12.5px; }
-    .card { border: 1px solid #ececec; border-radius: 14px; padding: 20px 22px; margin-bottom: 18px; background: #fff; }
-    .card h2 { margin: 0 0 14px; font-size: 17px; font-weight: 600; }
-    .hint { margin: -6px 0 14px; color: #737373; font-size: 13px; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
-    label { display: grid; gap: 6px; font-size: 13px; color: #404040; }
-    label.wide { grid-column: 1 / -1; }
-    label span { font-weight: 600; }
-    input, select, textarea { padding: 10px 12px; border: 1px solid #e0ddd5; border-radius: 8px; font-size: 14px; font-family: inherit; background: #fff; color: #141414; width: 100%; box-sizing: border-box; }
-    textarea { resize: vertical; }
-    small { color: #8a8a8a; font-size: 12px; }
-    .agents { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
-    .agent { display: grid; gap: 10px; padding: 12px; border: 1px solid #f0eee8; border-radius: 10px; }
-    .page-picker { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    .page-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .count { color: #737373; font-size: 13px; }
-    .empty { margin: 14px 0 0; color: #8a8a8a; font-size: 13.5px; }
-    .fields { display: grid; gap: 14px; margin-top: 16px; max-height: 520px; overflow: auto; padding-right: 4px; }
-    .field { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid #f0eee8; border-radius: 10px; }
-    .field-head { display: flex; align-items: center; gap: 10px; }
-    .badge { text-transform: uppercase; letter-spacing: .06em; font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 5px; background: #f4f2ec; color: #5b5348; }
-    .field-label { font-weight: 600; font-size: 13.5px; color: #141414; }
-    .actions { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
-    .btn { padding: 10px 16px; border: 1px solid #dcd8cd; background: #fff; border-radius: 8px; font-size: 14px; cursor: pointer; text-decoration: none; color: #0a0a0a; display: inline-flex; align-items: center; }
-    .btn.primary { background: #0a0a0a; color: #fff; border-color: #0a0a0a; }
-    .saved { color: #2e9e5b; font-size: 13px; }
-    .media-list { display: grid; gap: 10px; margin-top: 12px; max-height: 520px; overflow: auto; padding-right: 4px; }
-    .media-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #f0eee8; border-radius: 10px; }
-    .media-thumb { width: 64px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 6px; background: #f7f5f0; overflow: hidden; }
-    .media-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
-    .media-thumb .kind { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: #737373; }
-    .media-info { display: grid; gap: 6px; flex: 1; min-width: 0; }
-    .media-path { font-size: 12px; color: #737373; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    @media (max-width: 760px) { .grid, .agents { grid-template-columns: 1fr; } .site-admin { padding: 20px 18px 60px; } }
-  `]
+  templateUrl: './site-content.component.html',
+  styleUrl: './site-content.component.scss'
 })
 export class SiteContentComponent implements OnInit {
-  readonly storageKey = STORAGE_KEY;
-  pages = signal<PageEntry[]>([]);
-  activePath = signal('/');
-  fields = signal<Field[]>([]);
-  globals = signal<GlobalSettings>({ ...DEFAULT_GLOBALS });
-  mediaEntries = signal<MediaEntry[]>([]);
-  mediaQuery = signal('');
-  mediaLimit = signal(60);
-  pageQuery = signal('');
-  message = signal('');
+  private readonly admin = inject(SiteAdminService);
+
+  readonly tab = signal<Tab>('pages');
+  readonly signedIn = signal(!!readApiToken());
+  readonly message = signal<{ text: string; tone: 'ok' | 'error' } | null>(null);
+  readonly saving = signal(false);
+
+  // Sign-in
+  loginEmail = '';
+  loginPassword = '';
+  readonly loginError = signal('');
+
+  // Pages
+  readonly pages = signal<SitePageSummary[]>([]);
+  readonly pageQuery = signal('');
+  readonly statusFilter = signal<'' | SitePageStatus>('');
+  readonly current = signal<SitePageAdmin | null>(null);
+  readonly fields = signal<ContentField[]>([]);
+  readonly fieldQuery = signal('');
+  readonly fieldKind = signal<'' | 'text' | 'link' | 'media'>('');
+  readonly fieldLimit = signal(80);
+  readonly rawMode = signal(false);
+  rawHtml = '';
+  pageTitle = '';
+  pageDescription = '';
+  pageStatus: SitePageStatus = 'published';
+  showAnnouncement = true;
+  showHeader = true;
+  readonly pageErrors = signal<Record<string, string>>({});
+
+  // Settings and navigation
+  readonly settings = signal<SiteSettings | null>(null);
+  readonly navigation = signal<SiteNavItem[]>([]);
+  navigationJson = '';
+  readonly navigationError = signal('');
+  knowledge: KnowledgeRow[] = [];
+  analyticsHosts = '';
+  readonly settingsErrors = signal<Record<string, string>>({});
+
+  // Media
+  readonly media = signal<SiteMediaItem[]>([]);
+  readonly mediaQuery = signal('');
+  readonly mediaLimit = signal(60);
+
+  // Forms
+  readonly submissions = signal<SiteSubmissionPage | null>(null);
+  formKind = '';
+  formStatus = '';
+  formSearch = '';
+  formPage = 1;
+  readonly openSubmission = signal<string | null>(null);
+
+  readonly statuses: SitePageStatus[] = ['published', 'draft', 'archived'];
+  readonly submissionStatuses: SiteSubmissionStatus[] = ['new', 'contacted', 'closed', 'spam'];
+  readonly kinds = ['demo', 'pricing', 'contact', 'partner', 'webinar', 'roi', 'event', 'newsletter'];
+
+  readonly filteredPages = computed(() => {
+    const query = this.pageQuery().trim().toLowerCase();
+    const status = this.statusFilter();
+    return this.pages().filter(
+      page =>
+        (!status || page.status === status) &&
+        (!query || `${page.path} ${page.title}`.toLowerCase().includes(query))
+    );
+  });
+
+  readonly visibleFields = computed(() => {
+    const query = this.fieldQuery().trim().toLowerCase();
+    const kind = this.fieldKind();
+    return this.fields().filter(field => {
+      if (kind === 'text' && field.kind !== 'text') return false;
+      if (kind === 'link' && field.kind !== 'href') return false;
+      if (kind === 'media' && !['src', 'alt', 'poster'].includes(field.kind)) return false;
+      return !query || `${field.value} ${field.label}`.toLowerCase().includes(query);
+    });
+  });
+
+  readonly changedFields = computed(() => this.fields().filter(field => field.value !== field.original).length);
+
+  readonly filteredMedia = computed(() => {
+    const query = this.mediaQuery().trim().toLowerCase();
+    return query ? this.media().filter(item => item.url.toLowerCase().includes(query)) : this.media();
+  });
+
+  readonly replacedMedia = computed(() => Object.keys(this.settings()?.media ?? {}).length);
 
   ngOnInit() {
-    void this.loadPages();
-    void this.loadMedia();
-    this.loadGlobals();
+    if (this.signedIn()) void this.loadAll();
   }
 
-  private loadGlobals() {
-    const stored = this.readStore();
-    if (stored.globals) {
-      this.globals.set({
-        ...DEFAULT_GLOBALS,
-        ...stored.globals,
-        nav: stored.globals.nav && stored.globals.nav.length === DEFAULT_GLOBALS.nav.length
-          ? [...stored.globals.nav]
-          : [...DEFAULT_GLOBALS.nav],
-        agents: stored.globals.agents && stored.globals.agents.length === DEFAULT_GLOBALS.agents.length
-          ? stored.globals.agents.map((agent, index) => ({ ...DEFAULT_GLOBALS.agents[index], ...agent }))
-          : DEFAULT_GLOBALS.agents.map(agent => ({ ...agent })),
-        media: { ...(stored.globals.media ?? {}) }
-      });
-    }
-    const pages = stored.pages ?? {};
-    if (pages[this.activePath()]) {
-      this.fields.set(pages[this.activePath()].map(field => ({
-        selector: field.s,
-        kind: field.k,
-        label: field.k,
-        value: field.v,
-        original: field.v
-      })));
-    }
-  }
+  // ── Session ──────────────────────────────────────────────────────────────
 
-  private async loadPages() {
+  async signIn() {
+    this.loginError.set('');
     try {
-      const response = await fetch('/mirror-assets/pages.json');
-      if (!response.ok) return;
-      const list = await response.json() as PageEntry[];
-      this.pages.set(list);
-    } catch {
-      this.message.set('Could not read the page list.');
+      await firstValueFrom(this.admin.login(this.loginEmail.trim(), this.loginPassword));
+      this.loginPassword = '';
+      this.signedIn.set(true);
+      await this.loadAll();
+    } catch (error) {
+      this.loginError.set(apiErrorMessage(error, 'Sign-in failed. Check the email and password.'));
     }
   }
 
-  private async loadMedia() {
+  signOut() {
+    this.admin.signOut();
+    this.signedIn.set(false);
+    this.current.set(null);
+  }
+
+  private async loadAll() {
+    await Promise.all([this.loadPages(), this.loadConfig()]);
+  }
+
+  /** Runs an API call; a 401 sends the editor back to the sign-in card. */
+  private async call<T>(request: Observable<T>, failure: string): Promise<T | null> {
     try {
-      const response = await fetch('/mirror-assets/media.json');
-      if (!response.ok) return;
-      const list = await response.json() as MediaEntry[];
-      this.mediaEntries.set(Array.isArray(list) ? list : []);
-    } catch {
-      this.mediaEntries.set([]);
-    }
-  }
-
-  mediaPath(url: string) {
-    return /^\/(assets|files|images)\//.test(url) ? `/mirror-assets${url}` : url;
-  }
-
-  filteredMedia() {
-    const query = this.mediaQuery().trim().toLowerCase();
-    if (!query) return this.mediaEntries();
-    return this.mediaEntries().filter(item => this.mediaPath(item.url).toLowerCase().includes(query));
-  }
-
-  visibleMedia() {
-    return this.filteredMedia().slice(0, this.mediaLimit());
-  }
-
-  setMediaQuery(value: string) {
-    this.mediaQuery.set(value);
-    this.mediaLimit.set(60);
-  }
-
-  showMoreMedia() {
-    this.mediaLimit.update(limit => limit + 60);
-  }
-
-  mediaValue(original: string) {
-    return this.globals().media[original] ?? '';
-  }
-
-  changedMedia() {
-    const media = this.globals().media;
-    return Object.keys(media).filter(key => media[key].trim()).length;
-  }
-
-  setMedia(original: string, value: string) {
-    this.globals.update(settings => {
-      const media = { ...settings.media };
-      if (value.trim()) media[original] = value.trim();
-      else delete media[original];
-      return { ...settings, media };
-    });
-  }
-
-  setGlobalValue(key: 'ctaLabel' | 'ctaHref' | 'contactLabel' | 'contactHref', value: string) {
-    this.globals.update(settings => ({ ...settings, [key]: value }));
-  }
-
-  filteredPages() {
-    const query = this.pageQuery().trim().toLowerCase();
-    if (!query) return this.pages();
-    return this.pages().filter(page => `${page.path} ${page.title}`.toLowerCase().includes(query));
-  }
-
-  setPageQuery(value: string) {
-    this.pageQuery.set(value);
-  }
-
-  setLogo(value: string) {
-    this.globals.update(settings => ({ ...settings, logo: value }));
-  }
-
-  setAnnouncement(value: string) {
-    this.globals.update(settings => ({ ...settings, announcement: value }));
-  }
-
-  setAnnouncementHref(value: string) {
-    this.globals.update(settings => ({ ...settings, announcementHref: value }));
-  }
-
-  setNav(index: number, value: string) {
-    this.globals.update(settings => {
-      const nav = [...settings.nav];
-      nav[index] = value;
-      return { ...settings, nav };
-    });
-  }
-
-  setAgent(index: number, key: keyof AgentSetting, value: string) {
-    this.globals.update(settings => {
-      const agents = settings.agents.map((agent, position) =>
-        position === index ? { ...agent, [key]: value } : agent);
-      return { ...settings, agents };
-    });
-  }
-
-  openPage(path: string) {
-    this.activePath.set(path);
-    this.fields.set([]);
-    const stored = this.readStore();
-    const saved = stored.pages?.[path];
-    if (saved) {
-      this.fields.set(saved.map(field => ({
-        selector: field.s,
-        kind: field.k,
-        label: field.k,
-        value: field.v,
-        original: field.v
-      })));
-    }
-  }
-
-  pageUrl(path: string) {
-    return path === '/' ? '/mirror/index.html' : `/mirror${path.replace(/\/$/, '')}/index.html`;
-  }
-
-  async loadFields() {
-    const path = this.activePath();
-    const url = this.pageUrl(path);
-    try {
-      const response = await fetch(url);
-      if (!response.ok) {
-        this.message.set(`Could not read ${url}.`);
-        return;
+      return await firstValueFrom(request);
+    } catch (error) {
+      const status = (error as { status?: number }).status;
+      if (status === 401) {
+        this.signOut();
+        this.loginError.set('Your session ended. Sign in again.');
+      } else if (status === 403) {
+        this.notify('Your role cannot change the website. Ask an Owner or Admin.', 'error');
+      } else {
+        this.notify(apiErrorMessage(error, failure), 'error');
       }
-      const html = await response.text();
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      const fields: Field[] = [];
-      const seen = new Set<string>();
-      const nodes = doc.body.querySelectorAll('h1, h2, h3, h4, p, li, a, img, video, source');
-      for (const node of Array.from(nodes)) {
-        const tag = node.tagName.toLowerCase();
-        const selector = this.selectorFor(node);
-        const push = (kind: FieldKind, value: string, label: string) => {
-          const clean = (value || '').trim();
-          const key = `${selector}|${kind}`;
-          if (!clean || seen.has(key)) return;
-          seen.add(key);
-          fields.push({ selector, kind, label, value: clean, original: clean });
-        };
-        if (tag === 'img') {
-          push('src', node.getAttribute('src') || '', node.getAttribute('alt') || 'Image');
-        } else if (tag === 'video') {
-          push('src', node.getAttribute('src') || node.getAttribute('data-src') || '', 'Video');
-        } else if (tag === 'source') {
-          push('src', node.getAttribute('src') || '', 'Video source');
-        } else if (tag === 'a') {
-          push('href', node.getAttribute('href') || '', (node.textContent || 'Link').trim().slice(0, 80));
-          const text = (node.textContent || '').trim().replace(/\s+/g, ' ');
-          if (text.length > 1 && text.length < 120) push('text', text, text.slice(0, 80));
-        } else {
-          const text = (node.textContent || '').trim().replace(/\s+/g, ' ');
-          if (text.length > 1 && text.length < 240) push('text', text, text.slice(0, 90));
-        }
-        if (fields.length >= 140) break;
-      }
-      this.fields.set(fields);
-      this.message.set(fields.length ? `Loaded ${fields.length} fields from ${path}.` : `No editable fields found on ${path}.`);
-    } catch {
-      this.message.set(`Could not read ${url}.`);
+      throw error;
     }
   }
 
-  private selectorFor(element: Element): string {
-    const parts: string[] = [];
-    let node: Element | null = element;
-    while (node && node.tagName !== 'BODY' && parts.length < 9) {
-      const parent: Element | null = node.parentElement;
-      if (!parent) break;
-      const tag = node.tagName.toLowerCase();
-      let index = 1;
-      let sibling: Element | null = node.previousElementSibling;
-      while (sibling) {
-        if (sibling.tagName === node.tagName) index++;
-        sibling = sibling.previousElementSibling;
-      }
-      parts.unshift(`${tag}:nth-of-type(${index})`);
-      node = parent;
-    }
-    return `body > ${parts.join(' > ')}`;
+  private notify(text: string, tone: 'ok' | 'error' = 'ok') {
+    this.message.set({ text, tone });
+    if (tone === 'ok') setTimeout(() => this.message()?.text === text && this.message.set(null), 5000);
   }
 
-  setFieldValue(index: number, value: string) {
-    this.fields.update(fields => fields.map((field, position) =>
-      position === index ? { ...field, value } : field));
+  // ── Pages ────────────────────────────────────────────────────────────────
+
+  async loadPages() {
+    const pages = await this.call(this.admin.pages(), 'Could not load the pages.').catch(() => null);
+    if (pages) this.pages.set(pages);
   }
 
-  save() {
-    const store = this.readStore();
-    const globals: Partial<GlobalSettings> = {
-      logo: this.globals().logo.trim(),
-      announcement: this.globals().announcement.trim(),
-      announcementHref: this.globals().announcementHref.trim(),
-      ctaLabel: this.globals().ctaLabel.trim(),
-      ctaHref: this.globals().ctaHref.trim(),
-      contactLabel: this.globals().contactLabel.trim(),
-      contactHref: this.globals().contactHref.trim(),
-      nav: [...this.globals().nav],
-      agents: this.globals().agents.map(agent => ({ ...agent })),
-      media: Object.fromEntries(Object.entries(this.globals().media).filter(([, value]) => value.trim()))
-    };
-    store.globals = globals;
-    const changed = this.fields()
-      .filter(field => field.value !== field.original)
-      .map(field => ({ s: field.selector, k: field.kind, v: field.value }));
-    const pages = { ...(store.pages ?? {}) };
-    const existing = pages[this.activePath()] ?? [];
-    const merged = new Map(existing.map(field => [`${field.s}|${field.k}`, field]));
-    changed.forEach(field => merged.set(`${field.s}|${field.k}`, field));
-    if (merged.size) {
-      pages[this.activePath()] = Array.from(merged.values());
+  async openPage(summary: SitePageSummary) {
+    if (this.changedFields() && !confirm('Discard the changes you have not saved?')) return;
+    const page = await this.call(this.admin.page(summary.id), 'Could not open the page.').catch(() => null);
+    if (page) this.edit(page);
+  }
+
+  private edit(page: SitePageAdmin) {
+    this.current.set(page);
+    this.pageTitle = page.page.title;
+    this.pageDescription = page.page.description;
+    this.pageStatus = page.status;
+    this.showAnnouncement = page.page.showAnnouncement;
+    this.showHeader = page.page.showHeader;
+    this.rawHtml = page.page.bodyHtml;
+    this.rawMode.set(false);
+    this.fieldQuery.set('');
+    this.fieldLimit.set(80);
+    this.pageErrors.set({});
+    this.fields.set(extractFields(page.page.bodyHtml));
+  }
+
+  setField(field: ContentField, value: string) {
+    this.fields.update(fields => fields.map(item => (item === field ? { ...item, value } : item)));
+  }
+
+  toggleRaw() {
+    if (!this.rawMode()) {
+      this.rawHtml = applyFields(this.current()?.page.bodyHtml ?? '', this.fields());
     } else {
-      delete pages[this.activePath()];
+      this.fields.set(extractFields(this.rawHtml));
     }
-    store.pages = pages;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-    this.fields.update(fields => fields.map(field => ({ ...field, original: field.value })));
-    this.message.set('Saved. Reload the public page to see the change.');
-    setTimeout(() => this.message.set(''), 5000);
+    this.rawMode.update(raw => !raw);
   }
 
-  resetPage() {
-    const store = this.readStore();
-    if (store.pages) delete store.pages[this.activePath()];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-    this.fields.set([]);
-    this.message.set('Cleared the overrides for this page.');
-    setTimeout(() => this.message.set(''), 4000);
-  }
-
-  resetAll() {
-    localStorage.removeItem(STORAGE_KEY);
-    this.globals.set({
-      ...DEFAULT_GLOBALS,
-      nav: [...DEFAULT_GLOBALS.nav],
-      agents: DEFAULT_GLOBALS.agents.map(agent => ({ ...agent })),
-      media: {}
-    });
-    this.fields.set([]);
-    this.message.set('Cleared every override in this browser.');
-    setTimeout(() => this.message.set(''), 4000);
-  }
-
-  private readStore(): CmsStore {
+  async savePage() {
+    const current = this.current();
+    if (!current) return;
+    const body = this.rawMode() ? this.rawHtml : applyFields(current.page.bodyHtml, this.fields());
+    this.saving.set(true);
+    this.pageErrors.set({});
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as CmsStore;
-    } catch {
-      return {};
+      const saved = await this.call(
+        this.admin.updatePage(current.id, {
+          expectedVersion: current.version,
+          title: this.pageTitle,
+          description: this.pageDescription,
+          status: this.pageStatus,
+          showAnnouncement: this.showAnnouncement,
+          showHeader: this.showHeader,
+          bodyHtml: body !== current.page.bodyHtml ? body : undefined
+        }),
+        'The page was not saved.'
+      );
+      if (saved) {
+        this.edit(saved);
+        this.notify(`Saved ${saved.page.path}. Visitors see the change within a minute.`);
+        await this.loadPages();
+      }
+    } catch (error) {
+      this.pageErrors.set(apiFieldErrors(error));
+    } finally {
+      this.saving.set(false);
     }
   }
+
+  async restorePage() {
+    const current = this.current();
+    if (!current || !confirm(`Put ${current.page.path} back to its original content? Your edits on this page are lost.`)) return;
+    const restored = await this.call(this.admin.restorePage(current.id), 'The page was not restored.').catch(() => null);
+    if (restored) {
+      this.edit(restored);
+      this.notify('Restored the original page.');
+      await this.loadPages();
+    }
+  }
+
+  discardPage() {
+    const current = this.current();
+    if (current) this.edit(current);
+  }
+
+  // ── Settings and navigation ──────────────────────────────────────────────
+
+  private async loadConfig() {
+    const config = await this.call(this.admin.config(), 'Could not load the site settings.').catch(() => null);
+    if (!config) return;
+    this.useSettings(config.settings);
+    this.navigation.set(config.navigation);
+    this.navigationJson = JSON.stringify(config.navigation, null, 2);
+  }
+
+  private useSettings(settings: SiteSettings) {
+    this.settings.set(structuredClone(settings));
+    this.knowledge = (settings.assistant.knowledge ?? []).map(entry => ({
+      keywords: entry.keywords.join(', '),
+      answer: entry.answer,
+      linkLabel: entry.link?.label ?? '',
+      linkHref: entry.link?.href ?? ''
+    }));
+    this.analyticsHosts = (settings.analytics.hosts ?? []).join(', ');
+  }
+
+  addKnowledge() {
+    this.knowledge = [...this.knowledge, { keywords: '', answer: '', linkLabel: '', linkHref: '' }];
+  }
+
+  removeKnowledge(index: number) {
+    this.knowledge = this.knowledge.filter((_, i) => i !== index);
+  }
+
+  addCard() {
+    this.settings()?.assistant.cards.push({ title: '', description: '', href: '' });
+  }
+
+  async saveSettings() {
+    const settings = this.settings();
+    if (!settings) return;
+    settings.assistant.knowledge = this.knowledge
+      .filter(row => row.answer.trim() && row.keywords.trim())
+      .map<SiteAssistantAnswer>(row => ({
+        keywords: row.keywords.split(',').map(word => word.trim().toLowerCase()).filter(Boolean),
+        answer: row.answer.trim(),
+        link: row.linkHref.trim() ? { label: row.linkLabel.trim() || 'Learn more', href: row.linkHref.trim() } : undefined
+      }));
+    settings.assistant.cards = settings.assistant.cards.filter(card => card.title.trim() && card.href.trim());
+    settings.analytics.hosts = this.analyticsHosts.split(',').map(host => host.trim().toLowerCase()).filter(Boolean);
+
+    this.saving.set(true);
+    this.settingsErrors.set({});
+    try {
+      const config = await this.call(this.admin.saveSettings(settings), 'The settings were not saved.');
+      if (config) {
+        this.useSettings(config.settings);
+        this.notify('Saved. The website picks up the change within a minute.');
+      }
+    } catch (error) {
+      this.settingsErrors.set(apiFieldErrors(error));
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  setNavLabel(index: number, label: string) {
+    this.navigation.update(items => items.map((item, i) => (i === index ? { ...item, label } : item)));
+    this.navigationJson = JSON.stringify(this.navigation(), null, 2);
+  }
+
+  setNavHref(index: number, href: string) {
+    this.navigation.update(items => items.map((item, i) => (i === index ? { ...item, href } : item)));
+    this.navigationJson = JSON.stringify(this.navigation(), null, 2);
+  }
+
+  async saveNavigation() {
+    this.navigationError.set('');
+    let navigation: SiteNavItem[];
+    try {
+      navigation = JSON.parse(this.navigationJson) as SiteNavItem[];
+      if (!Array.isArray(navigation)) throw new Error('The menu has to be a list.');
+    } catch (error) {
+      this.navigationError.set(`The menu JSON is not valid: ${(error as Error).message}`);
+      return;
+    }
+    this.saving.set(true);
+    try {
+      const config = await this.call(this.admin.saveNavigation(navigation), 'The menus were not saved.');
+      if (config) {
+        this.navigation.set(config.navigation);
+        this.navigationJson = JSON.stringify(config.navigation, null, 2);
+        this.notify('Saved the header menus.');
+      }
+    } catch {
+      /* message shown by call() */
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  // ── Media ────────────────────────────────────────────────────────────────
+
+  async openMedia() {
+    this.tab.set('media');
+    if (!this.media().length) {
+      const items = await this.call(this.admin.media(), 'Could not load the media list.').catch(() => null);
+      if (items) this.media.set(items);
+    }
+  }
+
+  mediaValue(url: string): string {
+    return this.settings()?.media[url] ?? '';
+  }
+
+  setMedia(url: string, value: string) {
+    const settings = this.settings();
+    if (!settings) return;
+    const media = { ...settings.media };
+    if (value.trim()) media[url] = value.trim();
+    else delete media[url];
+    this.settings.set({ ...settings, media });
+  }
+
+  // ── Forms ────────────────────────────────────────────────────────────────
+
+  async openForms() {
+    this.tab.set('forms');
+    await this.loadSubmissions();
+  }
+
+  async loadSubmissions(page = this.formPage) {
+    this.formPage = page;
+    const result = await this.call(
+      this.admin.submissions({ kind: this.formKind, status: this.formStatus, search: this.formSearch, page, pageSize: 25 }),
+      'Could not load the form submissions.'
+    ).catch(() => null);
+    if (result) this.submissions.set(result);
+  }
+
+  async setSubmissionStatus(row: SiteSubmissionRow, status: SiteSubmissionStatus) {
+    await this.call(this.admin.setSubmissionStatus(row.id, status), 'The status was not changed.').catch(() => null);
+    await this.loadSubmissions();
+  }
+
+  async exportSubmissions() {
+    const blob = await this.call(
+      this.admin.exportSubmissions({ kind: this.formKind, status: this.formStatus, search: this.formSearch }),
+      'The export failed.'
+    ).catch(() => null);
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `website-forms-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  fields$(row: SiteSubmissionRow): [string, string][] {
+    if (!row.fieldsJson) return [];
+    try {
+      return Object.entries(JSON.parse(row.fieldsJson) as Record<string, string>);
+    } catch {
+      return [];
+    }
+  }
+
+  totalPages(): number {
+    const page = this.submissions();
+    return page ? Math.max(1, Math.ceil(page.total / page.pageSize)) : 1;
+  }
+
+  pageUrl(path: string): string {
+    return path;
+  }
+}
+
+// ── Page body fields ──────────────────────────────────────────────────────
+
+/** Lists the text, links, images and videos an editor can change without touching HTML. */
+function extractFields(html: string): ContentField[] {
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
+  const elements = Array.from(doc.body.querySelectorAll('*'));
+  const fields: ContentField[] = [];
+
+  elements.forEach((element, index) => {
+    const tag = element.tagName.toLowerCase();
+    if (element.closest('svg, script, style, noscript, template')) return;
+
+    if (tag === 'img') {
+      fields.push(field(index, 'src', tag, `Image: ${element.getAttribute('alt') || 'no description'}`, element.getAttribute('src')));
+      fields.push(field(index, 'alt', tag, 'Image description (alt text)', element.getAttribute('alt')));
+      return;
+    }
+    if (tag === 'video') {
+      if (element.getAttribute('src')) fields.push(field(index, 'src', tag, 'Video', element.getAttribute('src')));
+      if (element.getAttribute('poster')) fields.push(field(index, 'poster', tag, 'Video poster image', element.getAttribute('poster')));
+      return;
+    }
+    if (tag === 'source' && element.parentElement?.tagName === 'VIDEO') {
+      fields.push(field(index, 'src', tag, 'Video file', element.getAttribute('src')));
+      return;
+    }
+    if (tag === 'a' && element.getAttribute('href')) {
+      const text = (element.textContent ?? '').trim().replace(/\s+/g, ' ');
+      fields.push(field(index, 'href', tag, `Link: ${text.slice(0, 60) || 'no text'}`, element.getAttribute('href')));
+    }
+    if (!TEXT_TAGS.has(tag)) return;
+    const textOnly = Array.from(element.childNodes).every(node => node.nodeType === Node.TEXT_NODE);
+    const text = (element.textContent ?? '').trim();
+    if (!textOnly || text.length < 2 || text.length > 600) return;
+    fields.push(field(index, 'text', tag, tag.toUpperCase(), text.replace(/\s+/g, ' ')));
+  });
+
+  return fields.filter(item => item.original !== '' || item.kind === 'alt');
+}
+
+function field(index: number, kind: FieldKind, tag: string, label: string, value: string | null): ContentField {
+  const clean = (value ?? '').trim();
+  return { index, kind, tag, label, value: clean, original: clean };
+}
+
+/** Writes changed fields back into the body HTML. */
+function applyFields(html: string, fields: ContentField[]): string {
+  const changed = fields.filter(item => item.value !== item.original);
+  if (!changed.length) return html;
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
+  const elements = Array.from(doc.body.querySelectorAll('*'));
+  for (const item of changed) {
+    const element = elements[item.index];
+    if (!element) continue;
+    switch (item.kind) {
+      case 'text':
+        element.textContent = item.value;
+        break;
+      case 'href':
+        element.setAttribute('href', item.value);
+        break;
+      case 'alt':
+        element.setAttribute('alt', item.value);
+        break;
+      case 'poster':
+        element.setAttribute('poster', item.value);
+        break;
+      case 'src':
+        element.setAttribute('src', item.value);
+        if (element.tagName === 'IMG') {
+          // A new image replaces every responsive variant of the old one.
+          element.removeAttribute('srcset');
+          element.removeAttribute('sizes');
+          element.closest('picture')?.querySelectorAll('source').forEach(source => source.remove());
+        }
+        break;
+    }
+  }
+  return doc.body.innerHTML;
 }

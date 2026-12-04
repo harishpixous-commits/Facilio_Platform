@@ -29,3 +29,6 @@ yarn-error.log*
 
 # OS
 Thumbs.db
+
+# Angular build copied into the API for hosting (npm run build:api)
+backend/src/Facilio.API/wwwroot/

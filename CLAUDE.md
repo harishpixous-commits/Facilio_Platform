@@ -8,7 +8,7 @@ Facilio is a **property leasing and building operations platform** by PIXOUS Tec
 
 - **GitHub:** `https://github.com/harishpixous-commits/Facilio_Platform.git`
 - **Branch:** `main`
-- **Last state:** Phase 1 UI complete (all 33 pages). Phase 2 backend has the 64-table schema plus a double-entry general ledger (`V010__general_ledger.sql`, ported from MetanicPlatform), the metadata-driven Dapper repository, Argon2id auth, roles + 150-key permission matrix, and every service from auth through reports. The REST API is built on top of them: JWT bearer auth, the DB-backed permission filter, uniform `ApiError` responses, controllers for auth, dashboard, CRM, property, sales, billing, assets and system (see `docs/api-architecture.md`). `dotnet build backend/Facilio.slnx` succeeds and `/health` answers. Background workers and the Angular-to-API wiring are the next step.
+- **Last state:** Phase 1 UI complete (all 33 pages). Phase 2 backend has the 64-table schema plus a double-entry general ledger (`V010__general_ledger.sql`, ported from MetanicPlatform), the metadata-driven Dapper repository, Argon2id auth, roles + 150-key permission matrix, and every service from auth through reports. The REST API is built on top of them: JWT bearer auth, the DB-backed permission filter, uniform `ApiError` responses, controllers for auth, dashboard, CRM, property, sales, billing, assets and system (see `docs/api-architecture.md`). `dotnet build backend/Facilio.slnx` succeeds and `/health` answers. The public website (formerly the static `public/mirror` copy of facilio.com) is now Angular (`src/app/site`) on the .NET API and MySQL (`V014__site_cms.sql`, `SiteController`, seed in `backend/database/site`), edited in Settings › Site content — see `docs/site-architecture.md`. Background workers and moving the console screens from sample data onto the API are the next step.
 
 ## Tech Stack
 
@@ -34,6 +34,7 @@ src/
 │   │   └── main-layout/          # Sidebar + topbar shell
 │   │       ├── sidebar/
 │   │       └── topbar/
+│   ├── site/                      # Public website (Angular renderer, header, assistant, behaviours)
 │   └── features/                  # All 37 lazy-loaded components
 │       ├── auth/ (login, forgot-password, accept-invite, onboarding)
 │       ├── dashboard/

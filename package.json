@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build:api": "ng build && node tools/copy-build-to-api.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },

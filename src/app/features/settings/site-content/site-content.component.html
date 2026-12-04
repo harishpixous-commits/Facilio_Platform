@@ -1,0 +1,390 @@
+<section class="site-admin">
+  <header class="page-head">
+    <div>
+      <h1>Site content</h1>
+      <p>Edit the public website: pages, the header and announcement bar, the AI agents and assistant, images and videos, and the forms visitors send. Changes are saved to the database and go live within a minute.</p>
+    </div>
+    <div class="head-actions">
+      <a class="btn" href="/" target="_blank" rel="noopener">Open website</a>
+      <a class="btn" routerLink="/app/settings">Back to settings</a>
+    </div>
+  </header>
+
+  @if (!signedIn()) {
+    <div class="card signin">
+      <h2>Sign in to the API</h2>
+      <p class="hint">Website editing saves to the Facilio API. Sign in with an Owner or Admin account.</p>
+      <form class="grid" (ngSubmit)="signIn()">
+        <label><span>Email</span><input type="email" name="email" autocomplete="username" required [(ngModel)]="loginEmail" /></label>
+        <label><span>Password</span><input type="password" name="password" autocomplete="current-password" required [(ngModel)]="loginPassword" /></label>
+        <div class="wide row">
+          <button class="btn primary" type="submit">Sign in</button>
+          @if (loginError()) { <span class="error">{{ loginError() }}</span> }
+        </div>
+      </form>
+    </div>
+  } @else {
+    <nav class="tabs" role="tablist">
+      <button role="tab" [class.active]="tab() === 'pages'" [attr.aria-selected]="tab() === 'pages'" (click)="tab.set('pages')">Pages</button>
+      <button role="tab" [class.active]="tab() === 'header'" [attr.aria-selected]="tab() === 'header'" (click)="tab.set('header')">Header &amp; announcement</button>
+      <button role="tab" [class.active]="tab() === 'agents'" [attr.aria-selected]="tab() === 'agents'" (click)="tab.set('agents')">AI agents &amp; assistant</button>
+      <button role="tab" [class.active]="tab() === 'media'" [attr.aria-selected]="tab() === 'media'" (click)="openMedia()">Images &amp; videos</button>
+      <button role="tab" [class.active]="tab() === 'forms'" [attr.aria-selected]="tab() === 'forms'" (click)="openForms()">Form submissions</button>
+      <button class="link signout" type="button" (click)="signOut()">Sign out of the API</button>
+    </nav>
+
+    @if (message(); as note) {
+      <div class="status" [class.status--error]="note.tone === 'error'" role="status">
+        <span class="dot"></span>{{ note.text }}
+        <button class="link" type="button" (click)="message.set(null)">Dismiss</button>
+      </div>
+    }
+
+    <!-- ── Pages ─────────────────────────────────────────────────────── -->
+    @if (tab() === 'pages') {
+      <div class="pages">
+        <aside class="card page-list">
+          <input type="search" placeholder="Find a page…" [ngModel]="pageQuery()" (ngModelChange)="pageQuery.set($event)" />
+          <select [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)">
+            <option value="">All statuses</option>
+            @for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }
+          </select>
+          <p class="count">{{ filteredPages().length }} of {{ pages().length }} pages</p>
+          <ul>
+            @for (page of filteredPages(); track page.id) {
+              <li>
+                <button type="button" [class.active]="current()?.id === page.id" (click)="openPage(page)">
+                  <span class="path">{{ page.path }}</span>
+                  <span class="title">{{ page.title }}</span>
+                  <span class="meta">
+                    <span class="badge" [class]="'badge badge--' + page.status">{{ page.status }}</span>
+                    @if (page.edited) { <span class="badge badge--edited">edited</span> }
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        </aside>
+
+        <div class="editor">
+          @if (current(); as page) {
+            <div class="card">
+              <div class="editor-head">
+                <h2>{{ page.page.path }}</h2>
+                <div class="row">
+                  @if (page.status === 'published') {
+                    <a class="btn" [href]="pageUrl(page.page.path)" target="_blank" rel="noopener">View page</a>
+                  }
+                  @if (page.hasSeed && page.edited) {
+                    <button class="btn" type="button" (click)="restorePage()">Restore original</button>
+                  }
+                </div>
+              </div>
+              <div class="grid">
+                <label class="wide">
+                  <span>Title</span>
+                  <input type="text" maxlength="300" [(ngModel)]="pageTitle" />
+                  <small>Shown in the browser tab, search results and link previews.</small>
+                  @if (pageErrors()['title']) { <small class="error">{{ pageErrors()['title'] }}</small> }
+                </label>
+                <label class="wide">
+                  <span>Description</span>
+                  <textarea rows="2" maxlength="1000" [(ngModel)]="pageDescription"></textarea>
+                  <small>The summary search engines and social previews show.</small>
+                </label>
+                <label>
+                  <span>Status</span>
+                  <select [(ngModel)]="pageStatus">
+                    @for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }
+                  </select>
+                  <small>Draft and archived pages return “page not found” to visitors.</small>
+                  @if (pageErrors()['status']) { <small class="error">{{ pageErrors()['status'] }}</small> }
+                </label>
+                <div class="checks">
+                  <label class="check"><input type="checkbox" [(ngModel)]="showHeader" /> Show the site header</label>
+                  <label class="check"><input type="checkbox" [(ngModel)]="showAnnouncement" /> Show the announcement bar</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="editor-head">
+                <h2>Content</h2>
+                <button class="link" type="button" (click)="toggleRaw()">{{ rawMode() ? 'Edit text, links and images' : 'Edit HTML' }}</button>
+              </div>
+              @if (rawMode()) {
+                <p class="hint">The page body as HTML. Scripts and inline event handlers are removed when you save.</p>
+                <textarea class="code" rows="24" spellcheck="false" [(ngModel)]="rawHtml"></textarea>
+                @if (pageErrors()['bodyHtml']) { <small class="error">{{ pageErrors()['bodyHtml'] }}</small> }
+              } @else {
+                <div class="field-tools">
+                  <input type="search" placeholder="Find text, a link or an image…" [ngModel]="fieldQuery()" (ngModelChange)="fieldQuery.set($event); fieldLimit.set(80)" />
+                  <select [ngModel]="fieldKind()" (ngModelChange)="fieldKind.set($event); fieldLimit.set(80)">
+                    <option value="">Everything</option>
+                    <option value="text">Text</option>
+                    <option value="link">Links</option>
+                    <option value="media">Images and videos</option>
+                  </select>
+                  <span class="count">{{ visibleFields().length }} fields · {{ changedFields() }} changed</span>
+                </div>
+                <div class="fields">
+                  @for (item of visibleFields().slice(0, fieldLimit()); track item.index + item.kind) {
+                    <div class="field" [class.changed]="item.value !== item.original">
+                      <div class="field-head">
+                        <span class="badge">{{ item.kind === 'href' ? 'link' : item.kind }}</span>
+                        <span class="field-label">{{ item.label }}</span>
+                      </div>
+                      @if (item.kind === 'src' && item.tag === 'img' && item.value) {
+                        <img class="thumb" [src]="item.value" alt="" loading="lazy" />
+                      }
+                      <textarea [rows]="item.kind === 'text' && item.value.length > 90 ? 3 : 1" [ngModel]="item.value" (ngModelChange)="setField(item, $event)"></textarea>
+                    </div>
+                  }
+                </div>
+                @if (visibleFields().length > fieldLimit()) {
+                  <button class="btn" type="button" (click)="fieldLimit.set(fieldLimit() + 80)">Show more</button>
+                }
+              }
+            </div>
+
+            <div class="actions">
+              <button class="btn primary" type="button" [disabled]="saving()" (click)="savePage()">{{ saving() ? 'Saving…' : 'Save page' }}</button>
+              <button class="btn" type="button" (click)="discardPage()">Discard changes</button>
+              <span class="count">Version {{ page.version }}</span>
+            </div>
+          } @else {
+            <div class="card empty">
+              <h2>Choose a page</h2>
+              <p>Pick a page on the left to edit its title, description, text, links and images.</p>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- ── Header and announcement ────────────────────────────────────── -->
+    @if (tab() === 'header' && settings(); as s) {
+      <div class="card">
+        <h2>Brand and header buttons</h2>
+        <div class="grid">
+          <label class="wide"><span>Logo</span><input type="text" [(ngModel)]="s.logo" placeholder="/site-assets/assets/images/new-facilio-logo-dark.svg" /></label>
+          <label><span>Logo description</span><input type="text" [(ngModel)]="s.logoAlt" /></label>
+          <span></span>
+          <label><span>Main button label</span><input type="text" [(ngModel)]="s.primaryCta.label" /></label>
+          <label><span>Main button link</span><input type="text" [(ngModel)]="s.primaryCta.href" /></label>
+          <label><span>Second button label</span><input type="text" [(ngModel)]="s.secondaryCta.label" /></label>
+          <label><span>Second button link</span><input type="text" [(ngModel)]="s.secondaryCta.href" /></label>
+          <label><span>Second button label on phones</span><input type="text" [(ngModel)]="s.secondaryCta.mobileLabel" /></label>
+          <span></span>
+          <label><span>Pricing link label</span><input type="text" [(ngModel)]="s.pricingLink.label" /></label>
+          <label><span>Pricing link</span><input type="text" [(ngModel)]="s.pricingLink.href" /></label>
+        </div>
+        @if (settingsErrors()['primaryCta']) { <small class="error">{{ settingsErrors()['primaryCta'] }}</small> }
+      </div>
+
+      <div class="card">
+        <h2>Announcement bar</h2>
+        <div class="grid">
+          <label class="check wide"><input type="checkbox" [(ngModel)]="s.announcement.enabled" /> Show the announcement above the header</label>
+          <label><span>Highlighted title</span><input type="text" [(ngModel)]="s.announcement.title" placeholder="Finance AI Demo Day:" /></label>
+          <label><span>Text</span><input type="text" [(ngModel)]="s.announcement.text" /></label>
+          <label><span>Button label</span><input type="text" [(ngModel)]="s.announcement.ctaLabel" /></label>
+          <label><span>Link</span><input type="text" [(ngModel)]="s.announcement.href" /></label>
+        </div>
+        @if (settingsErrors()['announcement']) { <small class="error">{{ settingsErrors()['announcement'] }}</small> }
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" type="button" [disabled]="saving()" (click)="saveSettings()">Save header and announcement</button>
+      </div>
+
+      <div class="card">
+        <h2>Header menus</h2>
+        <p class="hint">Rename the top-level menus here. To add, remove or reorder the links inside a menu, edit the menu JSON below.</p>
+        <div class="grid">
+          @for (item of navigation(); track $index) {
+            <label><span>Menu {{ $index + 1 }}</span><input type="text" [ngModel]="item.label" (ngModelChange)="setNavLabel($index, $event)" /></label>
+            @if (item.href !== undefined) {
+              <label><span>Link</span><input type="text" [ngModel]="item.href" (ngModelChange)="setNavHref($index, $event)" /></label>
+            } @else {
+              <label><span>Contents</span><input type="text" disabled [value]="(item.groups?.length ? item.groups!.length + ' groups' : (item.links?.length ?? 0) + ' links')" /></label>
+            }
+          }
+        </div>
+        <details>
+          <summary>Edit the menu JSON</summary>
+          <textarea class="code" rows="18" spellcheck="false" [(ngModel)]="navigationJson"></textarea>
+        </details>
+        @if (navigationError()) { <small class="error">{{ navigationError() }}</small> }
+        <div class="actions">
+          <button class="btn primary" type="button" [disabled]="saving()" (click)="saveNavigation()">Save menus</button>
+        </div>
+      </div>
+    }
+
+    <!-- ── AI agents and assistant ────────────────────────────────────── -->
+    @if (tab() === 'agents' && settings(); as s) {
+      <div class="card">
+        <h2>AI agents</h2>
+        <p class="hint">The home page agent tabs use these descriptions and links, in this order.</p>
+        <div class="agents">
+          @for (agent of s.agents; track $index) {
+            <div class="agent">
+              <label><span>Agent {{ $index + 1 }}</span><input type="text" [(ngModel)]="agent.name" /></label>
+              <label><span>Description</span><textarea rows="2" [(ngModel)]="agent.description"></textarea></label>
+              <label><span>Learn more link</span><input type="text" [(ngModel)]="agent.href" /></label>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ask Facilio AI</h2>
+        <div class="grid">
+          <label class="check wide"><input type="checkbox" [(ngModel)]="s.assistant.enabled" /> Show the assistant on every page</label>
+          <label><span>Button label</span><input type="text" [(ngModel)]="s.assistant.launcherLabel" /></label>
+          <label><span>Panel title</span><input type="text" [(ngModel)]="s.assistant.title" /></label>
+          <label><span>Heading</span><input type="text" [(ngModel)]="s.assistant.heading" /></label>
+          <label><span>Intro</span><input type="text" [(ngModel)]="s.assistant.intro" /></label>
+          <label class="wide"><span>Answer when nothing matches</span><textarea rows="2" [(ngModel)]="s.assistant.fallback"></textarea></label>
+        </div>
+
+        <h3>Suggested pages</h3>
+        <div class="agents">
+          @for (card of s.assistant.cards; track $index) {
+            <div class="agent">
+              <label><span>Title</span><input type="text" [(ngModel)]="card.title" /></label>
+              <label><span>Description</span><input type="text" [(ngModel)]="card.description" /></label>
+              <label><span>Link</span><input type="text" [(ngModel)]="card.href" /></label>
+            </div>
+          }
+        </div>
+        <button class="btn" type="button" (click)="addCard()">Add a suggested page</button>
+
+        <h3>Answers</h3>
+        <p class="hint">When a question contains one of the keywords, the assistant gives that answer and link. The answer with the most matching keywords wins.</p>
+        <div class="knowledge">
+          @for (row of knowledge; track $index) {
+            <div class="agent">
+              <label><span>Keywords (comma separated)</span><input type="text" [(ngModel)]="row.keywords" /></label>
+              <label><span>Answer</span><textarea rows="3" [(ngModel)]="row.answer"></textarea></label>
+              <div class="grid">
+                <label><span>Link label</span><input type="text" [(ngModel)]="row.linkLabel" /></label>
+                <label><span>Link</span><input type="text" [(ngModel)]="row.linkHref" /></label>
+              </div>
+              <button class="link danger" type="button" (click)="removeKnowledge($index)">Remove this answer</button>
+            </div>
+          }
+        </div>
+        <button class="btn" type="button" (click)="addKnowledge()">Add an answer</button>
+      </div>
+
+      <div class="card">
+        <h2>Analytics</h2>
+        <div class="grid">
+          <label><span>Google Tag Manager ID</span><input type="text" [(ngModel)]="s.analytics.gtmId" placeholder="GTM-XXXXXXX" /></label>
+          <label><span>Load only on these hosts</span><input type="text" [(ngModel)]="analyticsHosts" placeholder="facilio.com, www.facilio.com" /></label>
+        </div>
+        @if (settingsErrors()['analytics']) { <small class="error">{{ settingsErrors()['analytics'] }}</small> }
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" type="button" [disabled]="saving()" (click)="saveSettings()">Save agents, assistant and analytics</button>
+      </div>
+    }
+
+    <!-- ── Images and videos ───────────────────────────────────────────── -->
+    @if (tab() === 'media' && settings()) {
+      <div class="card">
+        <h2>Replace an image or video everywhere</h2>
+        <p class="hint">Type a new URL or site path next to a file and save: every page that shows it picks up the new one. Leave it blank to keep the current file.</p>
+        <input type="search" placeholder="hero, logo, case-study, webinar…" [ngModel]="mediaQuery()" (ngModelChange)="mediaQuery.set($event); mediaLimit.set(60)" />
+        <p class="count">Showing {{ (filteredMedia().length < mediaLimit() ? filteredMedia().length : mediaLimit()) }} of {{ filteredMedia().length }} files · {{ replacedMedia() }} replaced</p>
+        <div class="media-list">
+          @for (item of filteredMedia().slice(0, mediaLimit()); track item.url) {
+            <div class="media-row">
+              <div class="media-thumb">
+                @if (item.type === 'image') { <img [src]="item.url" alt="" loading="lazy" /> } @else { <span class="kind">video</span> }
+              </div>
+              <div class="media-info">
+                <span class="media-path" [title]="item.url">{{ item.url }}</span>
+                <input type="text" placeholder="New image or video URL" [ngModel]="mediaValue(item.url)" (ngModelChange)="setMedia(item.url, $event)" />
+              </div>
+            </div>
+          }
+        </div>
+        @if (filteredMedia().length > mediaLimit()) {
+          <button class="btn" type="button" (click)="mediaLimit.set(mediaLimit() + 60)">Show more</button>
+        }
+      </div>
+      <div class="actions">
+        <button class="btn primary" type="button" [disabled]="saving()" (click)="saveSettings()">Save replaced files</button>
+      </div>
+    }
+
+    <!-- ── Form submissions ───────────────────────────────────────────── -->
+    @if (tab() === 'forms') {
+      <div class="card">
+        <div class="field-tools">
+          <select [(ngModel)]="formKind" (ngModelChange)="loadSubmissions(1)">
+            <option value="">All forms</option>
+            @for (kind of kinds; track kind) { <option [value]="kind">{{ kind }}</option> }
+          </select>
+          <select [(ngModel)]="formStatus" (ngModelChange)="loadSubmissions(1)">
+            <option value="">All statuses</option>
+            @for (status of submissionStatuses; track status) { <option [value]="status">{{ status }}</option> }
+          </select>
+          <input type="search" placeholder="Email, company or name" [(ngModel)]="formSearch" (keyup.enter)="loadSubmissions(1)" />
+          <button class="btn" type="button" (click)="loadSubmissions(1)">Search</button>
+          <button class="btn" type="button" (click)="exportSubmissions()">Export CSV</button>
+        </div>
+
+        @if (submissions(); as result) {
+          @if (!result.items.length) {
+            <p class="empty-text">No forms match. Website forms appear here as visitors send them.</p>
+          } @else {
+            <table class="table">
+              <thead><tr><th>Received</th><th>Form</th><th>Name</th><th>Email</th><th>Company</th><th>Page</th><th>Status</th></tr></thead>
+              <tbody>
+                @for (row of result.items; track row.id) {
+                  <tr (click)="openSubmission.set(openSubmission() === row.id ? null : row.id)" class="clickable">
+                    <td>{{ row.createdAt | date: 'dd MMM yyyy, HH:mm' }}</td>
+                    <td><span class="badge">{{ row.kind }}</span></td>
+                    <td>{{ row.firstName }} {{ row.lastName }}</td>
+                    <td>{{ row.email }}</td>
+                    <td>{{ row.company }}</td>
+                    <td>{{ row.pagePath }}</td>
+                    <td (click)="$event.stopPropagation()">
+                      <select [ngModel]="row.status" (ngModelChange)="setSubmissionStatus(row, $event)">
+                        @for (status of submissionStatuses; track status) { <option [value]="status">{{ status }}</option> }
+                      </select>
+                    </td>
+                  </tr>
+                  @if (openSubmission() === row.id) {
+                    <tr class="details">
+                      <td colspan="7">
+                        <dl>
+                          @if (row.phone) { <dt>Phone</dt><dd>{{ row.phone }}</dd> }
+                          @if (row.source) { <dt>Source</dt><dd>{{ row.source }}</dd> }
+                          @if (row.message) { <dt>Message</dt><dd>{{ row.message }}</dd> }
+                          @for (entry of fields$(row); track entry[0]) { <dt>{{ entry[0] }}</dt><dd>{{ entry[1] }}</dd> }
+                          <dt>Form</dt><dd>{{ row.formId }}</dd>
+                          @if (row.demoRequestId) { <dt>Demo request</dt><dd>Added to Settings › Demo &amp; sales</dd> }
+                        </dl>
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+            <div class="pager">
+              <button class="btn" type="button" [disabled]="result.page <= 1" (click)="loadSubmissions(result.page - 1)">Previous</button>
+              <span class="count">Page {{ result.page }} of {{ totalPages() }} · {{ result.total }} forms</span>
+              <button class="btn" type="button" [disabled]="result.page >= totalPages()" (click)="loadSubmissions(result.page + 1)">Next</button>
+            </div>
+          }
+        }
+      </div>
+    }
+  }
+</section>

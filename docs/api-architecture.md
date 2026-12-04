@@ -64,6 +64,7 @@ approvals its `.approve` key.
 | GET/POST | `/ai/suggestions`, `/ai/ask`, `/ai/insights`, `/ai/insights/refresh` | Grounded AI answers |
 | GET/POST/PATCH | `/ledger/accounts`, `/ledger/entries`, `/ledger/entries/{id}/reverse` | General ledger |
 | GET | `/ledger/trial-balance`, `/ledger/accounts/{id}/statement`, `/ledger/reports/profit-loss`, `/ledger/reports/cash-flow` | Ledger reports |
+| GET/POST/PUT | `/site/*` | Public website: pages, menus, settings, forms, assistant, and the Site content editor (see `docs/site-architecture.md`) |
 
 ## General ledger rules
 
@@ -95,6 +96,11 @@ On boot the API applies `database/migrations/*.sql` in order, records them in
 `schema_migrations`, then the seeder gives seeded owners the default password and
 adds notification/billing defaults. If MySQL is unreachable the API still serves
 (`/health` answers) and logs the bootstrap failure.
+
+When an Angular build is present (`Spa:RootPath`: `dist/facilio/browser` in
+Development, `wwwroot` after `npm run build:api`), the API also serves the
+website and console, writing each website page's tags and content into
+`index.html` (`Infrastructure/SpaHosting.cs`).
 
 `Jwt:Secret` must be at least 32 characters; without it the process uses an
 ephemeral key and logs a warning, so sessions end on restart.
