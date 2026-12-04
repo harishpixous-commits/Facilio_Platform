@@ -615,9 +615,9 @@ public sealed class WorkOrderService(
                           AND sla_due_at IS NOT NULL AND completed_at <= sla_due_at)
                     / NULLIF(SUM(status IN ('completed','verified') AND completed_at >= UTC_TIMESTAMP(6) - INTERVAL 30 DAY
                           AND sla_due_at IS NOT NULL), 0) AS DOUBLE) AS SlaMetPercent,
-              CAST(100.0 * SUM(maintenance_type = 'preventive' AND status IN ('completed','verified')
-                          AND completed_at >= UTC_TIMESTAMP(6) - INTERVAL 30 DAY
-                          AND (due_date IS NULL OR DATE(completed_at) <= due_date))
+              CAST(100.0 * SUM(maintenance_type = 'preventive' AND status <> 'cancelled'
+                          AND due_date BETWEEN UTC_DATE() - INTERVAL 30 DAY AND UTC_DATE()
+                          AND status IN ('completed','verified') AND DATE(completed_at) <= due_date)
                     / NULLIF(SUM(maintenance_type = 'preventive' AND status <> 'cancelled'
                           AND due_date BETWEEN UTC_DATE() - INTERVAL 30 DAY AND UTC_DATE()), 0) AS DOUBLE) AS PmCompliancePercent,
               COALESCE(SUM(CASE WHEN completed_at >= DATE_FORMAT(UTC_DATE(), '%Y-%m-01')
@@ -626,10 +626,8 @@ public sealed class WorkOrderService(
             WHERE org_id = @OrgId AND deleted_at IS NULL
               AND (@BuildingId IS NULL OR building_id = @BuildingId)
             """;
-        var k = await factory.QuerySingleAsync<WorkOrderKpis>(sql, new { OrgId = orgId, BuildingId = buildingId }, ct)
-                ?? new WorkOrderKpis();
-        if (k.PmCompliancePercent > 100) k.PmCompliancePercent = 100;
-        return k;
+        return await factory.QuerySingleAsync<WorkOrderKpis>(sql, new { OrgId = orgId, BuildingId = buildingId }, ct)
+               ?? new WorkOrderKpis();
     }
 
     // --------------------------------------------------------------- options
