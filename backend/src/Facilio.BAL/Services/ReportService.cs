@@ -198,6 +198,8 @@ public sealed class StartupSeeder(
     /// </summary>
     public async Task SeedAsync(CancellationToken ct = default)
     {
+        await SeedDemoUsersAsync(ct);
+
         var owners = await factory.QueryAsync<User>(
             "SELECT * FROM users WHERE status = 'active' AND deleted_at IS NULL AND (password_hash IS NULL OR password_hash = '')",
             null, ct);
@@ -237,5 +239,54 @@ public sealed class StartupSeeder(
             FROM buildings b WHERE b.deleted_at IS NULL
             """;
         await factory.ExecuteAsync(billing, null, ct);
+    }
+
+    /// <summary>
+    /// The demo personas in demo_accounts (V011) become real users of the first
+    /// organisation, with the role of the same name across all buildings and an
+    /// Argon2id hash of the demo password, so they sign in through /auth/login
+    /// and see exactly what that role may see. Changing a demo password in
+    /// demo_accounts rehashes it on the next start.
+    /// </summary>
+    private async Task SeedDemoUsersAsync(CancellationToken ct)
+    {
+        const string createUsers = """
+            INSERT INTO users (id, org_id, email, full_name, title, status)
+            SELECT d.id, o.id, d.email, d.full_name, d.role, 'active'
+            FROM demo_accounts d
+            CROSS JOIN (SELECT id FROM organizations ORDER BY created_at, id LIMIT 1) o
+            WHERE NOT EXISTS (SELECT 1 FROM users u WHERE u.email = d.email COLLATE utf8mb4_unicode_ci)
+            """;
+        const string grantRoles = """
+            INSERT INTO user_building_roles (id, org_id, user_id, building_id, role_id)
+            SELECT UUID(), u.org_id, u.id, NULL, r.id
+            FROM demo_accounts d
+            JOIN users u ON u.email = d.email COLLATE utf8mb4_unicode_ci
+            JOIN roles r ON r.org_id = u.org_id AND r.name = d.role COLLATE utf8mb4_unicode_ci
+            WHERE NOT EXISTS (SELECT 1 FROM user_building_roles x WHERE x.user_id = u.id)
+            """;
+        try
+        {
+            await factory.ExecuteAsync(createUsers, null, ct);
+            await factory.ExecuteAsync(grantRoles, null, ct);
+        }
+        catch (MySqlConnector.MySqlException ex) when (ex.ErrorCode == MySqlConnector.MySqlErrorCode.NoSuchTable)
+        {
+            return; // demo_accounts not migrated: nothing to seed
+        }
+
+        var demo = await factory.QueryAsync<(Guid Id, Guid OrgId, string Password)>(
+            "SELECT u.id, u.org_id, d.password FROM demo_accounts d JOIN users u ON u.email = d.email COLLATE utf8mb4_unicode_ci",
+            null, ct);
+        foreach (var (id, orgId, password) in demo)
+        {
+            var user = await users.GetAsync(orgId, id, ct);
+            if (user is null) continue;
+            if (!string.IsNullOrEmpty(user.PasswordHash) && Utils.Security.PasswordHasher.Verify(password, user.PasswordHash))
+                continue;
+            user.PasswordHash = Utils.Security.PasswordHasher.Hash(password);
+            user.Status = "active";
+            await users.UpdateAsync(user, ct);
+        }
     }
 }
