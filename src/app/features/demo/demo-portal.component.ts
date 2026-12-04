@@ -4,6 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { DemoAccount, DemoRequest, DemoStore } from '../../core/demo/demo.store';
 import { DemoApiService } from '../../core/demo/demo-api.service';
+import { SessionService } from '../../core/auth/session.service';
+import { apiErrorMessage } from '../../core/api/api.config';
+import { firstValueFrom } from 'rxjs';
 
 const SOURCES = ['Google Search', 'LinkedIn', 'Event or conference', 'Partner', 'Word of mouth', 'Other'];
 
@@ -303,6 +306,7 @@ export class DemoPortalComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   readonly store = inject(DemoStore);
+  private readonly session = inject(SessionService);
   private readonly api = inject(DemoApiService);
   readonly busy = signal(false);
 
@@ -425,10 +429,12 @@ export class DemoPortalComponent implements OnInit {
     this.error.set('');
     try {
       await this.api.consume(access.request.id);
+      // The persona is a real user (seeded from demo_accounts): sign in through the API.
+      await firstValueFrom(this.session.login(access.account.email, access.account.password, false));
       this.store.startDemo(access.account);
       await this.router.navigate(['/app']);
     } catch (error) {
-      this.error.set((error as Error).message);
+      this.error.set(error instanceof Error ? error.message : apiErrorMessage(error, 'Could not open the demo workspace.'));
     } finally {
       this.busy.set(false);
     }

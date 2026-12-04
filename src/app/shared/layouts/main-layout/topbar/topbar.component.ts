@@ -2,6 +2,7 @@ import { Component, OnDestroy, Output, EventEmitter, computed, inject, signal } 
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { DemoStore } from '../../../../core/demo/demo.store';
+import { SessionService } from '../../../../core/auth/session.service';
 
 @Component({
   selector: 'app-topbar',
@@ -90,6 +91,7 @@ export class TopbarComponent implements OnDestroy {
   @Output() toggleSidebar = new EventEmitter<void>();
 
   private readonly demo = inject(DemoStore);
+  private readonly session = inject(SessionService);
   private readonly router = inject(Router);
 
   showSearch = signal(false);
@@ -100,18 +102,20 @@ export class TopbarComponent implements OnDestroy {
     const session = this.demo.session();
     if (session && session.mode === 'demo' && this.demo.expired(session)) {
       this.demo.endSession();
+      this.session.logout(false);
       void this.router.navigate(['/products'], { queryParams: { expired: 1 } });
     }
   }, 1000);
 
   readonly current = this.demo.session;
   readonly isDemo = computed(() => this.demo.session()?.mode === 'demo');
-  readonly displayName = computed(() => this.current()?.account.name ?? 'John Doe');
-  readonly displayRole = computed(() => this.current()?.account.role ?? 'Owner');
-  readonly displayEmail = computed(() => this.current()?.account.email ?? 'john@pixous.com');
+  // The signed-in user from the API session; the demo account only when there is none.
+  readonly displayName = computed(() => this.session.profile()?.FullName || this.current()?.account.name || '');
+  readonly displayRole = computed(() => this.session.primaryRole() || this.current()?.account.role || '');
+  readonly displayEmail = computed(() => this.session.profile()?.Email || this.current()?.account.email || '');
   readonly initials = computed(() => {
     const name = this.displayName().trim();
-    return name.split(/\s+/).map(part => part.charAt(0)).slice(0, 2).join('').toUpperCase() || 'JD';
+    return name.split(/\s+/).map(part => part.charAt(0)).slice(0, 2).join('').toUpperCase() || '?';
   });
   readonly demoLeft = computed(() => {
     this.tick();
@@ -125,6 +129,7 @@ export class TopbarComponent implements OnDestroy {
 
   signOut() {
     this.demo.endSession();
+    this.session.logout();
   }
 
   ngOnDestroy() {

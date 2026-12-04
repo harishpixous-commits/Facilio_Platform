@@ -1,8 +1,10 @@
 import { Component, signal, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, Router } from '@angular/router';
+import { RouterModule, Router, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DEMO_ACCOUNTS, DemoAccount, DemoStore } from '../../../core/demo/demo.store';
+import { SessionService } from '../../../core/auth/session.service';
+import { apiErrorMessage } from '../../../core/api/api.config';
 
 interface CarouselSlide {
   tag: string;
@@ -45,6 +47,8 @@ export class LoginComponent implements OnInit, OnDestroy {
   ];
 
   private readonly demo = inject(DemoStore);
+  private readonly session = inject(SessionService);
+  private readonly route = inject(ActivatedRoute);
   readonly demoAccounts = DEMO_ACCOUNTS;
 
   constructor(private router: Router) {}
@@ -83,18 +87,26 @@ export class LoginComponent implements OnInit, OnDestroy {
     }, 1000);
   }
 
+  /** Signs in against the API (POST /auth/login). Demo accounts are real seeded users too. */
   onLogin() {
+    if (this.isLoading()) return;
     if (!this.email() || !this.password()) { this.loginError.set('Please enter your email and password.'); return; }
-    const account = DEMO_ACCOUNTS.find(item => item.email.toLowerCase() === this.email().trim().toLowerCase());
-    if (account && account.password !== this.password()) {
-      this.loginError.set('That demo password does not match the account. Use the password shown on the demo row.');
-      return;
-    }
-    if (account) this.demo.startDemo(account);
-    else this.demo.endSession();
     this.isLoading.set(true);
     this.loginError.set('');
-    setTimeout(() => { this.isLoading.set(false); this.router.navigate(['/app']); }, 900);
+    this.session.login(this.email(), this.password(), this.rememberMe()).subscribe({
+      next: profile => {
+        const account = DEMO_ACCOUNTS.find(item => item.email.toLowerCase() === profile.Email.toLowerCase());
+        if (account) this.demo.startDemo(account);
+        else this.demo.endSession();
+        this.isLoading.set(false);
+        const next = this.route.snapshot.queryParamMap.get('next');
+        void this.router.navigateByUrl(next && next.startsWith('/app') ? next : '/app');
+      },
+      error: error => {
+        this.isLoading.set(false);
+        this.loginError.set(apiErrorMessage(error, 'Sign-in failed. Check your email and password.'));
+      }
+    });
   }
 
   fillDemo(account: DemoAccount) {
