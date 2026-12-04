@@ -172,6 +172,22 @@
     return chain.then(function () { return load(file); });
   }, Promise.resolve());
 
+  /* -- hero: scroll turns the photo from day to night and the agent cards step in -- */
+  var hero = document.querySelector('.hdn-hero');
+  if (hero) {
+    coreReady
+      .then(function () { return load('a422ed8.js'); })
+      .then(function () {
+        var gsap = req(340).gsap;
+        var heroModule = req(1513);
+        if (!heroModule || !heroModule.mountHeroDayNight) throw new Error('no hero animation');
+        heroModule.mountHeroDayNight(hero, gsap);
+      })
+      .catch(function (err) {
+        if (window.console && console.warn) console.warn('hero animation:', err && err.message);
+      });
+  }
+
   /* -- mount / unmount -- */
   var mounted = {}; // key -> { anim, host }
   function clear(key) {
