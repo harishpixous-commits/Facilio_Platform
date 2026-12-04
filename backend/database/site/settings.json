@@ -1,0 +1,246 @@
+{
+ "logo": "/site-assets/assets/images/new-facilio-logo-dark.svg",
+ "logoAlt": "Facilio",
+ "announcement": {
+  "enabled": true,
+  "title": "Finance AI Demo Day:",
+  "text": "Watch the AP Processing Agent work live",
+  "ctaLabel": "Register now",
+  "href": "/webinar/finance-ai-demo-day"
+ },
+ "primaryCta": {
+  "label": "Book a demo",
+  "href": "/request-demo"
+ },
+ "secondaryCta": {
+  "label": "Contact us",
+  "mobileLabel": "Contact",
+  "href": "/contact"
+ },
+ "pricingLink": {
+  "label": "Pricing",
+  "href": "/pricing"
+ },
+ "agents": [
+  {
+   "name": "Service intake agent",
+   "description": "Handle requests as they arrive, 24/7. The agent turns calls, emails and messages into prioritised work orders.",
+   "href": "/helpdesk-ai/service-intake"
+  },
+  {
+   "name": "Service dispatch agent",
+   "description": "Matches the right technician to the right job, with the asset history and SLA clock already attached.",
+   "href": "/helpdesk-ai/dispatch"
+  },
+  {
+   "name": "Vendor coordination agent",
+   "description": "Chases quotes, confirmations and completion evidence across every contractor without a manual follow-up.",
+   "href": "/helpdesk-ai/vendor-coordination"
+  },
+  {
+   "name": "Invoice processing agent",
+   "description": "Checks scope, rate and approval against the work order before an invoice reaches accounts payable.",
+   "href": "/finance-ai/invoice-validation"
+  },
+  {
+   "name": "Building compliance agent",
+   "description": "Turns audit findings into scheduled, evidenced work orders, so the next inspection starts from a clean file.",
+   "href": "/compliance-ai/building-compliance"
+  },
+  {
+   "name": "Procurement & sourcing agent",
+   "description": "Raises requisitions, compares suppliers and tracks delivery through to the store room.",
+   "href": "/product/parts-inventory-management-software"
+  },
+  {
+   "name": "Reporting agent",
+   "description": "Builds monthly reports from live data, so portfolio reviews stop waiting on a spreadsheet.",
+   "href": "/reporting-ai"
+  },
+  {
+   "name": "Alarm and fault triage agent",
+   "description": "Turns BMS alarms and faults into prioritised work orders with the asset history attached.",
+   "href": "/product/fault-detection-diagnostics"
+  }
+ ],
+ "assistant": {
+  "enabled": true,
+  "launcherLabel": "Ask Facilio AI",
+  "title": "Facilio AI",
+  "subtitle": "AI assistant",
+  "heading": "What can I help with?",
+  "intro": "Ask about Facilio's products, pricing or integrations.",
+  "cards": [
+   {
+    "title": "Connected CMMS",
+    "description": "Maintenance & work orders",
+    "href": "/product/cmms-software"
+   },
+   {
+    "title": "Connected Buildings",
+    "description": "Energy & sustainability",
+    "href": "/product/energy-management-software"
+   },
+   {
+    "title": "Connected Refrigeration",
+    "description": "Retail cold chain",
+    "href": "/product/connected-refrigeration"
+   },
+   {
+    "title": "Atom AI Suite",
+    "description": "AI agents for facility ops",
+    "href": "/product/atom-ai-assistants"
+   }
+  ],
+  "primaryLink": {
+   "label": "See AI agents in action",
+   "href": "/product/atom-ai-assistants"
+  },
+  "secondaryLink": {
+   "label": "Request a demo",
+   "href": "/request-demo"
+  },
+  "privacyHref": "/privacy-policy",
+  "knowledge": [
+   {
+    "keywords": [
+     "price",
+     "pricing",
+     "cost",
+     "plan",
+     "quote"
+    ],
+    "answer": "Facilio prices each plan to your portfolio. The pricing page explains the plans, and the team can put together a quote for your sites.",
+    "link": {
+     "label": "See pricing",
+     "href": "/pricing"
+    }
+   },
+   {
+    "keywords": [
+     "cmms",
+     "maintenance",
+     "work order",
+     "asset",
+     "inspection",
+     "vendor",
+     "inventory"
+    ],
+    "answer": "Connected CMMS covers preventive maintenance, work orders, service requests, vendors, field service, assets, inspections, inventory and the mobile app, across every site.",
+    "link": {
+     "label": "Connected CMMS",
+     "href": "/product/cmms-software"
+    }
+   },
+   {
+    "keywords": [
+     "energy",
+     "building",
+     "hvac",
+     "sustainab",
+     "fault",
+     "bms"
+    ],
+    "answer": "Connected Buildings brings energy benchmarking, cloud-based HVAC optimization, energy analytics and fault detection & diagnostics together.",
+    "link": {
+     "label": "Connected Buildings",
+     "href": "/product/energy-management-software"
+    }
+   },
+   {
+    "keywords": [
+     "refrigerat",
+     "cold chain",
+     "leak",
+     "retail"
+    ],
+    "answer": "Connected Refrigeration covers refrigerant compliance, remote multi-site monitoring, automatic leak detection and refrigeration energy optimization.",
+    "link": {
+     "label": "Connected Refrigeration",
+     "href": "/product/connected-refrigeration"
+    }
+   },
+   {
+    "keywords": [
+     "agent",
+     "atom",
+     " ai",
+     "ai ",
+     "automat",
+     "invoice",
+     "dispatch",
+     "intake",
+     "compliance"
+    ],
+    "answer": "The Atom agentic suite has AI agents for service intake, dispatch, vendor coordination, invoice validation, building compliance and reporting.",
+    "link": {
+     "label": "Explore the AI agents",
+     "href": "/ai-suite"
+    }
+   },
+   {
+    "keywords": [
+     "integrat",
+     "api",
+     "mcp",
+     "connect",
+     "erp"
+    ],
+    "answer": "Facilio connects with the tools you already run. See CMMS integrations, or Facilio MCP to use your own AI assistant on Facilio.",
+    "link": {
+     "label": "CMMS integrations",
+     "href": "/cmms-integrations"
+    }
+   },
+   {
+    "keywords": [
+     "security",
+     "privacy",
+     "gdpr",
+     "data protection"
+    ],
+    "answer": "The security page explains how Facilio protects your data.",
+    "link": {
+     "label": "Security",
+     "href": "/security"
+    }
+   },
+   {
+    "keywords": [
+     "demo",
+     "sales",
+     "talk",
+     "contact",
+     "call"
+    ],
+    "answer": "Book a demo and the team will walk you through Facilio for your portfolio.",
+    "link": {
+     "label": "Request a demo",
+     "href": "/request-demo"
+    }
+   },
+   {
+    "keywords": [
+     "career",
+     "job",
+     "hiring",
+     "work at"
+    ],
+    "answer": "Open roles are listed on the careers page.",
+    "link": {
+     "label": "Careers",
+     "href": "/careers"
+    }
+   }
+  ],
+  "fallback": "I can point you to Facilio's products, pricing, integrations and AI agents. Ask about one of those, or book a demo to talk to the team."
+ },
+ "analytics": {
+  "gtmId": "GTM-P33X4R9",
+  "hosts": [
+   "facilio.com",
+   "www.facilio.com"
+  ]
+ },
+ "media": {}
+}

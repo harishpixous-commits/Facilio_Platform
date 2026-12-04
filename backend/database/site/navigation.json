@@ -1,0 +1,501 @@
+[
+ {
+  "label": "Platform",
+  "groups": [
+   {
+    "overline": "FM applications",
+    "ruled": false,
+    "sections": [
+     {
+      "label": "Connected CMMS",
+      "icon": "/site-assets/images/navbar/v2/rail-cmms.svg",
+      "links": [
+       {
+        "name": "Preventive Maintenance",
+        "description": "Schedule work by time or meter",
+        "href": "/product/preventive-maintenance-software",
+        "icon": "/site-assets/images/navbar/v2/mod-preventive.svg",
+        "tile": "cmms",
+        "iconSize": 16
+       },
+       {
+        "name": "Reports & Dashboards",
+        "description": "Live KPIs across every site",
+        "href": "/cmms-reports-and-dashboards",
+        "icon": "/site-assets/images/navbar/v2/mod-reports.svg",
+        "tile": "cmms",
+        "iconSize": 16
+       },
+       {
+        "name": "Service Management",
+        "description": "Capture and track every request",
+        "href": "/product/service-request-software",
+        "icon": "/site-assets/images/navbar/v2/mod-service.svg",
+        "tile": "cmms",
+        "iconSize": 16
+       },
+       {
+        "name": "Work Order Management",
+        "description": "Create, assign and close jobs",
+        "href": "/product/work-order-software",
+        "icon": "/site-assets/images/navbar/v2/mod-workorder.svg",
+        "tile": "cmms",
+        "iconSize": 16
+       },
+       {
+        "name": "Vendor Management",
+        "description": "Rate contractors against SLAs",
+        "href": "/product/vendor-management-software",
+        "icon": "/site-assets/images/navbar/v2/mod-vendor.svg",
+        "tile": "cmms",
+        "iconSize": 16
+       },
+       {
+        "name": "Field Service Management",
+        "description": "Dispatch and track field techs",
+        "href": "/product/field-service-management-software",
+        "icon": "/site-assets/images/navbar/v2/mod-field.svg",
+        "tile": "cmms",
+        "iconSize": 16
+       },
+       {
+        "name": "Asset Management",
+        "description": "Track asset health and history",
+        "href": "/product/enterprise-asset-management-software",
+        "icon": "/site-assets/images/navbar/v2/mod-asset.svg",
+        "tile": "cmms",
+        "iconSize": 16
+       },
+       {
+        "name": "Inspections",
+        "description": "Digital checklists with photos",
+        "href": "/product/inspection-management-software",
+        "icon": "/site-assets/images/navbar/v2/mod-inspections.svg",
+        "tile": "cmms",
+        "iconSize": 16
+       },
+       {
+        "name": "Visitor Management",
+        "description": "Check in and log every visitor",
+        "href": "/product/visitor-management-software",
+        "icon": "/site-assets/images/navbar/v2/mod-visitor.svg",
+        "tile": "cmms",
+        "iconSize": 16
+       },
+       {
+        "name": "Mobile CMMS",
+        "description": "Every job on the phone, offline",
+        "href": "/product/mobile-cmms-app",
+        "icon": "/site-assets/images/navbar/v2/mod-mobile.svg",
+        "tile": "cmms",
+        "iconSize": 16
+       },
+       {
+        "name": "Inventory Management",
+        "description": "Track parts and reorder in time",
+        "href": "/product/parts-inventory-management-software",
+        "icon": "/site-assets/images/navbar/v2/mod-inventory.svg",
+        "tile": "cmms",
+        "iconSize": 16
+       },
+       {
+        "name": "Workplace Management",
+        "description": "Book desks, rooms and spaces",
+        "href": "/product/workplace-management-software",
+        "icon": "/site-assets/images/navbar/v2/mod-workplace.svg",
+        "tile": "cmms",
+        "iconSize": 16
+       }
+      ],
+      "more": {
+       "label": "Learn more",
+       "srLabel": "about Connected CMMS",
+       "href": "/product/cmms-software"
+      }
+     },
+     {
+      "label": "Connected Buildings",
+      "icon": "/site-assets/images/navbar/v2/rail-buildings.svg",
+      "links": [
+       {
+        "name": "Energy Benchmarking",
+        "description": "Compare energy use across sites",
+        "href": "/product/energy-management-software",
+        "icon": "/site-assets/images/navbar/v2/mod-energy.svg",
+        "tile": "buildings",
+        "iconSize": 16
+       },
+       {
+        "name": "Cloud-based Optimization",
+        "description": "Tune HVAC setpoints from cloud",
+        "href": "/product/energy-optimization",
+        "icon": "/site-assets/images/navbar/v2/mod-cloud.svg",
+        "tile": "buildings",
+        "iconSize": 16
+       },
+       {
+        "name": "Energy Analytics & BI",
+        "description": "Turn meter data into insights",
+        "href": "/product/energy-analytics",
+        "icon": "/site-assets/images/navbar/v2/mod-analytics.svg",
+        "tile": "buildings",
+        "iconSize": 16
+       },
+       {
+        "name": "Fault Detection & Diagnostics",
+        "description": "Catch equipment faults early",
+        "href": "/product/fault-detection-diagnostics",
+        "icon": "/site-assets/images/navbar/v2/mod-fdd.svg",
+        "tile": "buildings",
+        "iconSize": 16
+       }
+      ],
+      "more": {
+       "label": "Learn more",
+       "srLabel": "about Connected Buildings",
+       "href": "/sustainability-management"
+      }
+     },
+     {
+      "label": "Connected Refrigeration",
+      "icon": "/site-assets/images/navbar/v2/rail-refrigeration.svg",
+      "links": [
+       {
+        "name": "Refrigerant Compliance",
+        "description": "Keep leak records audit-ready",
+        "href": "/product/refrigeration-compliance",
+        "icon": "/site-assets/images/navbar/v2/mod-compliance.svg",
+        "tile": "refrigeration",
+        "iconSize": 16
+       },
+       {
+        "name": "Remote Multi-Site Monitoring",
+        "description": "Watch every store's cases live",
+        "href": "/product/refrigeration-monitoring",
+        "icon": "/site-assets/images/navbar/v2/mod-monitoring.svg",
+        "tile": "refrigeration",
+        "iconSize": 16
+       },
+       {
+        "name": "Automatic Leak Detection",
+        "description": "Catch refrigerant leaks early",
+        "href": "/product/refrigerant-leak-compliance",
+        "icon": "/site-assets/images/navbar/v2/mod-leak.svg",
+        "tile": "refrigeration",
+        "iconSize": 16
+       },
+       {
+        "name": "Refrigeration Energy Optimization",
+        "description": "Cut rack energy, protect stock",
+        "href": "/product/refrigeration-optimization",
+        "icon": "/site-assets/images/navbar/v2/mod-temp.svg",
+        "tile": "refrigeration",
+        "iconSize": 16
+       }
+      ],
+      "more": {
+       "label": "Learn more",
+       "srLabel": "about Connected Refrigeration",
+       "href": "/product/connected-refrigeration"
+      }
+     }
+    ]
+   },
+   {
+    "overline": "AI agent suite",
+    "ruled": false,
+    "sections": [
+     {
+      "label": "Atom Agentic Suite",
+      "icon": "/site-assets/images/navbar/v2/rail-agentic-gradient.svg",
+      "badge": "New",
+      "badgeKind": "ai",
+      "links": [],
+      "agents": [
+       {
+        "name": "Helpdesk AI",
+        "description": "Answers, logs and routes every request",
+        "href": "/helpdesk-ai",
+        "icon": "/site-assets/images/navbar/v2/module-helpdesk.svg",
+        "badge": "New",
+        "badgeKind": "ai",
+        "iconSize": 18,
+        "pages": [
+         {
+          "name": "Service intake",
+          "href": "/helpdesk-ai/service-intake"
+         },
+         {
+          "name": "Service dispatch",
+          "href": "/helpdesk-ai/dispatch"
+         },
+         {
+          "name": "Vendor coordination",
+          "href": "/helpdesk-ai/vendor-coordination"
+         }
+        ]
+       },
+       {
+        "name": "Invoice validation",
+        "description": "Checks invoices before you pay",
+        "href": "/finance-ai/invoice-validation",
+        "icon": "/site-assets/images/navbar/v2/module-finance.svg",
+        "badge": "New",
+        "badgeKind": "ai",
+        "iconSize": 18,
+        "pages": []
+       },
+       {
+        "name": "Compliance AI",
+        "description": "Turns audit findings into work orders",
+        "href": "/compliance-ai/building-compliance",
+        "icon": "/site-assets/images/navbar/v2/module-compliance.svg",
+        "badge": "New",
+        "badgeKind": "ai",
+        "iconSize": 18,
+        "pages": []
+       },
+       {
+        "name": "Reporting AI",
+        "description": "Builds monthly reports from live data",
+        "href": "/reporting-ai",
+        "icon": "/site-assets/images/navbar/v2/module-reporting.svg",
+        "badge": "New",
+        "badgeKind": "ai",
+        "iconSize": 18,
+        "pages": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "overline": "",
+    "ruled": true,
+    "sections": [
+     {
+      "label": "Platform",
+      "icon": "/site-assets/images/navbar/v2/rail-platform.svg",
+      "links": [
+       {
+        "name": "Atom AI assistants",
+        "description": "AI assistants inside your CMMS",
+        "href": "/product/atom-ai-assistants",
+        "icon": "/site-assets/images/navbar/v2/atom.svg",
+        "iconSize": 18
+       },
+       {
+        "name": "Facilio MCP",
+        "description": "Your AI assistant on Facilio data",
+        "href": "/ai-suite/mcp",
+        "icon": "/site-assets/images/navbar/v2/mcp.svg",
+        "iconSize": 18
+       },
+       {
+        "name": "Stakeholder engagement",
+        "description": "Tenants, vendors, teams aligned",
+        "href": "/connected-people",
+        "icon": "/site-assets/images/navbar/v2/stakeholder.svg",
+        "iconSize": 18
+       },
+       {
+        "name": "Workflow automation",
+        "description": "Automate processes without IT",
+        "href": "/product/cmms-workflow-automation",
+        "icon": "/site-assets/images/navbar/v2/workflow.svg",
+        "iconSize": 18
+       },
+       {
+        "name": "CMMS integrations",
+        "description": "Connect your tools and data",
+        "href": "/cmms-integrations",
+        "icon": "/site-assets/images/navbar/v2/integrations.svg",
+        "iconSize": 18
+       }
+      ],
+      "more": {
+       "label": "Platform overview",
+       "srLabel": "",
+       "href": "/platform-overview"
+      }
+     },
+     {
+      "label": "Solutions",
+      "icon": "/site-assets/images/navbar/v2/rail-solutions.svg",
+      "links": [
+       {
+        "name": "FM service providers",
+        "description": "Run more contracts on one platform",
+        "href": "/industry/facility-management-services",
+        "icon": "/site-assets/images/navbar/v2/ind-fm.svg",
+        "iconSize": 18
+       },
+       {
+        "name": "Commercial portfolios",
+        "description": "Every building in one view",
+        "href": "/industry/commercial-portfolios",
+        "icon": "/site-assets/images/navbar/v2/ind-commercial.svg",
+        "iconSize": 18
+       },
+       {
+        "name": "Retail",
+        "description": "Stores, sites and refrigeration",
+        "href": "/industry/retail",
+        "icon": "/site-assets/images/navbar/v2/ind-retail.svg",
+        "iconSize": 18
+       },
+       {
+        "name": "Healthcare",
+        "description": "Compliance-ready maintenance",
+        "href": "/industry/healthcare",
+        "icon": "/site-assets/images/navbar/v2/ind-healthcare.svg",
+        "iconSize": 18
+       },
+       {
+        "name": "Education",
+        "description": "Campuses and schools",
+        "href": "/industry/education",
+        "icon": "/site-assets/images/navbar/v2/ind-education.svg",
+        "iconSize": 18
+       },
+       {
+        "name": "Corporate",
+        "description": "Workplaces and headquarters",
+        "href": "/industry/corporate-facilities",
+        "icon": "/site-assets/images/navbar/v2/ind-corporate.svg",
+        "iconSize": 18
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "label": "Resources",
+  "links": [
+   {
+    "name": "Blogs",
+    "description": "Ideas and how-tos for FM teams",
+    "href": "/blog",
+    "icon": "/site-assets/images/navbar/v2/res-blog.svg",
+    "iconSize": 20
+   },
+   {
+    "name": "Help docs",
+    "description": "Guides to every Facilio feature",
+    "href": "https://facilio.com/help/",
+    "icon": "/site-assets/images/navbar/v2/res-help.svg",
+    "iconSize": 20
+   },
+   {
+    "name": "Knowledge Hub",
+    "description": "FM terms and concepts explained",
+    "href": "/learn",
+    "icon": "/site-assets/images/navbar/v2/res-knowledge.svg",
+    "iconSize": 20
+   },
+   {
+    "name": "ROI Calculator",
+    "description": "Estimate your CMMS payback",
+    "href": "/resources/cmms-roi-calculator",
+    "icon": "/site-assets/images/navbar/v2/res-roi.svg",
+    "iconSize": 20
+   },
+   {
+    "name": "Free Templates",
+    "description": "Checklists and plans, ready to use",
+    "href": "/templates",
+    "icon": "/site-assets/images/navbar/v2/res-templates.svg",
+    "badge": "New",
+    "badgeKind": "new",
+    "iconSize": 20
+   },
+   {
+    "name": "Ebooks & Guides",
+    "description": "In-depth reads on FM and O&M",
+    "href": "/ebooks",
+    "icon": "/site-assets/images/navbar/v2/res-ebooks.svg",
+    "iconSize": 20
+   },
+   {
+    "name": "Webinars",
+    "description": "Live and on-demand sessions",
+    "href": "/webinar",
+    "icon": "/site-assets/images/navbar/v2/res-webinars.svg",
+    "iconSize": 20
+   },
+   {
+    "name": "Case studies",
+    "description": "How customers run on Facilio",
+    "href": "/case-study",
+    "icon": "/site-assets/images/navbar/v2/res-stories.svg",
+    "iconSize": 20
+   },
+   {
+    "name": "FutureProof FM",
+    "description": "Community for FM leaders",
+    "href": "/futureproof-fm-community",
+    "icon": "/site-assets/images/navbar/v2/co-community.svg",
+    "badge": "New",
+    "badgeKind": "new",
+    "iconSize": 20
+   }
+  ]
+ },
+ {
+  "label": "Demos",
+  "href": "/video-library"
+ },
+ {
+  "label": "Customers",
+  "href": "/case-study"
+ },
+ {
+  "label": "Company",
+  "links": [
+   {
+    "name": "About us",
+    "description": "Our story, team and mission",
+    "href": "/about",
+    "icon": "/site-assets/images/navbar/v2/co-about.svg",
+    "iconSize": 20
+   },
+   {
+    "name": "Newsroom",
+    "description": "Press releases and coverage",
+    "href": "/newsroom",
+    "icon": "/site-assets/images/navbar/v2/co-newsroom.svg",
+    "iconSize": 20
+   },
+   {
+    "name": "Careers",
+    "description": "Join the team building Facilio",
+    "href": "/careers",
+    "icon": "/site-assets/images/navbar/v2/co-careers.svg",
+    "iconSize": 20
+   },
+   {
+    "name": "Contact us",
+    "description": "Talk to sales or support",
+    "href": "/contact",
+    "icon": "/site-assets/images/navbar/v2/co-contact.svg",
+    "iconSize": 20
+   },
+   {
+    "name": "Partners",
+    "description": "Grow with the Facilio ecosystem",
+    "href": "/partners",
+    "icon": "/site-assets/images/navbar/v2/co-partners.svg",
+    "iconSize": 20
+   },
+   {
+    "name": "Events",
+    "description": "Meet us at shows and meetups",
+    "href": "/events",
+    "icon": "/site-assets/images/navbar/v2/co-events.svg",
+    "iconSize": 20
+   }
+  ]
+ }
+]

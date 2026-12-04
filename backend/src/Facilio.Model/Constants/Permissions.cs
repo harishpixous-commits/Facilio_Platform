@@ -110,6 +110,10 @@ public static class Permissions
     public const string SettingsBillingEdit = "settings_billing.edit";
     public const string SettingsAuditView = "settings_audit.view";
     public const string SettingsAuditExport = "settings_audit.export";
+    // Added by V014: the public website (Settings > Site content).
+    public const string SettingsSiteView = "settings_site.view";
+    public const string SettingsSiteEdit = "settings_site.edit";
+    public const string SettingsSiteExport = "settings_site.export";
     public const string ArchiveView = "archive.view";
     public const string ArchiveEdit = "archive.edit";
     public const string ArchiveDelete = "archive.delete";

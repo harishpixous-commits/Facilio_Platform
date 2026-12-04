@@ -11,6 +11,14 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.9" />
   </ItemGroup>
 
+  <!-- Publish carries the SQL migrations and the website seed next to the app
+       (appsettings.Production.json points at database/...). The Angular build
+       goes to wwwroot via `npm run build:api` and is published with it. -->
+  <ItemGroup>
+    <Content Include="..\..\database\migrations\*.sql" LinkBase="database\migrations" CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" />
+    <Content Include="..\..\database\site\**\*.json" LinkBase="database\site" CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Facilio.Model\Facilio.Model.csproj" />
     <ProjectReference Include="..\Facilio.Utils\Facilio.Utils.csproj" />

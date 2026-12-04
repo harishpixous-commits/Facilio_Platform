@@ -1,10 +1,13 @@
 using System.Security.Cryptography;
 using Facilio.API.Infrastructure;
 using Facilio.BAL.Services;
+using Facilio.BAL.Site;
+using Facilio.Model.Common;
 using Facilio.DAL;
 using Facilio.Utils.Mail;
 using Facilio.Utils.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,6 +17,8 @@ builder.Services.Configure<DatabaseOptions>(builder.Configuration.GetSection("Da
 builder.Services.Configure<AuthOptions>(builder.Configuration.GetSection("Auth"));
 builder.Services.Configure<MailOptions>(builder.Configuration.GetSection("Mail"));
 builder.Services.Configure<AiOptions>(builder.Configuration.GetSection("Ai"));
+builder.Services.Configure<SiteOptions>(builder.Configuration.GetSection("Site"));
+builder.Services.Configure<SpaOptions>(builder.Configuration.GetSection("Spa"));
 
 // JWT is resolved once so the signer and the validator always share a key.
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
@@ -33,6 +38,8 @@ builder.Services.AddSingleton(sp => sp.GetRequiredService<IOptions<DatabaseOptio
 builder.Services.AddSingleton(sp => sp.GetRequiredService<IOptions<AuthOptions>>().Value);
 builder.Services.AddSingleton(sp => sp.GetRequiredService<IOptions<MailOptions>>().Value);
 builder.Services.AddSingleton(sp => sp.GetRequiredService<IOptions<AiOptions>>().Value);
+builder.Services.AddSingleton(sp => sp.GetRequiredService<IOptions<SiteOptions>>().Value);
+builder.Services.AddSingleton(sp => sp.GetRequiredService<IOptions<SpaOptions>>().Value);
 builder.Services.AddSingleton(jwt);
 
 // ── Data access ──────────────────────────────────────────────────────────
@@ -42,6 +49,7 @@ builder.Services.AddScoped(typeof(CrudRepository<>));
 builder.Services.AddScoped<AuthRepository>();
 builder.Services.AddScoped<LedgerRepository>();
 builder.Services.AddScoped<DemoRepository>();
+builder.Services.AddScoped<SiteRepository>();
 
 // ── Services ────────────────────────────────────────────────────────────
 builder.Services.AddScoped<AuditService>();
@@ -63,6 +71,35 @@ builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<DemoService>();
 builder.Services.AddScoped<StartupSeeder>();
 builder.Services.AddHttpClient();
+builder.Services.AddMemoryCache();
+
+// ── Public website (Angular site + Site content editor) ─────────────────
+builder.Services.AddSingleton(sp => new SiteSeedStore(
+    sp.GetRequiredService<SiteOptions>(),
+    builder.Environment.ContentRootPath,
+    sp.GetRequiredService<ILogger<SiteSeedStore>>()));
+builder.Services.AddScoped<SiteContentService>();
+builder.Services.AddScoped<SiteSeeder>();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(SiteRateLimits.Forms, context => SiteRateLimits.PerClient(context, permits: 8));
+    options.AddPolicy(SiteRateLimits.Assistant, context => SiteRateLimits.PerClient(context, permits: 30));
+    options.OnRejected = (context, ct) => new ValueTask(context.HttpContext.Response.WriteAsJsonAsync(new ApiError
+    {
+        Code = "too_many_requests",
+        Message = "Too many requests from this connection. Wait a minute and try again."
+    }, ct));
+});
+builder.Services.AddResponseCompression(options =>
+{
+    // HTML, scripts and styles only: API JSON can carry tokens, so it stays uncompressed (BREACH).
+    options.EnableForHttps = true;
+    options.MimeTypes = ["text/html", "text/css", "text/javascript", "application/javascript",
+        "image/svg+xml", "application/xml", "text/plain"];
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+});
 
 // ── HTTP ────────────────────────────────────────────────────────────────
 builder.Services.AddScoped<PermissionFilter>();
@@ -95,7 +132,10 @@ if (ephemeralJwt)
 }
 
 app.UseMiddleware<ApiExceptionMiddleware>();
+app.UseResponseCompression();
+var hostsSpa = app.UseSpaFiles();
 app.UseCors();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -130,6 +170,9 @@ using (var scope = app.Services.CreateScope())
 
             var seeder = scope.ServiceProvider.GetRequiredService<StartupSeeder>();
             await seeder.SeedAsync();
+
+            var siteSeeder = scope.ServiceProvider.GetRequiredService<SiteSeeder>();
+            await siteSeeder.SeedAsync();
         }
         catch (Exception ex)
         {
@@ -138,5 +181,8 @@ using (var scope = app.Services.CreateScope())
         }
     }
 }
+
+// The Angular website and console, when a build is present (Spa:RootPath).
+if (hostsSpa) app.MapSpaFallback();
 
 app.Run();

@@ -144,3 +144,20 @@ public static class ClaimsPrincipalExtensions
         return user.TryGetOrgId(out orgId) && user.TryGetUserId(out userId);
     }
 }
+
+/// <summary>Rate-limit policies for the anonymous website endpoints.</summary>
+public static class SiteRateLimits
+{
+    public const string Forms = "site-forms";
+    public const string Assistant = "site-assistant";
+
+    public static System.Threading.RateLimiting.RateLimitPartition<string> PerClient(HttpContext context, int permits) =>
+        System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new System.Threading.RateLimiting.FixedWindowRateLimiterOptions
+            {
+                PermitLimit = permits,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            });
+}
