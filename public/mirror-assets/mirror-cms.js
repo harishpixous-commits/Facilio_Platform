@@ -1,6 +1,8 @@
 /* Applies content edited in the console's Site content panel to this page.
    Overrides live in localStorage under facilio.cms.v1:
-   { globals: { logo, announcement, announcementHref, nav: [...], agents: [{ name, description }] },
+   { globals: { logo, announcement, announcementHref, ctaLabel, ctaHref, contactLabel, contactHref,
+                nav: [...], agents: [{ name, description }],
+                media: { '/assets/images/...': '/mirror-assets/images/new.webp' } },
      pages: { '/path/': [{ s: selector, k: 'text'|'src'|'href', v: value }] } } */
 (function () {
   'use strict';
@@ -9,6 +11,10 @@
   try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { store = {}; }
   var globals = store.globals || {};
 
+  function normalize(url) {
+    return (url || '').split('?')[0].split('#')[0];
+  }
+
   /* Brand logo */
   if (globals.logo) {
     var logos = document.querySelectorAll('img[src*="new-facilio-logo"], img[alt="Facilio-cmms-logo"]');
@@ -16,6 +22,73 @@
       image.setAttribute('src', globals.logo);
       image.removeAttribute('srcset');
       image.removeAttribute('sizes');
+    });
+  }
+
+  /* Header buttons */
+  if (globals.ctaLabel) {
+    var ctaLabels = document.querySelectorAll('.fc-cta__label');
+    Array.prototype.forEach.call(ctaLabels, function (label) {
+      label.textContent = globals.ctaLabel;
+    });
+  }
+  if (globals.ctaHref) {
+    var ctas = document.querySelectorAll('a.fc-cta:not(.fc-cta-secondary)');
+    Array.prototype.forEach.call(ctas, function (link) {
+      link.setAttribute('href', globals.ctaHref);
+    });
+  }
+  if (globals.contactLabel) {
+    var contacts = document.querySelectorAll('a.fc-cta-secondary');
+    Array.prototype.forEach.call(contacts, function (link) {
+      if (!link.querySelector('img, svg')) link.textContent = globals.contactLabel;
+    });
+  }
+  if (globals.contactHref) {
+    var contactLinks = document.querySelectorAll('a.fc-cta-secondary');
+    Array.prototype.forEach.call(contactLinks, function (link) {
+      link.setAttribute('href', globals.contactHref);
+    });
+  }
+
+  /* Images and videos replaced once for every page */
+  var media = globals.media || {};
+  if (Object.keys(media).length) {
+    function lookup(url) {
+      var path = normalize(url);
+      var noOrigin = path.replace(/^https?:\/\/[^/]+/, '');
+      var site = noOrigin.replace(/^\/mirror-assets/, '') || '/';
+      return media[site] || media[noOrigin] || media[path] || '';
+    }
+    var nodes = document.querySelectorAll('img[src], video[src], source[src], img[data-src]');
+    Array.prototype.forEach.call(nodes, function (el) {
+      var attr = el.hasAttribute('src') ? 'src' : 'data-src';
+      var src = el.getAttribute(attr) || '';
+      var next = lookup(src);
+      if (next) {
+        el.setAttribute(attr, next);
+        if (el.tagName === 'IMG') {
+          el.removeAttribute('srcset');
+          el.removeAttribute('sizes');
+        }
+      }
+      var srcset = el.getAttribute('srcset');
+      if (srcset) {
+        var rebuilt = srcset.split(',').map(function (part) {
+          var bits = part.trim().split(/\s+/);
+          if (!bits.length) return part.trim();
+          var replaced = lookup(bits[0]);
+          if (replaced) bits[0] = replaced;
+          return bits.join(' ');
+        }).join(', ');
+        if (rebuilt !== srcset) el.setAttribute('srcset', rebuilt);
+      }
+    });
+    var videos = document.querySelectorAll('video[poster]');
+    Array.prototype.forEach.call(videos, function (video) {
+      var poster = video.getAttribute('poster') || '';
+      var next = lookup(poster);
+      if (next) video.setAttribute('poster', next);
     });
   }
 

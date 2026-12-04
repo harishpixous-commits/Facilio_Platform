@@ -23,12 +23,23 @@ interface AgentSetting {
   description: string;
 }
 
+interface MediaEntry {
+  url: string;
+  size: number;
+  type: string;
+}
+
 interface GlobalSettings {
   logo: string;
   announcement: string;
   announcementHref: string;
+  ctaLabel: string;
+  ctaHref: string;
+  contactLabel: string;
+  contactHref: string;
   nav: string[];
   agents: AgentSetting[];
+  media: Record<string, string>;
 }
 
 interface StoredField {
@@ -59,8 +70,13 @@ const DEFAULT_GLOBALS: GlobalSettings = {
   logo: '',
   announcement: '',
   announcementHref: '',
+  ctaLabel: 'Book a demo',
+  ctaHref: '/mirror/request-demo/index.html',
+  contactLabel: 'Contact us',
+  contactHref: '/mirror/contact/index.html',
   nav: ['Platform', 'Resources', 'Demos', 'Customers', 'Company'],
-  agents: AGENT_NAMES.map(name => ({ name, description: '' }))
+  agents: AGENT_NAMES.map(name => ({ name, description: '' })),
+  media: {}
 };
 
 @Component({
@@ -107,6 +123,34 @@ const DEFAULT_GLOBALS: GlobalSettings = {
             <small>Where the announcement points when clicked.</small>
           </label>
 
+          <label>
+            <span>Header button label</span>
+            <input type="text" placeholder="Book a demo"
+                   [ngModel]="globals().ctaLabel" (ngModelChange)="setGlobalValue('ctaLabel', $event)" />
+            <small>The main button in the desktop and mobile header on every page.</small>
+          </label>
+
+          <label>
+            <span>Header button link</span>
+            <input type="text" placeholder="/mirror/request-demo/index.html"
+                   [ngModel]="globals().ctaHref" (ngModelChange)="setGlobalValue('ctaHref', $event)" />
+            <small>Where the main header button points.</small>
+          </label>
+
+          <label>
+            <span>Secondary header label</span>
+            <input type="text" placeholder="Contact us"
+                   [ngModel]="globals().contactLabel" (ngModelChange)="setGlobalValue('contactLabel', $event)" />
+            <small>The quieter header button shown next to the main one.</small>
+          </label>
+
+          <label>
+            <span>Secondary header link</span>
+            <input type="text" placeholder="/mirror/contact/index.html"
+                   [ngModel]="globals().contactHref" (ngModelChange)="setGlobalValue('contactHref', $event)" />
+            <small>Where the secondary header button points.</small>
+          </label>
+
           @for (label of globals().nav; track $index) {
             <label>
               <span>Navigation label {{ $index + 1 }}</span>
@@ -138,15 +182,55 @@ const DEFAULT_GLOBALS: GlobalSettings = {
       </div>
 
       <div class="card">
+        <h2>Images and videos</h2>
+        <p class="hint">Replace an image or video once and every page that shows it picks up the new file. The path on the left is what the public pages use; type a new URL or path on the right, or leave it blank to keep the current file.</p>
+        <label class="wide">
+          <span>Search images and videos</span>
+          <input type="search" placeholder="hero, logo, case-study, webinar…"
+                 [ngModel]="mediaQuery()" (ngModelChange)="setMediaQuery($event)" />
+        </label>
+        <p class="count">
+          Showing {{ visibleMedia().length }} of {{ filteredMedia().length }} files · {{ changedMedia() }} replaced
+        </p>
+        <div class="media-list">
+          @for (item of visibleMedia(); track item.url) {
+            <div class="media-row">
+              <div class="media-thumb">
+                @if (item.type === 'image') {
+                  <img [src]="mediaPath(item.url)" alt="" loading="lazy" />
+                } @else {
+                  <span class="kind">video</span>
+                }
+              </div>
+              <div class="media-info">
+                <span class="media-path" [title]="mediaPath(item.url)">{{ mediaPath(item.url) }}</span>
+                <input type="text" placeholder="New image or video URL"
+                       [ngModel]="mediaValue(item.url)" (ngModelChange)="setMedia(item.url, $event)" />
+              </div>
+            </div>
+          }
+        </div>
+        @if (filteredMedia().length > visibleMedia().length) {
+          <button class="btn" type="button" (click)="showMoreMedia()">Show more</button>
+        }
+      </div>
+
+      <div class="card">
         <h2>Page content</h2>
         <div class="page-picker">
           <label class="wide">
+            <span>Find a page</span>
+            <input type="search" placeholder="pricing, case-study, webinar…"
+                   [ngModel]="pageQuery()" (ngModelChange)="setPageQuery($event)" />
+          </label>
+          <label class="wide">
             <span>Page</span>
             <select [ngModel]="activePath()" (ngModelChange)="openPage($event)">
-              @for (page of pages(); track page.path) {
+              @for (page of filteredPages(); track page.path) {
                 <option [value]="page.path">{{ page.path }} — {{ page.title }}</option>
               }
             </select>
+            <small>{{ filteredPages().length }} of {{ pages().length }} pages</small>
           </label>
           <div class="page-actions">
             <button class="btn primary" type="button" (click)="loadFields()">Load fields</button>
@@ -214,6 +298,13 @@ const DEFAULT_GLOBALS: GlobalSettings = {
     .btn { padding: 10px 16px; border: 1px solid #dcd8cd; background: #fff; border-radius: 8px; font-size: 14px; cursor: pointer; text-decoration: none; color: #0a0a0a; display: inline-flex; align-items: center; }
     .btn.primary { background: #0a0a0a; color: #fff; border-color: #0a0a0a; }
     .saved { color: #2e9e5b; font-size: 13px; }
+    .media-list { display: grid; gap: 10px; margin-top: 12px; max-height: 520px; overflow: auto; padding-right: 4px; }
+    .media-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #f0eee8; border-radius: 10px; }
+    .media-thumb { width: 64px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 6px; background: #f7f5f0; overflow: hidden; }
+    .media-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .media-thumb .kind { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: #737373; }
+    .media-info { display: grid; gap: 6px; flex: 1; min-width: 0; }
+    .media-path { font-size: 12px; color: #737373; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     @media (max-width: 760px) { .grid, .agents { grid-template-columns: 1fr; } .site-admin { padding: 20px 18px 60px; } }
   `]
 })
@@ -223,10 +314,15 @@ export class SiteContentComponent implements OnInit {
   activePath = signal('/');
   fields = signal<Field[]>([]);
   globals = signal<GlobalSettings>({ ...DEFAULT_GLOBALS });
+  mediaEntries = signal<MediaEntry[]>([]);
+  mediaQuery = signal('');
+  mediaLimit = signal(60);
+  pageQuery = signal('');
   message = signal('');
 
   ngOnInit() {
     void this.loadPages();
+    void this.loadMedia();
     this.loadGlobals();
   }
 
@@ -241,7 +337,8 @@ export class SiteContentComponent implements OnInit {
           : [...DEFAULT_GLOBALS.nav],
         agents: stored.globals.agents && stored.globals.agents.length === DEFAULT_GLOBALS.agents.length
           ? stored.globals.agents.map((agent, index) => ({ ...DEFAULT_GLOBALS.agents[index], ...agent }))
-          : DEFAULT_GLOBALS.agents.map(agent => ({ ...agent }))
+          : DEFAULT_GLOBALS.agents.map(agent => ({ ...agent })),
+        media: { ...(stored.globals.media ?? {}) }
       });
     }
     const pages = stored.pages ?? {};
@@ -265,6 +362,72 @@ export class SiteContentComponent implements OnInit {
     } catch {
       this.message.set('Could not read the page list.');
     }
+  }
+
+  private async loadMedia() {
+    try {
+      const response = await fetch('/mirror-assets/media.json');
+      if (!response.ok) return;
+      const list = await response.json() as MediaEntry[];
+      this.mediaEntries.set(Array.isArray(list) ? list : []);
+    } catch {
+      this.mediaEntries.set([]);
+    }
+  }
+
+  mediaPath(url: string) {
+    return /^\/(assets|files|images)\//.test(url) ? `/mirror-assets${url}` : url;
+  }
+
+  filteredMedia() {
+    const query = this.mediaQuery().trim().toLowerCase();
+    if (!query) return this.mediaEntries();
+    return this.mediaEntries().filter(item => this.mediaPath(item.url).toLowerCase().includes(query));
+  }
+
+  visibleMedia() {
+    return this.filteredMedia().slice(0, this.mediaLimit());
+  }
+
+  setMediaQuery(value: string) {
+    this.mediaQuery.set(value);
+    this.mediaLimit.set(60);
+  }
+
+  showMoreMedia() {
+    this.mediaLimit.update(limit => limit + 60);
+  }
+
+  mediaValue(original: string) {
+    return this.globals().media[original] ?? '';
+  }
+
+  changedMedia() {
+    const media = this.globals().media;
+    return Object.keys(media).filter(key => media[key].trim()).length;
+  }
+
+  setMedia(original: string, value: string) {
+    this.globals.update(settings => {
+      const media = { ...settings.media };
+      if (value.trim()) media[original] = value.trim();
+      else delete media[original];
+      return { ...settings, media };
+    });
+  }
+
+  setGlobalValue(key: 'ctaLabel' | 'ctaHref' | 'contactLabel' | 'contactHref', value: string) {
+    this.globals.update(settings => ({ ...settings, [key]: value }));
+  }
+
+  filteredPages() {
+    const query = this.pageQuery().trim().toLowerCase();
+    if (!query) return this.pages();
+    return this.pages().filter(page => `${page.path} ${page.title}`.toLowerCase().includes(query));
+  }
+
+  setPageQuery(value: string) {
+    this.pageQuery.set(value);
   }
 
   setLogo(value: string) {
@@ -392,8 +555,13 @@ export class SiteContentComponent implements OnInit {
       logo: this.globals().logo.trim(),
       announcement: this.globals().announcement.trim(),
       announcementHref: this.globals().announcementHref.trim(),
+      ctaLabel: this.globals().ctaLabel.trim(),
+      ctaHref: this.globals().ctaHref.trim(),
+      contactLabel: this.globals().contactLabel.trim(),
+      contactHref: this.globals().contactHref.trim(),
       nav: [...this.globals().nav],
-      agents: this.globals().agents.map(agent => ({ ...agent }))
+      agents: this.globals().agents.map(agent => ({ ...agent })),
+      media: Object.fromEntries(Object.entries(this.globals().media).filter(([, value]) => value.trim()))
     };
     store.globals = globals;
     const changed = this.fields()
@@ -426,7 +594,12 @@ export class SiteContentComponent implements OnInit {
 
   resetAll() {
     localStorage.removeItem(STORAGE_KEY);
-    this.globals.set({ ...DEFAULT_GLOBALS, nav: [...DEFAULT_GLOBALS.nav], agents: DEFAULT_GLOBALS.agents.map(agent => ({ ...agent })) });
+    this.globals.set({
+      ...DEFAULT_GLOBALS,
+      nav: [...DEFAULT_GLOBALS.nav],
+      agents: DEFAULT_GLOBALS.agents.map(agent => ({ ...agent })),
+      media: {}
+    });
     this.fields.set([]);
     this.message.set('Cleared every override in this browser.');
     setTimeout(() => this.message.set(''), 4000);
