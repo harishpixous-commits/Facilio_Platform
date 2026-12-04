@@ -41,7 +41,7 @@ public static partial class SitePaths
         AppPrefixes.Any(prefix => path.Equals(prefix, StringComparison.OrdinalIgnoreCase) ||
                                   path.StartsWith(prefix + "/", StringComparison.OrdinalIgnoreCase));
 
-    [GeneratedRegex(@"^(/[a-z0-9][a-z0-9._~-]*)+$")]
+    [GeneratedRegex(@"^(/[a-z0-9][a-z0-9._~:-]*)+$")]
     private static partial Regex PathPattern();
 }
 
@@ -72,11 +72,12 @@ public static partial class SiteHtml
     public static string ApplyMedia(string html, IReadOnlyDictionary<string, string> media)
     {
         if (media.Count == 0 || string.IsNullOrEmpty(html)) return html;
-        foreach (var (from, to) in media)
+        foreach (var (original, replacement) in media)
         {
-            if (string.IsNullOrWhiteSpace(from) || string.IsNullOrWhiteSpace(to) || from == to) continue;
-            var pattern = $@"(?<=[""'\s(,=]){Regex.Escape(from.Trim())}(?=[""'\s),?#]|$)";
-            html = Regex.Replace(html, pattern, to.Trim().Replace("$", "$$"));
+            if (string.IsNullOrWhiteSpace(original) || string.IsNullOrWhiteSpace(replacement) || original == replacement)
+                continue;
+            var pattern = $@"(?<=[""'\s(,=]){Regex.Escape(original.Trim())}(?=[""'\s),?#]|$)";
+            html = Regex.Replace(html, pattern, replacement.Trim().Replace("$", "$$"));
         }
         return html;
     }

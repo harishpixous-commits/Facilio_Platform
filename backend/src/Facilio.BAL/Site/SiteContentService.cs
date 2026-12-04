@@ -111,6 +111,22 @@ public sealed class SiteContentService(
         return page;
     }
 
+    /// <summary>Where an old address now lives (Settings redirects), or null.</summary>
+    public async Task<string?> RedirectAsync(string? rawPath, CancellationToken ct = default)
+    {
+        var path = SitePaths.Normalize(rawPath);
+        if (path is null) return null;
+        var redirects = (await ConfigAsync(ct)).Settings.Redirects;
+        if (redirects is null || redirects.Count == 0) return null;
+        foreach (var (oldPath, newPath) in redirects)
+        {
+            if (SitePaths.Normalize(oldPath) == path && !string.IsNullOrWhiteSpace(newPath) &&
+                SitePaths.Normalize(newPath) != path)
+                return newPath.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? newPath : SitePaths.Normalize(newPath);
+        }
+        return null;
+    }
+
     public async Task<IReadOnlyList<(string Path, DateTime? UpdatedAt)>> PublishedPathsAsync(
         CancellationToken ct = default)
     {
@@ -374,6 +390,7 @@ public sealed class SiteContentService(
         settings.Assistant ??= new SiteAssistantSettings();
         settings.Analytics ??= new SiteAnalytics();
         settings.Media ??= [];
+        settings.Redirects ??= [];
         var errors = new Dictionary<string, string>();
         if (string.IsNullOrWhiteSpace(settings.PrimaryCta.Label) || string.IsNullOrWhiteSpace(settings.PrimaryCta.Href))
             errors["primaryCta"] = "The header button needs a label and a link.";

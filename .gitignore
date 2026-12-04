@@ -32,3 +32,6 @@ Thumbs.db
 
 # Angular build copied into the API for hosting (npm run build:api)
 backend/src/Facilio.API/wwwroot/
+
+# Live-site capture working folder (pages + report); files go to public/site-assets
+build/site-capture/

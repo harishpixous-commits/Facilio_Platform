@@ -36,7 +36,14 @@ public sealed class SiteController(SiteContentService site) : ControllerBase
     {
         var page = await site.PublishedPageAsync(path, ct);
         if (page is null)
-            return NotFound(new ApiError { Code = "page_not_found", Message = "There is no page at this address." });
+        {
+            var moved = await site.RedirectAsync(path, ct);
+            return NotFound(new ApiError
+            {
+                Code = moved is null ? "page_not_found" : "page_moved",
+                Message = moved ?? "There is no page at this address."
+            });
+        }
         Response.Headers.CacheControl = "public, max-age=60";
         return Json(page);
     }

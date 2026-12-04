@@ -86,6 +86,8 @@ export interface SiteSettings {
   assistant: SiteAssistantSettings;
   analytics: { gtmId: string; hosts: string[] };
   media: Record<string, string>;
+  /** Old addresses → current page (the live site's redirects). */
+  redirects?: Record<string, string>;
 }
 
 export interface SiteNavPage {

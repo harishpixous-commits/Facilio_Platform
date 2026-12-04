@@ -213,6 +213,9 @@ public sealed class SiteSettings
 
     /// <summary>Replaced files: original path → new URL, applied to every page.</summary>
     public Dictionary<string, string> Media { get; set; } = [];
+
+    /// <summary>Old addresses → current page path (from the live site's redirects). Answered with a 301.</summary>
+    public Dictionary<string, string> Redirects { get; set; } = [];
 }
 
 public sealed class SiteNavPage

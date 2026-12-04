@@ -111,7 +111,17 @@ public static partial class SpaHosting
                 var ct = context.RequestAborted;
                 var config = await site.ConfigAsync(ct);
                 var page = await site.PublishedPageAsync(normalized, ct);
-                if (page is null) status = StatusCodes.Status404NotFound;
+                if (page is null)
+                {
+                    var moved = await site.RedirectAsync(normalized, ct);
+                    if (moved is not null)
+                    {
+                        context.Response.StatusCode = StatusCodes.Status301MovedPermanently;
+                        context.Response.Headers.Location = moved + context.Request.QueryString;
+                        return;
+                    }
+                    status = StatusCodes.Status404NotFound;
+                }
                 html = SitePrerender.Render(index, normalized, page, config);
             }
 

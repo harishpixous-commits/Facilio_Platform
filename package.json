@@ -6,6 +6,7 @@
     "start": "ng serve",
     "build": "ng build",
     "build:api": "ng build && node tools/copy-build-to-api.mjs",
+    "site:capture": "python3 backend/database/tools/capture_site.py && python3 backend/database/tools/extract_site.py build/site-capture/pages",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },

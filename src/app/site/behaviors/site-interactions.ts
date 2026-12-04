@@ -27,6 +27,16 @@ export function attachSiteInteractions(root: HTMLElement, context: InteractionCo
     Array.from(scope.querySelectorAll<T>(selector));
   const supportsObserver = 'IntersectionObserver' in window;
 
+  // ── Lazy images: pages captured with data-src / data-srcset get their real files ──
+  all<HTMLImageElement | HTMLSourceElement>('img[data-src], img[data-srcset], source[data-srcset]').forEach(image => {
+    const src = image.getAttribute('data-src');
+    const srcset = image.getAttribute('data-srcset');
+    if (src && (!image.getAttribute('src') || image.getAttribute('src')!.startsWith('data:'))) image.setAttribute('src', src);
+    if (srcset && !image.getAttribute('srcset')) image.setAttribute('srcset', srcset);
+    image.classList.remove('lazyload');
+    image.classList.add('lazyloaded');
+  });
+
   // ── Hero: state classes the site applies from JavaScript, plus the day/night animation ──
   const hero = root.querySelector<HTMLElement>('.hdn-hero');
   if (hero) {

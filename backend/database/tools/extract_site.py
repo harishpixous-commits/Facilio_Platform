@@ -21,6 +21,7 @@ API with Site:ReseedFromFiles=true to replace the stored pages.
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -60,7 +61,16 @@ def page_path(file: Path, root: Path) -> str:
 
 
 def slug_for(path: str) -> str:
-    return 'index' if path == '/' else path.strip('/').replace('/', '--')
+    # ':' is not allowed in Windows file names.
+    return 'index' if path == '/' else path.strip('/').replace('/', '--').replace(':', '_')
+
+
+PUBLIC = Path(os.environ.get('SITE_PUBLIC_DIR') or Path(__file__).resolve().parents[3] / 'public')
+
+
+def local_exists(url: str) -> bool:
+    from urllib.parse import unquote
+    return url.startswith('/') and (PUBLIC / unquote(url.split('?')[0].split('#')[0]).lstrip('/')).is_file()
 
 
 def strip_noise(node: Tag) -> None:
@@ -164,13 +174,17 @@ def extract_page(file: Path, root: Path) -> dict:
         has_announcement = True  # article pages join the standard chrome
         layout_class = ' '.join(['site-article'] + (soup.body.get('class') or []))
         layout_attrs = {}
-        # Their Ghost theme stylesheets were never part of the export; site-article.css replaces them.
-        head['styles'] = [ASSET_PREFIX + 'site.css', ASSET_PREFIX + 'site-article.css']
+        # A capture brings the Ghost theme's own stylesheets; the first export did not,
+        # and site.css + site-article.css stand in for them.
+        theme = [s for s in head['styles'] if local_exists(s)]
+        head['styles'] = theme or [ASSET_PREFIX + 'site.css', ASSET_PREFIX + 'site-article.css']
     else:
         layout_class = ' '.join(layout.get('class') or [])
         layout_attrs = {k: v for k, v in layout.attrs.items() if k.startswith('data-')}
         head['styles'] = [ASSET_PREFIX + 'site.css' if s.endswith('/mirror.css') else s
                           for s in head['styles']]
+        if not any(local_exists(s) for s in head['styles']):
+            head['styles'] = [ASSET_PREFIX + 'site.css']
         if not has_header:
             template = 'landing'
 
@@ -415,7 +429,9 @@ def main() -> None:
     }
     settings['analytics'] = {'gtmId': 'GTM-P33X4R9', 'hosts': ['facilio.com', 'www.facilio.com']}
     settings['media'] = {}
-    write_media(Path(__file__).resolve().parents[3] / 'public' / 'site-assets', out)
+    redirects_file = root.parent / 'redirects.json'
+    settings['redirects'] = json.loads(redirects_file.read_text(encoding='utf-8')) if redirects_file.exists() else {}
+    write_media(PUBLIC / 'site-assets', out)
     (out / 'settings.json').write_text(json.dumps(settings, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print(f'{len(files)} pages -> {out}')
 

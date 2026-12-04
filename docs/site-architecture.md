@@ -113,11 +113,53 @@ Set `Site:PublicOrigin` (default `https://facilio.com`) for sitemap links.
 Google Tag Manager loads only on the hosts in Settings › Site content ›
 Analytics, so local and staging visits stay out of the container.
 
+## Completing the site from the live facilio.com
+
+The seed holds 85 pages. The live sitemap lists about 450 (templates, video
+library, newsroom, webinars, case studies, ebooks, compare pages, the blog and
+Knowledge Hub posts…), and the current pages link to around 400 of them. To
+bring every page across with its real images, videos, fonts and stylesheets,
+run the capture once on a machine with internet access:
+
+```bash
+pip install beautifulsoup4
+npm run site:capture          # capture_site.py, then extract_site.py
+git add backend/database/site public/site-assets && git commit -m "content: capture facilio.com"
+```
+
+`capture_site.py` reads the sitemaps (site, blog, Knowledge Hub), follows
+every same-site link, and saves each page's server-rendered HTML with every
+file it uses downloaded into `public/site-assets` (other hosts under
+`site-assets/ext/<host>/`): images and `srcset` variants, videos and posters,
+audio, stylesheets and the fonts and images inside them, icons, `og:image`,
+PDFs and other downloads, and same-site iframe demos. Pages and links point at
+the local copies; nothing is hot-linked. Old addresses the live site redirects
+become `settings.redirects` (301 from the API, router redirect in Angular).
+`build/site-capture/report.json` lists anything that failed, links to pages
+that do not exist on the live site either, and third-party embeds kept as
+embeds (YouTube, Vimeo, Wistia, Google Maps: their terms do not allow
+re-hosting, so they stay players).
+
+Restart the API afterwards: SiteSeeder adds the new pages and refreshes pages
+nobody edited in the console (`Site:ReseedFromFiles=true` to overwrite all).
+GitHub rejects files over 100 MB; use Git LFS for large videos or
+`--max-file-mb` to skip them. `--include /templates /blog` captures part of the
+site; `--refresh` downloads files again.
+
+The capture was tested end to end against a local copy of the 85-page export
+served at live-style addresses: all 85 pages came back with the same title,
+meta, layout and navigation, 68 bodies byte-identical and the rest differing
+only where files and links became local, and every rendered page measured the
+same height as the original.
+
 ## Known gaps
 
-* 85 pages are in the seed. Links to facilio.com pages that were never
-  exported (for example `/solutions/*`, `/templates/<item>`, older blog posts)
-  show the website's 404 page until those pages are added.
+* Until the capture above is run, links to facilio.com pages outside the
+  85-page seed (for example `/templates/<item>`, `/newsroom/*`, most blog
+  posts) show the website's 404 page.
+* Interactive widgets that facilio.com builds only in the browser (beyond the
+  ones ported: menus, agent animations, hero, FAQs, carousels, forms) appear
+  as their server-rendered state.
 * The blog and Knowledge Hub list only the posts in the export: their
   *Load more* buttons and Knowledge Hub search depended on the Ghost Content
   API and are hidden.

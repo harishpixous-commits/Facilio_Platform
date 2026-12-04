@@ -224,6 +224,14 @@ export class SitePageComponent implements OnDestroy {
   private async show(load: PageLoad, path: string, fragment: string | null) {
     this.currentPath = path;
 
+    if (load.kind === 'missing') {
+      const moved = this.redirectFor(path);
+      if (moved) {
+        void this.router.navigateByUrl(moved, { replaceUrl: true });
+        return;
+      }
+    }
+
     if (load.kind !== 'page') {
       this.detach?.();
       this.detach = null;
@@ -273,6 +281,14 @@ export class SitePageComponent implements OnDestroy {
       },
       { injector: this.injector }
     );
+  }
+
+  private redirectFor(path: string): string | null {
+    const redirects = this.config()?.settings.redirects ?? {};
+    for (const [from, to] of Object.entries(redirects)) {
+      if (normalizePath(from) === path && to && normalizePath(to) !== path) return to;
+    }
+    return null;
   }
 
   private scrollTo(fragment: string | null) {

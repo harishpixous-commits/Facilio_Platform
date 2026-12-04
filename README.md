@@ -19,7 +19,9 @@ The facilio.com pages (home, products, AI agents, industries, pricing, case
 studies, blog, Knowledge Hub…) are an Angular feature (`src/app/site`) backed
 by the .NET API and MySQL (`site_pages`, `site_settings`, `site_submissions`).
 Edit them in the console under **Settings › Site content**; website forms land
-there too. See `docs/site-architecture.md`.
+there too. `npm run site:capture` (on a machine with internet access) brings in
+every remaining facilio.com page with its images and videos stored locally.
+See `docs/site-architecture.md`.
 
 ## Project Structure
 
