@@ -1,0 +1,39 @@
+@use "scss/tokens" as t;
+@use "scss/mixins" as m;
+
+.setup-page { display: flex; flex-direction: column; gap: 18px; max-width: 1100px; }
+.breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: t.$color-text-muted; a { color: t.$color-primary; text-decoration: none; } i { font-size: 10px; } }
+.page-header h1 { font-family: t.$font-ui; font-size: 24px; font-weight: 700; margin: 0; }
+.page-subtitle, .hint { font-size: 13.5px; color: t.$color-text-muted; margin: 2px 0 0; }
+.card { @include m.card; overflow: hidden; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 18px 20px; border-bottom: 1px solid t.$color-border-soft; flex-wrap: wrap;
+  h2 { font-size: 16px; font-weight: 600; margin: 0; } }
+.data-table { width: 100%; border-collapse: collapse;
+  th { text-align: left; padding: 10px 16px; font-size: 12px; font-weight: 600; color: t.$color-text-muted; background: #fafafc; text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid t.$color-border; }
+  td { padding: 12px 16px; font-size: 13.5px; border-bottom: 1px solid t.$color-border-soft; vertical-align: top; }
+  .td-primary { font-weight: 600; color: t.$color-text-strong; } .right { text-align: right; } .empty { color: t.$color-text-muted; text-align: center; padding: 24px; }
+  @include m.tablet { display: block; overflow-x: auto; } }
+.td-sub { font-size: 12px; color: t.$color-text-muted; }
+.priority-badge { display: inline-flex; padding: 3px 10px; border-radius: t.$radius-pill; font-size: 11.5px; font-weight: 600; }
+.priority-critical { background: #fef2f2; color: #dc2626; } .priority-high { background: #fff8e8; color: #a27d17; }
+.priority-medium { background: #eff6ff; color: #0e3aab; } .priority-low { background: #f3f4f6; color: #6b7280; }
+.pill { display: inline-flex; padding: 2px 9px; border-radius: t.$radius-pill; font-size: 11.5px; font-weight: 600; background: t.$color-inactive-bg; color: t.$color-inactive;
+  &.on { background: t.$color-success-bg; color: t.$color-success; } }
+.notice { display: flex; align-items: center; gap: 8px; padding: 11px 14px; border-radius: t.$radius-md; font-size: 13.5px;
+  &.success { background: t.$color-success-bg; color: t.$color-success; } &.error { background: t.$color-error-bg; color: t.$color-error; } }
+.btn-outline { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: t.$radius-md; border: 1px solid t.$color-border; background: t.$color-surface;
+  font-size: 13px; font-weight: 500; color: t.$color-text-body; cursor: pointer; &:hover { border-color: t.$color-primary; color: t.$color-primary; } }
+.btn-primary { padding: 9px 18px; border-radius: t.$radius-md; border: none; background: t.$color-primary; color: #fff; font-weight: 600; font-size: 13.5px; cursor: pointer; &:disabled { opacity: .6; } }
+.action-btn { padding: 5px 12px; border-radius: t.$radius-md; border: 1px solid t.$color-border; background: t.$color-surface; font-size: 12.5px; font-weight: 600; color: t.$color-primary; cursor: pointer; }
+.input { padding: 8px 12px; border: 1px solid t.$color-border; border-radius: t.$radius-md; font-size: 13.5px; font-family: inherit; background: t.$color-surface; width: 100%;
+  &:focus { outline: none; border-color: t.$color-primary; box-shadow: 0 0 0 3px rgba(14,58,171,.1); } }
+.dialog-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, .4); z-index: 1000; }
+.dialog { position: fixed; z-index: 1001; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto;
+  background: t.$color-surface; border-radius: t.$radius-lg; box-shadow: t.$shadow-raised; padding: 22px; display: flex; flex-direction: column; gap: 12px;
+  h3 { margin: 0 0 4px; font-size: 16px; }
+  > label, .row label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: t.$color-text-body; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; @include m.mobile { grid-template-columns: 1fr; } }
+  .check { flex-direction: row !important; align-items: center; gap: 8px; font-weight: 500 !important; }
+  fieldset { border: 1px solid t.$color-border; border-radius: t.$radius-md; padding: 10px 12px; margin: 0; legend { font-size: 13px; font-weight: 600; padding: 0 4px; } }
+  .members { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow: auto; label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; } } }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }

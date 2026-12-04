@@ -1,0 +1,107 @@
+<div class="setup-page">
+  <div class="breadcrumb"><a routerLink="/app/settings">Settings</a> <i class="pi pi-chevron-right"></i> Maintenance setup</div>
+  <div class="page-header">
+    <h1>Maintenance setup</h1>
+    <p class="page-subtitle">Teams that take work orders, and how fast each priority must be answered and fixed.</p>
+  </div>
+
+  @if (notice()) { <div class="notice success" role="status"><i class="pi pi-check-circle"></i> {{ notice() }}</div> }
+  @if (error()) { <div class="notice error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2>SLA policies</h2><p class="hint">One active policy per priority. A new work order gets its respond-by and resolve-by times from it.</p></div>
+      @if (canEdit()) { <button type="button" class="btn-outline" (click)="editSla()"><i class="pi pi-plus"></i> Add policy</button> }
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Policy</th><th>Priority</th><th>Respond within</th><th>Resolve within</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        @for (p of policies(); track p.Id) {
+          <tr>
+            <td class="td-primary">{{ p.Name }}</td>
+            <td><span class="priority-badge" [class]="'priority-' + p.Priority">{{ titleCase(p.Priority) }}</span></td>
+            <td>{{ minutes(p.ResponseMinutes) }}</td>
+            <td>{{ minutes(p.ResolutionMinutes) }}</td>
+            <td><span class="pill" [class.on]="p.Active">{{ p.Active ? 'Active' : 'Off' }}</span></td>
+            <td class="right">@if (canEdit()) { <button type="button" class="action-btn" (click)="editSla(p)">Edit</button> }</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="empty">{{ loading() ? 'Loading…' : 'No SLA policies yet. Work orders will have no SLA target until you add one.' }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Teams</h2><p class="hint">Group technicians by trade or site, then assign work orders to a team.</p></div>
+      @if (canEdit()) { <button type="button" class="btn-outline" (click)="editTeam()"><i class="pi pi-plus"></i> Add team</button> }
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Team</th><th>Members</th><th>Lead</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        @for (t of teams(); track t.Id) {
+          <tr>
+            <td><div class="td-primary">{{ t.Name }}</div>@if (t.Description) {<div class="td-sub">{{ t.Description }}</div>}</td>
+            <td>{{ t.Members.length ? '' : '—' }}@for (m of t.Members; track m.Id; let last = $last) {{{ m.Name }}{{ last ? '' : ', ' }}}</td>
+            <td>{{ t.LeadId ? memberName(t.LeadId) || '—' : '—' }}</td>
+            <td><span class="pill" [class.on]="t.Active">{{ t.Active ? 'Active' : 'Off' }}</span></td>
+            <td class="right">@if (canEdit()) { <button type="button" class="action-btn" (click)="editTeam(t)">Edit</button> }</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="empty">{{ loading() ? 'Loading…' : 'No teams yet.' }}</td></tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  @if (slaDraft; as d) {
+    <div class="dialog-backdrop" (click)="slaDraft = null"></div>
+    <form class="dialog" role="dialog" aria-modal="true" aria-label="SLA policy" (ngSubmit)="saveSla()">
+      <h3>{{ d.Id ? 'Edit SLA policy' : 'New SLA policy' }}</h3>
+      <label>Name <input name="name" class="input" maxlength="80" [(ngModel)]="d.Name" placeholder="e.g. High — office hours" /></label>
+      <label>Priority
+        <select name="priority" class="input" [(ngModel)]="d.Priority">
+          @for (p of priorities; track p) { <option [value]="p">{{ titleCase(p) }}</option> }
+        </select>
+      </label>
+      <div class="row">
+        <label>Respond within (hours) <input name="response" type="number" min="0.25" step="0.25" class="input" [(ngModel)]="d.responseHours" /></label>
+        <label>Resolve within (hours) <input name="resolution" type="number" min="0.25" step="0.25" class="input" [(ngModel)]="d.resolutionHours" /></label>
+      </div>
+      <label class="check"><input type="checkbox" name="active" [(ngModel)]="d.Active" /> Active (turns off the other policy for this priority)</label>
+      <div class="dialog-actions">
+        <button type="button" class="btn-outline" (click)="slaDraft = null">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save policy' }}</button>
+      </div>
+    </form>
+  }
+
+  @if (teamDraft; as d) {
+    <div class="dialog-backdrop" (click)="teamDraft = null"></div>
+    <form class="dialog" role="dialog" aria-modal="true" aria-label="Team" (ngSubmit)="saveTeam()">
+      <h3>{{ d.Id ? 'Edit team' : 'New team' }}</h3>
+      <label>Name <input name="name" class="input" maxlength="80" [(ngModel)]="d.Name" placeholder="e.g. HVAC crew" /></label>
+      <label>Description <input name="description" class="input" maxlength="240" [(ngModel)]="d.Description" /></label>
+      <fieldset>
+        <legend>Members</legend>
+        <div class="members">
+          @for (p of people(); track p.Id) {
+            <label class="check"><input type="checkbox" [checked]="d.Members.includes(p.Id)" (change)="toggleMember(p.Id, $any($event.target).checked)" /> {{ p.Name }} <span class="td-sub">{{ p.Detail }}</span></label>
+          }
+        </div>
+      </fieldset>
+      <label>Team lead
+        <select name="lead" class="input" [(ngModel)]="d.LeadId">
+          <option [ngValue]="null">None</option>
+          @for (id of d.Members; track id) { <option [ngValue]="id">{{ memberName(id) }}</option> }
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" name="active" [(ngModel)]="d.Active" /> Active</label>
+      <div class="dialog-actions">
+        <button type="button" class="btn-outline" (click)="teamDraft = null">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save team' }}</button>
+      </div>
+    </form>
+  }
+</div>
