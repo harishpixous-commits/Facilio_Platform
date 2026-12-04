@@ -62,6 +62,7 @@ builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<DemoService>();
 builder.Services.AddScoped<StartupSeeder>();
+builder.Services.AddHttpClient();
 
 // ── HTTP ────────────────────────────────────────────────────────────────
 builder.Services.AddScoped<PermissionFilter>();
@@ -75,8 +76,11 @@ builder.Services
 builder.Services.AddAuthorization();
 
 var consoleOrigin = builder.Configuration["Auth:ConsoleOrigin"] ?? "http://localhost:4200";
+var consoleOrigins = new[] { consoleOrigin, "http://127.0.0.1:4200", "http://localhost:4200" }
+    .Distinct(StringComparer.OrdinalIgnoreCase)
+    .ToArray();
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
-    .WithOrigins(consoleOrigin)
+    .WithOrigins(consoleOrigins)
     .AllowAnyHeader()
     .AllowAnyMethod()));
 

@@ -98,6 +98,18 @@ public sealed class DemoRepository(MySqlConnectionFactory factory)
         factory.QuerySingleAsync<DemoOrder>(
             "SELECT * FROM demo_orders WHERE id = @Id LIMIT 1", new { Id = id }, ct);
 
+    public Task SetRazorpayOrderAsync(Guid id, string razorpayOrderId, CancellationToken ct = default) =>
+        factory.ExecuteAsync(
+            "UPDATE demo_orders SET razorpay_order_id = @RazorpayOrderId WHERE id = @Id",
+            new { Id = id, RazorpayOrderId = razorpayOrderId }, ct);
+
+    public Task MarkPaidAsync(Guid id, string reference, CancellationToken ct = default) =>
+        factory.ExecuteAsync("""
+            UPDATE demo_orders
+            SET status = 'paid', payment_ref = @Reference, paid_at = UTC_TIMESTAMP(6)
+            WHERE id = @Id
+            """, new { Id = id, Reference = reference }, ct);
+
     public Task<int> SetOrderStatusAsync(Guid orgId, Guid id, string status,
         CancellationToken ct = default) =>
         factory.ExecuteAsync("""

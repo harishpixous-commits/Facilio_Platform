@@ -44,6 +44,15 @@ public sealed class DemoOrderCreateRequest
 
 public sealed record DemoScheduledResponse(DemoRequest Request, string Code);
 
+public sealed record RazorpayIntent(string RazorpayOrderId, string KeyId, decimal Amount, string Currency);
+
+public sealed class RazorpayVerifyRequest
+{
+    public string RazorpayOrderId { get; set; } = string.Empty;
+    public string RazorpayPaymentId { get; set; } = string.Empty;
+    public string RazorpaySignature { get; set; } = string.Empty;
+}
+
 public sealed record DemoAccessResponse(DemoRequest Request, DemoAccount Account);
 
 public class DemoSettingsDto

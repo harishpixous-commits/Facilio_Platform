@@ -1,4 +1,7 @@
+using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Facilio.DAL;
 using Facilio.Model.Common;
@@ -9,7 +12,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Facilio.BAL.Services;
 
-public sealed class DemoService(DemoRepository repo, ILogger<DemoService> logger)
+public sealed class DemoService(DemoRepository repo, IHttpClientFactory httpFactory,
+    ILogger<DemoService> logger)
 {
     public static readonly Guid DemoOrgId = Guid.Parse("11111111-1111-4111-8111-111111111111");
 
@@ -262,6 +266,146 @@ public sealed class DemoService(DemoRepository repo, ILogger<DemoService> logger
         };
         await repo.SaveSettingsAsync(settings, ct);
         return ServiceResult<DemoSettingsDto>.Success(Map(settings));
+    }
+
+    public async Task<ServiceResult<RazorpayIntent>> CreateRazorpayIntentAsync(Guid orderId,
+        CancellationToken ct = default)
+    {
+        var settings = await GetSettingsEntityAsync(ct);
+        if (!settings.Provider.Equals("razorpay", StringComparison.OrdinalIgnoreCase))
+            return ServiceResult<RazorpayIntent>.Fail("provider_mismatch",
+                "The admin has not selected Razorpay as the payment provider.", 400);
+        if (string.IsNullOrWhiteSpace(settings.KeyId) || string.IsNullOrWhiteSpace(settings.KeySecret))
+            return ServiceResult<RazorpayIntent>.Fail("missing_credentials",
+                "Razorpay keys are not configured in Demo and Payments.", 400);
+
+        var order = await repo.OrderByAnyIdAsync(orderId, ct);
+        if (order is null) return ServiceResult<RazorpayIntent>.Fail("not_found", "Order not found.", 404);
+        if (order.Status == "paid")
+            return ServiceResult<RazorpayIntent>.Fail("already_paid", "This order is already paid.", 409);
+
+        var amount = (long)Math.Round(order.Total * 100, MidpointRounding.AwayFromZero);
+        var client = httpFactory.CreateClient("razorpay");
+        using var request = new HttpRequestMessage(HttpMethod.Post,
+            "https://api.razorpay.com/v1/orders");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Basic",
+            Convert.ToBase64String(Encoding.UTF8.GetBytes($"{settings.KeyId}:{settings.KeySecret}")));
+        request.Content = new StringContent(JsonSerializer.Serialize(new
+        {
+            amount,
+            currency = settings.Currency,
+            receipt = order.Id.ToString("N"),
+            payment_capture = 1,
+            notes = new { order_id = order.Id.ToString(), company = order.Company }
+        }), Encoding.UTF8, "application/json");
+
+        using var response = await client.SendAsync(request, ct);
+        var body = await response.Content.ReadAsStringAsync(ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            logger.LogWarning("Razorpay order failed ({Status}): {Body}", response.StatusCode, body);
+            return ServiceResult<RazorpayIntent>.Fail("razorpay_error",
+                "Razorpay could not create the order. Check the keys and try again.", 502);
+        }
+
+        using var document = JsonDocument.Parse(body);
+        var razorpayOrderId = document.RootElement.TryGetProperty("id", out var idElement)
+            ? idElement.GetString()
+            : null;
+        if (string.IsNullOrWhiteSpace(razorpayOrderId))
+            return ServiceResult<RazorpayIntent>.Fail("razorpay_error",
+                "Razorpay did not return an order id.", 502);
+
+        await repo.SetRazorpayOrderAsync(order.Id, razorpayOrderId, ct);
+        return ServiceResult<RazorpayIntent>.Success(
+            new RazorpayIntent(razorpayOrderId, settings.KeyId, order.Total, settings.Currency));
+    }
+
+    public async Task<ServiceResult<DemoOrder>> VerifyRazorpayAsync(Guid orderId,
+        RazorpayVerifyRequest input, CancellationToken ct = default)
+    {
+        var order = await repo.OrderByAnyIdAsync(orderId, ct);
+        if (order is null) return ServiceResult<DemoOrder>.Fail("not_found", "Order not found.", 404);
+        if (order.Status == "paid")
+            return ServiceResult<DemoOrder>.Success(order);
+
+        if (string.IsNullOrWhiteSpace(order.RazorpayOrderId) ||
+            !string.Equals(order.RazorpayOrderId, input.RazorpayOrderId, StringComparison.Ordinal))
+            return ServiceResult<DemoOrder>.Fail("order_mismatch",
+                "This payment does not belong to the order.", 400);
+
+        var settings = await GetSettingsEntityAsync(ct);
+        if (string.IsNullOrWhiteSpace(settings.KeySecret))
+            return ServiceResult<DemoOrder>.Fail("missing_credentials",
+                "Razorpay secret is not configured.", 400);
+
+        var expected = Convert.ToHexString(HMACSHA256.HashData(
+                Encoding.UTF8.GetBytes(settings.KeySecret),
+                Encoding.UTF8.GetBytes($"{input.RazorpayOrderId}|{input.RazorpayPaymentId}")))
+            .ToLowerInvariant();
+        var provided = input.RazorpaySignature.Trim().ToLowerInvariant();
+        var valid = expected.Length == provided.Length && CryptographicOperations.FixedTimeEquals(
+            Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(provided));
+        if (!valid)
+        {
+            logger.LogWarning("Rejected Razorpay signature for order {OrderId}", order.Id);
+            return ServiceResult<DemoOrder>.Fail("invalid_signature",
+                "Payment signature verification failed. The order was not marked paid.", 400);
+        }
+
+        // Confirm with Razorpay that the payment is captured and matches this order and amount.
+        var client = httpFactory.CreateClient("razorpay");
+        using var paymentRequest = new HttpRequestMessage(HttpMethod.Get,
+            $"https://api.razorpay.com/v1/payments/{Uri.EscapeDataString(input.RazorpayPaymentId)}");
+        paymentRequest.Headers.Authorization = new AuthenticationHeaderValue("Basic",
+            Convert.ToBase64String(Encoding.UTF8.GetBytes($"{settings.KeyId}:{settings.KeySecret}")));
+        using var paymentResponse = await client.SendAsync(paymentRequest, ct);
+        var paymentBody = await paymentResponse.Content.ReadAsStringAsync(ct);
+        if (!paymentResponse.IsSuccessStatusCode)
+        {
+            logger.LogWarning("Razorpay payment lookup failed ({Status}): {Body}",
+                paymentResponse.StatusCode, paymentBody);
+            return ServiceResult<DemoOrder>.Fail("razorpay_error",
+                "Could not confirm the payment with Razorpay.", 502);
+        }
+
+        using var document = JsonDocument.Parse(paymentBody);
+        var root = document.RootElement;
+        var status = root.TryGetProperty("status", out var statusElement) ? statusElement.GetString() : null;
+        var paymentOrderId = root.TryGetProperty("order_id", out var orderElement) ? orderElement.GetString() : null;
+        var amount = root.TryGetProperty("amount", out var amountElement) ? amountElement.GetInt64() : -1;
+        var captured = string.Equals(status, "captured", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(status, "authorized", StringComparison.OrdinalIgnoreCase);
+        var expectedAmount = (long)Math.Round(order.Total * 100, MidpointRounding.AwayFromZero);
+        if (!captured || !string.Equals(paymentOrderId, order.RazorpayOrderId, StringComparison.Ordinal) ||
+            amount != expectedAmount)
+            return ServiceResult<DemoOrder>.Fail("payment_mismatch",
+                "The Razorpay payment is not captured for this order amount.", 400);
+
+        await repo.MarkPaidAsync(order.Id, input.RazorpayPaymentId, ct);
+        order.Status = "paid";
+        order.PaymentRef = input.RazorpayPaymentId;
+        order.PaidAt = DateTime.UtcNow;
+        logger.LogInformation("Razorpay verified and order {OrderId} marked paid", order.Id);
+        return ServiceResult<DemoOrder>.Success(order);
+    }
+
+    public async Task<ServiceResult<DemoOrder>> TestPayAsync(Guid orderId, CancellationToken ct = default)
+    {
+        var settings = await GetSettingsEntityAsync(ct);
+        if (!settings.Provider.Equals("test", StringComparison.OrdinalIgnoreCase))
+            return ServiceResult<DemoOrder>.Fail("provider_mismatch",
+                "Test payments are disabled because a real gateway is configured.", 400);
+
+        var order = await repo.OrderByAnyIdAsync(orderId, ct);
+        if (order is null) return ServiceResult<DemoOrder>.Fail("not_found", "Order not found.", 404);
+        if (order.Status == "paid") return ServiceResult<DemoOrder>.Success(order);
+
+        await repo.MarkPaidAsync(order.Id, "test-mode", ct);
+        order.Status = "paid";
+        order.PaymentRef = "test-mode";
+        order.PaidAt = DateTime.UtcNow;
+        return ServiceResult<DemoOrder>.Success(order);
     }
 
     public async Task<DemoSettingsDto> PublicSettingsAsync(CancellationToken ct = default) =>

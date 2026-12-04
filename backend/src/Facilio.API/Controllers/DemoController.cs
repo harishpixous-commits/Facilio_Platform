@@ -37,6 +37,22 @@ public sealed class DemoController(DemoService demo) : ControllerBase
         CancellationToken ct) => ApiResult.From(await demo.CreateOrderAsync(request, ct), 201);
 
     [AllowAnonymous]
+    [HttpPost("orders/{id:guid}/razorpay")]
+    public async Task<IActionResult> RazorpayOrder(Guid id, CancellationToken ct) =>
+        ApiResult.From(await demo.CreateRazorpayIntentAsync(id, ct));
+
+    [AllowAnonymous]
+    [HttpPost("orders/{id:guid}/verify")]
+    public async Task<IActionResult> VerifyRazorpay(Guid id,
+        [FromBody] RazorpayVerifyRequest request, CancellationToken ct) =>
+        ApiResult.From(await demo.VerifyRazorpayAsync(id, request, ct));
+
+    [AllowAnonymous]
+    [HttpPost("orders/{id:guid}/test-pay")]
+    public async Task<IActionResult> TestPay(Guid id, CancellationToken ct) =>
+        ApiResult.From(await demo.TestPayAsync(id, ct));
+
+    [AllowAnonymous]
     [HttpGet("orders/{id:guid}")]
     public async Task<IActionResult> PublicOrder(Guid id, CancellationToken ct) =>
         ApiResult.From(await demo.GetOrderAsync(id, ct));
