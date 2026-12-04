@@ -1,15 +1,237 @@
-<div class="form-page">
-  <div class="page-header"><div class="breadcrumb"><a routerLink="..">Back</a> <i class="pi pi-angle-right"></i> Maintenance Task Detail</div><h1>Maintenance Task Detail</h1><p class="page-subtitle">Full task view with notes, photos, cost and timeline</p></div>
-  <div class="form-card">
-    <div class="form-section"><h3>Details</h3>
-      <div class="form-grid">
-        <div class="form-field"><label>Name *</label><input class="form-input-text" placeholder="Enter name" /></div>
-        <div class="form-field"><label>Type</label><select class="filter-select"><option>Select type</option></select></div>
-        <div class="form-field"><label>Building *</label><select class="filter-select"><option>Select building</option></select></div>
-        <div class="form-field"><label>Floor</label><select class="filter-select"><option>Select floor</option></select></div>
-        <div class="form-field full"><label>Description</label><textarea class="form-textarea" rows="3" placeholder="Enter details"></textarea></div>
-      </div>
+<div class="detail-page">
+  <div class="breadcrumb"><a routerLink="/app/maintenance">Work orders</a> <i class="pi pi-chevron-right"></i> {{ summary()?.TaskNo ?? '…' }}</div>
+
+  @if (loading() && !detail()) {
+    <div class="card skeleton-block"></div>
+  } @else if (error()) {
+    <div class="card empty-state">
+      <i class="pi pi-exclamation-circle"></i>
+      <div class="empty-title">{{ error() }}</div>
+      <a class="btn-outline" routerLink="/app/maintenance">Back to work orders</a>
     </div>
-    <div class="form-actions"><button class="btn-secondary-sm">Cancel</button><button class="btn-outline">Save as Draft</button><button class="btn-primary-sm">Create</button></div>
-  </div>
+  } @else if (detail(); as d) {
+    @let s = d.Summary;
+    <div class="detail-header">
+      <div class="header-main">
+        <div class="header-tags">
+          <span class="wo-no">{{ s.TaskNo }}</span>
+          <span class="status-pill" [class]="'tone-' + statusTone[s.Status]">{{ statusLabels[s.Status] }}</span>
+          <span class="priority-badge" [class]="'priority-' + s.Priority">{{ titleCase(s.Priority) }}</span>
+          <span class="sla-chip" [class]="'sla-' + s.SlaState">{{ s.SlaState === 'none' ? 'No SLA' : 'SLA ' + (slaLabels[s.SlaState] | lowercase) }}</span>
+        </div>
+        <h1>{{ s.Title }}</h1>
+        <p class="page-subtitle">{{ titleCase(s.MaintenanceType) }}{{ s.Category ? ' · ' + s.Category : '' }} · via {{ sourceLabel() }} · opened {{ fmtDateTime(s.CreatedAt) }}</p>
+      </div>
+      @if (canEdit()) {
+        <div class="header-actions">
+          @for (a of primaryActions(); track a) {
+            <button type="button" [class]="a === 'complete' || a === 'start' || a === 'verify' ? 'btn-primary-sm' : 'btn-outline'" [disabled]="busy()" (click)="openDialog(a)">{{ actionLabels[a] }}</button>
+          }
+          @if (d.Actions.includes('cancel')) { <button type="button" class="btn-text-danger" [disabled]="busy()" (click)="openDialog('cancel')">Cancel work order</button> }
+        </div>
+      }
+    </div>
+
+    @if (justCreated()) { <div class="notice success" role="status"><i class="pi pi-check-circle"></i> Work order {{ s.TaskNo }} created.</div> }
+    @if (notice()) { <div class="notice success" role="status"><i class="pi pi-check-circle"></i> {{ notice() }}</div> }
+    @if (actionError() && !dialog()) { <div class="notice error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ actionError() }}</div> }
+    @if (s.Status === 'on_hold' && d.OnHoldReason) { <div class="notice warning"><i class="pi pi-pause"></i> On hold: {{ d.OnHoldReason }}</div> }
+    @if (s.Status === 'awaiting_approval') { <div class="notice warning"><i class="pi pi-clock"></i> Waiting for cost approval{{ d.ActualCost !== null ? ' of ' + inr(d.ActualCost) : '' }}. It continues once an approver accepts it in Approvals.</div> }
+
+    <div class="detail-grid">
+      <div class="col-main">
+        @if (d.Description) {
+          <section class="card">
+            <h3>Description</h3>
+            <p class="description">{{ d.Description }}</p>
+          </section>
+        }
+
+        <section class="card">
+          <div class="card-head">
+            <h3>Checklist</h3>
+            @if (d.Checklist.length) { <span class="progress-text">{{ checklistDone() }} of {{ d.Checklist.length }} done</span> }
+          </div>
+          @if (d.Checklist.length) {
+            <div class="progress"><span [style.width.%]="checklistDone() / d.Checklist.length * 100"></span></div>
+          }
+          <ul class="checklist">
+            @for (item of d.Checklist; track item.Id) {
+              <li [class.done]="item.Done">
+                <label>
+                  <input type="checkbox" [checked]="item.Done" [disabled]="!canEdit() || busy()" (change)="toggleStep(item.Id, $any($event.target).checked)" />
+                  <span class="step-title">{{ item.Title }}</span>
+                  @if (item.Required) { <span class="req-tag">Required</span> }
+                </label>
+                @if (item.Done) { <span class="step-meta">{{ item.DoneByName }} · {{ fmtDateTime(item.DoneAt) }}</span> }
+                @if (canEdit() && !item.Done) { <button type="button" class="icon-btn" aria-label="Remove step" [disabled]="busy()" (click)="removeStep(item.Id)"><i class="pi pi-times"></i></button> }
+              </li>
+            } @empty {
+              <li class="empty-line">No checklist steps.</li>
+            }
+          </ul>
+          @if (canEdit()) {
+            <form class="inline-form" (ngSubmit)="addStep()">
+              <input name="step" class="input" placeholder="Add a step" maxlength="240" [(ngModel)]="newStep" />
+              <label class="check-label"><input type="checkbox" name="required" [(ngModel)]="newStepRequired" /> Required</label>
+              <button class="btn-outline" type="submit" [disabled]="busy() || !newStep.trim()">Add</button>
+            </form>
+          }
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h3>Labour</h3>
+            <span class="progress-text">{{ minutes(totalMinutes()) }} · {{ inr(d.LabourCost) }}</span>
+          </div>
+          @if (d.Labour.length) {
+            <table class="mini-table">
+              <thead><tr><th>Who</th><th>Started</th><th>Time</th><th>Rate / h</th><th>Cost</th><th></th></tr></thead>
+              <tbody>
+                @for (l of d.Labour; track l.Id) {
+                  <tr>
+                    <td>{{ l.UserName }}@if (l.Note) {<div class="td-sub">{{ l.Note }}</div>}</td>
+                    <td>{{ fmtDateTime(l.StartedAt) }}</td>
+                    <td>@if (l.EndedAt) { {{ minutes(l.Minutes) }} } @else { <span class="running"><span class="live-dot"></span> running</span> }</td>
+                    <td>{{ inr(l.HourlyRate) }}</td>
+                    <td>{{ inr(l.Cost) }}</td>
+                    <td>@if (!l.EndedAt && canEdit()) { <button type="button" class="action-btn" [disabled]="busy()" (click)="stopTimer(l.Id)">Stop</button> }</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+          @if (canEdit() && s.Status !== 'cancelled' && s.Status !== 'verified') {
+            <div class="labour-form">
+              <input class="input narrow" type="number" min="0" step="1" placeholder="Rate ₹/h" aria-label="Hourly rate" [(ngModel)]="labourRate" />
+              <input class="input" placeholder="Note (optional)" maxlength="400" aria-label="Labour note" [(ngModel)]="labourNote" />
+              @if (!runningTimer()) { <button type="button" class="btn-outline" [disabled]="busy()" (click)="startTimer()"><i class="pi pi-play"></i> Start timer</button> }
+              <input class="input narrow" type="number" min="1" max="1440" step="1" placeholder="Minutes" aria-label="Minutes worked" [(ngModel)]="labourMinutes" />
+              <button type="button" class="btn-outline" [disabled]="busy()" (click)="logTime()">Log time</button>
+            </div>
+          }
+        </section>
+
+        <section class="card">
+          <h3>Activity</h3>
+          @if (canEdit()) {
+            <form class="comment-form" (ngSubmit)="addComment()">
+              <textarea name="comment" class="input" rows="2" maxlength="2000" placeholder="Add an update for the team" [(ngModel)]="comment"></textarea>
+              <button class="btn-primary-sm" type="submit" [disabled]="busy() || !comment.trim()">Post</button>
+            </form>
+          }
+          <ol class="timeline">
+            @for (t of d.Timeline; track t.Id) {
+              <li>
+                <span class="dot" [class]="'tone-' + toneOf(t.StatusAfter)"></span>
+                <div>
+                  <div class="t-note">{{ t.Note || labelOf(t.StatusAfter) }}</div>
+                  <div class="t-meta">{{ t.ByName ?? 'System' }} · {{ fmtDateTime(t.CreatedAt) }}</div>
+                </div>
+              </li>
+            } @empty { <li class="empty-line">No activity yet.</li> }
+          </ol>
+        </section>
+      </div>
+
+      <aside class="col-side">
+        <section class="card">
+          <h3>Details</h3>
+          <dl class="facts">
+            <dt>Building</dt><dd>{{ s.BuildingName ?? '—' }}</dd>
+            <dt>Location</dt><dd>{{ s.LocationText || '—' }}</dd>
+            <dt>Asset</dt><dd>@if (s.AssetName) { {{ s.AssetName }} <span class="td-sub">{{ s.AssetCode }}</span> } @else { — }</dd>
+            <dt>Assigned</dt><dd>{{ assigneeText() }}</dd>
+            <dt>Due</dt><dd [class.late]="s.Overdue">{{ fmtDate(s.DueDate) }}</dd>
+          </dl>
+        </section>
+        <section class="card">
+          <h3>SLA</h3>
+          <dl class="facts">
+            <dt>Respond by</dt><dd>{{ fmtDateTime(s.ResponseDueAt) }}@if (s.ResponseDueAt && !s.RespondedAt) { <span class="td-sub">{{ relative(s.ResponseDueAt) }}</span> }</dd>
+            <dt>Responded</dt><dd>{{ fmtDateTime(s.RespondedAt) }}</dd>
+            <dt>Resolve by</dt><dd>{{ fmtDateTime(s.SlaDueAt) }}@if (s.SlaDueAt && !s.CompletedAt) { <span class="td-sub">{{ relative(s.SlaDueAt) }}</span> }</dd>
+            <dt>Started</dt><dd>{{ fmtDateTime(d.StartedAt) }}</dd>
+            <dt>Completed</dt><dd>{{ fmtDateTime(s.CompletedAt) }}</dd>
+            <dt>Verified</dt><dd>{{ fmtDateTime(d.VerifiedAt) }}@if (d.Rating) { <span class="stars" [attr.aria-label]="d.Rating + ' of 5'">@for (i of stars(d.Rating); track i) {★}</span> }</dd>
+          </dl>
+        </section>
+        <section class="card">
+          <h3>Cost</h3>
+          <dl class="facts">
+            <dt>Estimated</dt><dd>{{ inr(d.EstimatedCost) }}</dd>
+            <dt>Labour</dt><dd>{{ inr(d.LabourCost) }}</dd>
+            <dt>Actual</dt><dd>{{ inr(d.ActualCost) }}</dd>
+          </dl>
+        </section>
+        @if (d.RequesterName || d.RequesterEmail || d.RequesterPhone) {
+          <section class="card">
+            <h3>Requester</h3>
+            <dl class="facts">
+              <dt>Name</dt><dd>{{ d.RequesterName || '—' }}</dd>
+              <dt>Email</dt><dd>@if (d.RequesterEmail) { <a [href]="'mailto:' + d.RequesterEmail">{{ d.RequesterEmail }}</a> } @else { — }</dd>
+              <dt>Phone</dt><dd>@if (d.RequesterPhone) { <a [href]="'tel:' + d.RequesterPhone">{{ d.RequesterPhone }}</a> } @else { — }</dd>
+            </dl>
+          </section>
+        }
+      </aside>
+    </div>
+
+    @if (dialog(); as a) {
+      <div class="dialog-backdrop" (click)="closeDialog()"></div>
+      <div class="dialog" role="dialog" aria-modal="true" [attr.aria-label]="actionLabels[a]">
+        <h3>{{ a === 'cancel' ? 'Cancel work order' : actionLabels[a] }} — {{ s.TaskNo }}</h3>
+        <form (ngSubmit)="run(a)">
+          @switch (a) {
+            @case ('assign') {
+              <label>Person
+                <select name="assignee" class="input" [(ngModel)]="actionForm.AssignedTo">
+                  <option value="">Keep / none</option>
+                  @for (p of options()?.People ?? []; track p.Id) { <option [value]="p.Id">{{ p.Name }}{{ p.Detail ? ' — ' + p.Detail : '' }}</option> }
+                </select>
+              </label>
+              <label>Team
+                <select name="team" class="input" [(ngModel)]="actionForm.TeamId">
+                  <option value="">Keep / none</option>
+                  @for (t of options()?.Teams ?? []; track t.Id) { <option [value]="t.Id">{{ t.Name }}</option> }
+                </select>
+              </label>
+              <label>Vendor
+                <select name="vendor" class="input" [(ngModel)]="actionForm.VendorId">
+                  <option value="">Keep / none</option>
+                  @for (v of options()?.Vendors ?? []; track v.Id) { <option [value]="v.Id">{{ v.Name }}</option> }
+                </select>
+              </label>
+              <label>Due date <input name="due" type="date" class="input" [(ngModel)]="actionForm.DueDate" /></label>
+            }
+            @case ('hold') {
+              <label>Why is it on hold? <input name="reason" class="input" maxlength="240" placeholder="Waiting for spare part, tenant access…" [(ngModel)]="actionForm.Reason" /></label>
+            }
+            @case ('cancel') {
+              <label>Why cancel? <input name="reason" class="input" maxlength="240" placeholder="Duplicate, raised by mistake…" [(ngModel)]="actionForm.Reason" /></label>
+            }
+            @case ('complete') {
+              @if (checklistDone() < d.Checklist.length) { <p class="hint">{{ d.Checklist.length - checklistDone() }} checklist step(s) not ticked. Required steps must be done first.</p> }
+              <label>Actual cost (₹) <input name="cost" type="number" min="0" step="1" class="input" [(ngModel)]="actionForm.ActualCost" /></label>
+              <p class="hint">Labour logged so far: {{ inr(d.LabourCost) }}. Leave the cost empty to use the estimate or the labour total.</p>
+            }
+            @case ('verify') {
+              <div class="rating" role="radiogroup" aria-label="Rating">
+                @for (i of stars(5); track i) {
+                  <button type="button" role="radio" [attr.aria-checked]="actionForm.Rating === i" [class.on]="(actionForm.Rating ?? 0) >= i" (click)="actionForm.Rating = i">★</button>
+                }
+              </div>
+              <p class="hint">How well was the work done?</p>
+            }
+          }
+          <label>Note (optional) <textarea name="note" class="input" rows="2" maxlength="1000" [(ngModel)]="actionForm.Note"></textarea></label>
+          @if (actionError()) { <div class="notice error"><i class="pi pi-exclamation-circle"></i> {{ actionError() }}</div> }
+          <div class="dialog-actions">
+            <button type="button" class="btn-outline" (click)="closeDialog()">Back</button>
+            <button type="submit" [class]="a === 'cancel' ? 'btn-danger' : 'btn-primary-sm'" [disabled]="busy()">{{ busy() ? 'Saving…' : (a === 'cancel' ? 'Cancel work order' : actionLabels[a]) }}</button>
+          </div>
+        </form>
+      </div>
+    }
+  }
 </div>

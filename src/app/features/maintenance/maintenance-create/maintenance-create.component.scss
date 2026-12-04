@@ -15,3 +15,13 @@
 .btn-primary-sm { padding: 10px 24px; border-radius: 8px; border: none; background: #0e3aab; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
 .btn-secondary-sm { padding: 10px 24px; border-radius: 8px; border: 1px solid #e5e7eb; background: #fff; font-size: 14px; cursor: pointer; }
 .btn-outline { padding: 10px 24px; border-radius: 8px; border: 1px solid #e5e7eb; background: #fff; font-size: 14px; font-weight: 500; cursor: pointer; color: #374151; }
+
+.req { color: t.$color-error; }
+.invalid { border-color: t.$color-error !important; }
+.field-error { font-size: 12px; color: t.$color-error; }
+.field-hint { font-size: 12px; color: t.$color-text-muted; }
+.alert-error, .form-error { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: t.$radius-md; background: t.$color-error-bg; color: t.$color-error; font-size: 13.5px; }
+.form-error { margin: 16px 24px 0; }
+.btn-secondary-sm { text-decoration: none; color: t.$color-text-body; display: inline-flex; align-items: center; }
+.btn-primary-sm { display: inline-flex; align-items: center; gap: 8px; &:disabled { opacity: .7; cursor: default; } }
+.page-header h1 { font-family: t.$font-ui; }

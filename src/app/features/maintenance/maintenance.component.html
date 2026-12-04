@@ -1,89 +1,165 @@
 <div class="maintenance-page">
   <div class="page-header">
     <div>
-      <h1>Maintenance</h1>
-      <p class="page-subtitle">Preventive and corrective work with approvals</p>
+      <h1>Work orders</h1>
+      <p class="page-subtitle">
+        Every request from every channel, with owners, SLA targets and costs
+        @if (lastUpdated(); as at) { <span class="live-dot" title="Refreshes every 30 seconds"></span> Live }
+      </p>
     </div>
     <div class="page-header-right">
-      <div class="tab-toggle">
-        <button [class.active]="activeTab() === 'physical'" (click)="activeTab.set('physical')">Physical</button>
-        <button [class.active]="activeTab() === 'preventive'" (click)="activeTab.set('preventive')">Preventive</button>
-      </div>
-      <button class="btn-primary-sm" routerLink="/maintenance/create"><i class="pi pi-plus"></i> New maintenance task</button>
+      <button class="btn-outline-sm" type="button" (click)="refresh()" [disabled]="loading()"><i class="pi pi-refresh" [class.pi-spin]="loading()"></i> Refresh</button>
+      @if (canCreate()) {
+        <a class="btn-primary-sm" routerLink="/app/maintenance/create"><i class="pi pi-plus"></i> New work order</a>
+      }
     </div>
   </div>
 
+  @if (error()) {
+    <div class="alert-error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }} <button type="button" (click)="refresh()">Try again</button></div>
+  }
+
   <div class="kpi-row">
-    @for (card of kpiCards; track card.label) {
-      <div class="kpi-card">
-        <div class="kpi-icon" [style.background]="card.iconBg"><i class="pi" [class]="card.icon" [style.color]="card.iconColor"></i></div>
+    @for (card of kpiCards(); track card.key) {
+      <button type="button" class="kpi-card" [class.kpi-static]="!card.filter" (click)="applyKpi(card)">
+        <div class="kpi-icon" [class]="'tone-' + card.tone"><i class="pi" [class]="card.icon"></i></div>
         <div class="kpi-label">{{ card.label }}</div>
         <div class="kpi-value">{{ card.value }}</div>
         <div class="kpi-sub">{{ card.sub }}</div>
-      </div>
+      </button>
+    } @empty {
+      @for (i of [1,2,3,4]; track i) { <div class="kpi-card skeleton"></div> }
     }
   </div>
 
-  <!-- Attention Required -->
-  <div class="section-block">
-    <div class="section-block-header">
-      <h3><i class="pi pi-exclamation-circle"></i> Maintenance attention required</h3>
-      <span class="count-badge">{{ attentionItems.length }}</span>
+  @if (attention().length) {
+    <div class="section-block">
+      <div class="section-block-header">
+        <h3><i class="pi pi-exclamation-circle"></i> Needs attention</h3>
+        <span class="count-badge">{{ kpis()?.Overdue ?? attention().length }}</span>
+      </div>
+      @for (item of attention(); track item.Id) {
+        <div class="action-row">
+          <div class="action-icon att-red"><i class="pi pi-exclamation-triangle"></i></div>
+          <span class="action-text">
+            <strong>{{ item.TaskNo }}</strong> {{ item.Title }} — {{ where(item) }}
+            <span class="muted">· {{ item.SlaState === 'breached' ? 'SLA breached' : 'due ' + fmtDate(item.DueDate) }} · {{ assignee(item) }}</span>
+          </span>
+          <button class="action-btn" type="button" (click)="open(item)">{{ item.AssignedTo || item.TeamId || item.VendorId ? 'Open' : 'Assign' }}</button>
+        </div>
+      }
     </div>
-    @for (item of attentionItems; track item.text) {
-      <div class="action-row">
-        <div class="action-icon" [class]="item.cls"><i class="pi" [class]="item.icon"></i></div>
-        <span class="action-text">{{ item.text }}</span>
-        <button class="action-btn">{{ item.action }}</button>
-      </div>
-    }
-  </div>
+  }
 
-  <!-- Filters -->
   <div class="filter-bar">
-    <select class="filter-select"><option>All buildings</option></select>
-    <select class="filter-select"><option>All asset types</option><option>Lift</option><option>Generator</option><option>HVAC</option><option>Fire Safety</option></select>
-    <select class="filter-select"><option>All statuses</option><option>Scheduled</option><option>In Progress</option><option>Overdue</option><option>Awaiting Approval</option><option>Completed</option></select>
-    <select class="filter-select"><option>All priorities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
-    <select class="filter-select"><option>Due: All</option><option>Today</option><option>This week</option><option>Overdue</option></select>
+    <div class="search-box">
+      <i class="pi pi-search"></i>
+      <input type="search" placeholder="Search number, title, asset, requester" [(ngModel)]="searchText" (ngModelChange)="onSearch($event)" aria-label="Search work orders" />
+    </div>
+    <select class="filter-select" aria-label="Building" [ngModel]="filters().buildingId ?? ''" (ngModelChange)="setFilter({ buildingId: $event || undefined })">
+      <option value="">All buildings</option>
+      @for (b of options()?.Buildings ?? []; track b.Id) { <option [value]="b.Id">{{ b.Name }}</option> }
+    </select>
+    <select class="filter-select" aria-label="Status" [ngModel]="filters().status ?? 'active'" (ngModelChange)="setFilter({ status: $event })">
+      <option value="active">All open</option>
+      <option value="">All statuses</option>
+      @for (s of statuses; track s) { <option [value]="s">{{ statusLabels[s] }}</option> }
+    </select>
+    <select class="filter-select" aria-label="Priority" [ngModel]="filters().priority ?? ''" (ngModelChange)="setFilter({ priority: $event || undefined })">
+      <option value="">All priorities</option>
+      @for (p of priorities; track p) { <option [value]="p">{{ titleCase(p) }}</option> }
+    </select>
+    <select class="filter-select" aria-label="Work type" [ngModel]="filters().type ?? ''" (ngModelChange)="setFilter({ type: $event || undefined })">
+      <option value="">All types</option>
+      @for (t of types; track t.value) { <option [value]="t.value">{{ t.label }}</option> }
+    </select>
+    <select class="filter-select" aria-label="Assigned to" [ngModel]="filters().assignedTo ?? ''" (ngModelChange)="setFilter({ assignedTo: $event || undefined })">
+      <option value="">Anyone</option>
+      @if (session.profile(); as me) { <option [value]="me.Id">Assigned to me</option> }
+      @for (p of options()?.People ?? []; track p.Id) { <option [value]="p.Id">{{ p.Name }}</option> }
+    </select>
+    <select class="filter-select" aria-label="Source" [ngModel]="filters().source ?? ''" (ngModelChange)="setFilter({ source: $event || undefined })">
+      <option value="">All channels</option>
+      @for (s of sources; track s.value) { <option [value]="s.value">{{ s.label }}</option> }
+    </select>
+    <select class="filter-select" aria-label="Due" [ngModel]="filters().due ?? ''" (ngModelChange)="setFilter({ due: $event || undefined })">
+      <option value="">Due: any time</option>
+      <option value="today">Due today</option>
+      <option value="week">Due this week</option>
+      <option value="overdue">Overdue or breached</option>
+    </select>
+    <select class="filter-select" aria-label="Sort" [ngModel]="filters().sort ?? 'created'" (ngModelChange)="setFilter({ sort: $event })">
+      <option value="created">Newest first</option>
+      <option value="due">Due date</option>
+      <option value="priority">Priority</option>
+      <option value="updated">Recently updated</option>
+    </select>
+    @if (hasFilters()) { <button class="filter-clear" type="button" (click)="clearFilters()">Clear filters</button> }
   </div>
 
-  <!-- Tasks Table -->
   <div class="table-card">
     <table class="data-table">
       <thead>
         <tr>
-          <th>Asset / ID</th>
-          <th>Building / Location</th>
-          <th>Maintenance Type</th>
+          <th>Work order</th>
+          <th>Asset</th>
+          <th>Location</th>
           <th>Priority</th>
           <th>Assigned to</th>
           <th>Status</th>
-          <th>Due Date</th>
-          <th>Action</th>
+          <th>SLA</th>
+          <th>Due</th>
         </tr>
       </thead>
       <tbody>
-        @for (task of tasks; track task.id) {
-          <tr>
+        @for (row of page()?.Items ?? []; track row.Id) {
+          <tr class="clickable" tabindex="0" (click)="open(row)" (keydown.enter)="open(row)">
             <td>
-              <div class="td-primary">{{ task.asset }}</div>
-              <div class="td-sub">{{ task.id }}</div>
+              <div class="td-primary">{{ row.Title }}</div>
+              <div class="td-sub">{{ row.TaskNo }} · {{ titleCase(row.MaintenanceType) }} · {{ titleCase(row.Source) }}</div>
             </td>
-            <td class="td-muted">{{ task.building }}</td>
-            <td>{{ task.type }}</td>
-            <td><span class="priority-badge" [class]="task.priorityCls">{{ task.priority }}</span></td>
-            <td>{{ task.assignee }}</td>
-            <td><span class="status-pill" [class]="task.statusCls">{{ task.status }}</span></td>
-            <td class="td-mono">{{ task.dueDate }}</td>
-            <td><button class="action-btn">{{ task.action }}</button></td>
+            <td>
+              @if (row.AssetName) { <div>{{ row.AssetName }}</div><div class="td-sub">{{ row.AssetCode }}</div> } @else { <span class="td-muted">—</span> }
+            </td>
+            <td class="td-muted">{{ where(row) }}</td>
+            <td><span class="priority-badge" [class]="'priority-' + row.Priority">{{ titleCase(row.Priority) }}</span></td>
+            <td [class.td-muted]="!row.AssignedTo && !row.TeamId && !row.VendorId">{{ assignee(row) }}</td>
+            <td><span class="status-pill" [class]="'tone-' + (row.Overdue && row.Status !== 'overdue' ? 'error' : statusTone[row.Status])">{{ row.Overdue && row.Status !== 'overdue' ? statusLabels[row.Status] + ' · late' : statusLabels[row.Status] }}</span></td>
+            <td>
+              <span class="sla-chip" [class]="'sla-' + row.SlaState">{{ slaLabels[row.SlaState] }}</span>
+              @if (row.SlaDueAt && (row.SlaState === 'on_track' || row.SlaState === 'at_risk')) { <div class="td-sub">{{ relative(row.SlaDueAt) }}</div> }
+            </td>
+            <td class="td-mono">{{ fmtDate(row.DueDate) }}</td>
           </tr>
+        } @empty {
+          @if (loading()) {
+            @for (i of [1,2,3,4,5]; track i) { <tr><td colspan="8"><div class="row-skeleton"></div></td></tr> }
+          } @else {
+            <tr><td colspan="8">
+              <div class="empty-state">
+                <i class="pi pi-inbox"></i>
+                <div class="empty-title">{{ hasFilters() ? 'No work orders match these filters' : 'No open work orders' }}</div>
+                <div class="empty-text">{{ hasFilters() ? 'Change or clear the filters to see more.' : 'New requests from the portal, email, WhatsApp, QR codes and preventive plans appear here.' }}</div>
+                @if (hasFilters()) { <button class="action-btn" type="button" (click)="clearFilters()">Clear filters</button> }
+                @else if (canCreate()) { <a class="action-btn" routerLink="/app/maintenance/create">Create a work order</a> }
+              </div>
+            </td></tr>
+          }
         }
       </tbody>
     </table>
     <div class="table-footer">
-      <span class="table-count">Showing {{ tasks.length }} tasks</span>
-      <div class="table-pager"><select class="rows-select"><option>10 rows</option><option>20 rows</option></select></div>
+      <span class="table-count">{{ showingRange() }}</span>
+      <div class="table-pager">
+        <select class="rows-select" aria-label="Rows per page" [ngModel]="filters().pageSize ?? 20" (ngModelChange)="setFilter({ pageSize: +$event })">
+          <option [ngValue]="10">10 rows</option><option [ngValue]="20">20 rows</option><option [ngValue]="50">50 rows</option>
+        </select>
+        @if ((page()?.Pages ?? 1) > 1) {
+          <button class="pager-btn" type="button" aria-label="Previous page" [disabled]="(page()?.Page ?? 1) <= 1" (click)="goToPage((page()?.Page ?? 1) - 1)"><i class="pi pi-chevron-left"></i></button>
+          <span class="pager-text">Page {{ page()?.Page }} of {{ page()?.Pages }}</span>
+          <button class="pager-btn" type="button" aria-label="Next page" [disabled]="(page()?.Page ?? 1) >= (page()?.Pages ?? 1)" (click)="goToPage((page()?.Page ?? 1) + 1)"><i class="pi pi-chevron-right"></i></button>
+        }
+      </div>
     </div>
   </div>
 </div>

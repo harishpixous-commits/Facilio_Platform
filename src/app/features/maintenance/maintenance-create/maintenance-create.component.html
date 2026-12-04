@@ -1,15 +1,152 @@
 <div class="form-page">
-  <div class="page-header"><div class="breadcrumb"><a routerLink="..">Back</a> <i class="pi pi-angle-right"></i> New Maintenance Task</div><h1>New Maintenance Task</h1><p class="page-subtitle">Create a maintenance task with asset, type, priority and assignment</p></div>
-  <div class="form-card">
-    <div class="form-section"><h3>Details</h3>
+  <div class="page-header">
+    <div class="breadcrumb"><a routerLink="/app/maintenance">Work orders</a> <i class="pi pi-chevron-right"></i> New</div>
+    <h1>New work order</h1>
+    <p class="page-subtitle">The SLA response and resolution targets are set from the priority's policy.</p>
+  </div>
+
+  @if (optionsError()) { <div class="alert-error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ optionsError() }}</div> }
+
+  <form class="form-card" (ngSubmit)="submit()" novalidate>
+    <div class="form-section">
+      <h3>What needs doing</h3>
       <div class="form-grid">
-        <div class="form-field"><label>Name *</label><input class="form-input-text" placeholder="Enter name" /></div>
-        <div class="form-field"><label>Type</label><select class="filter-select"><option>Select type</option></select></div>
-        <div class="form-field"><label>Building *</label><select class="filter-select"><option>Select building</option></select></div>
-        <div class="form-field"><label>Floor</label><select class="filter-select"><option>Select floor</option></select></div>
-        <div class="form-field full"><label>Description</label><textarea class="form-textarea" rows="3" placeholder="Enter details"></textarea></div>
+        <div class="form-field full">
+          <label for="wo-title">Title <span class="req">*</span></label>
+          <input id="wo-title" name="title" class="form-input-text" maxlength="200" [(ngModel)]="form.Title" placeholder="e.g. AC not cooling in meeting room 3" [class.invalid]="fieldErrors()['title']" />
+          @if (fieldErrors()['title']; as e) { <span class="field-error">{{ e }}</span> }
+        </div>
+        <div class="form-field full">
+          <label for="wo-desc">Description</label>
+          <textarea id="wo-desc" name="description" class="form-textarea" rows="3" [(ngModel)]="form.Description" placeholder="What was reported, what you have seen, access notes"></textarea>
+        </div>
+        <div class="form-field">
+          <label for="wo-type">Work type</label>
+          <select id="wo-type" name="type" class="filter-select" [(ngModel)]="form.MaintenanceType">
+            @for (t of types; track t.value) { <option [value]="t.value">{{ t.label }}</option> }
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="wo-priority">Priority</label>
+          <select id="wo-priority" name="priority" class="filter-select" [(ngModel)]="form.Priority">
+            @for (p of priorities; track p) { <option [value]="p">{{ titleCase(p) }}</option> }
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="wo-category">Category</label>
+          <input id="wo-category" name="category" class="form-input-text" maxlength="40" list="wo-categories" [(ngModel)]="form.Category" placeholder="HVAC, Electrical, Plumbing…" />
+          <datalist id="wo-categories">
+            <option value="HVAC"></option><option value="Electrical"></option><option value="Plumbing"></option><option value="Lifts"></option>
+            <option value="Fire safety"></option><option value="Civil"></option><option value="Housekeeping"></option><option value="IT and security"></option>
+          </datalist>
+        </div>
+        <div class="form-field">
+          <label for="wo-source">Received through</label>
+          <select id="wo-source" name="source" class="filter-select" [(ngModel)]="form.Source">
+            @for (s of sources; track s.value) { <option [value]="s.value">{{ s.label }}</option> }
+          </select>
+        </div>
       </div>
     </div>
-    <div class="form-actions"><button class="btn-secondary-sm">Cancel</button><button class="btn-outline">Save as Draft</button><button class="btn-primary-sm">Create</button></div>
-  </div>
+
+    <div class="form-section">
+      <h3>Where</h3>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="wo-building">Building <span class="req">*</span></label>
+          <select id="wo-building" name="building" class="filter-select" [ngModel]="form.BuildingId" (ngModelChange)="setBuilding($event)" [class.invalid]="fieldErrors()['buildingId']">
+            <option value="">Choose a building</option>
+            @for (b of options()?.Buildings ?? []; track b.Id) { <option [value]="b.Id">{{ b.Name }}</option> }
+          </select>
+          @if (fieldErrors()['buildingId']; as e) { <span class="field-error">{{ e }}</span> }
+        </div>
+        <div class="form-field">
+          <label for="wo-asset">Asset</label>
+          <select id="wo-asset" name="asset" class="filter-select" [(ngModel)]="form.AssetId" [class.invalid]="fieldErrors()['assetId']">
+            <option value="">No specific asset</option>
+            @for (a of assets(); track a.Id) { <option [value]="a.Id">{{ a.Name }}{{ a.Detail ? ' (' + a.Detail + ')' : '' }}</option> }
+          </select>
+          @if (fieldErrors()['assetId']; as e) { <span class="field-error">{{ e }}</span> }
+        </div>
+        <div class="form-field full">
+          <label for="wo-location">Exact location</label>
+          <input id="wo-location" name="location" class="form-input-text" maxlength="200" [(ngModel)]="form.LocationText" placeholder="Floor 5, east wing, meeting room 3" />
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Who and when</h3>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="wo-assignee">Assign to a person</label>
+          <select id="wo-assignee" name="assignee" class="filter-select" [(ngModel)]="form.AssignedTo" [class.invalid]="fieldErrors()['assignedTo']">
+            <option value="">Not yet</option>
+            @for (p of options()?.People ?? []; track p.Id) { <option [value]="p.Id">{{ p.Name }}{{ p.Detail ? ' — ' + p.Detail : '' }}</option> }
+          </select>
+          @if (fieldErrors()['assignedTo']; as e) { <span class="field-error">{{ e }}</span> }
+        </div>
+        <div class="form-field">
+          <label for="wo-team">Team</label>
+          <select id="wo-team" name="team" class="filter-select" [(ngModel)]="form.TeamId">
+            <option value="">No team</option>
+            @for (t of options()?.Teams ?? []; track t.Id) { <option [value]="t.Id">{{ t.Name }}</option> }
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="wo-vendor">Vendor</label>
+          <select id="wo-vendor" name="vendor" class="filter-select" [(ngModel)]="form.VendorId">
+            <option value="">In-house</option>
+            @for (v of options()?.Vendors ?? []; track v.Id) { <option [value]="v.Id">{{ v.Name }}{{ v.Detail ? ' — ' + v.Detail : '' }}</option> }
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="wo-due">Due date</label>
+          <input id="wo-due" name="due" type="date" class="form-input-text" [(ngModel)]="form.DueDate" />
+          <span class="field-hint">Leave empty to use the SLA resolution date.</span>
+        </div>
+        <div class="form-field">
+          <label for="wo-cost">Estimated cost (₹)</label>
+          <input id="wo-cost" name="cost" type="number" min="0" step="1" class="form-input-text" [(ngModel)]="form.EstimatedCost" [class.invalid]="fieldErrors()['estimatedCost']" />
+          @if (fieldErrors()['estimatedCost']; as e) { <span class="field-error">{{ e }}</span> }
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Requested by</h3>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="wo-rname">Name</label>
+          <input id="wo-rname" name="rname" class="form-input-text" maxlength="120" [(ngModel)]="form.RequesterName" />
+        </div>
+        <div class="form-field">
+          <label for="wo-rphone">Phone</label>
+          <input id="wo-rphone" name="rphone" type="tel" class="form-input-text" maxlength="30" [(ngModel)]="form.RequesterPhone" />
+        </div>
+        <div class="form-field full">
+          <label for="wo-remail">Email</label>
+          <input id="wo-remail" name="remail" type="email" class="form-input-text" maxlength="160" [(ngModel)]="form.RequesterEmail" [class.invalid]="fieldErrors()['requesterEmail']" />
+          @if (fieldErrors()['requesterEmail']; as e) { <span class="field-error">{{ e }}</span> }
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Checklist</h3>
+      <div class="form-field">
+        <label for="wo-checklist">One step per line (optional)</label>
+        <textarea id="wo-checklist" name="checklist" class="form-textarea" rows="4" [(ngModel)]="checklistText" placeholder="Isolate power&#10;Clean filters&#10;Check refrigerant pressure&#10;Photo after work"></textarea>
+        <span class="field-hint">Steps can be marked required on the work order. Required steps must be done before it can be completed.</span>
+      </div>
+    </div>
+
+    @if (error()) { <div class="form-error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
+    <div class="form-actions">
+      <a class="btn-secondary-sm" routerLink="/app/maintenance">Cancel</a>
+      <button class="btn-primary-sm" type="submit" [disabled]="saving()">
+        @if (saving()) { <i class="pi pi-spin pi-spinner"></i> Creating… } @else { Create work order }
+      </button>
+    </div>
+  </form>
 </div>
