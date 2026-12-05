@@ -11,6 +11,7 @@ import {
   ACTION_LABELS, SLA_LABELS, SOURCES, STATUS_LABELS, STATUS_TONE, WorkOrderAction, WorkOrderActionBody,
   WorkOrderDetail, WorkOrderOptions, WorkOrdersApi
 } from '../work-orders.api';
+import { WorkOrderPartsComponent } from '../../inventory/work-order-parts.component';
 
 type Dialog = WorkOrderAction | null;
 
@@ -18,7 +19,7 @@ type Dialog = WorkOrderAction | null;
 @Component({
   selector: 'app-maintenance-detail',
   standalone: true,
-  imports: [FormsModule, RouterModule, LowerCasePipe],
+  imports: [FormsModule, RouterModule, LowerCasePipe, WorkOrderPartsComponent],
   templateUrl: './maintenance-detail.component.html',
   styleUrl: './maintenance-detail.component.scss'
 })
@@ -93,7 +94,7 @@ export class MaintenanceDetailComponent {
     this.actionError.set('');
     this.actionForm = action === 'assign'
       ? { AssignedTo: s?.AssignedTo ?? '', TeamId: s?.TeamId ?? '', VendorId: s?.VendorId ?? '', DueDate: s?.DueDate?.slice(0, 10) ?? '' }
-      : action === 'complete' ? { ActualCost: this.detail()?.ActualCost ?? this.detail()?.EstimatedCost ?? null }
+      : action === 'complete' ? { ActualCost: this.detail()?.ActualCost ?? null }
       : action === 'verify' ? { Rating: 5 } : {};
     // Start and resume need no input: do them straight away.
     if (action === 'start' || action === 'resume' || action === 'reopen') { this.run(action); return; }

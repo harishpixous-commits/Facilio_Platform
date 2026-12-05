@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../../core/api/api.config';
+import type { WorkOrderPart } from '../inventory/inventory.api';
 
 // Shapes of /api/v1/work-orders (PascalCase JSON, see backend CmmsDtos.cs).
 
@@ -88,10 +89,13 @@ export interface WorkOrderDetail {
   EstimatedCost: number | null;
   ActualCost: number | null;
   LabourCost: number;
+  /** Parts issued minus returned, at cost (V018). */
+  PartsCost: number;
   ApprovalRequestId: string | null;
   PmScheduleId: string | null;
   Checklist: WorkOrderChecklistItem[];
   Labour: WorkOrderLabour[];
+  Parts: WorkOrderPart[];
   Timeline: WorkOrderTimelineEntry[];
   Actions: WorkOrderAction[];
 }

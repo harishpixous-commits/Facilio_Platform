@@ -112,6 +112,8 @@
           }
         </section>
 
+        <app-work-order-parts [detail]="d" (changed)="detail.set($event)" />
+
         <section class="card">
           <h3>Activity</h3>
           @if (canEdit()) {
@@ -162,6 +164,7 @@
           <dl class="facts">
             <dt>Estimated</dt><dd>{{ inr(d.EstimatedCost) }}</dd>
             <dt>Labour</dt><dd>{{ inr(d.LabourCost) }}</dd>
+            <dt>Parts</dt><dd>{{ inr(d.PartsCost) }}</dd>
             <dt>Actual</dt><dd>{{ inr(d.ActualCost) }}</dd>
           </dl>
         </section>
@@ -214,7 +217,7 @@
             @case ('complete') {
               @if (checklistDone() < d.Checklist.length) { <p class="hint">{{ d.Checklist.length - checklistDone() }} checklist step(s) not ticked. Required steps must be done first.</p> }
               <label>Actual cost (₹) <input name="cost" type="number" min="0" step="1" class="input" [(ngModel)]="actionForm.ActualCost" /></label>
-              <p class="hint">Labour logged so far: {{ inr(d.LabourCost) }}. Leave the cost empty to use the estimate or the labour total.</p>
+              <p class="hint">Labour {{ inr(d.LabourCost) }} + parts {{ inr(d.PartsCost) }} so far. Leave the cost empty to use that total (or the estimate when nothing was booked). Parts still only reserved go back to the store.</p>
             }
             @case ('verify') {
               <div class="rating" role="radiogroup" aria-label="Rating">

@@ -45,3 +45,10 @@
     display: block; position: fixed; inset: 0; z-index: 99; background: rgba(15, 23, 42, 0.35);
   }
 }
+
+// Printing a page (purchase order, QR labels): only the page content.
+@media print {
+  app-sidebar, app-topbar, .sidebar-backdrop { display: none !important; }
+  .app-main, .sidebar-collapsed .app-main { margin-left: 0; transition: none; }
+  .app-content { padding: 0; max-width: none; }
+}
