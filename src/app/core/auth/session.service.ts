@@ -82,9 +82,20 @@ export class SessionService {
     }));
   }
 
-  /** True when the user holds the permission key (e.g. maintenance.edit). */
+  /** True when the user holds the permission key (e.g. maintenance.edit). "settings_*.view" matches any settings area. */
   can(key: string): boolean {
-    return this.profileState()?.Permissions?.includes(key) ?? false;
+    const permissions = this.profileState()?.Permissions ?? [];
+    if (key.includes('*')) {
+      const [prefix, suffix] = key.split('*');
+      return permissions.some(p => p.startsWith(prefix) && p.endsWith(suffix));
+    }
+    return permissions.includes(key);
+  }
+
+  /** True when the user holds at least one of the keys (no keys: allowed). */
+  canAny(keys: string | string[] | undefined | null): boolean {
+    if (!keys || (Array.isArray(keys) && keys.length === 0)) return true;
+    return (Array.isArray(keys) ? keys : [keys]).some(key => this.can(key));
   }
 
   logout(redirect = true): void {
@@ -117,6 +128,17 @@ export const sessionGuard: CanActivateFn = (_route, state) => {
   const session = inject(SessionService);
   if (session.signedIn()) return true;
   return inject(Router).createUrlTree(['/login'], { queryParams: { next: state.url } });
+};
+
+/**
+ * Console pages declare `data: { permission: 'module.view' }` (or a list: any
+ * one is enough). Without it the user is sent to the no-access page, so a
+ * typed URL never shows a screen whose data the API would refuse.
+ */
+export const permissionGuard: CanActivateFn = route => {
+  const needed = route.data?.['permission'] as string | string[] | undefined;
+  if (inject(SessionService).canAny(needed)) return true;
+  return inject(Router).createUrlTree(['/app/no-access']);
 };
 
 /**

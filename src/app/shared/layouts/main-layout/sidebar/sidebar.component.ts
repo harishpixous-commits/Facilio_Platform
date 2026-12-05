@@ -1,7 +1,8 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, RouterLinkActive } from '@angular/router';
-import { NAV_GROUPS, NavGroup } from '../../../../core/models/nav.model';
+import { NAV_GROUPS } from '../../../../core/models/nav.model';
+import { SessionService } from '../../../../core/auth/session.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -30,7 +31,7 @@ import { NAV_GROUPS, NavGroup } from '../../../../core/models/nav.model';
 
       <!-- Navigation -->
       <nav class="sidebar-nav">
-        @for (group of navGroups; track group.label) {
+        @for (group of navGroups(); track group.label) {
           <div class="nav-group">
             @if (!collapsed) {
               <div class="nav-group-label">{{ group.label }}</div>
@@ -66,5 +67,13 @@ export class SidebarComponent {
   @Input() collapsed = false;
   @Output() toggleCollapse = new EventEmitter<void>();
 
-  navGroups: NavGroup[] = NAV_GROUPS;
+  private readonly session = inject(SessionService);
+
+  /** Only the modules the signed-in role can open; empty groups are hidden. */
+  readonly navGroups = computed(() => {
+    this.session.profile();
+    return NAV_GROUPS
+      .map(group => ({ ...group, items: group.items.filter(item => this.session.canAny(item.permission)) }))
+      .filter(group => group.items.length > 0);
+  });
 }

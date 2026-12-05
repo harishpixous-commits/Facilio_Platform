@@ -9,57 +9,59 @@ export interface NavItem {
   route: string;
   badge?: number;
   roles?: string[];
+  /** Shown only to users holding one of these permission keys. */
+  permission?: string | string[];
 }
 
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Overview',
     items: [
-      { label: 'Dashboard', icon: 'pi pi-th-large', route: '/app' },
-      { label: 'Business Hub', icon: 'pi pi-chart-line', route: '/app/business-hub' },
+      { label: 'Dashboard', icon: 'pi pi-th-large', route: '/app', permission: 'dashboard.view' },
+      { label: 'Business Hub', icon: 'pi pi-chart-line', route: '/app/business-hub', permission: ['leads.view', 'reports.view'] },
     ]
   },
   {
     label: 'Allocation',
     items: [
-      { label: 'Buildings', icon: 'pi pi-building', route: '/app/buildings' },
-      { label: 'Spaces', icon: 'pi pi-table', route: '/app/spaces' },
-      { label: 'Parking', icon: 'pi pi-car', route: '/app/parking' },
+      { label: 'Buildings', icon: 'pi pi-building', route: '/app/buildings', permission: 'buildings.view' },
+      { label: 'Spaces', icon: 'pi pi-table', route: '/app/spaces', permission: 'spaces.view' },
+      { label: 'Parking', icon: 'pi pi-car', route: '/app/parking', permission: 'parking.view' },
     ]
   },
   {
     label: 'Tenants',
     items: [
-      { label: 'Companies', icon: 'pi pi-users', route: '/app/companies' },
+      { label: 'Companies', icon: 'pi pi-users', route: '/app/companies', permission: 'companies.view' },
     ]
   },
   {
     label: 'Management',
     items: [
-      { label: 'Assets', icon: 'pi pi-box', route: '/app/assets' },
-      { label: 'Maintenance', icon: 'pi pi-wrench', route: '/app/maintenance' },
+      { label: 'Assets', icon: 'pi pi-box', route: '/app/assets', permission: 'assets.view' },
+      { label: 'Maintenance', icon: 'pi pi-wrench', route: '/app/maintenance', permission: 'maintenance.view' },
     ]
   },
   {
     label: 'Finance',
     items: [
-      { label: 'Quotations', icon: 'pi pi-file', route: '/app/quotations' },
-      { label: 'Billing', icon: 'pi pi-receipt', route: '/app/billing' },
-      { label: 'Payments', icon: 'pi pi-credit-card', route: '/app/payments' },
+      { label: 'Quotations', icon: 'pi pi-file', route: '/app/quotations', permission: 'quotations.view' },
+      { label: 'Billing', icon: 'pi pi-receipt', route: '/app/billing', permission: 'billing.view' },
+      { label: 'Payments', icon: 'pi pi-credit-card', route: '/app/payments', permission: 'payments.view' },
     ]
   },
   {
     label: 'Insights',
     items: [
-      { label: 'Reports', icon: 'pi pi-chart-bar', route: '/app/reports' },
+      { label: 'Reports', icon: 'pi pi-chart-bar', route: '/app/reports', permission: 'reports.view' },
     ]
   },
   {
     label: 'System',
     items: [
-      { label: 'Notifications', icon: 'pi pi-bell', route: '/app/notifications' },
-      { label: 'Demo and Payments', icon: 'pi pi-credit-card', route: '/app/settings/demo-sales' },
-      { label: 'Settings', icon: 'pi pi-cog', route: '/app/settings' },
+      { label: 'Notifications', icon: 'pi pi-bell', route: '/app/notifications', permission: 'notifications.view' },
+      { label: 'Demo and Payments', icon: 'pi pi-credit-card', route: '/app/settings/demo-sales', permission: 'settings_billing.view' },
+      { label: 'Settings', icon: 'pi pi-cog', route: '/app/settings', permission: 'settings_*.view' },
     ]
   }
 ];
