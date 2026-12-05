@@ -102,6 +102,9 @@ export const CONSOLE_ROUTES: Routes = [
           // Management
           { path: 'assets', data: { permission: 'assets.view' }, loadComponent: () => import('./features/assets/assets.component').then(m => m.AssetsComponent) },
           { path: 'assets/create', data: { permission: 'assets.create' }, loadComponent: () => import('./features/assets/asset-create/asset-create.component').then(m => m.AssetCreateComponent) },
+          { path: 'assets/labels', data: { permission: 'assets.view' }, loadComponent: () => import('./features/assets/asset-labels.component').then(m => m.AssetLabelsComponent) },
+          { path: 'assets/:id', data: { permission: 'assets.view' }, loadComponent: () => import('./features/assets/asset-detail/asset-detail.component').then(m => m.AssetDetailComponent) },
+          { path: 'assets/:id/edit', data: { permission: 'assets.edit' }, loadComponent: () => import('./features/assets/asset-create/asset-create.component').then(m => m.AssetCreateComponent) },
           { path: 'maintenance', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/maintenance/maintenance.component').then(m => m.MaintenanceComponent) },
           { path: 'maintenance/create', data: { permission: 'maintenance.create' }, loadComponent: () => import('./features/maintenance/maintenance-create/maintenance-create.component').then(m => m.MaintenanceCreateComponent) },
           { path: 'maintenance/plans', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/maintenance/plans/pm-plans.component').then(m => m.PmPlansComponent) },

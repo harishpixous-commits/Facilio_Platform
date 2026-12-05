@@ -30,6 +30,9 @@ export const routes: Routes = [
   { path: 'company', pathMatch: 'full', redirectTo: 'about' },
   { path: 'demos', pathMatch: 'full', redirectTo: 'request-demo' },
 
+  // ---- QR label scans: a public page outside the console chunk (no PrimeNG, no sign-in needed) ----
+  { path: 'q/:token', loadComponent: () => import('./features/assets/public-scan.component').then(m => m.PublicScanComponent) },
+
   // ---- Console, sign-in and demo: a lazy chunk (PrimeNG and the console layouts live there) ----
   { matcher: consoleMatcher, loadChildren: () => import('./console.routes').then(m => m.CONSOLE_ROUTES) },
 
