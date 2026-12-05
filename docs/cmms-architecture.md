@@ -58,3 +58,46 @@ The .NET code cannot be compiled in this environment (NuGet is blocked). Instead
 - The Angular screens were driven in Chrome against a stand-in API that executes the same SQL, read straight from `WorkOrderService.cs`. The flow covered sign-in and guard, filters, KPIs, create, checklist gating, labour, hold/resume, complete, verify, comments, admin edits and role limits.
 
 Run `dotnet build backend/Facilio.slnx` on a machine with NuGet access before deploying.
+
+## Milestone C — background jobs, preventive plans, role scope
+
+### Who sees which work orders (MNT-06)
+`role_permissions.scope_rule` is applied to the list, KPIs, export, detail and every action (`WorkOrderScope`):
+- **all**: every order.
+- **own**: orders they created or are assigned to.
+- **assigned**: orders assigned to them or to a team they belong to. This is the Technician role.
+
+Orders outside the scope answer 404. The sidebar, Settings cards and console routes are permission-checked (`permissionGuard`, route `data.permission`); anything else goes to `/app/no-access`.
+
+### Background jobs (V016, `Facilio.BAL/Jobs`)
+- `JobRunnerService` runs inside the API. It needs no extra server or Windows service.
+- Every `Jobs:PollSeconds` (default 30) it claims due jobs in `job_schedules` with a lease. That is one conditional `UPDATE`, so with several API instances only one runs each job.
+- Each run is written to `job_runs`. Settings › Background jobs shows schedules and history, and has "Run now" and schedule edits (`settings_jobs.view/edit`).
+- Daily times are in `Jobs:TimeZone` (default Asia/Kolkata). Set `Jobs:Enabled=false` on an instance that should not run jobs.
+
+| Job | Default | What it does |
+|-----|---------|--------------|
+| `maintenance.overdue` | daily 01:00 | Open, scheduled and assigned orders past their due date (organisation time zone) become `overdue`. The assignee or creator is notified and a timeline note is added. In-progress work keeps its status and shows as late. |
+| `maintenance.pm` | daily 02:00 | Raises work orders from preventive plans `lead_days` before each due date. |
+| `maintenance.sla` | every 15 min | At 75% of the response or resolution time, the assignee (or team) is warned. When a target is missed, the assignee, team lead and maintenance approvers are told. Each alert goes once per target (`work_order_sla_events`). On-hold and approval-pending work is skipped. |
+
+### Preventive plans (MNT-07)
+- `pm_schedules` now holds: building or asset, location, type, priority, every N days/weeks/months/years, days ahead, start and end dates, person/team/vendor, cost and a checklist template.
+- Due dates count from the first due date, so they don't drift (31 Jan → 28 Feb → 31 Mar).
+- If the server was off, only the latest missed occurrence is raised and older ones are skipped and reported, so the list is never flooded. At most 31 orders per plan per run.
+- Plan orders have `source = pm`, are due on the plan date, and have no response/resolution SLA clock: the due date is the target.
+- `uq_tasks_pm_due` (plan, due date) makes duplicates impossible even if two runners race.
+- If the plan's person has left, the order still goes to the team.
+- Screens: `/app/maintenance/plans` (list and KPIs), `/app/maintenance/plans/new` and `/app/maintenance/plans/:id` (edit, next 6 due dates, orders raised, "Create next work order now", pause/resume, delete).
+- API: `GET/POST /api/v1/pm-plans`, `GET /api/v1/pm-plans/kpis`, `GET/PUT/DELETE /api/v1/pm-plans/{id}`, `POST …/{id}/pause|resume|generate`.
+
+### Work order list additions
+- Needs attention (MNT-04): overdue, waiting for approval, due tomorrow, no update for 3 days. "Request update" posts a note and notifies the assignee.
+- `GET /api/v1/work-orders/export.csv` (MNT-09): the same filters and scope as the list, up to 10,000 rows, UTF-8 with BOM, with formula-injection protection.
+- New filters: `due=tomorrow|stale` and `pmScheduleId`.
+
+### Tested here
+- The schedule maths was checked against brute force on 3,000 random cases.
+- All new SQL was run on MySQL with V001–V016 applied.
+- In Chrome: plans and generation (idempotent), "create now", pause/resume, the overdue job, the SLA job (alerts once), the attention list, CSV export, and every role's sidebar, Settings cards and scope.
+- Milestone B regression passed.
