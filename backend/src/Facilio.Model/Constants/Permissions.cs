@@ -120,6 +120,13 @@ public static class Permissions
     // Added by V016: Settings > Background jobs.
     public const string SettingsJobsView = "settings_jobs.view";
     public const string SettingsJobsEdit = "settings_jobs.edit";
+    // Added by V018: inventory and purchasing.
+    public const string InventoryView = "inventory.view";
+    public const string InventoryCreate = "inventory.create";
+    public const string InventoryEdit = "inventory.edit";
+    public const string InventoryApprove = "inventory.approve";
+    public const string InventoryDelete = "inventory.delete";
+    public const string InventoryExport = "inventory.export";
     public const string ArchiveView = "archive.view";
     public const string ArchiveEdit = "archive.edit";
     public const string ArchiveDelete = "archive.delete";
