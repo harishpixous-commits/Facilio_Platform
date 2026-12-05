@@ -1,0 +1,196 @@
+<div class="page">
+  <div class="breadcrumb">
+    <a routerLink="/app/assets">Assets</a>
+    @for (p of detail()?.Path ?? []; track p.Id) { <i class="pi pi-chevron-right"></i> <a [routerLink]="['/app/assets', p.Id]">{{ p.Name }}</a> }
+    <i class="pi pi-chevron-right"></i> {{ detail()?.Asset?.AssetCode ?? '…' }}
+  </div>
+
+  @if (loading() && !detail()) { <div class="card skeleton-block"></div> }
+  @else if (!detail() && error()) {
+    <div class="card empty-state"><i class="pi pi-exclamation-circle"></i><div class="empty-title">{{ error() }}</div><a class="btn-outline" routerLink="/app/assets">Back to assets</a></div>
+  } @else if (detail(); as d) {
+    @let a = d.Asset;
+    <div class="page-header">
+      <div class="title-row">
+        @if (d.PhotoUrl) { <img class="thumb" [src]="d.PhotoUrl" alt="" (error)="load(id())" /> }
+        <div>
+          <div class="tags">
+            <span class="code">{{ a.AssetCode }}</span>
+            <span class="pill" [class]="'tone-' + statusTone[a.Status]">{{ statusLabels[a.Status] }}</span>
+            <span class="pill" [class]="'tone-' + maintTone[a.MaintenanceState]">{{ maintLabels[a.MaintenanceState] }}</span>
+            @if (a.Criticality === 'critical' || a.Criticality === 'high') { <span class="pill tone-error">{{ titleCase(a.Criticality) }} criticality</span> }
+          </div>
+          <h1>{{ a.Name }}</h1>
+          <p class="page-subtitle">{{ a.CategoryName ?? 'No category' }}{{ a.BrandModel ? ' · ' + a.BrandModel : '' }} · {{ where() }}</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        @if (canWork()) {
+          <a class="btn-primary" routerLink="/app/maintenance/create" [queryParams]="{ asset: a.Id }"><i class="pi pi-wrench"></i> New work order</a>
+          <a class="btn-outline" routerLink="/app/maintenance/plans/new" [queryParams]="{ asset: a.Id }"><i class="pi pi-calendar-plus"></i> Preventive plan</a>
+        }
+        @if (canEdit()) { <a class="btn-outline" [routerLink]="['/app/assets', a.Id, 'edit']"><i class="pi pi-pencil"></i> Edit</a> }
+        @if (session.can('assets.create')) { <a class="btn-text" routerLink="/app/assets/create" [queryParams]="{ parent: a.Id }">Add sub-asset</a> }
+        @if (session.can('assets.delete')) { <button type="button" class="btn-text-danger" (click)="remove()">Delete</button> }
+      </div>
+    </div>
+
+    @if (notice()) { <div class="notice success" role="status"><i class="pi pi-check-circle"></i> {{ notice() }}</div> }
+    @if (error()) { <div class="notice error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
+
+    <div class="layout">
+      <div class="col">
+        <section class="card">
+          <h3>Details</h3>
+          <dl class="facts">
+            <dt>Serial number</dt><dd>{{ a.SerialNo || '—' }}</dd>
+            <dt>Looked after by</dt><dd>{{ a.AssigneeName ?? '—' }}{{ a.TeamName ? ' · Team ' + a.TeamName : '' }}</dd>
+            <dt>Next service</dt><dd>{{ fmtDate(a.NextServiceDue) }}</dd>
+            <dt>Purchased</dt><dd>{{ joined(' · ', a.PurchaseDate ? fmtDate(a.PurchaseDate) : null, a.PurchaseValue ? inr(a.PurchaseValue) : null) || '—' }}</dd>
+            <dt>Warranty until</dt><dd>{{ fmtDate(a.WarrantyUntil) }}</dd>
+            <dt>AMC</dt><dd>{{ a.AmcNo ? a.AmcNo + ' (ends ' + fmtDate(a.AmcEnds) + ')' : '—' }}</dd>
+            @if (d.Notes) { <dt>Notes</dt><dd class="pre">{{ d.Notes }}</dd> }
+          </dl>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h3>Meters</h3>@if (canEdit()) { <button type="button" class="btn-text" (click)="showMeterForm = !showMeterForm">{{ showMeterForm ? 'Close' : 'Add meter' }}</button> }</div>
+          @if (showMeterForm) {
+            <form class="inline-form" (ngSubmit)="addMeter()">
+              <input name="mname" class="input" placeholder="Name, e.g. Running hours" maxlength="80" [(ngModel)]="meterForm.Name" />
+              <input name="munit" class="input narrow" placeholder="Unit, e.g. h" maxlength="20" [(ngModel)]="meterForm.Unit" />
+              <select name="mtype" class="input narrow" [(ngModel)]="meterForm.ReadingType"><option value="cumulative">Counts up</option><option value="gauge">Goes up and down</option></select>
+              <button type="submit" class="btn-outline" [disabled]="busy()">Add</button>
+            </form>
+          }
+          @for (m of d.Meters; track m.Id) {
+            <div class="meter">
+              <div class="meter-head">
+                <div><strong>{{ m.Name }}</strong> <span class="td-sub">{{ m.ReadingType === 'cumulative' ? 'counts up' : 'gauge' }}</span></div>
+                <div class="latest">{{ m.LatestValue !== null ? num(m.LatestValue) + ' ' + m.Unit : 'No reading yet' }}<span class="td-sub">{{ m.LatestReadAt ? fmtDateTime(m.LatestReadAt) : '' }}</span></div>
+              </div>
+              @for (p of m.Plans; track p.Id) {
+                <div class="threshold"><i class="pi pi-calendar"></i> <a [routerLink]="['/app/maintenance/plans', p.Id]">{{ p.Title }}</a>: every {{ num(p.MeterInterval ?? 0) }} {{ m.Unit }}, next at {{ num(p.MeterNextAt ?? 0) }} {{ m.Unit }} <span class="td-sub">({{ untilNext(m, p.MeterNextAt) }})</span>@if (!p.Active) { <span class="pill tone-muted">paused</span> }</div>
+              }
+              @if (canRead()) {
+                <form class="inline-form" (ngSubmit)="record(m)">
+                  <input [name]="'v' + m.Id" type="number" step="any" class="input narrow" [placeholder]="'Reading (' + m.Unit + ')'" [(ngModel)]="readingValue[m.Id]" [attr.aria-label]="m.Name + ' reading'" />
+                  <input [name]="'n' + m.Id" class="input" placeholder="Note (optional)" maxlength="400" [(ngModel)]="readingNote[m.Id]" />
+                  <button type="submit" class="btn-outline" [disabled]="busy()">Save reading</button>
+                </form>
+              }
+              @if (m.Recent.length) {
+                <table class="mini">
+                  <thead><tr><th>When</th><th class="right">Value</th><th>By</th><th>Note</th></tr></thead>
+                  <tbody>@for (r of m.Recent.slice(0, 6); track r.Id) { <tr><td>{{ fmtDateTime(r.ReadAt) }}</td><td class="right">{{ num(r.Value) }} {{ m.Unit }}</td><td>{{ r.ByName ?? titleCase(r.Source) }}</td><td class="td-sub">{{ r.Note }}</td></tr> }</tbody>
+                </table>
+              }
+              @if (canEdit()) { <button type="button" class="btn-text-danger small" (click)="removeMeter(m)">Delete meter</button> }
+            </div>
+          } @empty { <p class="empty-line">No meters. Add one to log running hours or energy use, and to plan service by usage.</p> }
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h3>Work order history</h3><span class="td-sub">{{ d.Cost.WorkOrders }} in total, {{ d.Cost.OpenWorkOrders }} open</span></div>
+          <table class="data-table">
+            <thead><tr><th>Work order</th><th>Status</th><th>Assigned to</th><th>Due</th></tr></thead>
+            <tbody>
+              @for (w of d.WorkOrders; track w.Id) {
+                <tr><td><a [routerLink]="['/app/maintenance', w.Id]">{{ w.TaskNo }}</a> {{ w.Title }}<div class="td-sub">{{ titleCase(w.MaintenanceType) }} · {{ fmtDate(w.CreatedAt) }}</div></td>
+                  <td><span class="pill" [class]="'tone-' + woToneOf(w.Status)">{{ woLabelOf(w.Status) }}</span></td>
+                  <td>{{ w.AssigneeName ?? w.TeamName ?? w.VendorName ?? '—' }}</td><td>{{ fmtDate(w.DueDate) }}</td></tr>
+              } @empty { <tr><td colspan="4" class="empty-line">No work orders yet.</td></tr> }
+            </tbody>
+          </table>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h3>Preventive plans</h3>@if (canWork()) { <a class="btn-text" routerLink="/app/maintenance/plans/new" [queryParams]="{ asset: a.Id }">New plan</a> }</div>
+          @for (p of d.Plans; track p.Id) {
+            <a class="row-link" [routerLink]="['/app/maintenance/plans', p.Id]">
+              <span><strong>{{ p.Title }}</strong> <span class="td-sub">{{ p.TriggerType === 'meter' ? 'every ' + num(p.MeterInterval ?? 0) + ' ' + (p.MeterUnit ?? '') : frequency(p.FrequencyUnit, p.FrequencyEvery) }}</span></span>
+              <span class="td-sub">{{ p.TriggerType === 'meter' ? 'next at ' + num(p.MeterNextAt ?? 0) + ' ' + (p.MeterUnit ?? '') : (p.NextDue ? 'next ' + fmtDate(p.NextDue) : 'finished') }}{{ p.Active ? '' : ' · paused' }}</span>
+            </a>
+          } @empty { <p class="empty-line">No preventive plans for this asset.</p> }
+        </section>
+
+        <section class="card">
+          <h3>Documents</h3>
+          @for (doc of d.Documents; track doc.Id) {
+            <div class="doc">
+              <i class="pi" [class.pi-image]="doc.MimeType.startsWith('image/')" [class.pi-file-pdf]="doc.MimeType === 'application/pdf'" [class.pi-file]="!doc.MimeType.startsWith('image/') && doc.MimeType !== 'application/pdf'"></i>
+              <div class="doc-text"><a [href]="doc.Url" target="_blank" rel="noopener">{{ doc.Title }}</a><span class="td-sub">{{ kindLabel(doc.Kind) }} · {{ size(doc.SizeBytes) }} · {{ fmtDate(doc.CreatedAt) }}{{ doc.ExpiresOn ? ' · expires ' + fmtDate(doc.ExpiresOn) : '' }}</span></div>
+              @if (canEdit()) { <button type="button" class="icon-btn" aria-label="Remove document" (click)="removeDocument(doc.Id, doc.Title)"><i class="pi pi-times"></i></button> }
+            </div>
+          } @empty { <p class="empty-line">No documents yet.</p> }
+          @if (canEdit()) {
+            <div class="inline-form upload-row">
+              <select class="input narrow" aria-label="Document type" [(ngModel)]="docKind">@for (k of kinds; track k.value) { <option [value]="k.value">{{ k.label }}</option> }</select>
+              <input class="input" placeholder="Title (optional)" maxlength="160" [(ngModel)]="docTitle" aria-label="Document title" />
+              <input class="input narrow" type="date" [(ngModel)]="docExpires" aria-label="Expires on" title="Expires on (certificates)" />
+              <label class="btn-outline">{{ busy() ? 'Uploading…' : 'Upload' }}<input type="file" [accept]="acceptDocs" hidden (change)="uploadDocument($event)" [disabled]="busy()" /></label>
+            </div>
+            <p class="hint">Certificates with an expiry date get reminders 90 and 30 days before.</p>
+          }
+        </section>
+
+        <section class="card">
+          <div class="card-head"><h3>Purchases and payments</h3>@if (canEdit()) { <button type="button" class="btn-text" (click)="showPurchaseForm = !showPurchaseForm">{{ showPurchaseForm ? 'Close' : 'Record purchase' }}</button> }</div>
+          @if (showPurchaseForm) {
+            <form class="inline-form" (ngSubmit)="addPurchase()">
+              <select name="pvendor" class="input" [(ngModel)]="purchaseForm.VendorId" aria-label="Vendor"><option value="">No vendor</option>@for (v of options()?.Vendors ?? []; track v.Id) { <option [value]="v.Id">{{ v.Name }}</option> }</select>
+              <input name="pamount" type="number" min="1" class="input narrow" placeholder="Amount ₹" [(ngModel)]="purchaseForm.Amount" aria-label="Amount" />
+              <select name="pstatus" class="input narrow" [(ngModel)]="purchaseForm.PaymentStatus" aria-label="Payment"><option value="pending">Pending</option><option value="paid">Paid</option></select>
+              <label class="btn-outline">{{ purchaseForm.invoiceName || 'Invoice file' }}<input type="file" [accept]="acceptDocs" hidden (change)="uploadInvoice($event)" /></label>
+              <button type="submit" class="btn-primary" [disabled]="busy()">Save</button>
+            </form>
+          }
+          <table class="data-table">
+            <thead><tr><th>Vendor</th><th class="right">Amount</th><th>Payment</th><th>Invoice</th><th></th></tr></thead>
+            <tbody>
+              @for (p of d.Purchases; track p.Id) {
+                <tr><td>{{ p.VendorName ?? '—' }}<div class="td-sub">{{ fmtDate(p.CreatedAt) }}</div></td><td class="right">{{ inr(p.Amount) }}</td>
+                  <td>@if (p.PaymentStatus === 'paid') { <span class="pill tone-success">Paid {{ fmtDate(p.PaidOn) }}</span> } @else { <span class="pill tone-warning">Pending</span> }</td>
+                  <td>@if (p.InvoiceUrl) { <a [href]="p.InvoiceUrl" target="_blank" rel="noopener">Open</a> } @else { — }</td>
+                  <td class="right">@if (canPay() && p.PaymentStatus !== 'paid') { <button type="button" class="action-btn" [disabled]="busy()" (click)="markPaid(p.Id)">Mark paid</button> }</td></tr>
+              } @empty { <tr><td colspan="5" class="empty-line">No purchases recorded.</td></tr> }
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <aside class="col side">
+        <section class="card">
+          <h3>QR label</h3>
+          <app-qr-label [token]="d.QrToken" [code]="a.AssetCode" [name]="a.Name" [place]="joined(' · ', a.BuildingName, a.FloorLabel)" [compact]="true" />
+          <div class="label-actions">
+            <a class="btn-outline" routerLink="/app/assets/labels" [queryParams]="{ ids: a.Id }"><i class="pi pi-print"></i> Print</a>
+            @if (canEdit()) { <button type="button" class="btn-text" (click)="newQr()">Replace label</button> }
+          </div>
+          <p class="hint">Anyone who scans it can report a problem; your staff land on this page.</p>
+        </section>
+        <section class="card">
+          <h3>Cost so far</h3>
+          <dl class="facts small">
+            <dt>Purchases</dt><dd>{{ inr(d.Cost.Purchase) }}</dd>
+            <dt>Maintenance</dt><dd>{{ inr(d.Cost.Maintenance) }}</dd>
+            <dt>of which labour</dt><dd>{{ inr(d.Cost.Labour) }}</dd>
+            <dt><strong>Total</strong></dt><dd><strong>{{ inr(d.Cost.Total) }}</strong></dd>
+          </dl>
+        </section>
+        @if (a.FloorId) {
+          <section class="card">
+            <h3>On the floor plan</h3>
+            <app-floor-plan-pin [floorId]="a.FloorId" [assetId]="a.Id" [x]="a.PinX" [y]="a.PinY" [editable]="false" />
+          </section>
+        }
+        <section class="card">
+          <div class="card-head"><h3>Sub-assets</h3><span class="td-sub">{{ d.Children.length }}</span></div>
+          @for (c of d.Children; track c.Id) {
+            <a class="row-link" [routerLink]="['/app/assets', c.Id]"><span>{{ c.Name }} <span class="td-sub">{{ c.AssetCode }}</span></span><span class="pill" [class]="'tone-' + statusTone[c.Status]">{{ statusLabels[c.Status] }}</span></a>
+          } @empty { <p class="empty-line">None.</p> }
+        </section>
+      </aside>
+    </div>
+  }
+</div>

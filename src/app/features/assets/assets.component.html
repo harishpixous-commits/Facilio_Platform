@@ -1,78 +1,136 @@
-<div class="assets-page">
+<div class="page">
   <div class="page-header">
     <div>
       <h1>Assets</h1>
       <p class="page-subtitle">Equipment register with location, ownership, maintenance and payment</p>
     </div>
-    <div class="page-header-right">
-      <div class="tab-toggle">
-        <button [class.active]="activeTab() === 'inventory'" (click)="activeTab.set('inventory')">Inventory</button>
-        <button [class.active]="activeTab() === 'purchase'" (click)="activeTab.set('purchase')">Purchase</button>
-      </div>
-      <button class="btn-outline"><i class="pi pi-chart-bar"></i> Summarize</button>
-      <button class="btn-primary-sm" routerLink="/assets/create"><i class="pi pi-plus"></i> New asset</button>
+    <div class="header-actions">
+      @if (selected().size) { <button type="button" class="btn-outline" (click)="printLabels()"><i class="pi pi-qrcode"></i> Print {{ selected().size }} QR label{{ selected().size === 1 ? '' : 's' }}</button> }
+      <button type="button" class="btn-outline" (click)="exportCsv()" [disabled]="exporting() || !page()?.Total"><i class="pi pi-download"></i> Export CSV</button>
+      @if (canCreate()) { <a class="btn-primary" routerLink="/app/assets/create"><i class="pi pi-plus"></i> New asset</a> }
     </div>
   </div>
+
+  <nav class="sub-tabs" aria-label="Asset sections">
+    <button type="button" class="sub-tab" [class.active]="tab() === 'register'" (click)="setTab('register')">Register</button>
+    <button type="button" class="sub-tab" [class.active]="tab() === 'purchases'" (click)="setTab('purchases')">Purchases and payments</button>
+  </nav>
+
+  @if (notice()) { <div class="notice success" role="status"><i class="pi pi-check-circle"></i> {{ notice() }}</div> }
+  @if (error()) { <div class="notice error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
 
   <div class="kpi-row">
-    @for (card of kpiCards; track card.label) {
-      <div class="kpi-card">
-        <div class="kpi-icon" [style.background]="card.iconBg"><i class="pi" [class]="card.icon" [style.color]="card.iconColor"></i></div>
-        <div class="kpi-label">{{ card.label }}</div>
-        <div class="kpi-value">{{ card.value }}</div>
-        @if (card.sub) { <div class="kpi-sub">{{ card.sub }}</div> }
-      </div>
-    }
+    @for (card of kpiCards(); track card.key) {
+      <button type="button" class="kpi-card" [class.static]="!card.filter && !card.tab" (click)="applyKpi(card)">
+        <span class="kpi-label">{{ card.label }}</span><span class="kpi-value">{{ card.value }}</span><span class="kpi-sub">{{ card.sub }}</span>
+      </button>
+    } @empty { @for (i of [1,2,3,4,5,6]; track i) { <div class="kpi-card skeleton"></div> } }
   </div>
 
-  <div class="filter-bar">
-    <select class="filter-select"><option>All floors</option></select>
-    <select class="filter-select"><option>All categories</option><option>Lifts</option><option>Power</option><option>HVAC</option><option>Fire Safety</option><option>Plumbing</option><option>Security</option></select>
-    <select class="filter-select"><option>All statuses</option><option>Active</option><option>Maintenance</option><option>Pending</option><option>Inactive</option></select>
-    <select class="filter-select"><option>Maintenance: All</option><option>Due soon</option><option>Overdue</option><option>Up to date</option></select>
-    <select class="filter-select"><option>Payment: All</option><option>Paid</option><option>Pending</option></select>
-  </div>
-
-  <div class="table-card">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Asset</th>
-          <th>Asset ID</th>
-          <th>Category</th>
-          <th>Location</th>
-          <th>Assigned to</th>
-          <th>Maintenance</th>
-          <th>Payment</th>
-          <th>Status</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (asset of assets; track asset.id) {
-          <tr>
-            <td class="td-primary">{{ asset.name }}</td>
-            <td class="td-mono">{{ asset.id }}</td>
-            <td>{{ asset.category }}</td>
-            <td class="td-muted">{{ asset.location }}</td>
-            <td>{{ asset.assignee }}</td>
-            <td>
-              <span class="maint-badge" [class.maint-overdue]="asset.maintenance === 'Overdue'" [class.maint-due]="asset.maintenance === 'Due soon'" [class.maint-ok]="asset.maintenance === 'Up to date'">{{ asset.maintenance }}</span>
-            </td>
-            <td><span [class.text-success]="asset.payment === 'Paid'" [class.text-warning]="asset.payment === 'Pending'">{{ asset.payment }}</span></td>
-            <td><span class="status-pill" [class]="asset.statusCls">{{ asset.status }}</span></td>
-            <td>
-              <div class="action-group">
-                <button class="action-btn">View</button>
-                <button class="action-btn">Schedule</button>
-              </div>
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-    <div class="table-footer">
-      <span class="table-count">Showing {{ assets.length }} assets</span>
+  @if (tab() === 'register') {
+    <div class="filter-bar">
+      <div class="search-box"><i class="pi pi-search"></i><input type="search" placeholder="Search name, ID, serial, model" aria-label="Search assets" [(ngModel)]="searchText" (ngModelChange)="onSearch($event)" /></div>
+      <select class="filter-select" aria-label="Building" [ngModel]="filters().buildingId ?? ''" (ngModelChange)="setFilter({ buildingId: $event || undefined })">
+        <option value="">All buildings</option>@for (b of options()?.Buildings ?? []; track b.Id) { <option [value]="b.Id">{{ b.Name }}</option> }
+      </select>
+      <select class="filter-select" aria-label="Floor" [ngModel]="filters().floorId ?? ''" (ngModelChange)="setFilter({ floorId: $event || undefined })">
+        <option value="">All floors</option>@for (f of floors(); track f.Id) { <option [value]="f.Id">{{ f.Name }}</option> }
+      </select>
+      <select class="filter-select" aria-label="Category" [ngModel]="filters().categoryId ?? ''" (ngModelChange)="setFilter({ categoryId: $event || undefined })">
+        <option value="">All categories</option>@for (c of options()?.Categories ?? []; track c.Id) { <option [value]="c.Id">{{ c.Name }}</option> }
+      </select>
+      <select class="filter-select" aria-label="Status" [ngModel]="filters().status ?? ''" (ngModelChange)="setFilter({ status: $event || undefined })">
+        <option value="">In service (not retired)</option>@for (s of statuses; track s) { <option [value]="s">{{ statusLabels[s] }}</option> }
+      </select>
+      <select class="filter-select" aria-label="Maintenance" [ngModel]="filters().maintenance ?? ''" (ngModelChange)="setFilter({ maintenance: $event || undefined })">
+        <option value="">Any maintenance state</option><option value="overdue">Service overdue</option><option value="service_due">Service due (7 days)</option>
+        <option value="due_soon">Due soon (30 days)</option><option value="up_to_date">Up to date</option>
+      </select>
+      <select class="filter-select" aria-label="Payment" [ngModel]="filters().payment ?? ''" (ngModelChange)="setFilter({ payment: $event || undefined })">
+        <option value="">Any payment</option><option value="pending">Payment pending</option><option value="paid">Paid</option>
+      </select>
+      @if (hasFilters()) { <button type="button" class="filter-clear" (click)="clearFilters()">Clear filters</button> }
     </div>
-  </div>
+
+    <div class="table-card">
+      <table class="data-table">
+        <thead><tr>
+          <th class="check-col"><input type="checkbox" aria-label="Select all" [checked]="allSelected()" (change)="toggleAll($any($event.target).checked)" /></th>
+          <th>Asset</th><th>Category</th><th>Location</th><th>Owner</th><th>Maintenance</th><th>Payment</th><th>Status</th><th class="right">Actions</th>
+        </tr></thead>
+        <tbody>
+          @for (a of page()?.Items ?? []; track a.Id) {
+            <tr class="clickable" tabindex="0" (click)="open(a)" (keydown.enter)="open(a)">
+              <td class="check-col" (click)="$event.stopPropagation()"><input type="checkbox" [attr.aria-label]="'Select ' + a.Name" [checked]="selected().has(a.Id)" (change)="toggle(a.Id, $any($event.target).checked)" /></td>
+              <td><div class="td-primary">{{ a.Name }}</div><div class="td-sub">{{ a.AssetCode }}{{ a.BrandModel ? ' · ' + a.BrandModel : '' }}{{ a.ParentName ? ' · under ' + a.ParentName : '' }}{{ a.ChildCount ? ' · ' + a.ChildCount + ' sub-assets' : '' }}</div></td>
+              <td>{{ a.CategoryName ?? '—' }}@if (a.Criticality === 'critical' || a.Criticality === 'high') { <div class="td-sub crit">{{ titleCase(a.Criticality) }} criticality</div> }</td>
+              <td class="td-muted">{{ where(a) }}</td>
+              <td>{{ owner(a) }}</td>
+              <td><span class="pill" [class]="'tone-' + maintTone[a.MaintenanceState]">{{ maintLabels[a.MaintenanceState] }}</span>@if (a.NextServiceDue) { <div class="td-sub">{{ fmtDate(a.NextServiceDue) }}</div> }@if (a.OpenWorkOrders) { <div class="td-sub">{{ a.OpenWorkOrders }} open work order{{ a.OpenWorkOrders === 1 ? '' : 's' }}</div> }</td>
+              <td>@if (a.PendingPayment > 0) { <span class="pill tone-warning">{{ inr(a.PendingPayment) }} due</span> } @else { <span class="td-muted">Paid</span> }</td>
+              <td><span class="pill" [class]="'tone-' + statusTone[a.Status]">{{ statusLabels[a.Status] }}</span></td>
+              <td class="right nowrap">
+                <a class="action-btn" [routerLink]="['/app/assets', a.Id]" (click)="$event.stopPropagation()">View</a>
+                @if (canPlan()) { <button type="button" class="action-btn" (click)="schedule(a, $event)">Schedule</button> }
+                @if (canPay() && a.PendingPayment > 0) { <button type="button" class="action-btn" (click)="payVendor(a, $event)">Pay vendor</button> }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="9">
+              @if (loading()) { <div class="row-skeleton"></div> }
+              @else {
+                <div class="empty-state"><i class="pi pi-box"></i>
+                  <div class="empty-title">{{ hasFilters() ? 'No assets match these filters' : 'No assets yet' }}</div>
+                  <div class="empty-text">{{ hasFilters() ? 'Change or clear the filters.' : 'Add equipment with its location, warranty and service plan.' }}</div>
+                  @if (hasFilters()) { <button type="button" class="action-btn" (click)="clearFilters()">Clear filters</button> }
+                  @else if (canCreate()) { <a class="btn-primary" routerLink="/app/assets/create">Add the first asset</a> }
+                </div>
+              }
+            </td></tr>
+          }
+        </tbody>
+      </table>
+      <div class="table-footer">
+        <span class="table-count">{{ showing(page()) }}</span>
+        @if ((page()?.Pages ?? 1) > 1) {
+          <div class="table-pager">
+            <button class="pager-btn" type="button" aria-label="Previous page" [disabled]="(page()?.Page ?? 1) <= 1" (click)="setFilter({ page: (page()?.Page ?? 1) - 1 })"><i class="pi pi-chevron-left"></i></button>
+            <span class="pager-text">Page {{ page()?.Page }} of {{ page()?.Pages }}</span>
+            <button class="pager-btn" type="button" aria-label="Next page" [disabled]="(page()?.Page ?? 1) >= (page()?.Pages ?? 1)" (click)="setFilter({ page: (page()?.Page ?? 1) + 1 })"><i class="pi pi-chevron-right"></i></button>
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="filter-bar">
+      <div class="search-box"><i class="pi pi-search"></i><input type="search" placeholder="Search asset or vendor" aria-label="Search purchases" [(ngModel)]="searchText" (ngModelChange)="onSearch($event)" /></div>
+      <select class="filter-select" aria-label="Payment" [ngModel]="purchaseFilters().payment ?? ''" (ngModelChange)="setPurchaseFilter({ payment: $event || undefined })">
+        <option value="pending">Pending</option><option value="paid">Paid</option><option value="">All</option>
+      </select>
+      <select class="filter-select" aria-label="Vendor" [ngModel]="purchaseFilters().vendorId ?? ''" (ngModelChange)="setPurchaseFilter({ vendorId: $event || undefined })">
+        <option value="">All vendors</option>@for (v of options()?.Vendors ?? []; track v.Id) { <option [value]="v.Id">{{ v.Name }}</option> }
+      </select>
+    </div>
+    <div class="table-card">
+      <table class="data-table">
+        <thead><tr><th>Asset</th><th>Vendor</th><th class="right">Amount</th><th>Payment</th><th>Invoice</th><th>Recorded</th><th class="right"></th></tr></thead>
+        <tbody>
+          @for (p of purchasePage()?.Items ?? []; track p.Id) {
+            <tr>
+              <td><a [routerLink]="['/app/assets', p.AssetId]">{{ p.AssetName }}</a><div class="td-sub">{{ p.AssetCode }}</div></td>
+              <td>{{ p.VendorName ?? '—' }}</td>
+              <td class="right">{{ inr(p.Amount) }}</td>
+              <td>@if (p.PaymentStatus === 'paid') { <span class="pill tone-success">Paid {{ fmtDate(p.PaidOn) }}</span> } @else { <span class="pill tone-warning">Pending</span> }</td>
+              <td>@if (p.InvoiceUrl) { <a [href]="p.InvoiceUrl" target="_blank" rel="noopener">Open</a> } @else { <span class="td-muted">—</span> }</td>
+              <td class="td-muted">{{ fmtDate(p.CreatedAt) }}</td>
+              <td class="right">@if (canPay() && p.PaymentStatus !== 'paid') { <button type="button" class="action-btn" [disabled]="paying() === p.Id" (click)="markPaid(p)">{{ paying() === p.Id ? 'Saving…' : 'Mark paid' }}</button> }</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7">@if (purchaseLoading()) { <div class="row-skeleton"></div> } @else { <div class="empty-state"><i class="pi pi-credit-card"></i><div class="empty-title">No purchases here</div><div class="empty-text">Record purchases and vendor payments from an asset's page.</div></div> }</td></tr>
+          }
+        </tbody>
+      </table>
+      <div class="table-footer"><span class="table-count">{{ showing(purchasePage()) }}</span></div>
+    </div>
+  }
 </div>

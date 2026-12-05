@@ -1,15 +1,106 @@
-<div class="form-page">
-  <div class="page-header"><div class="breadcrumb"><a routerLink="..">Back</a> <i class="pi pi-angle-right"></i> Add New Asset</div><h1>Add New Asset</h1><p class="page-subtitle">Register a new asset with floor plan pinning</p></div>
-  <div class="form-card">
-    <div class="form-section"><h3>Details</h3>
-      <div class="form-grid">
-        <div class="form-field"><label>Name *</label><input class="form-input-text" placeholder="Enter name" /></div>
-        <div class="form-field"><label>Type</label><select class="filter-select"><option>Select type</option></select></div>
-        <div class="form-field"><label>Building *</label><select class="filter-select"><option>Select building</option></select></div>
-        <div class="form-field"><label>Floor</label><select class="filter-select"><option>Select floor</option></select></div>
-        <div class="form-field full"><label>Description</label><textarea class="form-textarea" rows="3" placeholder="Enter details"></textarea></div>
+<div class="page">
+  <div class="breadcrumb"><a routerLink="/app/assets">Assets</a> <i class="pi pi-chevron-right"></i> @if (!isNew()) { <a [routerLink]="['/app/assets', id()]">{{ form.AssetCode || '…' }}</a> <i class="pi pi-chevron-right"></i> Edit } @else { New asset }</div>
+  <div class="page-header">
+    <div>
+      <h1>{{ isNew() ? 'New asset' : 'Edit ' + (form.Name || 'asset') }}</h1>
+      <p class="page-subtitle">The QR label and service history come with it automatically.</p>
+    </div>
+  </div>
+  @if (error()) { <div class="notice error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
+
+  <form class="layout" (ngSubmit)="save()" novalidate>
+    <div class="col">
+      <section class="card">
+        <h3>What it is</h3>
+        <div class="grid">
+          <label class="full">Name <span class="req">*</span>
+            <input name="name" class="input" maxlength="160" [(ngModel)]="form.Name" placeholder="e.g. Chiller 2 — 300 TR" [class.invalid]="fieldErrors()['name']" />
+            @if (fieldErrors()['name']; as e) { <span class="field-error">{{ e }}</span> }
+          </label>
+          <label>Asset ID
+            <input name="code" class="input" maxlength="24" [(ngModel)]="form.AssetCode" placeholder="Leave empty to number it automatically" [class.invalid]="fieldErrors()['assetCode']" />
+            @if (fieldErrors()['assetCode']; as e) { <span class="field-error">{{ e }}</span> }
+          </label>
+          <label>Category
+            <select name="category" class="input" [(ngModel)]="form.CategoryId"><option value="">None</option>@for (c of options()?.Categories ?? []; track c.Id) { <option [value]="c.Id">{{ c.Name }}</option> }</select>
+          </label>
+          <label>Brand or model <input name="brand" class="input" maxlength="120" [(ngModel)]="form.BrandModel" placeholder="Carrier 30XW" /></label>
+          <label>Serial number <input name="serial" class="input" maxlength="80" [(ngModel)]="form.SerialNo" /></label>
+          <label>Status
+            <select name="status" class="input" [(ngModel)]="form.Status">@for (s of statuses; track s) { <option [value]="s">{{ statusLabels[s] }}</option> }</select>
+          </label>
+          <label>Criticality
+            <select name="criticality" class="input" [(ngModel)]="form.Criticality">
+              <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="critical">Critical — the building cannot run without it</option>
+            </select>
+          </label>
+          <label class="full">Notes <textarea name="notes" class="input" rows="2" maxlength="2000" [(ngModel)]="form.Notes"></textarea></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Where it is</h3>
+        <div class="grid">
+          <label>Building <span class="req">*</span>
+            <select name="building" class="input" [ngModel]="form.BuildingId" (ngModelChange)="setBuilding($event)" [class.invalid]="fieldErrors()['buildingId']">
+              <option value="">Choose a building</option>@for (b of options()?.Buildings ?? []; track b.Id) { <option [value]="b.Id">{{ b.Name }}</option> }
+            </select>
+            @if (fieldErrors()['buildingId']; as e) { <span class="field-error">{{ e }}</span> }
+          </label>
+          <label>Floor
+            <select name="floor" class="input" [ngModel]="form.FloorId" (ngModelChange)="setFloor($event)" [class.invalid]="fieldErrors()['floorId']">
+              <option value="">No floor</option>@for (f of floors(); track f.Id) { <option [value]="f.Id">{{ f.Name }}</option> }
+            </select>
+            @if (fieldErrors()['floorId']; as e) { <span class="field-error">{{ e }}</span> }
+          </label>
+          <label class="full">Exact location <input name="location" class="input" maxlength="160" [(ngModel)]="form.LocationText" placeholder="Plant room, east wall" /></label>
+          <label class="full">Part of (parent asset)
+            <select name="parent" class="input" [(ngModel)]="form.ParentId" [class.invalid]="fieldErrors()['parentId']">
+              <option value="">Nothing — a top-level asset</option>@for (a of parents(); track a.Id) { <option [value]="a.Id">{{ a.Name }}</option> }
+            </select>
+            @if (fieldErrors()['parentId']; as e) { <span class="field-error">{{ e }}</span> }
+          </label>
+        </div>
+        <h4>Pin location</h4>
+        <app-floor-plan-pin [floorId]="floor()" [assetId]="id() ?? null" [x]="pin().x" [y]="pin().y" [editable]="session.can('assets.edit')" (pinChange)="onPin($event)" />
+        @if (fieldErrors()['pin']; as e) { <span class="field-error">{{ e }}</span> }
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card">
+        <h3>Photo</h3>
+        <div class="photo">
+          @if (photoUrl(); as url) { <img [src]="url" alt="Asset photo" /> } @else { <div class="photo-empty"><i class="pi pi-camera"></i></div> }
+          <label class="btn-outline">{{ uploading() ? 'Uploading…' : (photoUrl() ? 'Change photo' : 'Add photo') }}<input type="file" [accept]="acceptImages" hidden (change)="uploadPhoto($event)" [disabled]="uploading()" /></label>
+        </div>
+      </section>
+      <section class="card">
+        <h3>Who looks after it</h3>
+        <div class="grid one">
+          <label>Person
+            <select name="assignee" class="input" [(ngModel)]="form.AssignedTo" [class.invalid]="fieldErrors()['assignedTo']"><option value="">Nobody</option>@for (p of options()?.People ?? []; track p.Id) { <option [value]="p.Id">{{ p.Name }}</option> }</select>
+          </label>
+          <label>Team
+            <select name="team" class="input" [(ngModel)]="form.TeamId"><option value="">No team</option>@for (t of options()?.Teams ?? []; track t.Id) { <option [value]="t.Id">{{ t.Name }}</option> }</select>
+          </label>
+          <label>AMC contract
+            <select name="amc" class="input" [(ngModel)]="form.AmcId"><option value="">None</option>@for (a of options()?.Amcs ?? []; track a.Id) { <option [value]="a.Id">{{ a.Name }} (ends {{ a.Detail }})</option> }</select>
+          </label>
+        </div>
+      </section>
+      <section class="card">
+        <h3>Purchase and warranty</h3>
+        <div class="grid one">
+          <label>Purchase date <input name="pdate" type="date" class="input" [(ngModel)]="form.PurchaseDate" /></label>
+          <label>Purchase value (₹) <input name="pvalue" type="number" min="0" class="input" [(ngModel)]="form.PurchaseValue" [class.invalid]="fieldErrors()['purchaseValue']" /></label>
+          <label>Warranty until <input name="warranty" type="date" class="input" [(ngModel)]="form.WarrantyUntil" /><span class="hint">You are told 90 and 30 days before it ends.</span></label>
+        </div>
+      </section>
+      <div class="form-actions">
+        <a class="btn-outline" [routerLink]="isNew() ? '/app/assets' : ['/app/assets', id()]">Cancel</a>
+        <button type="submit" class="btn-primary" [disabled]="saving() || loading()">{{ saving() ? 'Saving…' : (isNew() ? 'Create asset' : 'Save changes') }}</button>
       </div>
     </div>
-    <div class="form-actions"><button class="btn-secondary-sm">Cancel</button><button class="btn-outline">Save as Draft</button><button class="btn-primary-sm">Create</button></div>
-  </div>
+  </form>
 </div>
