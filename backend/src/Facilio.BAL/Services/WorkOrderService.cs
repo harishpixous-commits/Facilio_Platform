@@ -64,11 +64,12 @@ public sealed class WorkOrderService(
         """;
 
     public async Task<PagedResult<WorkOrderListItem>> ListAsync(Guid orgId, WorkOrderQuery query,
-        CancellationToken ct = default)
+        WorkOrderScope scope, CancellationToken ct = default)
     {
         var where = new StringBuilder("t.org_id = @OrgId AND t.deleted_at IS NULL");
         var p = new Dapper.DynamicParameters();
         p.Add("OrgId", orgId);
+        where.Append(ScopeClause(scope, p, "t."));
 
         if (!string.IsNullOrWhiteSpace(query.Status))
         {
@@ -88,18 +89,29 @@ public sealed class WorkOrderService(
         AddId(where, p, "t.asset_id", "AssetId", query.AssetId);
         AddId(where, p, "t.assigned_to", "AssignedTo", query.AssignedTo);
         AddId(where, p, "t.team_id", "TeamId", query.TeamId);
+        AddId(where, p, "t.pm_schedule_id", "PmScheduleId", query.PmScheduleId);
 
+        var today = await OrgTodayAsync(orgId, ct);
+        p.Add("Today", today);
         switch (query.Due)
         {
             case "today":
-                where.Append(" AND t.due_date = UTC_DATE()");
+                where.Append(" AND t.due_date = @Today");
+                break;
+            case "tomorrow":
+                where.Append(" AND t.due_date = DATE_ADD(@Today, INTERVAL 1 DAY)" + OpenOnly);
                 break;
             case "week":
-                where.Append(" AND t.due_date BETWEEN UTC_DATE() AND DATE_ADD(UTC_DATE(), INTERVAL 7 DAY)");
+                where.Append(" AND t.due_date BETWEEN @Today AND DATE_ADD(@Today, INTERVAL 7 DAY)");
                 break;
             case "overdue":
-                where.Append(" AND t.status NOT IN ('completed','verified','cancelled')" +
-                             " AND (t.status = 'overdue' OR t.due_date < UTC_DATE() OR t.sla_due_at < UTC_TIMESTAMP(6))");
+                where.Append(OpenOnly + " AND (t.status = 'overdue' OR t.due_date < @Today OR t.sla_due_at < UTC_TIMESTAMP(6))");
+                break;
+            case "stale":
+                // MNT-04: open work with no update for 3 days.
+                where.Append(OpenOnly + " AND t.status NOT IN ('awaiting_approval','on_hold')" +
+                             " AND COALESCE((SELECT MAX(mu.created_at) FROM maintenance_updates mu WHERE mu.task_id = t.id), t.created_at)" +
+                             " < DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 3 DAY)");
                 break;
         }
 
@@ -114,6 +126,7 @@ public sealed class WorkOrderService(
         var order = query.Sort switch
         {
             "due" => "t.due_date IS NULL, t.due_date ASC, t.created_at DESC",
+            "due_desc" => "t.due_date DESC, t.created_at DESC",
             "priority" => "FIELD(t.priority,'critical','high','medium','low'), t.created_at DESC",
             "updated" => "t.updated_at DESC",
             _ => "t.created_at DESC"
@@ -139,6 +152,37 @@ public sealed class WorkOrderService(
             PageSize = pageSize,
             Pages = (int)Math.Ceiling(total / (double)pageSize)
         };
+    }
+
+    /// <summary>SQL condition limiting rows to the user's scope (empty for "all").</summary>
+    public static string ScopeClause(WorkOrderScope scope, Dapper.DynamicParameters p, string prefix)
+    {
+        if (scope.Unrestricted) return string.Empty;
+        p.Add("ScopeUser", scope.UserId);
+        return scope.Rule == "own"
+            ? $" AND ({prefix}created_by = @ScopeUser OR {prefix}assigned_to = @ScopeUser)"
+            : $" AND ({prefix}assigned_to = @ScopeUser OR {prefix}team_id IN " +
+              "(SELECT tm.team_id FROM maintenance_team_members tm WHERE tm.user_id = @ScopeUser))";
+    }
+
+    /// <summary>True when the work order exists and is inside the user's scope.</summary>
+    public async Task<bool> IsVisibleAsync(Guid orgId, Guid id, WorkOrderScope scope, CancellationToken ct = default)
+    {
+        var p = new Dapper.DynamicParameters();
+        p.Add("OrgId", orgId);
+        p.Add("Id", id);
+        var sql = "SELECT COUNT(1) FROM maintenance_tasks t WHERE t.org_id = @OrgId AND t.id = @Id AND t.deleted_at IS NULL"
+                  + ScopeClause(scope, p, "t.");
+        return await factory.ScalarAsync<long>(sql, p, ct) > 0;
+    }
+
+    private const string OpenOnly = " AND t.status NOT IN ('completed','verified','cancelled')";
+
+    /// <summary>Today's date in the organisation's time zone (due dates are local dates).</summary>
+    public async Task<DateTime> OrgTodayAsync(Guid orgId, CancellationToken ct = default)
+    {
+        var zone = await factory.ScalarAsync<string>("SELECT timezone FROM organizations WHERE id = @Id", new { Id = orgId }, ct);
+        return Jobs.Zones.Today(zone, DateTime.UtcNow);
     }
 
     private static void AddEquals(StringBuilder where, Dapper.DynamicParameters p, string column, string name,
@@ -185,6 +229,34 @@ public sealed class WorkOrderService(
             var left = (target - now).TotalMinutes;
             row.SlaState = span > 0 && left / span < 0.25 ? "at_risk" : "on_track";
         }
+    }
+
+    /// <summary>MNT-09: the filtered list as CSV (up to 10,000 rows), inside the user's scope.</summary>
+    public async Task<byte[]> ExportCsvAsync(Guid orgId, WorkOrderQuery query, WorkOrderScope scope,
+        CancellationToken ct = default)
+    {
+        string[] headers = ["Number", "Title", "Type", "Category", "Source", "Priority", "Status", "SLA", "Building",
+            "Location", "Asset", "Asset code", "Assigned to", "Team", "Vendor", "Due date", "Resolve by", "Completed", "Created"];
+        var rows = new List<IReadOnlyDictionary<string, object?>>();
+        query.PageSize = 100;
+        for (query.Page = 1; rows.Count < 10_000; query.Page++)
+        {
+            var page = await ListAsync(orgId, query, scope, ct);
+            foreach (var r in page.Items)
+                rows.Add(new Dictionary<string, object?>
+                {
+                    ["Number"] = r.TaskNo, ["Title"] = r.Title, ["Type"] = r.MaintenanceType, ["Category"] = r.Category,
+                    ["Source"] = r.Source, ["Priority"] = r.Priority, ["Status"] = r.Status, ["SLA"] = r.SlaState,
+                    ["Building"] = r.BuildingName, ["Location"] = r.LocationText, ["Asset"] = r.AssetName,
+                    ["Asset code"] = r.AssetCode, ["Assigned to"] = r.AssigneeName, ["Team"] = r.TeamName,
+                    ["Vendor"] = r.VendorName, ["Due date"] = r.DueDate,
+                    ["Resolve by"] = r.SlaDueAt?.ToString("yyyy-MM-dd HH:mm 'UTC'"),
+                    ["Completed"] = r.CompletedAt?.ToString("yyyy-MM-dd HH:mm 'UTC'"),
+                    ["Created"] = r.CreatedAt.ToString("yyyy-MM-dd HH:mm 'UTC'")
+                });
+            if (page.Page >= page.Pages) break;
+        }
+        return Utils.Formatting.CsvExport.Build(headers, rows);
     }
 
     // ---------------------------------------------------------------- detail
@@ -244,9 +316,19 @@ public sealed class WorkOrderService(
 
     // ---------------------------------------------------------------- create
 
-    public async Task<ServiceResult<WorkOrderDetail>> CreateAsync(Guid orgId, Guid? userId,
-        WorkOrderCreateRequest request, CancellationToken ct = default)
+    public Task<ServiceResult<WorkOrderDetail>> CreateAsync(Guid orgId, Guid? userId,
+        WorkOrderCreateRequest request, CancellationToken ct = default) =>
+        CreateCoreAsync(orgId, userId, request, null, null, ct);
+
+    /// <summary>
+    /// Creates a work order. With a preventive plan it is a planned job: source
+    /// "pm", due on the plan date, and no response/resolution SLA clock (the
+    /// due date is the target), so orders raised days early do not breach.
+    /// </summary>
+    public async Task<ServiceResult<WorkOrderDetail>> CreateCoreAsync(Guid orgId, Guid? userId,
+        WorkOrderCreateRequest request, Guid? pmScheduleId, DateTime? pmDueDate, CancellationToken ct = default)
     {
+        if (pmScheduleId is not null) request.Source = "pm";
         var errors = new Dictionary<string, string>();
         if (string.IsNullOrWhiteSpace(request.Title) || request.Title.Trim().Length > 200)
             errors["title"] = "Enter a short title (up to 200 characters).";
@@ -268,7 +350,7 @@ public sealed class WorkOrderService(
             return ServiceResult<WorkOrderDetail>.Fail("validation", "Please correct the highlighted fields.", 400, errors);
 
         var now = DateTime.UtcNow;
-        var policy = await PolicyForAsync(orgId, request.Priority, ct);
+        var policy = pmScheduleId is null ? await PolicyForAsync(orgId, request.Priority, ct) : null;
         var task = new MaintenanceTask
         {
             Id = Guid.NewGuid(),
@@ -293,22 +375,32 @@ public sealed class WorkOrderService(
             RequesterEmail = request.RequesterEmail?.Trim(),
             RequesterPhone = request.RequesterPhone?.Trim(),
             Status = request.AssignedTo is not null || request.TeamId is not null || request.VendorId is not null
-                ? "assigned" : "open",
+                ? "assigned" : pmScheduleId is null ? "open" : "scheduled",
             SlaPolicyId = policy?.Id,
             ResponseDueAt = policy is null ? null : now.AddMinutes(policy.ResponseMinutes),
-            SlaDueAt = policy is null ? null : now.AddMinutes(policy.ResolutionMinutes)
+            SlaDueAt = policy is null ? null : now.AddMinutes(policy.ResolutionMinutes),
+            PmScheduleId = pmScheduleId,
+            PmDueDate = pmDueDate?.Date
         };
+        if (pmDueDate is { } planned) task.DueDate = planned.Date;
         task.DueDate ??= task.SlaDueAt?.Date;
         await tasks.InsertAsync(task, ct);
 
+        var steps = request.Checklist.Where(t => !string.IsNullOrWhiteSpace(t))
+            .Select(t => new ChecklistItemRequest { Title = t })
+            .Concat(request.ChecklistItems.Where(i => !string.IsNullOrWhiteSpace(i.Title)))
+            .Take(100);
         var order = 0;
-        foreach (var title in request.Checklist.Where(t => !string.IsNullOrWhiteSpace(t)).Take(100))
+        foreach (var step in steps)
             await checklist.InsertAsync(new WorkOrderChecklistItem
             {
-                Id = Guid.NewGuid(), OrgId = orgId, TaskId = task.Id, SortOrder = ++order, Title = title.Trim()
+                Id = Guid.NewGuid(), OrgId = orgId, TaskId = task.Id, SortOrder = ++order,
+                Title = step.Title.Trim(), Required = step.Required
             }, ct);
 
-        await Timeline(orgId, task.Id, userId, $"Work order created from {task.Source}.", task.Status, ct);
+        await Timeline(orgId, task.Id, userId, pmScheduleId is null
+            ? $"Work order created from {task.Source}."
+            : $"Created by the preventive plan for {task.DueDate:dd MMM yyyy}.", task.Status, ct);
         if (task.AssignedTo is { } who)
             await notifications.NotifyAsync(orgId, who, "maintenance", "New work order",
                 $"{task.TaskNo}: {task.Title}", "maintenance_tasks", task.Id, ct);
@@ -465,6 +557,11 @@ public sealed class WorkOrderService(
         if (!await tasks.ExistsAsync(orgId, id, ct))
             return ServiceResult<WorkOrderDetail>.Fail("not_found", "Work order not found.", 404);
         await Timeline(orgId, id, userId, note?.Trim(), null, ct, fileId);
+        // The assignee hears about notes from others (e.g. "please post an update").
+        var task = await tasks.GetAsync(orgId, id, ct);
+        if (task?.AssignedTo is { } assignee && assignee != userId && !string.IsNullOrWhiteSpace(note))
+            await notifications.NotifyAsync(orgId, assignee, "maintenance", $"Update on {task.TaskNo}",
+                note.Trim().Length > 200 ? note.Trim()[..200] + "…" : note.Trim(), "maintenance_tasks", id, ct);
         return await GetAsync(orgId, id, ct);
     }
 
@@ -595,20 +692,29 @@ public sealed class WorkOrderService(
 
     // ------------------------------------------------------------------ KPIs
 
-    public async Task<WorkOrderKpis> KpisAsync(Guid orgId, Guid? buildingId, CancellationToken ct = default)
+    public async Task<WorkOrderKpis> KpisAsync(Guid orgId, Guid? buildingId, WorkOrderScope scope,
+        CancellationToken ct = default)
     {
-        const string sql = """
+        var p = new Dapper.DynamicParameters();
+        p.Add("OrgId", orgId);
+        p.Add("BuildingId", buildingId);
+        p.Add("Today", await OrgTodayAsync(orgId, ct));
+        var sql = KpiSql + ScopeClause(scope, p, string.Empty);
+        return await factory.QuerySingleAsync<WorkOrderKpis>(sql, p, ct) ?? new WorkOrderKpis();
+    }
+
+    private const string KpiSql = """
             SELECT
               COALESCE(SUM(status NOT IN ('completed','verified','cancelled')), 0) AS Active,
               COALESCE(SUM(status NOT IN ('completed','verified','cancelled') AND assigned_to IS NULL
                            AND team_id IS NULL AND vendor_id IS NULL), 0) AS Unassigned,
               COALESCE(SUM(status NOT IN ('completed','verified','cancelled')
-                           AND (status = 'overdue' OR due_date < UTC_DATE() OR sla_due_at < UTC_TIMESTAMP(6))), 0) AS Overdue,
-              COALESCE(SUM(status NOT IN ('completed','verified','cancelled') AND due_date = UTC_DATE()), 0) AS DueToday,
+                           AND (status = 'overdue' OR due_date < @Today OR sla_due_at < UTC_TIMESTAMP(6))), 0) AS Overdue,
+              COALESCE(SUM(status NOT IN ('completed','verified','cancelled') AND due_date = @Today), 0) AS DueToday,
               COALESCE(SUM(status = 'in_progress'), 0) AS InProgress,
               COALESCE(SUM(status = 'on_hold'), 0) AS OnHold,
               COALESCE(SUM(status = 'awaiting_approval'), 0) AS AwaitingApproval,
-              COALESCE(SUM(status IN ('completed','verified') AND completed_at >= DATE_FORMAT(UTC_DATE(), '%Y-%m-01')), 0) AS CompletedThisMonth,
+              COALESCE(SUM(status IN ('completed','verified') AND completed_at >= DATE_FORMAT(@Today, '%Y-%m-01')), 0) AS CompletedThisMonth,
               CAST(AVG(CASE WHEN status IN ('completed','verified') AND completed_at >= UTC_TIMESTAMP(6) - INTERVAL 30 DAY
                        THEN TIMESTAMPDIFF(MINUTE, created_at, completed_at) / 60.0 END) AS DOUBLE) AS MttrHours,
               CAST(100.0 * SUM(status IN ('completed','verified') AND completed_at >= UTC_TIMESTAMP(6) - INTERVAL 30 DAY
@@ -616,19 +722,16 @@ public sealed class WorkOrderService(
                     / NULLIF(SUM(status IN ('completed','verified') AND completed_at >= UTC_TIMESTAMP(6) - INTERVAL 30 DAY
                           AND sla_due_at IS NOT NULL), 0) AS DOUBLE) AS SlaMetPercent,
               CAST(100.0 * SUM(maintenance_type = 'preventive' AND status <> 'cancelled'
-                          AND due_date BETWEEN UTC_DATE() - INTERVAL 30 DAY AND UTC_DATE()
+                          AND due_date BETWEEN @Today - INTERVAL 30 DAY AND @Today
                           AND status IN ('completed','verified') AND DATE(completed_at) <= due_date)
                     / NULLIF(SUM(maintenance_type = 'preventive' AND status <> 'cancelled'
-                          AND due_date BETWEEN UTC_DATE() - INTERVAL 30 DAY AND UTC_DATE()), 0) AS DOUBLE) AS PmCompliancePercent,
-              COALESCE(SUM(CASE WHEN completed_at >= DATE_FORMAT(UTC_DATE(), '%Y-%m-01')
+                          AND due_date BETWEEN @Today - INTERVAL 30 DAY AND @Today), 0) AS DOUBLE) AS PmCompliancePercent,
+              COALESCE(SUM(CASE WHEN completed_at >= DATE_FORMAT(@Today, '%Y-%m-01')
                                 THEN COALESCE(actual_cost, 0) END), 0) AS CostThisMonth
             FROM maintenance_tasks
             WHERE org_id = @OrgId AND deleted_at IS NULL
               AND (@BuildingId IS NULL OR building_id = @BuildingId)
-            """;
-        return await factory.QuerySingleAsync<WorkOrderKpis>(sql, new { OrgId = orgId, BuildingId = buildingId }, ct)
-               ?? new WorkOrderKpis();
-    }
+        """;
 
     // --------------------------------------------------------------- options
 

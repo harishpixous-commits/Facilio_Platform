@@ -117,6 +117,9 @@ public static class Permissions
     // Added by V015: Settings > Maintenance setup (teams, SLA policies).
     public const string SettingsCmmsView = "settings_cmms.view";
     public const string SettingsCmmsEdit = "settings_cmms.edit";
+    // Added by V016: Settings > Background jobs.
+    public const string SettingsJobsView = "settings_jobs.view";
+    public const string SettingsJobsEdit = "settings_jobs.edit";
     public const string ArchiveView = "archive.view";
     public const string ArchiveEdit = "archive.edit";
     public const string ArchiveDelete = "archive.delete";

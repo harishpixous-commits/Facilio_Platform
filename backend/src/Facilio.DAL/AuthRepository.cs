@@ -124,6 +124,24 @@ public sealed class AuthRepository(MySqlConnectionFactory factory)
         return count > 0;
     }
 
+    /// <summary>
+    /// The widest scope any of the user's roles grants for a permission:
+    /// "all", "own" (records they created or own) or "assigned"; null without it.
+    /// </summary>
+    public async Task<string?> GetScopeAsync(Guid orgId, Guid userId, string key, CancellationToken ct = default)
+    {
+        const string sql = """
+            SELECT rp.scope_rule
+            FROM user_building_roles ubr
+            JOIN role_permissions rp ON rp.role_id = ubr.role_id
+            JOIN permissions p ON p.id = rp.permission_id
+            WHERE ubr.org_id = @OrgId AND ubr.user_id = @UserId AND p.perm_key = @Key
+            ORDER BY FIELD(rp.scope_rule, 'all', 'own', 'assigned')
+            LIMIT 1
+            """;
+        return await factory.ScalarAsync<string>(sql, new { OrgId = orgId, UserId = userId, Key = key }, ct);
+    }
+
     public async Task<int> CountActiveOwnersAsync(Guid orgId, Guid exceptUserId, CancellationToken ct = default)
     {
         const string sql = """

@@ -70,13 +70,29 @@ public sealed class AssetPurchase : Entity
 [Table("pm_schedules", EntityTraits.OrgScoped | EntityTraits.SoftDelete | EntityTraits.Audit | EntityTraits.CreatedBy)]
 public sealed class PmSchedule : Entity
 {
-    public Guid AssetId { get; set; }
+    /// <summary>Optional since V016: a plan can cover a location without one asset.</summary>
+    public Guid? AssetId { get; set; }
+    public Guid? BuildingId { get; set; }
+    public string? LocationText { get; set; }
     public string Title { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    public string MaintenanceType { get; set; } = "preventive";
+    public string? Category { get; set; }
+    public string Priority { get; set; } = "medium";
     public string FrequencyUnit { get; set; } = "month";
     public int FrequencyEvery { get; set; } = 1;
     public int LeadDays { get; set; } = 7;
+    public DateTime? StartDate { get; set; }
+    public DateTime? EndDate { get; set; }
     public DateTime? NextDue { get; set; }
+    public DateTime? LastGeneratedDue { get; set; }
+    public Guid? LastTaskId { get; set; }
     public Guid? DefaultAssignee { get; set; }
+    public Guid? TeamId { get; set; }
+    public Guid? VendorId { get; set; }
+    public decimal? EstimatedCost { get; set; }
+    /// <summary>JSON array of { "title": "...", "required": true }.</summary>
+    public string? ChecklistJson { get; set; }
     public bool Active { get; set; } = true;
 }
 
@@ -111,6 +127,8 @@ public sealed class MaintenanceTask : Entity
     public decimal? ActualCost { get; set; }
     public decimal LabourCost { get; set; }
     public Guid? PmScheduleId { get; set; }
+    /// <summary>The plan occurrence this order was generated for (unique per plan, V016).</summary>
+    public DateTime? PmDueDate { get; set; }
     public Guid? TenantRequestId { get; set; }
     public Guid? ApprovalRequestId { get; set; }
     /// <summary>Resolution target.</summary>

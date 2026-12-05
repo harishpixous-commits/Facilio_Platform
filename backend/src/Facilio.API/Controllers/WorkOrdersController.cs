@@ -1,5 +1,6 @@
 using Facilio.API.Infrastructure;
 using Facilio.BAL.Services;
+using Facilio.DAL;
 using Facilio.Model.Common;
 using Facilio.Model.Constants;
 using Facilio.Model.Dtos;
@@ -12,7 +13,7 @@ namespace Facilio.API.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/v1")]
-public sealed class WorkOrdersController(WorkOrderService workOrders) : ControllerBase
+public sealed class WorkOrdersController(WorkOrderService workOrders, AuthRepository auth) : ControllerBase
 {
     private static readonly HashSet<string> Actions =
         ["assign", "start", "hold", "resume", "complete", "verify", "reopen", "cancel"];
@@ -21,16 +22,28 @@ public sealed class WorkOrdersController(WorkOrderService workOrders) : Controll
     [HttpGet("work-orders")]
     public async Task<IActionResult> List([FromQuery] WorkOrderQuery query, CancellationToken ct)
     {
-        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
-        return Ok(await workOrders.ListAsync(orgId, query, ct));
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        var scope = await ScopeAsync(orgId, userId, Permissions.MaintenanceView, ct);
+        return Ok(await workOrders.ListAsync(orgId, query, scope, ct));
+    }
+
+    [RequirePermission(Permissions.MaintenanceView)]
+    [HttpGet("work-orders/export.csv")]
+    public async Task<IActionResult> Export([FromQuery] WorkOrderQuery query, CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        var scope = await ScopeAsync(orgId, userId, Permissions.MaintenanceView, ct);
+        var bytes = await workOrders.ExportCsvAsync(orgId, query, scope, ct);
+        return File(bytes, "text/csv", $"work-orders-{DateTime.UtcNow:yyyyMMdd-HHmm}.csv");
     }
 
     [RequirePermission(Permissions.MaintenanceView)]
     [HttpGet("work-orders/kpis")]
     public async Task<IActionResult> Kpis([FromQuery(Name = "building_id")] Guid? buildingId, CancellationToken ct)
     {
-        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
-        return Ok(await workOrders.KpisAsync(orgId, buildingId, ct));
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        var scope = await ScopeAsync(orgId, userId, Permissions.MaintenanceView, ct);
+        return Ok(await workOrders.KpisAsync(orgId, buildingId, scope, ct));
     }
 
     [RequirePermission(Permissions.MaintenanceView)]
@@ -45,7 +58,8 @@ public sealed class WorkOrdersController(WorkOrderService workOrders) : Controll
     [HttpGet("work-orders/{id:guid}")]
     public async Task<IActionResult> Get(Guid id, CancellationToken ct)
     {
-        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        if (await OutOfScopeAsync(orgId, userId, id, Permissions.MaintenanceView, ct)) return NotVisible();
         return ApiResult.From(await workOrders.GetAsync(orgId, id, ct));
     }
 
@@ -63,6 +77,7 @@ public sealed class WorkOrdersController(WorkOrderService workOrders) : Controll
         CancellationToken ct)
     {
         if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        if (await OutOfScopeAsync(orgId, userId, id, Permissions.MaintenanceEdit, ct)) return NotVisible();
         if (!Actions.Contains(verb)) return NotFound();
         return ApiResult.From(await workOrders.ActAsync(orgId, id, verb, request ?? new(), userId, ct));
     }
@@ -72,6 +87,7 @@ public sealed class WorkOrdersController(WorkOrderService workOrders) : Controll
     public async Task<IActionResult> Comment(Guid id, [FromBody] WorkOrderActionRequest request, CancellationToken ct)
     {
         if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        if (await OutOfScopeAsync(orgId, userId, id, Permissions.MaintenanceEdit, ct)) return NotVisible();
         return ApiResult.From(await workOrders.CommentAsync(orgId, id, request.Note, request.FileId, userId, ct));
     }
 
@@ -80,7 +96,8 @@ public sealed class WorkOrdersController(WorkOrderService workOrders) : Controll
     [HttpPost("work-orders/{id:guid}/checklist")]
     public async Task<IActionResult> AddChecklist(Guid id, [FromBody] ChecklistItemRequest request, CancellationToken ct)
     {
-        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        if (await OutOfScopeAsync(orgId, userId, id, Permissions.MaintenanceEdit, ct)) return NotVisible();
         return ApiResult.From(await workOrders.AddChecklistItemAsync(orgId, id, request, ct));
     }
 
@@ -90,6 +107,7 @@ public sealed class WorkOrdersController(WorkOrderService workOrders) : Controll
         CancellationToken ct)
     {
         if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        if (await OutOfScopeAsync(orgId, userId, id, Permissions.MaintenanceEdit, ct)) return NotVisible();
         return ApiResult.From(await workOrders.ToggleChecklistItemAsync(orgId, id, itemId, request, userId, ct));
     }
 
@@ -97,7 +115,8 @@ public sealed class WorkOrdersController(WorkOrderService workOrders) : Controll
     [HttpDelete("work-orders/{id:guid}/checklist/{itemId:guid}")]
     public async Task<IActionResult> RemoveChecklist(Guid id, Guid itemId, CancellationToken ct)
     {
-        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        if (await OutOfScopeAsync(orgId, userId, id, Permissions.MaintenanceEdit, ct)) return NotVisible();
         return ApiResult.From(await workOrders.RemoveChecklistItemAsync(orgId, id, itemId, ct));
     }
 
@@ -107,6 +126,7 @@ public sealed class WorkOrdersController(WorkOrderService workOrders) : Controll
     public async Task<IActionResult> AddLabour(Guid id, [FromBody] LabourRequest request, CancellationToken ct)
     {
         if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        if (await OutOfScopeAsync(orgId, userId, id, Permissions.MaintenanceEdit, ct)) return NotVisible();
         return ApiResult.From(await workOrders.AddLabourAsync(orgId, id, request, userId, ct));
     }
 
@@ -114,7 +134,8 @@ public sealed class WorkOrdersController(WorkOrderService workOrders) : Controll
     [HttpPost("work-orders/{id:guid}/labour/{entryId:guid}/stop")]
     public async Task<IActionResult> StopLabour(Guid id, Guid entryId, CancellationToken ct)
     {
-        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        if (await OutOfScopeAsync(orgId, userId, id, Permissions.MaintenanceEdit, ct)) return NotVisible();
         return ApiResult.From(await workOrders.StopLabourAsync(orgId, id, entryId, ct));
     }
 
@@ -166,6 +187,16 @@ public sealed class WorkOrdersController(WorkOrderService workOrders) : Controll
         if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
         return ApiResult.From(await workOrders.SaveSlaPolicyAsync(orgId, id, request, userId, ct));
     }
+
+    private async Task<WorkOrderScope> ScopeAsync(Guid orgId, Guid userId, string key, CancellationToken ct) =>
+        new(userId, await auth.GetScopeAsync(orgId, userId, key, ct) ?? "assigned");
+
+    private async Task<bool> OutOfScopeAsync(Guid orgId, Guid userId, Guid id, string key, CancellationToken ct) =>
+        !await workOrders.IsVisibleAsync(orgId, id, await ScopeAsync(orgId, userId, key, ct), ct);
+
+    /// <summary>Out-of-scope work orders answer 404, so their existence is not revealed.</summary>
+    private IActionResult NotVisible() =>
+        new ObjectResult(new ApiError { Code = "not_found", Message = "Work order not found." }) { StatusCode = 404 };
 
     private IActionResult MissingOrg() =>
         ApiResult.Unauthorized("invalid_token", "The access token is missing its org claim.");

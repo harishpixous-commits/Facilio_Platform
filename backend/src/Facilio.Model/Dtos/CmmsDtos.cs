@@ -15,7 +15,9 @@ public sealed class WorkOrderQuery
     public Guid? AssetId { get; set; }
     public Guid? AssignedTo { get; set; }
     public Guid? TeamId { get; set; }
-    /// <summary>today, week, overdue.</summary>
+    /// <summary>Orders raised by one preventive plan.</summary>
+    public Guid? PmScheduleId { get; set; }
+    /// <summary>today, tomorrow, week, overdue, stale (no update for 3 days).</summary>
     public string? Due { get; set; }
     public string? Search { get; set; }
     /// <summary>created, due, priority, updated.</summary>
@@ -134,7 +136,10 @@ public sealed class WorkOrderCreateRequest
     public string? RequesterName { get; set; }
     public string? RequesterEmail { get; set; }
     public string? RequesterPhone { get; set; }
+    /// <summary>Checklist steps as plain titles (none required).</summary>
     public List<string> Checklist { get; set; } = [];
+    /// <summary>Checklist steps with the required flag (used by preventive plans).</summary>
+    public List<ChecklistItemRequest> ChecklistItems { get; set; } = [];
 }
 
 /// <summary>One state change: assign, start, hold, resume, complete, verify, reopen, cancel.</summary>
@@ -237,4 +242,114 @@ public sealed class SlaPolicyRequest
     public int ResponseMinutes { get; set; }
     public int ResolutionMinutes { get; set; }
     public bool Active { get; set; } = true;
+}
+
+/// <summary>
+/// Which work orders a user may see or change, from role_permissions.scope_rule:
+/// "all"; "own" (created by them or assigned to them); "assigned" (assigned to
+/// them or to a team they belong to).
+/// </summary>
+public sealed record WorkOrderScope(Guid UserId, string Rule)
+{
+    public bool Unrestricted => Rule == "all";
+}
+
+// ---- Preventive plans (/api/v1/pm-plans, V016) ----
+
+public sealed class PmPlanQuery
+{
+    public int Page { get; set; } = 1;
+    public int PageSize { get; set; } = 20;
+    public string? Search { get; set; }
+    public Guid? BuildingId { get; set; }
+    public Guid? AssetId { get; set; }
+    /// <summary>true, false or empty for both.</summary>
+    public bool? Active { get; set; }
+    /// <summary>week, month: plans whose next due date falls in that window.</summary>
+    public string? Due { get; set; }
+}
+
+public sealed class PmPlanRequest
+{
+    public string Title { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    public Guid? BuildingId { get; set; }
+    public Guid? AssetId { get; set; }
+    public string? LocationText { get; set; }
+    public string MaintenanceType { get; set; } = "preventive";
+    public string? Category { get; set; }
+    public string Priority { get; set; } = "medium";
+    /// <summary>day, week, month, year.</summary>
+    public string FrequencyUnit { get; set; } = "month";
+    public int FrequencyEvery { get; set; } = 1;
+    /// <summary>How many days before the due date the work order is created.</summary>
+    public int LeadDays { get; set; } = 7;
+    public DateTime? StartDate { get; set; }
+    public DateTime? EndDate { get; set; }
+    public Guid? AssignedTo { get; set; }
+    public Guid? TeamId { get; set; }
+    public Guid? VendorId { get; set; }
+    public decimal? EstimatedCost { get; set; }
+    public List<ChecklistItemRequest> Checklist { get; set; } = [];
+    public bool Active { get; set; } = true;
+}
+
+public sealed class PmPlanDto
+{
+    public Guid Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    public Guid? BuildingId { get; set; }
+    public string? BuildingName { get; set; }
+    public Guid? AssetId { get; set; }
+    public string? AssetName { get; set; }
+    public string? AssetCode { get; set; }
+    public string? LocationText { get; set; }
+    public string MaintenanceType { get; set; } = "preventive";
+    public string? Category { get; set; }
+    public string Priority { get; set; } = "medium";
+    public string FrequencyUnit { get; set; } = "month";
+    public int FrequencyEvery { get; set; } = 1;
+    public int LeadDays { get; set; }
+    public DateTime? StartDate { get; set; }
+    public DateTime? EndDate { get; set; }
+    public DateTime? NextDue { get; set; }
+    public DateTime? LastGeneratedDue { get; set; }
+    public Guid? LastTaskId { get; set; }
+    public string? LastTaskNo { get; set; }
+    public string? LastTaskStatus { get; set; }
+    public Guid? DefaultAssignee { get; set; }
+    public string? AssigneeName { get; set; }
+    public Guid? TeamId { get; set; }
+    public string? TeamName { get; set; }
+    public Guid? VendorId { get; set; }
+    public string? VendorName { get; set; }
+    public decimal? EstimatedCost { get; set; }
+    public string? ChecklistJson { get; set; }
+    public bool Active { get; set; }
+    public int OpenOrders { get; set; }
+    public int ChecklistCount { get; set; }
+}
+
+public sealed class PmPlanDetail
+{
+    public PmPlanDto Plan { get; set; } = new();
+    public IReadOnlyList<ChecklistItemRequest> Checklist { get; set; } = [];
+    /// <summary>The next due dates (up to 6) and the day each work order will be created.</summary>
+    public IReadOnlyList<PmOccurrence> Upcoming { get; set; } = [];
+    public IReadOnlyList<WorkOrderListItem> RecentOrders { get; set; } = [];
+}
+
+public sealed class PmOccurrence
+{
+    public DateTime DueDate { get; set; }
+    public DateTime CreateOn { get; set; }
+}
+
+public sealed class PmKpis
+{
+    public int ActivePlans { get; set; }
+    public int DueThisWeek { get; set; }
+    public int GeneratedThisMonth { get; set; }
+    public int OpenPreventive { get; set; }
 }

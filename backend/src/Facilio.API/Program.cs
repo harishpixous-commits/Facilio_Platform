@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using Facilio.API.Infrastructure;
+using Facilio.BAL.Jobs;
 using Facilio.BAL.Services;
 using Facilio.BAL.Site;
 using Facilio.Model.Common;
@@ -66,6 +67,17 @@ builder.Services.AddScoped<QuotationService>();
 builder.Services.AddScoped<BillingService>();
 builder.Services.AddScoped<MaintenanceService>();
 builder.Services.AddScoped<WorkOrderService>();
+builder.Services.AddScoped<PreventivePlanService>();
+
+// ── Background jobs (MySQL leases, so several instances never double-run) ───
+var jobOptions = builder.Configuration.GetSection("Jobs").Get<JobOptions>() ?? new JobOptions();
+if (string.IsNullOrWhiteSpace(builder.Configuration["Database:ConnectionString"])) jobOptions.Enabled = false;
+builder.Services.AddSingleton(jobOptions);
+builder.Services.AddScoped<JobStore>();
+builder.Services.AddBackgroundJob<OverdueWorkOrdersJob>("maintenance.overdue");
+builder.Services.AddBackgroundJob<PreventiveGeneratorJob>("maintenance.pm");
+builder.Services.AddBackgroundJob<SlaWatchJob>("maintenance.sla");
+builder.Services.AddHostedService<JobRunnerService>();
 builder.Services.AddScoped<AiService>();
 builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<DashboardService>();
