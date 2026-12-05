@@ -150,3 +150,79 @@ Orders outside the scope answer 404. The sidebar, Settings cards and console rou
   - Sub-asset and loop guard, the label sheet, a public scan request and staff scan redirect.
   - The expiry job (two alerts, then no duplicates), the delete guard, and the technician and viewer limits.
 - The B and C suites passed again.
+
+## Milestone E — inventory and purchasing
+
+### Stock (V018, `InventoryService`, `InventoryController`)
+- **Stores** are places where stock is kept: a store room, a site cabin or a van. A store can belong to a building.
+- **Items** have a code (ITM-00001… when left empty), unit, category, reorder level and quantity, preferred vendor and photo.
+- **Stock per store** (`item_stock`) has on hand, reserved and bin.
+  - A database CHECK keeps on hand ≥ 0 and reserved ≤ on hand, so stock can never go negative even if the code had a bug.
+- **Every change of stock writes a row to `stock_movements`.** The row holds the signed quantity, the cost and the balance after the change.
+  - Kinds: opening, receipt, issue, return, adjustment (count), transfer out and transfer in.
+  - The sum of movements always equals stock on hand; the tests check this.
+- **One primitive changes stock: `InventoryService.MoveAsync`.**
+  - It runs inside a transaction and locks the item row first, then the store row.
+  - Two people therefore cannot spend the same unit, and two opposite transfers cannot deadlock.
+  - Reservations change `reserved` only and write no ledger row.
+- **Unit cost is the weighted average of what was paid.**
+  - Each receipt (by hand or against a purchase order) updates it.
+  - Parts are costed at the average when they are reserved.
+- **Stock changes on an item's page:**
+  - Receive (by hand, with the price paid).
+  - Move to another store.
+  - Count: type what is on the shelf; the difference is booked as an adjustment.
+
+### Parts on work orders
+- **Reserve:** a part is planned from a store and held for the order.
+- **Issue:** records the quantity actually used. Any reserved but unused amount goes back to free stock.
+- **Return:** sends unused parts back to the store.
+- **Remove:** cancels a reservation.
+- Parts can only be added or issued while the order is open (not completed, cancelled or awaiting approval). Returns are allowed at any time.
+- **Parts cost:** `maintenance_tasks.parts_cost` holds issued minus returned quantity, times unit cost.
+  - It is written only by the inventory service. The entity property is `[IgnoreColumn]`, so saving a work order can never overwrite it.
+- **Completing or cancelling an order releases parts that were only reserved.**
+- **Default cost when completing** (when nothing is typed): labour + parts once anything was booked, otherwise the estimate. The approval check uses this cost.
+
+### Purchasing (`PurchasingService`)
+- **Purchase requests (PR-00001…)** move draft → submitted → approved or rejected → ordered (or cancelled).
+  - Submitting checks the `purchase_request` approval rule. The seed sets the limit at ₹25,000 with Admin as approver; it is editable like the other rules.
+  - Under the limit, the request is approved at once.
+  - Over the limit, an approval request goes to the approver role. The shared `ApprovalService.DecideAsync` then sets the request's status; a requester cannot approve their own request.
+  - Rejecting needs a reason.
+- **An approved request becomes a draft purchase order** for one vendor and store.
+- **Purchase orders (PO-00001…)** move draft → sent → partially received → received (or cancelled before anything arrives).
+  - Totals are subtotal + GST % = total. GST defaults to 18% and can be changed per order.
+  - The order page prints (or saves as PDF) as the document for the vendor.
+- **Goods receipts (GRN-00001…)** record what arrived, line by line, with a note and the vendor invoice.
+  - Stocked lines go into the order's store at the order price.
+  - Receiving more than is still to come is refused, including when two people receive at the same moment.
+  - Cancelling an order puts its request back to approved.
+- **Reorder check (`inventory.reorder`, daily 04:00):**
+  - Covers items whose free stock plus what is on order is at or below the reorder level and that are not already on an open request.
+  - Those items go onto one draft request per organisation, and the people with `inventory.create` are told.
+  - Nothing is bought until a person submits and approves it.
+
+### Permissions (V018)
+| Role | Inventory |
+|------|-----------|
+| Owner, Admin | Everything |
+| Facility Manager | View, create, edit, export (cannot approve purchases) |
+| Accountant | View, approve, export |
+| Technician | View (to find parts); parts on their own work orders through `maintenance.edit` |
+| Viewer | None |
+
+### Tested here
+- All new SQL was run on MySQL with V001–V018.
+- An API suite (`api_e.py`) covered:
+  - Opening stock and the weighted average.
+  - A transfer and an over-transfer, which was refused.
+  - A count and the ledger total.
+  - Reserve, issue and return with the parts cost.
+  - Release of a reservation on completion.
+  - The B-021 approve and reject paths.
+  - A request over the limit through approval, the order and partial and full receipts.
+  - Self-approval and permission refusals.
+  - The reorder job.
+- In Chrome, the same flows through the screens as Facility Manager, Technician, Accountant and Viewer, plus the print layout and a phone-width check.
+- The B, C and D suites passed again.
