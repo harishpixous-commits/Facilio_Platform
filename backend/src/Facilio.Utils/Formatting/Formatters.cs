@@ -72,6 +72,9 @@ public static class CsvExport
             bool b => b ? "yes" : "no",
             _ => value.ToString() ?? string.Empty
         };
+        // CSV/formula injection: text that Excel would run as a formula is prefixed with '.
+        if (value is string && text.Length > 0 && text[0] is '=' or '+' or '-' or '@' or '\t' or '\r')
+            text = "'" + text;
         return text.Contains(',') || text.Contains('"') || text.Contains('\n') || text.Contains('\r')
             ? "\"" + text.Replace("\"", "\"\"") + "\""
             : text;
