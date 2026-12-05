@@ -7,7 +7,7 @@
     </div>
     @if (!isNew() && detail(); as d) {
       <div class="header-actions">
-        @if (canGenerate() && d.Plan.Active && d.Plan.NextDue) { <button type="button" class="btn-outline" [disabled]="saving()" (click)="generate()"><i class="pi pi-bolt"></i> Create next work order now</button> }
+        @if (canGenerate() && d.Plan.Active && (d.Plan.NextDue || d.Plan.TriggerType === 'meter')) { <button type="button" class="btn-outline" [disabled]="saving()" (click)="generate()"><i class="pi pi-bolt"></i> Create next work order now</button> }
         @if (canEdit()) {
           @if (d.Plan.Active) { <button type="button" class="btn-outline" [disabled]="saving()" (click)="setActive(false)"><i class="pi pi-pause"></i> Pause</button> }
           @else { <button type="button" class="btn-outline" [disabled]="saving()" (click)="setActive(true)"><i class="pi pi-play"></i> Resume</button> }
@@ -62,6 +62,28 @@
         </div>
 
         <h3>Schedule</h3>
+        <div class="trigger" role="radiogroup" aria-label="What starts the work">
+          <label class="check"><input type="radio" name="trigger" value="time" [(ngModel)]="form.TriggerType" /> On a calendar (every N days, weeks, months or years)</label>
+          <label class="check"><input type="radio" name="trigger" value="meter" [(ngModel)]="form.TriggerType" /> By usage (every N units of a meter, e.g. 500 running hours)</label>
+        </div>
+        @if (form.TriggerType === 'meter') {
+          <div class="grid">
+            <label>Meter
+              <select name="meter" class="input" [(ngModel)]="form.MeterId" [class.invalid]="fieldErrors()['meterId']">
+                <option value="">{{ form.AssetId ? (meters().length ? 'Choose a meter' : 'This asset has no meters yet') : 'Choose the asset first' }}</option>
+                @for (m of meters(); track m.Id) { <option [value]="m.Id">{{ m.Name }} ({{ m.Unit }}){{ m.LatestValue !== null ? ' — now ' + m.LatestValue : '' }}</option> }
+              </select>
+              @if (fieldErrors()['meterId'] || fieldErrors()['assetId']; as e) { <span class="field-error">{{ e }}</span> }
+            </label>
+            <label>Service every
+              <div class="inline"><input name="interval" type="number" min="1" class="input narrow" [(ngModel)]="form.MeterInterval" [class.invalid]="fieldErrors()['meterInterval']" /> <span class="unit">{{ meterUnit() }}</span></div>
+              @if (fieldErrors()['meterInterval']; as e) { <span class="field-error">{{ e }}</span> }
+            </label>
+            <label>Work order due
+              <div class="inline"><input name="lead" type="number" min="0" max="365" class="input narrow" [(ngModel)]="form.LeadDays" /> <span class="unit">days after the threshold is reached</span></div>
+            </label>
+          </div>
+        } @else {
         <div class="grid">
           <label>Repeat every
             <div class="inline">
@@ -81,6 +103,7 @@
             @if (fieldErrors()['endDate']; as e) { <span class="field-error">{{ e }}</span> }
           </label>
         </div>
+        }
 
         <h3>Who does it</h3>
         <div class="grid">
@@ -135,6 +158,14 @@
 
     @if (!isNew() && detail(); as d) {
       <aside class="side">
+        @if (d.Plan.TriggerType === 'meter') {
+          <section class="card">
+            <h3>Next service</h3>
+            <p class="meter-next">At <strong>{{ d.Plan.MeterNextAt }} {{ d.Plan.MeterUnit }}</strong> on {{ d.Plan.MeterName }}</p>
+            <p class="empty-line">Latest reading: {{ d.Plan.MeterLatest ?? 'none yet' }} {{ d.Plan.MeterLatest !== null ? d.Plan.MeterUnit : '' }}.
+              <a [routerLink]="['/app/assets', d.Plan.AssetId]">Record a reading</a></p>
+          </section>
+        } @else {
         <section class="card">
           <h3>Coming up</h3>
           @if (d.Upcoming.length) {
@@ -145,6 +176,7 @@
             </ul>
           } @else { <p class="empty-line">{{ d.Plan.Active ? 'No further due dates (the plan has ended).' : 'Paused.' }}</p> }
         </section>
+        }
         <section class="card">
           <h3>Work orders from this plan</h3>
           @for (w of d.RecentOrders; track w.Id) {

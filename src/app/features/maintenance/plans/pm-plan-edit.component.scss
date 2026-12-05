@@ -12,7 +12,9 @@
 .card { @include m.card; padding: 20px; h3 { font-size: 15px; font-weight: 600; margin: 0 0 12px; color: t.$color-text-strong; } }
 .form fieldset { border: none; padding: 0; margin: 0; min-width: 0; h3:not(:first-child) { margin-top: 22px; padding-top: 18px; border-top: 1px solid t.$color-border-soft; } }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; @include m.mobile { grid-template-columns: 1fr; }
-  > label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: t.$color-text-body; } .full { grid-column: 1 / -1; } }
+  > label { display: block; font-size: 13px; font-weight: 600; color: t.$color-text-body;
+    > .input, > .inline { margin-top: 6px; } > .field-error { display: block; margin-top: 4px; } }
+  .full { grid-column: 1 / -1; } }
 .input { padding: 8px 12px; border: 1px solid t.$color-border; border-radius: t.$radius-md; font-size: 13.5px; font-family: inherit; font-weight: 400; background: t.$color-surface; width: 100%; min-width: 0;
   &:focus { outline: none; border-color: t.$color-primary; box-shadow: 0 0 0 3px rgba(14,58,171,.1); } &.narrow { width: 90px; flex: none; } &:disabled { background: #f9fafb; } }
 .inline { display: flex; gap: 8px; align-items: center; }
@@ -45,3 +47,6 @@
 .tone-info { background: t.$color-info-bg; color: t.$color-info; } .tone-warning { background: t.$color-warning-bg; color: t.$color-warning; }
 .tone-error { background: t.$color-error-bg; color: t.$color-error; } .tone-success { background: t.$color-success-bg; color: t.$color-success; }
 .tone-muted { background: t.$color-inactive-bg; color: t.$color-inactive; }
+
+.trigger { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; .check { font-weight: 500; font-size: 13.5px; } }
+.meter-next { font-size: 15px; margin: 0 0 6px; }

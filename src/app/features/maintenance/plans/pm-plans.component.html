@@ -56,8 +56,13 @@
           <tr class="clickable" tabindex="0" (click)="open(p)" (keydown.enter)="open(p)">
             <td><div class="td-primary">{{ p.Title }}</div><div class="td-sub">{{ titleCase(p.MaintenanceType) }}{{ p.Category ? ' · ' + p.Category : '' }} · {{ titleCase(p.Priority) }}{{ p.ChecklistCount ? ' · ' + p.ChecklistCount + ' checklist steps' : '' }}</div></td>
             <td>{{ where(p) }}@if (p.AssetName && p.BuildingName) {<div class="td-sub">{{ p.BuildingName }}</div>}</td>
-            <td>{{ frequency(p.FrequencyUnit, p.FrequencyEvery) }}<div class="td-sub">raised {{ p.LeadDays }} day{{ p.LeadDays === 1 ? '' : 's' }} before</div></td>
-            <td>@if (p.NextDue) { {{ fmtDate(p.NextDue) }} } @else { <span class="td-muted">Finished</span> }</td>
+            @if (p.TriggerType === 'meter') {
+              <td>Every {{ p.MeterInterval }} {{ p.MeterUnit }}<div class="td-sub">by {{ p.MeterName }} readings</div></td>
+              <td>at {{ p.MeterNextAt }} {{ p.MeterUnit }}<div class="td-sub">now {{ p.MeterLatest ?? '—' }}</div></td>
+            } @else {
+              <td>{{ frequency(p.FrequencyUnit, p.FrequencyEvery) }}<div class="td-sub">raised {{ p.LeadDays }} day{{ p.LeadDays === 1 ? '' : 's' }} before</div></td>
+              <td>@if (p.NextDue) { {{ fmtDate(p.NextDue) }} } @else { <span class="td-muted">Finished</span> }</td>
+            }
             <td [class.td-muted]="!p.DefaultAssignee && !p.TeamId && !p.VendorId">{{ owner(p) }}</td>
             <td>@if (p.LastTaskNo) { <a [routerLink]="['/app/maintenance', p.LastTaskId]" (click)="$event.stopPropagation()">{{ p.LastTaskNo }}</a><div class="td-sub">{{ lastStatus(p) }}</div> } @else { <span class="td-muted">None yet</span> }</td>
             <td><span class="pill" [class.on]="p.Active">{{ p.Active ? 'Active' : 'Paused' }}</span></td>

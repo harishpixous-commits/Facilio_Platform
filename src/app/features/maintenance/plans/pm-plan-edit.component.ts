@@ -1,11 +1,12 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { apiErrorMessage, apiFieldErrors } from '../../../core/api/api.config';
 import { SessionService } from '../../../core/auth/session.service';
 import { formatDate, titleCase } from '../../../core/format/format';
 import { PRIORITIES, STATUS_LABELS, STATUS_TONE, WorkOrderOptions, WorkOrdersApi, WorkOrderStatus } from '../work-orders.api';
 import { ChecklistStep, PmPlanBody, PmPlanDetail, PmPlansApi, frequencyText } from './pm-plans.api';
+import { AssetMeter, AssetsApi } from '../../assets/assets.api';
 
 const PLAN_TYPES = [
   { value: 'preventive', label: 'Preventive' }, { value: 'inspection', label: 'Inspection' },
@@ -27,7 +28,10 @@ export class PmPlanEditComponent {
   private readonly api = inject(PmPlansApi);
   private readonly workOrders = inject(WorkOrdersApi);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly assetsApi = inject(AssetsApi);
   readonly session = inject(SessionService);
+  readonly meters = signal<AssetMeter[]>([]);
 
   readonly priorities = PRIORITIES;
   readonly types = PLAN_TYPES;
@@ -60,7 +64,14 @@ export class PmPlanEditComponent {
 
   constructor() {
     this.workOrders.options().subscribe({
-      next: o => { this.options.set(o); if (this.isNew() && o.Buildings.length === 1) this.setBuilding(o.Buildings[0].Id); },
+      next: o => {
+        this.options.set(o);
+        if (!this.isNew()) return;
+        const assetId = this.route.snapshot.queryParamMap.get('asset');
+        const asset = assetId ? o.Assets.find(a => a.Id === assetId) : undefined;
+        if (asset) { this.setAsset(asset.Id); this.form.Title ||= `${asset.Name} — service`; }
+        else if (o.Buildings.length === 1) this.setBuilding(o.Buildings[0].Id);
+      },
       error: e => this.error.set(apiErrorMessage(e, 'Could not load buildings and people.'))
     });
     effect(() => {
@@ -72,7 +83,7 @@ export class PmPlanEditComponent {
   static blank(): PmPlanBody {
     return {
       Title: '', Description: '', BuildingId: '', AssetId: '', LocationText: '', MaintenanceType: 'preventive', Category: '',
-      Priority: 'medium', FrequencyUnit: 'month', FrequencyEvery: 1, LeadDays: 7, StartDate: new Date().toISOString().slice(0, 10),
+      Priority: 'medium', FrequencyUnit: 'month', FrequencyEvery: 1, TriggerType: 'time', MeterId: '', MeterInterval: null, LeadDays: 7, StartDate: new Date().toISOString().slice(0, 10),
       EndDate: '', AssignedTo: '', TeamId: '', VendorId: '', EstimatedCost: null, Checklist: [], Active: true
     };
   }
@@ -91,12 +102,21 @@ export class PmPlanEditComponent {
     this.form = {
       Title: p.Title, Description: p.Description ?? '', BuildingId: p.BuildingId ?? '', AssetId: p.AssetId ?? '', LocationText: p.LocationText ?? '',
       MaintenanceType: p.MaintenanceType, Category: p.Category ?? '', Priority: p.Priority, FrequencyUnit: p.FrequencyUnit,
-      FrequencyEvery: p.FrequencyEvery, LeadDays: p.LeadDays, StartDate: p.StartDate?.slice(0, 10) ?? '', EndDate: p.EndDate?.slice(0, 10) ?? '',
+      FrequencyEvery: p.FrequencyEvery, TriggerType: p.TriggerType, MeterId: p.MeterId ?? '', MeterInterval: p.MeterInterval, LeadDays: p.LeadDays, StartDate: p.StartDate?.slice(0, 10) ?? '', EndDate: p.EndDate?.slice(0, 10) ?? '',
       AssignedTo: p.DefaultAssignee ?? '', TeamId: p.TeamId ?? '', VendorId: p.VendorId ?? '', EstimatedCost: p.EstimatedCost,
       Checklist: d.Checklist.map(c => ({ Title: c.Title, Required: c.Required })), Active: p.Active
     };
     this.building.set(p.BuildingId ?? '');
+    this.loadMeters(p.AssetId);
   }
+
+  /** Meters of the chosen asset, for meter-based plans. */
+  loadMeters(assetId: string | null | undefined): void {
+    if (!assetId) { this.meters.set([]); return; }
+    this.assetsApi.get(assetId).subscribe({ next: d => this.meters.set(d.Meters.filter(m => m.Active)), error: () => this.meters.set([]) });
+  }
+
+  meterUnit(): string { return this.meters().find(m => m.Id === this.form.MeterId)?.Unit ?? 'units'; }
 
   setBuilding(id: string): void {
     this.form.BuildingId = id;
@@ -108,10 +128,14 @@ export class PmPlanEditComponent {
     this.form.AssetId = id;
     const asset = this.options()?.Assets.find(a => a.Id === id);
     if (asset?.ParentId) { this.form.BuildingId = asset.ParentId; this.building.set(asset.ParentId); }
+    if (this.form.MeterId && !this.meters().some(m => m.Id === this.form.MeterId)) this.form.MeterId = '';
+    this.loadMeters(id);
   }
 
   summary(): string {
     const f = this.form;
+    if (f.TriggerType === 'meter')
+      return f.MeterInterval ? `Every ${f.MeterInterval} ${this.meterUnit()} of use. A work order is raised when a reading reaches the next threshold.` : 'Raised by meter readings.';
     const every = Math.max(1, Number(f.FrequencyEvery) || 1);
     return `${frequencyText(f.FrequencyUnit, every)}, starting ${formatDate(f.StartDate || new Date())}. Each work order is raised ${f.LeadDays} day${Number(f.LeadDays) === 1 ? '' : 's'} before it is due.`;
   }
@@ -139,7 +163,12 @@ export class PmPlanEditComponent {
     const errors: Record<string, string> = {};
     if (!f.Title.trim()) errors['title'] = 'Enter a title.';
     if (!f.BuildingId && !f.AssetId) errors['buildingId'] = 'Choose a building or an asset.';
-    if (!(Number(f.FrequencyEvery) >= 1)) errors['frequencyEvery'] = 'Repeat every 1 or more.';
+    if (f.TriggerType === 'time' && !(Number(f.FrequencyEvery) >= 1)) errors['frequencyEvery'] = 'Repeat every 1 or more.';
+    if (f.TriggerType === 'meter') {
+      if (!f.AssetId) errors['assetId'] = 'Meter plans belong to an asset: choose it.';
+      if (!f.MeterId) errors['meterId'] = 'Choose the meter.';
+      if (!(Number(f.MeterInterval) > 0)) errors['meterInterval'] = 'Enter how many units between services.';
+    }
     if (!(Number(f.LeadDays) >= 0)) errors['leadDays'] = 'Days ahead cannot be negative.';
     if (f.EndDate && f.StartDate && f.EndDate < f.StartDate) errors['endDate'] = 'The end date is before the start date.';
     this.fieldErrors.set(errors);
@@ -150,7 +179,8 @@ export class PmPlanEditComponent {
       ...f, Title: f.Title.trim(), Description: blank(f.Description), BuildingId: blank(f.BuildingId), AssetId: blank(f.AssetId),
       LocationText: blank(f.LocationText), Category: blank(f.Category), StartDate: blank(f.StartDate), EndDate: blank(f.EndDate),
       AssignedTo: blank(f.AssignedTo), TeamId: blank(f.TeamId), VendorId: blank(f.VendorId),
-      FrequencyEvery: Number(f.FrequencyEvery), LeadDays: Number(f.LeadDays)
+      FrequencyEvery: Number(f.FrequencyEvery) || 1, LeadDays: Number(f.LeadDays),
+      MeterId: f.TriggerType === 'meter' ? blank(f.MeterId) : null, MeterInterval: f.TriggerType === 'meter' ? Number(f.MeterInterval) : null
     };
     this.saving.set(true); this.error.set(''); this.notice.set('');
     this.api.save(body, this.id()).subscribe({

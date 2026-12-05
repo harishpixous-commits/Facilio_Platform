@@ -23,6 +23,13 @@ export interface PmPlan {
   Priority: string;
   FrequencyUnit: 'day' | 'week' | 'month' | 'year';
   FrequencyEvery: number;
+  TriggerType: 'time' | 'meter';
+  MeterId: string | null;
+  MeterName: string | null;
+  MeterUnit: string | null;
+  MeterInterval: number | null;
+  MeterNextAt: number | null;
+  MeterLatest: number | null;
   LeadDays: number;
   StartDate: string | null;
   EndDate: string | null;
@@ -58,6 +65,9 @@ export interface PmPlanBody {
   Priority: string;
   FrequencyUnit: string;
   FrequencyEvery: number;
+  TriggerType: string;
+  MeterId: string | null;
+  MeterInterval: number | null;
   LeadDays: number;
   StartDate: string | null;
   EndDate: string | null;
