@@ -35,3 +35,6 @@ backend/src/Facilio.API/wwwroot/
 
 # Live-site capture working folder (pages + report); files go to public/site-assets
 build/site-capture/
+
+# Uploaded files (Files:Root)
+App_Data/

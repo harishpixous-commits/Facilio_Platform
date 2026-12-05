@@ -42,6 +42,7 @@ builder.Services.AddSingleton(sp => sp.GetRequiredService<IOptions<AiOptions>>()
 builder.Services.AddSingleton(sp => sp.GetRequiredService<IOptions<SiteOptions>>().Value);
 builder.Services.AddSingleton(sp => sp.GetRequiredService<IOptions<SpaOptions>>().Value);
 builder.Services.AddSingleton(jwt);
+FileService.SigningFallback = jwt.Secret;
 
 // ── Data access ──────────────────────────────────────────────────────────
 builder.Services.AddSingleton<MySqlConnectionFactory>();
@@ -68,6 +69,9 @@ builder.Services.AddScoped<BillingService>();
 builder.Services.AddScoped<MaintenanceService>();
 builder.Services.AddScoped<WorkOrderService>();
 builder.Services.AddScoped<PreventivePlanService>();
+builder.Services.AddSingleton(builder.Configuration.GetSection("Files").Get<FileStorageOptions>() ?? new FileStorageOptions());
+builder.Services.AddScoped<FileService>();
+builder.Services.AddScoped<AssetService>();
 
 // ── Background jobs (MySQL leases, so several instances never double-run) ───
 var jobOptions = builder.Configuration.GetSection("Jobs").Get<JobOptions>() ?? new JobOptions();
@@ -77,6 +81,7 @@ builder.Services.AddScoped<JobStore>();
 builder.Services.AddBackgroundJob<OverdueWorkOrdersJob>("maintenance.overdue");
 builder.Services.AddBackgroundJob<PreventiveGeneratorJob>("maintenance.pm");
 builder.Services.AddBackgroundJob<SlaWatchJob>("maintenance.sla");
+builder.Services.AddBackgroundJob<AssetExpiryJob>("assets.expiry");
 builder.Services.AddHostedService<JobRunnerService>();
 builder.Services.AddScoped<AiService>();
 builder.Services.AddScoped<ReportService>();

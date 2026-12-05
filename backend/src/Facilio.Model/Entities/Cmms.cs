@@ -55,3 +55,39 @@ public sealed class WorkOrderLabour : Entity
     public decimal Cost { get; set; }
     public string? Note { get; set; }
 }
+
+// Assets (V017): meters, readings and documents.
+
+[Table("asset_meters")]
+public sealed class AssetMeter : Entity
+{
+    public Guid AssetId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Unit { get; set; } = string.Empty;
+    /// <summary>cumulative (only goes up) or gauge.</summary>
+    public string ReadingType { get; set; } = "cumulative";
+    public decimal? LatestValue { get; set; }
+    public DateTime? LatestReadAt { get; set; }
+    public bool Active { get; set; } = true;
+}
+
+[Table("asset_meter_readings", EntityTraits.OrgScoped | EntityTraits.CreatedOnly)]
+public sealed class AssetMeterReading : Entity
+{
+    public Guid MeterId { get; set; }
+    public decimal Value { get; set; }
+    public DateTime ReadAt { get; set; }
+    public string Source { get; set; } = "manual";
+    public Guid? ByUser { get; set; }
+    public string? Note { get; set; }
+}
+
+[Table("asset_documents", EntityTraits.OrgScoped | EntityTraits.CreatedOnly | EntityTraits.CreatedBy)]
+public sealed class AssetDocument : Entity
+{
+    public Guid AssetId { get; set; }
+    public Guid FileId { get; set; }
+    public string Kind { get; set; } = "other";
+    public string Title { get; set; } = string.Empty;
+    public DateTime? ExpiresOn { get; set; }
+}

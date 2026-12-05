@@ -11,7 +11,7 @@ public static partial class SitePaths
     /// </summary>
     public static readonly string[] AppPrefixes =
     [
-        "/app", "/login", "/forgot", "/reset", "/invite", "/onboarding", "/demo", "/products", "/api",
+        "/app", "/login", "/forgot", "/reset", "/invite", "/onboarding", "/demo", "/products", "/api", "/q",
         "/business-hub", "/buildings", "/spaces", "/parking", "/lead-upload", "/companies", "/assets",
         "/maintenance", "/quotations", "/billing", "/payments", "/reports", "/notifications", "/settings"
     ];

@@ -282,6 +282,10 @@ public sealed class PmPlanRequest
     /// <summary>day, week, month, year.</summary>
     public string FrequencyUnit { get; set; } = "month";
     public int FrequencyEvery { get; set; } = 1;
+    /// <summary>time (calendar) or meter (every MeterInterval units of a meter).</summary>
+    public string TriggerType { get; set; } = "time";
+    public Guid? MeterId { get; set; }
+    public decimal? MeterInterval { get; set; }
     /// <summary>How many days before the due date the work order is created.</summary>
     public int LeadDays { get; set; } = 7;
     public DateTime? StartDate { get; set; }
@@ -310,6 +314,13 @@ public sealed class PmPlanDto
     public string Priority { get; set; } = "medium";
     public string FrequencyUnit { get; set; } = "month";
     public int FrequencyEvery { get; set; } = 1;
+    public string TriggerType { get; set; } = "time";
+    public Guid? MeterId { get; set; }
+    public string? MeterName { get; set; }
+    public string? MeterUnit { get; set; }
+    public decimal? MeterInterval { get; set; }
+    public decimal? MeterNextAt { get; set; }
+    public decimal? MeterLatest { get; set; }
     public int LeadDays { get; set; }
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }

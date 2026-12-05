@@ -60,7 +60,8 @@ public sealed class PreventivePlanService(
     private const string SelectPlan = """
         SELECT p.id, p.title, p.description, p.building_id, b.name AS building_name, p.asset_id, a.name AS asset_name,
                a.asset_code, p.location_text, p.maintenance_type, p.category, p.priority, p.frequency_unit,
-               p.frequency_every, p.lead_days, p.start_date, p.end_date, p.next_due, p.last_generated_due,
+               p.frequency_every, p.trigger_type, p.meter_id, m.name AS meter_name, m.unit AS meter_unit,
+               p.meter_interval, p.meter_next_at, m.latest_value AS meter_latest, p.lead_days, p.start_date, p.end_date, p.next_due, p.last_generated_due,
                p.last_task_id, lt.task_no AS last_task_no, lt.status AS last_task_status,
                p.default_assignee, u.full_name AS assignee_name, p.team_id, tm.name AS team_name,
                p.vendor_id, v.name AS vendor_name, p.estimated_cost, p.checklist_json, p.active,
@@ -74,6 +75,7 @@ public sealed class PreventivePlanService(
         LEFT JOIN users u ON u.id = p.default_assignee
         LEFT JOIN maintenance_teams tm ON tm.id = p.team_id
         LEFT JOIN vendors v ON v.id = p.vendor_id
+        LEFT JOIN asset_meters m ON m.id = p.meter_id
         """;
 
     public async Task<PagedResult<PmPlanDto>> ListAsync(Guid orgId, PmPlanQuery query, CancellationToken ct = default)
@@ -175,6 +177,18 @@ public sealed class PreventivePlanService(
         if (request.EndDate is { } end && request.StartDate is { } start && end.Date < start.Date)
             errors["endDate"] = "The end date is before the start date.";
         if (request.Checklist.Count > 100) errors["checklist"] = "Up to 100 checklist steps.";
+        if (request.TriggerType is not ("time" or "meter")) errors["triggerType"] = "Choose calendar or meter.";
+        AssetMeter? meter = null;
+        if (request.TriggerType == "meter")
+        {
+            if (request.MeterInterval is not > 0) errors["meterInterval"] = "Enter how many units between services (e.g. 500).";
+            meter = request.MeterId is { } meterId
+                ? await factory.QuerySingleAsync<AssetMeter>("SELECT * FROM asset_meters WHERE id = @Id AND org_id = @OrgId",
+                    new { Id = meterId, OrgId = orgId }, ct)
+                : null;
+            if (meter is null) errors["meterId"] = "Choose the meter that counts usage.";
+            else if (request.AssetId != meter.AssetId) errors["meterId"] = "The meter belongs to a different asset.";
+        }
 
         // The asset decides the building; without an asset a building is required.
         var buildingId = request.BuildingId;
@@ -204,8 +218,11 @@ public sealed class PreventivePlanService(
         else plan = new PmSchedule { Id = Guid.NewGuid(), OrgId = orgId, CreatedBy = userId };
 
         var today = await OrgTodayAsync(orgId, ct);
+        var previousAsset = isNew ? null : plan.AssetId;
         var scheduleChanged = isNew || plan.FrequencyUnit != request.FrequencyUnit || plan.FrequencyEvery != request.FrequencyEvery
-                              || plan.StartDate?.Date != request.StartDate?.Date;
+                              || plan.StartDate?.Date != request.StartDate?.Date || plan.TriggerType != request.TriggerType;
+        var meterChanged = isNew || plan.MeterId != request.MeterId || plan.MeterInterval != request.MeterInterval
+                           || plan.TriggerType != request.TriggerType;
 
         plan.Title = request.Title.Trim();
         plan.Description = request.Description?.Trim();
@@ -229,7 +246,23 @@ public sealed class PreventivePlanService(
                 .Select(c => new ChecklistItemRequest { Title = c.Title.Trim(), Required = c.Required }), Json);
         plan.Active = request.Active;
 
-        if (scheduleChanged)
+        plan.TriggerType = request.TriggerType;
+        if (request.TriggerType == "meter")
+        {
+            // Meter plans have no calendar due date: the next order is raised at MeterNextAt units.
+            plan.MeterId = request.MeterId;
+            plan.MeterInterval = request.MeterInterval;
+            if (meterChanged) plan.MeterNextAt = (meter?.LatestValue ?? 0) + request.MeterInterval!.Value;
+            plan.NextDue = null;
+        }
+        else
+        {
+            plan.MeterId = null;
+            plan.MeterInterval = null;
+            plan.MeterNextAt = null;
+        }
+
+        if (scheduleChanged && request.TriggerType == "time")
         {
             // The next due date is the first one on or after today that has not been generated yet.
             var from = plan.LastGeneratedDue is { } done && done.Date >= today ? done.Date.AddDays(1) : today;
@@ -239,6 +272,8 @@ public sealed class PreventivePlanService(
 
         if (isNew) await plans.InsertAsync(plan, ct);
         else await plans.UpdateAsync(plan, ct);
+        await SyncAssetServiceDueAsync(plan.AssetId, ct);
+        if (previousAsset != plan.AssetId) await SyncAssetServiceDueAsync(previousAsset, ct);
         await audit.WriteAsync(orgId, userId, "maintenance", isNew ? "created" : "updated", "pm_schedules", plan.Id,
             $"Preventive plan {plan.Title} saved", ct: ct);
         return await GetAsync(orgId, plan.Id, ct);
@@ -250,13 +285,14 @@ public sealed class PreventivePlanService(
         var plan = await plans.GetAsync(orgId, id, ct);
         if (plan is null) return ServiceResult<PmPlanDetail>.Fail("not_found", "Preventive plan not found.", 404);
         plan.Active = active;
-        if (active && (plan.NextDue is null || plan.NextDue < await OrgTodayAsync(orgId, ct)))
+        if (active && plan.TriggerType == "time" && (plan.NextDue is null || plan.NextDue < await OrgTodayAsync(orgId, ct)))
         {
             var today = await OrgTodayAsync(orgId, ct);
             plan.NextDue = OnOrAfter(AnchorOf(plan, today), plan.FrequencyUnit, plan.FrequencyEvery, today);
             if (plan.EndDate is { } end && plan.NextDue > end) plan.NextDue = null;
         }
         await plans.UpdateAsync(plan, ct);
+        await SyncAssetServiceDueAsync(plan.AssetId, ct);
         await audit.WriteAsync(orgId, userId, "maintenance", "updated", "pm_schedules", id,
             $"Preventive plan {plan.Title} {(active ? "resumed" : "paused")}", ct: ct);
         return await GetAsync(orgId, id, ct);
@@ -267,6 +303,7 @@ public sealed class PreventivePlanService(
         var plan = await plans.GetAsync(orgId, id, ct);
         if (plan is null) return ServiceResult.Fail("not_found", "Preventive plan not found.", 404);
         await plans.SoftDeleteAsync(orgId, id, ct);
+        await SyncAssetServiceDueAsync(plan.AssetId, ct);
         await audit.WriteAsync(orgId, userId, "maintenance", "deleted", "pm_schedules", id,
             $"Preventive plan {plan.Title} deleted", ct: ct);
         return ServiceResult.Success();
@@ -280,6 +317,14 @@ public sealed class PreventivePlanService(
     {
         var plan = await plans.GetAsync(orgId, id, ct);
         if (plan is null) return ServiceResult<PmPlanDetail>.Fail("not_found", "Preventive plan not found.", 404);
+        if (plan.TriggerType == "meter")
+        {
+            var raised = await RaiseMeterOrderAsync(plan, plan.MeterNextAt ?? 0, userId, ct);
+            if (raised.Error is { } meterError) return ServiceResult<PmPlanDetail>.Fail("generate_failed", meterError, 409);
+            plan.MeterNextAt = (plan.MeterNextAt ?? 0) + (plan.MeterInterval ?? 0);
+            await plans.UpdateAsync(plan, ct);
+            return await GetAsync(orgId, id, ct);
+        }
         if (plan.NextDue is null)
             return ServiceResult<PmPlanDetail>.Fail("finished", "This plan has no further due dates.", 409);
 
@@ -288,6 +333,7 @@ public sealed class PreventivePlanService(
         var today = await OrgTodayAsync(orgId, ct);
         Advance(plan, today);
         await plans.UpdateAsync(plan, ct);
+        await SyncAssetServiceDueAsync(plan.AssetId, ct);
         return await GetAsync(orgId, id, ct);
     }
 
@@ -301,7 +347,7 @@ public sealed class PreventivePlanService(
     {
         var due = await factory.QueryAsync<PmSchedule>("""
             SELECT * FROM pm_schedules
-            WHERE org_id = @OrgId AND deleted_at IS NULL AND active = 1 AND next_due IS NOT NULL
+            WHERE org_id = @OrgId AND deleted_at IS NULL AND active = 1 AND trigger_type = 'time' AND next_due IS NOT NULL
               AND DATE_SUB(next_due, INTERVAL lead_days DAY) <= @Today
               AND (end_date IS NULL OR next_due <= end_date)
             """, new { OrgId = orgId, Today = today.Date }, ct);
@@ -332,8 +378,63 @@ public sealed class PreventivePlanService(
 
             plan.NextDue = plan.EndDate is { } end && next > end.Date ? null : next;
             await plans.UpdateAsync(plan, ct);
+            await SyncAssetServiceDueAsync(plan.AssetId, ct);
         }
         return (created, skipped, errors);
+    }
+
+    /// <summary>
+    /// Called after every meter reading: each active meter plan whose threshold
+    /// is reached raises one work order (due in LeadDays days), and its next
+    /// threshold moves past the reading so a big jump raises only one order.
+    /// </summary>
+    public async Task<IReadOnlyList<string>> RaiseForMeterAsync(Guid orgId, Guid meterId, decimal value, Guid? userId,
+        CancellationToken ct = default)
+    {
+        var due = await factory.QueryAsync<PmSchedule>("""
+            SELECT * FROM pm_schedules
+            WHERE org_id = @OrgId AND meter_id = @MeterId AND trigger_type = 'meter' AND active = 1 AND deleted_at IS NULL
+              AND meter_interval > 0 AND meter_next_at <= @Value
+            """, new { OrgId = orgId, MeterId = meterId, Value = value }, ct);
+        var raised = new List<string>();
+        foreach (var plan in due)
+        {
+            var outcome = await RaiseMeterOrderAsync(plan, value, userId, ct);
+            if (outcome.TaskNo is { } number) raised.Add(number);
+            var interval = plan.MeterInterval!.Value;
+            var next = plan.MeterNextAt ?? value;
+            while (next <= value) next += interval;
+            plan.MeterNextAt = next;
+            await plans.UpdateAsync(plan, ct);
+        }
+        return raised;
+    }
+
+    private async Task<(string? TaskNo, string? Error)> RaiseMeterOrderAsync(PmSchedule plan, decimal reading, Guid? userId,
+        CancellationToken ct)
+    {
+        var today = await OrgTodayAsync(plan.OrgId, ct);
+        var unit = await factory.ScalarAsync<string>("SELECT unit FROM asset_meters WHERE id = @Id", new { Id = plan.MeterId }, ct);
+        var request = BuildRequest(plan, await ActiveAssigneeAsync(plan, ct));
+        request.DueDate = today.AddDays(plan.LeadDays);
+        request.Description = $"Raised at {reading:0.##} {unit} (every {plan.MeterInterval:0.##} {unit}).\n{plan.Description}".Trim();
+        var result = await workOrders.CreateCoreAsync(plan.OrgId, userId, request, plan.Id, null, ct);
+        if (!result.Ok) return (null, result.Message ?? "Could not create the work order.");
+        plan.LastTaskId = result.Value!.Summary.Id;
+        plan.LastGeneratedDue = request.DueDate;
+        return (result.Value.Summary.TaskNo, null);
+    }
+
+    /// <summary>The asset's next service date follows its active calendar plans (AST-01).</summary>
+    public async Task SyncAssetServiceDueAsync(Guid? assetId, CancellationToken ct = default)
+    {
+        if (assetId is not { } id) return;
+        await factory.ExecuteAsync("""
+            UPDATE assets SET next_service_due = (
+              SELECT MIN(next_due) FROM pm_schedules
+              WHERE asset_id = @Id AND active = 1 AND deleted_at IS NULL AND trigger_type = 'time' AND next_due IS NOT NULL)
+            WHERE id = @Id AND EXISTS (SELECT 1 FROM pm_schedules WHERE asset_id = @Id AND deleted_at IS NULL)
+            """, new { Id = id }, ct);
     }
 
     private static void Advance(PmSchedule plan, DateTime today)
@@ -355,29 +456,7 @@ public sealed class PreventivePlanService(
             return (false, null);
         }
 
-        // A person who has left keeps the plan running: the order goes to the team instead.
-        var assignee = plan.DefaultAssignee;
-        if (assignee is { } person && await factory.ScalarAsync<long>(
-                "SELECT COUNT(1) FROM users WHERE id = @Id AND org_id = @OrgId AND status = 'active'",
-                new { Id = person, OrgId = plan.OrgId }, ct) == 0)
-            assignee = null;
-
-        var request = new WorkOrderCreateRequest
-        {
-            Title = plan.Title,
-            Description = plan.Description,
-            BuildingId = plan.BuildingId ?? Guid.Empty,
-            AssetId = plan.AssetId,
-            LocationText = plan.LocationText,
-            MaintenanceType = plan.MaintenanceType,
-            Category = plan.Category,
-            Priority = plan.Priority,
-            AssignedTo = assignee,
-            TeamId = plan.TeamId,
-            VendorId = plan.VendorId,
-            EstimatedCost = plan.EstimatedCost,
-            ChecklistItems = ParseChecklist(plan.ChecklistJson).ToList()
-        };
+        var request = BuildRequest(plan, await ActiveAssigneeAsync(plan, ct));
 
         try
         {
@@ -394,6 +473,31 @@ public sealed class PreventivePlanService(
             return (false, null);
         }
     }
+
+    /// <summary>A person who has left keeps the plan running: the order goes to the team instead.</summary>
+    private async Task<Guid?> ActiveAssigneeAsync(PmSchedule plan, CancellationToken ct) =>
+        plan.DefaultAssignee is { } person && await factory.ScalarAsync<long>(
+            "SELECT COUNT(1) FROM users WHERE id = @Id AND org_id = @OrgId AND status = 'active'",
+            new { Id = person, OrgId = plan.OrgId }, ct) > 0
+            ? person
+            : null;
+
+    private static WorkOrderCreateRequest BuildRequest(PmSchedule plan, Guid? assignee) => new()
+    {
+        Title = plan.Title,
+        Description = plan.Description,
+        BuildingId = plan.BuildingId ?? Guid.Empty,
+        AssetId = plan.AssetId,
+        LocationText = plan.LocationText,
+        MaintenanceType = plan.MaintenanceType,
+        Category = plan.Category,
+        Priority = plan.Priority,
+        AssignedTo = assignee,
+        TeamId = plan.TeamId,
+        VendorId = plan.VendorId,
+        EstimatedCost = plan.EstimatedCost,
+        ChecklistItems = ParseChecklist(plan.ChecklistJson).ToList()
+    };
 
     private async Task<DateTime> OrgTodayAsync(Guid orgId, CancellationToken ct)
     {

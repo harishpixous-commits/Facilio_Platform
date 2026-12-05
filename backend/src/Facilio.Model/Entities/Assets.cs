@@ -35,6 +35,8 @@ public sealed class AmcContract : Entity
 [Table("assets", EntityTraits.OrgScoped | EntityTraits.SoftDelete | EntityTraits.Audit | EntityTraits.CreatedBy | EntityTraits.Numbered)]
 public sealed class Asset : Entity
 {
+    /// <summary>Parent in the asset tree, e.g. AHU-3 under Chiller plant (V017).</summary>
+    public Guid? ParentId { get; set; }
     public string AssetCode { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public Guid? CategoryId { get; set; }
@@ -46,14 +48,21 @@ public sealed class Asset : Entity
     public decimal? PinY { get; set; }
     public string? BrandModel { get; set; }
     public string? SerialNo { get; set; }
+    /// <summary>active, maintenance (under service), pending (not yet installed), inactive, retired.</summary>
     public string Status { get; set; } = "active";
+    public string Criticality { get; set; } = "medium";
     public Guid? AssignedTo { get; set; }
     public string? AssignedTeam { get; set; }
+    public Guid? TeamId { get; set; }
     public DateTime? PurchaseDate { get; set; }
     public decimal? PurchaseValue { get; set; }
     public DateTime? WarrantyUntil { get; set; }
     public DateTime? NextServiceDue { get; set; }
     public Guid? AmcId { get; set; }
+    public Guid? PhotoFileId { get; set; }
+    public string? Notes { get; set; }
+    /// <summary>Random token printed in the QR label (public scan page /q/{token}).</summary>
+    public string QrToken { get; set; } = string.Empty;
 }
 
 [Table("asset_purchases", EntityTraits.OrgScoped | EntityTraits.SoftDelete | EntityTraits.Audit | EntityTraits.CreatedBy)]
@@ -81,6 +90,12 @@ public sealed class PmSchedule : Entity
     public string Priority { get; set; } = "medium";
     public string FrequencyUnit { get; set; } = "month";
     public int FrequencyEvery { get; set; } = 1;
+    /// <summary>time (calendar) or meter (every MeterInterval units of a meter, V017).</summary>
+    public string TriggerType { get; set; } = "time";
+    public Guid? MeterId { get; set; }
+    public decimal? MeterInterval { get; set; }
+    /// <summary>The meter value at which the next work order is raised.</summary>
+    public decimal? MeterNextAt { get; set; }
     public int LeadDays { get; set; } = 7;
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }

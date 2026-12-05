@@ -15,43 +15,7 @@ namespace Facilio.API.Controllers;
 public sealed class AssetsController(DirectoryService directory, MaintenanceService maintenance)
     : ControllerBase
 {
-    // ── Assets ──────────────────────────────────────────────────────
-    [RequirePermission(Permissions.AssetsView)]
-    [HttpGet("assets")]
-    public async Task<IActionResult> Assets([FromQuery] int page = 1,
-        [FromQuery(Name = "page_size")] int pageSize = 20, [FromQuery] string? search = null,
-        [FromQuery] Guid? building_id = null, CancellationToken ct = default)
-    {
-        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
-        var query = CrmController.Query(page, pageSize, search);
-        query.BuildingId = building_id;
-        return Ok(await directory.ListAssetsAsync(orgId, query, ct));
-    }
-
-    [RequirePermission(Permissions.AssetsView)]
-    [HttpGet("assets/{id:guid}")]
-    public async Task<IActionResult> Asset(Guid id, CancellationToken ct)
-    {
-        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
-        var asset = await directory.GetAssetAsync(orgId, id, ct);
-        return asset is null ? NotFound() : Ok(asset);
-    }
-
-    [RequirePermission(Permissions.AssetsCreate)]
-    [HttpPost("assets")]
-    public async Task<IActionResult> CreateAsset([FromBody] Asset asset, CancellationToken ct)
-    {
-        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
-        return ApiResult.From(await directory.CreateAssetAsync(orgId, userId, asset, ct), 201);
-    }
-
-    [RequirePermission(Permissions.AssetsEdit)]
-    [HttpPut("assets/{id:guid}")]
-    public async Task<IActionResult> UpdateAsset(Guid id, [FromBody] Asset asset, CancellationToken ct)
-    {
-        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
-        return ApiResult.From(await directory.UpdateAssetAsync(orgId, userId, id, asset, ct));
-    }
+    // Asset endpoints moved to AssetRegistryController (V017).
 
     // ── Vendors ─────────────────────────────────────────────────────
     [RequirePermission(Permissions.AssetsView)]
