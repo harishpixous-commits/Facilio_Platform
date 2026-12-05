@@ -101,3 +101,52 @@ Orders outside the scope answer 404. The sidebar, Settings cards and console rou
 - All new SQL was run on MySQL with V001–V016 applied.
 - In Chrome: plans and generation (idempotent), "create now", pause/resume, the overdue job, the SLA job (alerts once), the attention list, CSV export, and every role's sidebar, Settings cards and scope.
 - Milestone B regression passed.
+
+## Milestone D — assets, meters, QR labels, files
+
+### Files (`FileService`, `FilesController`)
+- `POST /api/v1/files` (multipart field `file`) stores a file under `Files:Root` (default `App_Data/files`, ignored by git) as `{org}/{yyyy}/{MM}/{id}{ext}`, with a SHA-256 checksum in `files`.
+- Limits: 15 MB (`Files:MaxBytes`). Allowed: JPG, PNG, WEBP, GIF, PDF, DOCX, XLSX, CSV, TXT.
+- The real type is checked from the first bytes, not trusted from the name. SVG and HTML are refused because they can carry scripts.
+- Downloads use signed links that work in `img src` without the sign-in header: `GET /api/v1/files/{id}/content?exp=…&sig=…`. They are HMAC-signed with `Files:SigningKey` (or a key derived from the JWT secret), valid for `Files:LinkMinutes` (30), and served with `nosniff`, a sandboxing CSP and inline display for images and PDFs only.
+- `GET /api/v1/files/{id}/url` gives a fresh link.
+
+### Assets (V017, `AssetService`, `AssetRegistryController`)
+- Asset tree (`parent_id`, with loops refused), criticality, team, photo, notes and the retired status. Each asset has a 96-bit random `qr_token`.
+- List filters (AST-04): building, floor, category, status, maintenance state (overdue, service due within 7 days, due soon within 30 days, up to date), payment (pending or paid), warranty ending within 30 days, parent, search, sort. Plus CSV export.
+- KPIs (AST-03): total and categories, active, under service, warranty expiring in 30 days, service overdue, asset value, payment pending.
+- Detail (AST-07): the path in the tree, sub-assets, meters with recent readings and thresholds, documents, purchases, work order history, preventive plans, and cost (purchases + maintenance, of which labour).
+- Pin location (AST-02): floor plans are images on `floors.plan_file_id`, uploaded from the asset form. Pins are stored as % of width and height.
+- Purchases (AST-05): vendor, amount, pending/paid, invoice file. "Pay vendor" marks it paid (`assets.edit` or `payments.edit`).
+- Deleting is refused while the asset has sub-assets or open work orders (retire it instead), and its plans are paused.
+- Asset endpoints moved out of `AssetsController` (vendors and the legacy maintenance endpoints stay there).
+
+### Meters and usage-based maintenance
+- `asset_meters` are either cumulative (only go up, such as running hours or kWh) or gauges. Readings live in `asset_meter_readings`. Readings must be entered in order, and a cumulative meter cannot go down.
+- Preventive plans can be `trigger_type = 'meter'`: every `meter_interval` units. A reading that reaches `meter_next_at` raises one work order (due in lead days), and the threshold moves past the reading, so a big jump raises one order, not several.
+- Technicians can record readings (`maintenance.edit`), as can asset managers.
+
+### QR labels and the public scan page
+- Labels are drawn in the browser (npm `qrcode`) and printed from `/app/assets/labels?ids=…`. "Replace label" issues a new token, after which old labels stop working.
+- `/q/{token}` is outside the console chunk.
+  - Signed-in staff are sent to the asset.
+  - Anyone else sees the asset name and location (nothing internal) and can report a problem. That becomes a work order with source `qr`, the asset's team and SLA.
+  - `POST /api/v1/public/assets/{token}/requests` is rate-limited per IP and has a honeypot field.
+
+### Warranty, AMC and certificate alerts (AST-06)
+- Job `assets.expiry` runs daily at 03:00. It covers asset warranties, AMC contracts and asset documents with an expiry date.
+- At 90 and 30 days it notifies everyone with `assets.edit` plus the asset's assignee.
+- Each alert goes once per end date (`expiry_alerts`). Something already inside 30 days gets only the 30-day alert.
+
+### Next service date
+`assets.next_service_due` follows the earliest next due date of the asset's active calendar plans. It is updated whenever a plan is saved, paused, deleted or generates an order.
+
+### Tested here
+- All new SQL was run on MySQL with V001–V017.
+- In Chrome:
+  - Create with floor-plan upload (a fake image was refused) and pin.
+  - Photo, QR rendering, meters (a falling reading was refused), meter plan, a reading that crossed the threshold and raised one order.
+  - A certificate with expiry, a purchase with invoice, then "Pay vendor".
+  - Sub-asset and loop guard, the label sheet, a public scan request and staff scan redirect.
+  - The expiry job (two alerts, then no duplicates), the delete guard, and the technician and viewer limits.
+- The B and C suites passed again.

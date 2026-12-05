@@ -9,3 +9,5 @@ Open decisions and anything a document marks "proposed" (CLAUDE.md rule).
 5. **Older work orders.** Should the MR-xxxx work orders created before V015 be given SLA targets backdated to when they were created? Most would show as breached.
 6. **Who controls background jobs?** Jobs run for every organisation on the server. Today the Owner and Admin of the organisation can change them in Settings › Background jobs. If you host several customer organisations on one server, should only your platform team see this page?
 7. **SLA clock while on hold.** Work on hold (for example, waiting for a part) gets no SLA alerts, but the clock keeps counting, so it can show as breached once resumed. Should the clock pause while on hold?
+8. **QR requests from the public.** Anyone who scans a label can report a problem without signing in. A phone number or email is optional. Should one be required? (Requests are rate-limited per device, and a hidden field blocks simple bots.)
+9. **Inventory tab on Assets (AST-05).** Spare parts, stock and purchase orders come in milestone E. Until then the Assets page has the Register and Purchases tabs. Is that order fine?
