@@ -1,0 +1,36 @@
+@use "scss/tokens" as t;
+@use "scss/mixins" as m;
+
+.jobs-page { display: flex; flex-direction: column; gap: 16px; max-width: 1200px; }
+.breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: t.$color-text-muted; a { color: t.$color-primary; text-decoration: none; } i { font-size: 10px; } }
+.page-header h1 { font-family: t.$font-ui; font-size: 24px; font-weight: 700; margin: 0; }
+.page-subtitle { font-size: 13.5px; color: t.$color-text-muted; margin: 2px 0 0; }
+.card { @include m.card; padding: 18px 20px; h3 { margin: 0; font-size: 15px; font-weight: 600; } }
+.job-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; @include m.desktop { grid-template-columns: 1fr; } }
+.job { display: flex; flex-direction: column; gap: 10px; &.skeleton { min-height: 200px; @include m.skeleton; } }
+.job-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.desc { font-size: 13px; color: t.$color-text-muted; margin: 0; }
+dl { display: grid; grid-template-columns: 80px 1fr; gap: 6px 10px; margin: 0; font-size: 13px; dt { color: t.$color-text-muted; } dd { margin: 0; } }
+.sub { color: t.$color-text-muted; font-size: 12px; }
+.job-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: auto; }
+.pill { display: inline-flex; padding: 2px 9px; border-radius: t.$radius-pill; font-size: 11.5px; font-weight: 600; background: t.$color-inactive-bg; color: t.$color-inactive; &.on { background: t.$color-success-bg; color: t.$color-success; } }
+.status { display: inline-flex; padding: 1px 8px; border-radius: t.$radius-pill; font-size: 11.5px; font-weight: 600;
+  &.succeeded { background: t.$color-success-bg; color: t.$color-success; } &.failed { background: t.$color-error-bg; color: t.$color-error; } &.running { background: t.$color-info-bg; color: t.$color-info; } }
+.tag { margin-left: 6px; font-size: 11px; color: t.$color-text-muted; border: 1px solid t.$color-border; border-radius: 4px; padding: 0 5px; }
+.runs-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.data-table { width: 100%; border-collapse: collapse;
+  th { text-align: left; padding: 9px 12px; font-size: 12px; font-weight: 600; color: t.$color-text-muted; border-bottom: 1px solid t.$color-border; text-transform: uppercase; letter-spacing: .03em; }
+  td { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid t.$color-border-soft; vertical-align: top; }
+  .msg { color: t.$color-text-muted; max-width: 460px; } .empty { text-align: center; color: t.$color-text-muted; padding: 22px; }
+  @include m.tablet { display: block; overflow-x: auto; } }
+.notice { display: flex; align-items: center; gap: 8px; padding: 11px 14px; border-radius: t.$radius-md; font-size: 13.5px;
+  &.success { background: t.$color-success-bg; color: t.$color-success; } &.error { background: t.$color-error-bg; color: t.$color-error; } &.warning { background: t.$color-warning-bg; color: t.$color-warning; } }
+.btn-outline { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: t.$radius-md; border: 1px solid t.$color-border; background: t.$color-surface; font-size: 13px; font-weight: 500; cursor: pointer; &:disabled { opacity: .5; cursor: default; } &:hover:not(:disabled) { border-color: t.$color-primary; color: t.$color-primary; } }
+.btn-text { border: none; background: none; color: t.$color-primary; font-size: 13px; font-weight: 600; cursor: pointer; padding: 6px; }
+.btn-primary { padding: 9px 18px; border-radius: t.$radius-md; border: none; background: t.$color-primary; color: #fff; font-weight: 600; cursor: pointer; &:disabled { opacity: .6; } }
+.input { padding: 8px 12px; border: 1px solid t.$color-border; border-radius: t.$radius-md; font-size: 13.5px; width: 100%; &:disabled { background: #f9fafb; color: t.$color-text-muted; } }
+.dialog-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, .4); z-index: 1000; }
+.dialog { position: fixed; z-index: 1001; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(400px, calc(100vw - 32px)); background: t.$color-surface; border-radius: t.$radius-lg;
+  box-shadow: t.$shadow-raised; padding: 22px; display: flex; flex-direction: column; gap: 10px; h3 { margin: 0 0 6px; font-size: 16px; } }
+.check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }

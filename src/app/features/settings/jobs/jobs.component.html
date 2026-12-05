@@ -1,0 +1,75 @@
+<div class="jobs-page">
+  <div class="breadcrumb"><a routerLink="/app/settings">Settings</a> <i class="pi pi-chevron-right"></i> Background jobs</div>
+  <div class="page-header">
+    <h1>Background jobs</h1>
+    <p class="page-subtitle">Work the system does on its own: marking overdue work, raising preventive work orders and chasing SLA targets.</p>
+  </div>
+
+  @if (data()?.RunnerEnabled === false) { <div class="notice warning"><i class="pi pi-exclamation-triangle"></i> The job runner is turned off on this server (Jobs:Enabled = false), so nothing below runs here.</div> }
+  @if (notice()) { <div class="notice success" role="status"><i class="pi pi-check-circle"></i> {{ notice() }}</div> }
+  @if (error()) { <div class="notice error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
+
+  <div class="job-grid">
+    @for (job of data()?.Jobs ?? []; track job.JobKey) {
+      <section class="card job">
+        <div class="job-head">
+          <h3>{{ job.Name }}</h3>
+          <span class="pill" [class.on]="job.Enabled">{{ job.Enabled ? 'On' : 'Off' }}</span>
+        </div>
+        <p class="desc">{{ job.Description }}</p>
+        <dl>
+          <dt>Runs</dt><dd>{{ when(job) }}</dd>
+          <dt>Next run</dt><dd>@if (job.RunRequested) { Starting now… } @else if (job.Enabled) { {{ fmt(job.NextRunAt) }} <span class="sub">{{ relative(job.NextRunAt) }}</span> } @else { — }</dd>
+          <dt>Last run</dt><dd>{{ fmt(job.LastRunAt) }} @if (job.LastStatus) { <span class="status" [class]="job.LastStatus">{{ job.LastStatus === 'succeeded' ? 'OK' : 'Failed' }}</span> }</dd>
+        </dl>
+        @if (canEdit()) {
+          <div class="job-actions">
+            <button type="button" class="btn-outline" [disabled]="busy() || !job.Enabled || job.RunRequested" (click)="runNow(job)"><i class="pi pi-play"></i> Run now</button>
+            <button type="button" class="btn-text" (click)="edit(job)">Change schedule</button>
+            <button type="button" class="btn-text" (click)="setFilter(job.JobKey)">History</button>
+          </div>
+        }
+      </section>
+    } @empty {
+      @for (i of [1,2,3]; track i) { <div class="card job skeleton"></div> }
+    }
+  </div>
+
+  <section class="card">
+    <div class="runs-head">
+      <h3>Run history{{ filter() ? ': ' + jobName(filter()) : '' }}</h3>
+      @if (filter()) { <button type="button" class="btn-text" (click)="setFilter('')">Show all jobs</button> }
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Job</th><th>Started</th><th>Took</th><th>Result</th><th>Items</th><th>Details</th></tr></thead>
+      <tbody>
+        @for (r of runs(); track r.Id) {
+          <tr>
+            <td>{{ jobName(r.JobKey) }}@if (r.TriggerType === 'manual') { <span class="tag">manual</span> }</td>
+            <td>{{ fmt(r.StartedAt) }}</td>
+            <td>{{ duration(r) }}</td>
+            <td><span class="status" [class]="r.Status">{{ r.Status === 'succeeded' ? 'OK' : r.Status === 'running' ? 'Running' : 'Failed' }}</span></td>
+            <td>{{ r.Items }}</td>
+            <td class="msg">{{ r.Message }}</td>
+          </tr>
+        } @empty { <tr><td colspan="6" class="empty">No runs yet. Jobs run on their schedule, or press "Run now".</td></tr> }
+      </tbody>
+    </table>
+  </section>
+
+  @if (draft; as d) {
+    <div class="dialog-backdrop" (click)="draft = null"></div>
+    <form class="dialog" role="dialog" aria-modal="true" aria-label="Job schedule" (ngSubmit)="saveDraft()">
+      <h3>Schedule — {{ jobName(d.key) }}</h3>
+      <label class="check"><input type="checkbox" name="enabled" [(ngModel)]="d.enabled" /> Job is on</label>
+      <label class="check"><input type="radio" name="mode" value="daily" [(ngModel)]="d.mode" /> Once a day at</label>
+      <input name="dailyAt" type="time" class="input" [disabled]="d.mode !== 'daily'" [(ngModel)]="d.dailyAt" />
+      <label class="check"><input type="radio" name="mode" value="interval" [(ngModel)]="d.mode" /> Every N minutes</label>
+      <input name="interval" type="number" min="1" max="10080" class="input" [disabled]="d.mode !== 'interval'" [(ngModel)]="d.interval" />
+      <div class="dialog-actions">
+        <button type="button" class="btn-outline" (click)="draft = null">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="busy()">Save</button>
+      </div>
+    </form>
+  }
+</div>

@@ -11,6 +11,9 @@ import {
   WorkOrderKpis, WorkOrderListItem, WorkOrderOptions, WorkOrdersApi, WorkOrderStatus
 } from './work-orders.api';
 
+type AttentionKind = 'overdue' | 'approval' | 'tomorrow' | 'stale';
+interface AttentionItem { kind: AttentionKind; row: WorkOrderListItem; }
+
 interface KpiCard { key: string; label: string; value: string; sub: string; icon: string; tone: string; filter?: Partial<WorkOrderFilters>; }
 
 const FILTER_KEYS = ['status', 'priority', 'type', 'source', 'buildingId', 'assignedTo', 'due', 'search', 'sort'] as const;
@@ -45,7 +48,9 @@ export class MaintenanceComponent {
   readonly filters = signal<WorkOrderFilters>({ page: 1, pageSize: 20, status: 'active', sort: 'created' });
   readonly page = signal<Paged<WorkOrderListItem> | null>(null);
   readonly kpis = signal<WorkOrderKpis | null>(null);
-  readonly attention = signal<WorkOrderListItem[]>([]);
+  readonly attention = signal<AttentionItem[]>([]);
+  readonly exporting = signal(false);
+  readonly nudged = signal<Set<string>>(new Set());
   readonly options = signal<WorkOrderOptions | null>(null);
   readonly loading = signal(true);
   readonly error = signal('');
@@ -84,7 +89,10 @@ export class MaintenanceComponent {
       switchMap(() => forkJoin({
         page: this.api.list(this.filters()),
         kpis: this.api.kpis(this.filters().buildingId),
-        attention: this.api.list({ status: 'active', due: 'overdue', sort: 'due', pageSize: 5, buildingId: this.filters().buildingId })
+        overdue: this.api.list({ status: 'active', due: 'overdue', sort: 'due', pageSize: 5, buildingId: this.filters().buildingId }),
+        approval: this.api.list({ status: 'awaiting_approval', sort: 'updated', pageSize: 5, buildingId: this.filters().buildingId }),
+        tomorrow: this.api.list({ status: 'active', due: 'tomorrow', sort: 'priority', pageSize: 5, buildingId: this.filters().buildingId }),
+        stale: this.api.list({ status: 'active', due: 'stale', sort: 'due', pageSize: 5, buildingId: this.filters().buildingId })
       }).pipe(catchError(error => { this.error.set(apiErrorMessage(error, 'Could not load work orders.')); return of(null); }))),
       takeUntilDestroyed()
     ).subscribe(result => {
@@ -92,7 +100,15 @@ export class MaintenanceComponent {
       if (!result) return;
       this.page.set(result.page);
       this.kpis.set(result.kpis);
-      this.attention.set(result.attention.Items);
+      // MNT-04: overdue, waiting for approval, due tomorrow, no update for 3 days (each order once).
+      const seen = new Set<string>();
+      const items: AttentionItem[] = [];
+      const add = (kind: AttentionKind, rows: WorkOrderListItem[]) => rows.forEach(row => { if (!seen.has(row.Id)) { seen.add(row.Id); items.push({ kind, row }); } });
+      add('overdue', result.overdue.Items);
+      add('approval', result.approval.Items);
+      add('tomorrow', result.tomorrow.Items);
+      add('stale', result.stale.Items);
+      this.attention.set(items.slice(0, 10));
       this.lastUpdated.set(new Date());
     });
 
@@ -153,6 +169,49 @@ export class MaintenanceComponent {
 
   where(row: WorkOrderListItem): string {
     return [row.BuildingName, row.LocationText].filter(Boolean).join(', ') || '—';
+  }
+
+  attentionText(item: AttentionItem): string {
+    const r = item.row;
+    switch (item.kind) {
+      case 'overdue': return r.SlaState === 'breached' ? 'SLA breached' : `overdue since ${formatDate(r.DueDate)}`;
+      case 'approval': return 'cost waiting for approval';
+      case 'tomorrow': return 'due tomorrow';
+      default: return 'no update for 3 days';
+    }
+  }
+
+  attentionAction(item: AttentionItem): string {
+    if (item.kind === 'approval') return 'Review';
+    if (item.kind === 'stale') return this.nudged().has(item.row.Id) ? 'Requested' : 'Request update';
+    return item.row.AssignedTo || item.row.TeamId || item.row.VendorId ? 'Open' : 'Assign';
+  }
+
+  onAttention(item: AttentionItem): void {
+    if (item.kind !== 'stale' || !item.row.AssignedTo) { this.open(item.row); return; }
+    if (this.nudged().has(item.row.Id)) return;
+    const who = this.session.displayName() || 'The maintenance desk';
+    this.api.comment(item.row.Id, `${who} asked for an update on this work order.`).subscribe({
+      next: () => this.nudged.update(set => new Set(set).add(item.row.Id)),
+      error: error => this.error.set(apiErrorMessage(error, 'Could not request an update.'))
+    });
+  }
+
+  exportCsv(): void {
+    if (this.exporting()) return;
+    this.exporting.set(true);
+    this.api.exportCsv(this.filters()).subscribe({
+      next: blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `work-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        this.exporting.set(false);
+      },
+      error: error => { this.exporting.set(false); this.error.set(apiErrorMessage(error, 'Could not export.')); }
+    });
   }
 
   showingRange(): string {

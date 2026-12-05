@@ -1,0 +1,91 @@
+<div class="plans-page">
+  <div class="page-header">
+    <div>
+      <h1>Maintenance</h1>
+      <p class="page-subtitle">Preventive plans raise work orders automatically before each due date.</p>
+    </div>
+    @if (canCreate()) {
+      <a class="btn-primary-sm" routerLink="/app/maintenance/plans/new"><i class="pi pi-plus"></i> New plan</a>
+    }
+  </div>
+
+  <nav class="sub-tabs" aria-label="Maintenance sections">
+    <a class="sub-tab" routerLink="/app/maintenance">Work orders</a>
+    <a class="sub-tab active" routerLink="/app/maintenance/plans" aria-current="page">Preventive plans</a>
+  </nav>
+
+  @if (error()) { <div class="alert-error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
+
+  <div class="kpi-row">
+    @if (kpis(); as k) {
+      <button type="button" class="kpi-card" (click)="setFilter({ active: 'true', due: undefined })"><span class="kpi-label">Active plans</span><span class="kpi-value">{{ k.ActivePlans }}</span></button>
+      <button type="button" class="kpi-card" (click)="setFilter({ active: 'true', due: 'week' })"><span class="kpi-label">Due in the next 7 days</span><span class="kpi-value">{{ k.DueThisWeek }}</span></button>
+      <a class="kpi-card" routerLink="/app/maintenance" [queryParams]="{ source: 'pm' }"><span class="kpi-label">Open preventive work orders</span><span class="kpi-value">{{ k.OpenPreventive }}</span></a>
+      <div class="kpi-card static"><span class="kpi-label">Raised this month</span><span class="kpi-value">{{ k.GeneratedThisMonth }}</span></div>
+    } @else {
+      @for (i of [1,2,3,4]; track i) { <div class="kpi-card skeleton"></div> }
+    }
+  </div>
+
+  <div class="filter-bar">
+    <div class="search-box">
+      <i class="pi pi-search"></i>
+      <input type="search" placeholder="Search plan, asset, location" aria-label="Search plans" [(ngModel)]="searchText" (ngModelChange)="onSearch($event)" />
+    </div>
+    <select class="filter-select" aria-label="Building" [ngModel]="filters().buildingId ?? ''" (ngModelChange)="setFilter({ buildingId: $event || undefined })">
+      <option value="">All buildings</option>
+      @for (b of options()?.Buildings ?? []; track b.Id) { <option [value]="b.Id">{{ b.Name }}</option> }
+    </select>
+    <select class="filter-select" aria-label="Status" [ngModel]="filters().active ?? ''" (ngModelChange)="setFilter({ active: $event || undefined })">
+      <option value="true">Active</option>
+      <option value="false">Paused</option>
+      <option value="">All plans</option>
+    </select>
+    <select class="filter-select" aria-label="Due" [ngModel]="filters().due ?? ''" (ngModelChange)="setFilter({ due: $event || undefined })">
+      <option value="">Due: any time</option>
+      <option value="week">Next 7 days</option>
+      <option value="month">Next 31 days</option>
+    </select>
+  </div>
+
+  <div class="table-card">
+    <table class="data-table">
+      <thead><tr><th>Plan</th><th>Asset or location</th><th>Repeats</th><th>Next due</th><th>Owner</th><th>Last work order</th><th>Status</th></tr></thead>
+      <tbody>
+        @for (p of page()?.Items ?? []; track p.Id) {
+          <tr class="clickable" tabindex="0" (click)="open(p)" (keydown.enter)="open(p)">
+            <td><div class="td-primary">{{ p.Title }}</div><div class="td-sub">{{ titleCase(p.MaintenanceType) }}{{ p.Category ? ' · ' + p.Category : '' }} · {{ titleCase(p.Priority) }}{{ p.ChecklistCount ? ' · ' + p.ChecklistCount + ' checklist steps' : '' }}</div></td>
+            <td>{{ where(p) }}@if (p.AssetName && p.BuildingName) {<div class="td-sub">{{ p.BuildingName }}</div>}</td>
+            <td>{{ frequency(p.FrequencyUnit, p.FrequencyEvery) }}<div class="td-sub">raised {{ p.LeadDays }} day{{ p.LeadDays === 1 ? '' : 's' }} before</div></td>
+            <td>@if (p.NextDue) { {{ fmtDate(p.NextDue) }} } @else { <span class="td-muted">Finished</span> }</td>
+            <td [class.td-muted]="!p.DefaultAssignee && !p.TeamId && !p.VendorId">{{ owner(p) }}</td>
+            <td>@if (p.LastTaskNo) { <a [routerLink]="['/app/maintenance', p.LastTaskId]" (click)="$event.stopPropagation()">{{ p.LastTaskNo }}</a><div class="td-sub">{{ lastStatus(p) }}</div> } @else { <span class="td-muted">None yet</span> }</td>
+            <td><span class="pill" [class.on]="p.Active">{{ p.Active ? 'Active' : 'Paused' }}</span></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7">
+            @if (loading()) { <div class="row-skeleton"></div> }
+            @else {
+              <div class="empty-state">
+                <i class="pi pi-calendar"></i>
+                <div class="empty-title">No preventive plans{{ filters().active === 'true' ? ' are active' : '' }}</div>
+                <div class="empty-text">A plan repeats a job on a schedule — e.g. chiller service every 3 months — and raises the work order for you.</div>
+                @if (canCreate()) { <a class="action-btn" routerLink="/app/maintenance/plans/new">Create a plan</a> }
+              </div>
+            }
+          </td></tr>
+        }
+      </tbody>
+    </table>
+    <div class="table-footer">
+      <span class="table-count">{{ showing() }}</span>
+      @if ((page()?.Pages ?? 1) > 1) {
+        <div class="table-pager">
+          <button class="pager-btn" type="button" aria-label="Previous page" [disabled]="(page()?.Page ?? 1) <= 1" (click)="setFilter({ page: (page()?.Page ?? 1) - 1 })"><i class="pi pi-chevron-left"></i></button>
+          <span class="pager-text">Page {{ page()?.Page }} of {{ page()?.Pages }}</span>
+          <button class="pager-btn" type="button" aria-label="Next page" [disabled]="(page()?.Page ?? 1) >= (page()?.Pages ?? 1)" (click)="setFilter({ page: (page()?.Page ?? 1) + 1 })"><i class="pi pi-chevron-right"></i></button>
+        </div>
+      }
+    </div>
+  </div>
+</div>

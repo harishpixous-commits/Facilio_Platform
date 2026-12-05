@@ -1,0 +1,160 @@
+<div class="plan-page">
+  <div class="breadcrumb"><a routerLink="/app/maintenance/plans">Preventive plans</a> <i class="pi pi-chevron-right"></i> {{ isNew() ? 'New plan' : (detail()?.Plan?.Title ?? '…') }}</div>
+  <div class="page-header">
+    <div>
+      <h1>{{ isNew() ? 'New preventive plan' : form.Title || 'Preventive plan' }}</h1>
+      <p class="page-subtitle">{{ summary() }}</p>
+    </div>
+    @if (!isNew() && detail(); as d) {
+      <div class="header-actions">
+        @if (canGenerate() && d.Plan.Active && d.Plan.NextDue) { <button type="button" class="btn-outline" [disabled]="saving()" (click)="generate()"><i class="pi pi-bolt"></i> Create next work order now</button> }
+        @if (canEdit()) {
+          @if (d.Plan.Active) { <button type="button" class="btn-outline" [disabled]="saving()" (click)="setActive(false)"><i class="pi pi-pause"></i> Pause</button> }
+          @else { <button type="button" class="btn-outline" [disabled]="saving()" (click)="setActive(true)"><i class="pi pi-play"></i> Resume</button> }
+        }
+        @if (canDelete()) { <button type="button" class="btn-text-danger" [disabled]="saving()" (click)="remove()">Delete</button> }
+      </div>
+    }
+  </div>
+
+  @if (notice()) { <div class="notice success" role="status"><i class="pi pi-check-circle"></i> {{ notice() }}</div> }
+  @if (error()) { <div class="notice error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
+  @if (detail()?.Plan?.Active === false) { <div class="notice warning"><i class="pi pi-pause"></i> This plan is paused. No work orders are raised until it is resumed.</div> }
+
+  <div class="layout" [class.single]="isNew()">
+    <form class="card form" (ngSubmit)="save()" novalidate>
+      <fieldset [disabled]="!canEdit()">
+        <h3>The job</h3>
+        <div class="grid">
+          <label class="full">Title <span class="req">*</span>
+            <input name="title" class="input" maxlength="160" [(ngModel)]="form.Title" placeholder="e.g. Chiller quarterly service" [class.invalid]="fieldErrors()['title']" />
+            @if (fieldErrors()['title']; as e) { <span class="field-error">{{ e }}</span> }
+          </label>
+          <label class="full">Instructions
+            <textarea name="description" class="input" rows="3" maxlength="2000" [(ngModel)]="form.Description" placeholder="What to do, tools and safety notes"></textarea>
+          </label>
+          <label>Work type
+            <select name="type" class="input" [(ngModel)]="form.MaintenanceType">@for (t of types; track t.value) { <option [value]="t.value">{{ t.label }}</option> }</select>
+          </label>
+          <label>Priority
+            <select name="priority" class="input" [(ngModel)]="form.Priority">@for (p of priorities; track p) { <option [value]="p">{{ titleCase(p) }}</option> }</select>
+          </label>
+          <label>Category <input name="category" class="input" maxlength="40" [(ngModel)]="form.Category" placeholder="HVAC, Electrical…" /></label>
+          <label>Estimated cost (₹) <input name="cost" type="number" min="0" class="input" [(ngModel)]="form.EstimatedCost" /></label>
+        </div>
+
+        <h3>Where</h3>
+        <div class="grid">
+          <label>Building <span class="req">*</span>
+            <select name="building" class="input" [ngModel]="form.BuildingId" (ngModelChange)="setBuilding($event)" [class.invalid]="fieldErrors()['buildingId']">
+              <option value="">Choose a building</option>
+              @for (b of options()?.Buildings ?? []; track b.Id) { <option [value]="b.Id">{{ b.Name }}</option> }
+            </select>
+            @if (fieldErrors()['buildingId']; as e) { <span class="field-error">{{ e }}</span> }
+          </label>
+          <label>Asset
+            <select name="asset" class="input" [ngModel]="form.AssetId" (ngModelChange)="setAsset($event)" [class.invalid]="fieldErrors()['assetId']">
+              <option value="">No specific asset</option>
+              @for (a of assets(); track a.Id) { <option [value]="a.Id">{{ a.Name }}{{ a.Detail ? ' (' + a.Detail + ')' : '' }}</option> }
+            </select>
+          </label>
+          <label class="full">Exact location <input name="location" class="input" maxlength="200" [(ngModel)]="form.LocationText" placeholder="Roof plant room" /></label>
+        </div>
+
+        <h3>Schedule</h3>
+        <div class="grid">
+          <label>Repeat every
+            <div class="inline">
+              <input name="every" type="number" min="1" max="1000" class="input narrow" [(ngModel)]="form.FrequencyEvery" [class.invalid]="fieldErrors()['frequencyEvery']" />
+              <select name="unit" class="input" [(ngModel)]="form.FrequencyUnit">
+                <option value="day">day(s)</option><option value="week">week(s)</option><option value="month">month(s)</option><option value="year">year(s)</option>
+              </select>
+            </div>
+            @if (fieldErrors()['frequencyEvery']; as e) { <span class="field-error">{{ e }}</span> }
+          </label>
+          <label>Raise the work order
+            <div class="inline"><input name="lead" type="number" min="0" max="365" class="input narrow" [(ngModel)]="form.LeadDays" [class.invalid]="fieldErrors()['leadDays']" /> <span class="unit">days before it is due</span></div>
+            @if (fieldErrors()['leadDays']; as e) { <span class="field-error">{{ e }}</span> }
+          </label>
+          <label>First due date <input name="start" type="date" class="input" [(ngModel)]="form.StartDate" /></label>
+          <label>Stop after (optional) <input name="end" type="date" class="input" [(ngModel)]="form.EndDate" [class.invalid]="fieldErrors()['endDate']" />
+            @if (fieldErrors()['endDate']; as e) { <span class="field-error">{{ e }}</span> }
+          </label>
+        </div>
+
+        <h3>Who does it</h3>
+        <div class="grid">
+          <label>Person
+            <select name="assignee" class="input" [(ngModel)]="form.AssignedTo">
+              <option value="">Nobody yet</option>
+              @for (p of options()?.People ?? []; track p.Id) { <option [value]="p.Id">{{ p.Name }}{{ p.Detail ? ' — ' + p.Detail : '' }}</option> }
+            </select>
+          </label>
+          <label>Team
+            <select name="team" class="input" [(ngModel)]="form.TeamId">
+              <option value="">No team</option>
+              @for (t of options()?.Teams ?? []; track t.Id) { <option [value]="t.Id">{{ t.Name }}</option> }
+            </select>
+          </label>
+          <label class="full">Vendor
+            <select name="vendor" class="input" [(ngModel)]="form.VendorId">
+              <option value="">In-house</option>
+              @for (v of options()?.Vendors ?? []; track v.Id) { <option [value]="v.Id">{{ v.Name }}</option> }
+            </select>
+          </label>
+        </div>
+
+        <h3>Checklist template</h3>
+        <p class="hint">Copied into every work order this plan raises. Required steps must be ticked before the work can be completed.</p>
+        <ol class="steps">
+          @for (step of form.Checklist; track $index; let i = $index) {
+            <li>
+              <span class="step-no">{{ i + 1 }}</span>
+              <span class="step-title">{{ step.Title }}</span>
+              <button type="button" class="chip" [class.on]="step.Required" (click)="toggleRequired(step)" [attr.aria-pressed]="step.Required">Required</button>
+              <button type="button" class="icon-btn" aria-label="Move up" (click)="moveStep(i, -1)" [disabled]="i === 0"><i class="pi pi-arrow-up"></i></button>
+              <button type="button" class="icon-btn" aria-label="Move down" (click)="moveStep(i, 1)" [disabled]="i === form.Checklist.length - 1"><i class="pi pi-arrow-down"></i></button>
+              <button type="button" class="icon-btn" aria-label="Remove step" (click)="removeStep(i)"><i class="pi pi-times"></i></button>
+            </li>
+          } @empty { <li class="empty-line">No steps yet.</li> }
+        </ol>
+        <div class="inline add-step">
+          <input name="newStep" class="input" maxlength="240" placeholder="Add a step, e.g. Check refrigerant pressure" [(ngModel)]="newStep" (keydown.enter)="$event.preventDefault(); addStep()" />
+          <label class="check"><input type="checkbox" name="newRequired" [(ngModel)]="newStepRequired" /> Required</label>
+          <button type="button" class="btn-outline" (click)="addStep()" [disabled]="!newStep.trim()">Add</button>
+        </div>
+      </fieldset>
+
+      @if (canEdit()) {
+        <div class="form-actions">
+          <a class="btn-outline" routerLink="/app/maintenance/plans">Cancel</a>
+          <button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Saving…' : (isNew() ? 'Create plan' : 'Save changes') }}</button>
+        </div>
+      }
+    </form>
+
+    @if (!isNew() && detail(); as d) {
+      <aside class="side">
+        <section class="card">
+          <h3>Coming up</h3>
+          @if (d.Upcoming.length) {
+            <ul class="upcoming">
+              @for (o of d.Upcoming; track o.DueDate) {
+                <li><span class="due">{{ fmtDate(o.DueDate) }}</span><span class="td-sub">work order raised {{ fmtDate(o.CreateOn) }}</span></li>
+              }
+            </ul>
+          } @else { <p class="empty-line">{{ d.Plan.Active ? 'No further due dates (the plan has ended).' : 'Paused.' }}</p> }
+        </section>
+        <section class="card">
+          <h3>Work orders from this plan</h3>
+          @for (w of d.RecentOrders; track w.Id) {
+            <a class="wo-row" [routerLink]="['/app/maintenance', w.Id]">
+              <span><strong>{{ w.TaskNo }}</strong> <span class="td-sub">due {{ fmtDate(w.DueDate) }}</span></span>
+              <span class="status-pill" [class]="'tone-' + toneOf(w.Status)">{{ labelOf(w.Status) }}</span>
+            </a>
+          } @empty { <p class="empty-line">None yet. The first one is raised on {{ d.Upcoming[0] ? fmtDate(d.Upcoming[0].CreateOn) : '—' }} by the nightly job, or now with "Create next work order now".</p> }
+        </section>
+      </aside>
+    }
+  </div>
+</div>

@@ -137,3 +137,12 @@
 .pager-btn { width: 30px; height: 30px; border: 1px solid t.$color-border; border-radius: t.$radius-sm; background: t.$color-surface; cursor: pointer;
   &:disabled { opacity: .4; cursor: default; } }
 .pager-text { font-size: 12.5px; color: t.$color-text-muted; }
+
+// ---- Sub tabs and attention kinds ----
+.sub-tabs { display: flex; gap: 4px; border-bottom: 1px solid t.$color-border; }
+.sub-tab { padding: 10px 14px; font-size: 13.5px; font-weight: 600; color: t.$color-text-muted; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  &:hover { color: t.$color-primary; } &.active { color: t.$color-primary; border-bottom-color: t.$color-primary; } }
+.action-icon.att-overdue { background: t.$color-error-bg; color: t.$color-error; }
+.action-icon.att-approval { background: t.$color-warning-bg; color: t.$color-warning; }
+.action-icon.att-tomorrow { background: t.$color-info-bg; color: t.$color-info; }
+.action-icon.att-stale { background: t.$color-inactive-bg; color: t.$color-inactive; }

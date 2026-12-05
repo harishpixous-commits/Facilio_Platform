@@ -143,6 +143,7 @@
             <dt>Asset</dt><dd>@if (s.AssetName) { {{ s.AssetName }} <span class="td-sub">{{ s.AssetCode }}</span> } @else { — }</dd>
             <dt>Assigned</dt><dd>{{ assigneeText() }}</dd>
             <dt>Due</dt><dd [class.late]="s.Overdue">{{ fmtDate(s.DueDate) }}</dd>
+            @if (d.PmScheduleId) { <dt>Plan</dt><dd><a [routerLink]="['/app/maintenance/plans', d.PmScheduleId]">Preventive plan</a></dd> }
           </dl>
         </section>
         <section class="card">

@@ -9,11 +9,17 @@
     </div>
     <div class="page-header-right">
       <button class="btn-outline-sm" type="button" (click)="refresh()" [disabled]="loading()"><i class="pi pi-refresh" [class.pi-spin]="loading()"></i> Refresh</button>
+      <button class="btn-outline-sm" type="button" (click)="exportCsv()" [disabled]="exporting() || !page()?.Total"><i class="pi" [class.pi-download]="!exporting()" [class.pi-spin]="exporting()" [class.pi-spinner]="exporting()"></i> Export CSV</button>
       @if (canCreate()) {
         <a class="btn-primary-sm" routerLink="/app/maintenance/create"><i class="pi pi-plus"></i> New work order</a>
       }
     </div>
   </div>
+
+  <nav class="sub-tabs" aria-label="Maintenance sections">
+    <a class="sub-tab active" routerLink="/app/maintenance" aria-current="page">Work orders</a>
+    <a class="sub-tab" routerLink="/app/maintenance/plans">Preventive plans</a>
+  </nav>
 
   @if (error()) {
     <div class="alert-error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }} <button type="button" (click)="refresh()">Try again</button></div>
@@ -36,16 +42,16 @@
     <div class="section-block">
       <div class="section-block-header">
         <h3><i class="pi pi-exclamation-circle"></i> Needs attention</h3>
-        <span class="count-badge">{{ kpis()?.Overdue ?? attention().length }}</span>
+        <span class="count-badge">{{ attention().length }}</span>
       </div>
-      @for (item of attention(); track item.Id) {
+      @for (item of attention(); track item.row.Id) {
         <div class="action-row">
-          <div class="action-icon att-red"><i class="pi pi-exclamation-triangle"></i></div>
+          <div class="action-icon" [class]="'att-' + item.kind"><i class="pi" [class.pi-exclamation-triangle]="item.kind === 'overdue'" [class.pi-clock]="item.kind === 'approval'" [class.pi-calendar]="item.kind === 'tomorrow'" [class.pi-comment]="item.kind === 'stale'"></i></div>
           <span class="action-text">
-            <strong>{{ item.TaskNo }}</strong> {{ item.Title }} — {{ where(item) }}
-            <span class="muted">· {{ item.SlaState === 'breached' ? 'SLA breached' : 'due ' + fmtDate(item.DueDate) }} · {{ assignee(item) }}</span>
+            <strong>{{ item.row.TaskNo }}</strong> {{ item.row.Title }} — {{ where(item.row) }}
+            <span class="muted">· {{ attentionText(item) }} · {{ assignee(item.row) }}</span>
           </span>
-          <button class="action-btn" type="button" (click)="open(item)">{{ item.AssignedTo || item.TeamId || item.VendorId ? 'Open' : 'Assign' }}</button>
+          <button class="action-btn" type="button" [disabled]="item.kind === 'stale' && nudged().has(item.row.Id)" (click)="onAttention(item)">{{ attentionAction(item) }}</button>
         </div>
       }
     </div>

@@ -218,6 +218,14 @@ export class WorkOrdersApi {
     return this.http.get<Paged<WorkOrderListItem>>(`${this.base}/work-orders`, { params });
   }
 
+  /** MNT-09: the filtered list as a CSV file (same filters as the list). */
+  exportCsv(filters: WorkOrderFilters): Observable<Blob> {
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(filters))
+      if (value !== undefined && value !== null && value !== '' && key !== 'page' && key !== 'pageSize') params = params.set(key, String(value));
+    return this.http.get(`${this.base}/work-orders/export.csv`, { params, responseType: 'blob' });
+  }
+
   kpis(buildingId?: string): Observable<WorkOrderKpis> {
     const params = buildingId ? new HttpParams().set('building_id', buildingId) : undefined;
     return this.http.get<WorkOrderKpis>(`${this.base}/work-orders/kpis`, { params });
