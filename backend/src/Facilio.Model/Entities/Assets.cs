@@ -141,6 +141,9 @@ public sealed class MaintenanceTask : Entity
     public decimal? EstimatedCost { get; set; }
     public decimal? ActualCost { get; set; }
     public decimal LabourCost { get; set; }
+    /// <summary>Issued minus returned parts at their cost (V018). Written only by the inventory service.</summary>
+    [IgnoreColumn]
+    public decimal PartsCost { get; set; }
     public Guid? PmScheduleId { get; set; }
     /// <summary>The plan occurrence this order was generated for (unique per plan, V016).</summary>
     public DateTime? PmDueDate { get; set; }

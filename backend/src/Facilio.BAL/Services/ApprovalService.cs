@@ -107,11 +107,43 @@ public sealed class ApprovalService(
                 }
                 break;
             case "maintenance_task":
-                if (await tasks.GetAsync(orgId, request.EntityId, ct) is { } task)
+                // The work is already done; the approval is for its cost (B-021).
+                if (await tasks.GetAsync(orgId, request.EntityId, ct) is { Status: "awaiting_approval" } task)
                 {
-                    task.Status = approved ? "scheduled" : "cancelled";
+                    var now = DateTime.UtcNow;
+                    if (approved)
+                    {
+                        task.Status = "completed";
+                        task.CompletedAt = now;
+                        task.RespondedAt ??= task.StartedAt ?? now;
+                        if (task.TenantRequestId is { } tenantRequest)
+                            await factory.ExecuteAsync(
+                                "UPDATE tenant_requests SET status = 'resolved', resolved_at = UTC_TIMESTAMP(6) WHERE id = @Id AND org_id = @OrgId",
+                                new { Id = tenantRequest, OrgId = orgId }, ct);
+                    }
+                    else
+                    {
+                        // Back to the technician; completing again asks for approval again.
+                        task.Status = "in_progress";
+                        task.ApprovalRequestId = null;
+                    }
                     await tasks.UpdateAsync(task, ct);
+                    await factory.ExecuteAsync("""
+                        INSERT INTO maintenance_updates (id, org_id, task_id, note, status_after, by_user, created_at)
+                        VALUES (UUID(), @OrgId, @TaskId, @Note, @Status, @User, UTC_TIMESTAMP(6))
+                        """, new
+                    {
+                        OrgId = orgId, TaskId = task.Id, Status = task.Status, User = decidedBy,
+                        Note = approved
+                            ? $"Cost ₹{request.Amount:N0} approved{(string.IsNullOrWhiteSpace(decision.Note) ? "" : ". " + decision.Note.Trim())}"
+                            : $"Cost rejected: {decision.Note?.Trim() ?? "no reason given"}"
+                    }, ct);
                 }
+                break;
+            case "purchase_request":
+                await factory.ExecuteAsync(
+                    "UPDATE purchase_requests SET status = @Status, decided_note = @Note WHERE id = @Id AND org_id = @OrgId AND status = 'submitted'",
+                    new { Status = approved ? "approved" : "rejected", Note = decision.Note?.Trim(), Id = request.EntityId, OrgId = orgId }, ct);
                 break;
             case "refund":
                 if (await refunds.GetAsync(orgId, request.EntityId, ct) is { } refund)

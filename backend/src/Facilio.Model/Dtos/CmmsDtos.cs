@@ -108,10 +108,13 @@ public sealed class WorkOrderDetail
     public decimal? EstimatedCost { get; set; }
     public decimal? ActualCost { get; set; }
     public decimal LabourCost { get; set; }
+    /// <summary>Parts issued minus returned, at cost (V018).</summary>
+    public decimal PartsCost { get; set; }
     public Guid? ApprovalRequestId { get; set; }
     public Guid? PmScheduleId { get; set; }
     public IReadOnlyList<WorkOrderChecklistDto> Checklist { get; set; } = [];
     public IReadOnlyList<WorkOrderLabourDto> Labour { get; set; } = [];
+    public IReadOnlyList<WorkOrderPartDto> Parts { get; set; } = [];
     public IReadOnlyList<WorkOrderTimelineEntry> Timeline { get; set; } = [];
     /// <summary>Actions the current status allows: assign, start, hold, resume, complete, verify, reopen, cancel.</summary>
     public IReadOnlyList<string> Actions { get; set; } = [];

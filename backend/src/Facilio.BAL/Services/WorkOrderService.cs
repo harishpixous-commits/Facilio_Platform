@@ -21,6 +21,7 @@ public sealed class WorkOrderService(
     CrudRepository<SlaPolicy> slaPolicies,
     NumberingService numbering,
     ApprovalService approvals,
+    InventoryService inventory,
     NotificationService notifications,
     AuditService audit,
     MySqlConnectionFactory factory)
@@ -305,6 +306,8 @@ public sealed class WorkOrderService(
             EstimatedCost = task.EstimatedCost,
             ActualCost = task.ActualCost,
             LabourCost = task.LabourCost,
+            PartsCost = task.PartsCost,
+            Parts = await inventory.PartsAsync(orgId, id, ct),
             ApprovalRequestId = task.ApprovalRequestId,
             PmScheduleId = task.PmScheduleId,
             Checklist = checklistRows.ToList(),
@@ -479,7 +482,12 @@ public sealed class WorkOrderService(
                 task.LabourCost = await factory.ScalarAsync<decimal>(
                     "SELECT COALESCE(SUM(cost), 0) FROM work_order_labour WHERE org_id = @OrgId AND task_id = @Id",
                     new { OrgId = orgId, Id = id }, ct);
-                var cost = request.ActualCost ?? task.ActualCost ?? task.EstimatedCost ?? task.LabourCost;
+                await inventory.ReleaseReservationsAsync(orgId, id, userId, ct);
+                task.PartsCost = await factory.ScalarAsync<decimal>(
+                    "SELECT parts_cost FROM maintenance_tasks WHERE org_id = @OrgId AND id = @Id", new { OrgId = orgId, Id = id }, ct);
+                // Measured cost (labour + parts) wins over the estimate once anything was booked.
+                var measured = task.LabourCost + task.PartsCost;
+                var cost = request.ActualCost ?? task.ActualCost ?? (measured > 0 ? measured : task.EstimatedCost ?? 0);
 
                 var evaluation = await approvals.EvaluateAsync(orgId, "maintenance_expense", cost, task.BuildingId, ct);
                 if (evaluation.Required && task.ApprovalRequestId is null)
@@ -524,6 +532,7 @@ public sealed class WorkOrderService(
                     return Invalid("reason", "Say why the work order is cancelled.");
                 task.Status = "cancelled";
                 summary = $"Cancelled: {request.Reason.Trim()}";
+                await inventory.ReleaseReservationsAsync(orgId, id, userId, ct);
                 break;
             default:
                 return ServiceResult<WorkOrderDetail>.Fail("unknown_action", "Unknown action.", 400);
