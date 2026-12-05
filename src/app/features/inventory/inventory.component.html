@@ -1,0 +1,266 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Inventory</h1>
+      <p class="page-subtitle">Spare parts by store, stock movements, purchase requests and purchase orders</p>
+    </div>
+    <div class="header-actions">
+      @if (canExport() && (tab() === 'items' || tab() === 'orders')) {
+        <button type="button" class="btn-outline" (click)="exportCsv()" [disabled]="exporting()"><i class="pi pi-download"></i> Export CSV</button>
+      }
+      @if (canCreate()) {
+        @switch (tab()) {
+          @case ('requests') { <a class="btn-primary" routerLink="/app/inventory/requests/new"><i class="pi pi-plus"></i> New purchase request</a> }
+          @case ('orders') { <a class="btn-primary" routerLink="/app/inventory/orders/new"><i class="pi pi-plus"></i> New purchase order</a> }
+          @case ('stores') { @if (canEdit()) { <button type="button" class="btn-primary" (click)="editStore('new')"><i class="pi pi-plus"></i> New store</button> } }
+          @default { <a class="btn-primary" routerLink="/app/inventory/items/new"><i class="pi pi-plus"></i> New item</a> }
+        }
+      }
+    </div>
+  </div>
+
+  <nav class="sub-tabs" aria-label="Inventory sections">
+    <button type="button" class="sub-tab" [class.active]="tab() === 'items'" (click)="setTab('items')">Items</button>
+    <button type="button" class="sub-tab" [class.active]="tab() === 'movements'" (click)="setTab('movements')">Movements</button>
+    <button type="button" class="sub-tab" [class.active]="tab() === 'requests'" (click)="setTab('requests')">Purchase requests</button>
+    <button type="button" class="sub-tab" [class.active]="tab() === 'orders'" (click)="setTab('orders')">Purchase orders</button>
+    <button type="button" class="sub-tab" [class.active]="tab() === 'stores'" (click)="setTab('stores')">Stores</button>
+  </nav>
+
+  @if (notice()) { <div class="notice success" role="status"><i class="pi pi-check-circle"></i> {{ notice() }}</div> }
+  @if (error()) { <div class="notice error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
+
+  <div class="kpi-row">
+    @for (card of kpiCards(); track card.key) {
+      <button type="button" class="kpi-card" (click)="go(card.go)">
+        <span class="kpi-label">{{ card.label }}</span><span class="kpi-value">{{ card.value }}</span><span class="kpi-sub">{{ card.sub }}</span>
+      </button>
+    } @empty { @for (i of [1,2,3,4,5]; track i) { <div class="kpi-card skeleton"></div> } }
+  </div>
+
+  @switch (tab()) {
+    @case ('items') {
+      <div class="filter-bar">
+        <div class="search-box"><i class="pi pi-search"></i><input type="search" placeholder="Search name, code, category" aria-label="Search items" [(ngModel)]="searchText" (ngModelChange)="onSearch($event)" /></div>
+        <select class="filter-select" aria-label="Store" [ngModel]="f('storeId')" (ngModelChange)="setFilter({ storeId: $event })">
+          <option value="">All stores</option>@for (s of options()?.Stores ?? []; track s.Id) { <option [value]="s.Id">{{ s.Name }}</option> }
+        </select>
+        <select class="filter-select" aria-label="Category" [ngModel]="f('category')" (ngModelChange)="setFilter({ category: $event })">
+          <option value="">All categories</option>@for (c of options()?.Categories ?? []; track c) { <option [value]="c">{{ c }}</option> }
+        </select>
+        <select class="filter-select" aria-label="Stock" [ngModel]="f('stock')" (ngModelChange)="setFilter({ stock: $event })">
+          <option value="">Any stock</option><option value="low">Low (at or below reorder level)</option><option value="out">Out of stock</option><option value="in">In stock</option>
+        </select>
+        <select class="filter-select" aria-label="Active" [ngModel]="f('active')" (ngModelChange)="setFilter({ active: $event })">
+          <option value="">Active items</option><option value="false">Inactive items</option>
+        </select>
+        <select class="filter-select" aria-label="Sort" [ngModel]="f('sort')" (ngModelChange)="setFilter({ sort: $event })">
+          <option value="">Sort by name</option><option value="sku">Sort by code</option><option value="available">Least available first</option><option value="value">Highest value first</option>
+        </select>
+        @if (hasFilters()) { <button type="button" class="filter-clear" (click)="clearFilters()">Clear filters</button> }
+      </div>
+      <div class="table-card">
+        <table class="data-table">
+          <thead><tr><th>Item</th><th>Category</th><th class="right">On hand</th><th class="right">Reserved</th><th class="right">Available</th><th class="right">On order</th><th class="right">Avg cost</th><th class="right">Value</th><th>Stock</th></tr></thead>
+          <tbody>
+            @for (i of items()?.Items ?? []; track i.Id) {
+              <tr class="clickable" tabindex="0" (click)="openItem(i)" (keydown.enter)="openItem(i)">
+                <td><div class="td-primary">{{ i.Name }}</div><div class="td-sub">{{ i.Sku }}{{ i.PreferredVendorName ? ' · ' + i.PreferredVendorName : '' }}</div></td>
+                <td>{{ i.Category ?? '—' }}</td>
+                <td class="right">{{ q(i.OnHand) }} <span class="unit">{{ i.Unit }}</span></td>
+                <td class="right">{{ i.Reserved ? q(i.Reserved) : '—' }}</td>
+                <td class="right strong">{{ q(i.Available) }}</td>
+                <td class="right">{{ i.OnOrder ? q(i.OnOrder) : '—' }}</td>
+                <td class="right">{{ inr(i.UnitCost) }}</td>
+                <td class="right">{{ inr(i.StockValue) }}</td>
+                <td><span class="pill" [class]="'tone-' + stockTone(i)">{{ stockLabel(i) }}</span>@if (i.ReorderLevel) { <div class="td-sub">reorder at {{ q(i.ReorderLevel) }}</div> }</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="9">
+                @if (loading()) { <div class="row-skeleton"></div> }
+                @else {
+                  <div class="empty-state"><i class="pi pi-inbox"></i>
+                    <div class="empty-title">{{ hasFilters() ? 'No items match these filters' : 'No items yet' }}</div>
+                    <div class="empty-text">{{ hasFilters() ? 'Change or clear the filters.' : 'Add the spare parts you keep, with their opening stock and reorder level.' }}</div>
+                    @if (hasFilters()) { <button type="button" class="action-btn" (click)="clearFilters()">Clear filters</button> }
+                    @else if (canCreate()) { <a class="btn-primary" routerLink="/app/inventory/items/new">Add the first item</a> }
+                  </div>
+                }
+              </td></tr>
+            }
+          </tbody>
+        </table>
+        <ng-container *ngTemplateOutlet="pager; context: { $implicit: items() }" />
+      </div>
+    }
+
+    @case ('movements') {
+      <div class="filter-bar">
+        <select class="filter-select" aria-label="Store" [ngModel]="f('storeId')" (ngModelChange)="setFilter({ storeId: $event })">
+          <option value="">All stores</option>@for (s of options()?.Stores ?? []; track s.Id) { <option [value]="s.Id">{{ s.Name }}</option> }
+        </select>
+        <select class="filter-select" aria-label="Movement" [ngModel]="f('kind')" (ngModelChange)="setFilter({ kind: $event })">
+          <option value="">All movements</option>@for (k of moveKinds; track k) { <option [value]="k">{{ moveLabels[k] }}</option> }
+        </select>
+        @if (hasFilters()) { <button type="button" class="filter-clear" (click)="clearFilters()">Clear filters</button> }
+      </div>
+      <div class="table-card">
+        <table class="data-table">
+          <thead><tr><th>When</th><th>Item</th><th>Store</th><th>Movement</th><th class="right">Change</th><th class="right">Balance</th><th>For</th><th>By</th></tr></thead>
+          <tbody>
+            @for (m of movements()?.Items ?? []; track m.Id) {
+              <tr>
+                <td class="nowrap">{{ fmtDateTime(m.CreatedAt) }}</td>
+                <td><a [routerLink]="['/app/inventory/items', m.ItemId]">{{ m.ItemName }}</a><div class="td-sub">{{ m.Sku }}</div></td>
+                <td>{{ m.StoreName }}</td>
+                <td>{{ moveLabels[m.Kind] }}@if (m.Note) { <div class="td-sub">{{ m.Note }}</div> }</td>
+                <td class="right"><span class="pill" [class]="'tone-' + moveTone(m)">{{ m.Quantity > 0 ? '+' : '' }}{{ q(m.Quantity) }} {{ m.Unit }}</span></td>
+                <td class="right">{{ q(m.Balance) }}</td>
+                <td>@if (m.TaskId) { <a [routerLink]="['/app/maintenance', m.TaskId]">{{ m.TaskNo }}</a> } @else if (m.PoId) { <a [routerLink]="['/app/inventory/orders', m.PoId]">{{ m.PoNo }}</a> } @else { <span class="td-muted">—</span> }</td>
+                <td class="td-muted">{{ m.ByName ?? 'System' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="8">@if (loading()) { <div class="row-skeleton"></div> } @else { <div class="empty-state"><i class="pi pi-list"></i><div class="empty-title">No movements yet</div><div class="empty-text">Receipts, issues to work orders, returns, transfers and counts appear here.</div></div> }</td></tr>
+            }
+          </tbody>
+        </table>
+        <ng-container *ngTemplateOutlet="pager; context: { $implicit: movements() }" />
+      </div>
+    }
+
+    @case ('requests') {
+      <div class="filter-bar">
+        <div class="search-box"><i class="pi pi-search"></i><input type="search" placeholder="Search number, reason, item" aria-label="Search purchase requests" [(ngModel)]="searchText" (ngModelChange)="onSearch($event)" /></div>
+        <select class="filter-select" aria-label="Status" [ngModel]="f('status')" (ngModelChange)="setFilter({ status: $event })">
+          <option value="">All statuses</option><option value="draft">Draft</option><option value="submitted">Waiting for approval</option>
+          <option value="approved">Approved</option><option value="ordered">Ordered</option><option value="rejected">Rejected</option><option value="cancelled">Cancelled</option>
+        </select>
+        @if (hasFilters()) { <button type="button" class="filter-clear" (click)="clearFilters()">Clear filters</button> }
+      </div>
+      <div class="table-card">
+        <table class="data-table">
+          <thead><tr><th>Request</th><th>For</th><th class="right">Estimate</th><th>Needed by</th><th>Raised by</th><th>Status</th></tr></thead>
+          <tbody>
+            @for (r of requests()?.Items ?? []; track r.Id) {
+              <tr class="clickable" tabindex="0" (click)="openRequest(r)" (keydown.enter)="openRequest(r)">
+                <td><div class="td-primary">{{ r.PrNo }}</div><div class="td-sub">{{ r.LineCount }} line{{ r.LineCount === 1 ? '' : 's' }} · {{ sourceLabels[r.Source] }}</div></td>
+                <td>{{ r.Reason || '—' }}<div class="td-sub">{{ r.StoreName ?? r.BuildingName ?? '' }}{{ r.TaskNo ? ' · ' + r.TaskNo : '' }}</div></td>
+                <td class="right">{{ inr(r.TotalEstimate) }}</td>
+                <td>{{ fmtDate(r.NeededBy) }}</td>
+                <td class="td-muted">{{ r.RequestedByName ?? 'Reorder check' }}<div class="td-sub">{{ fmtDate(r.CreatedAt) }}</div></td>
+                <td><span class="pill" [class]="'tone-' + prTone[r.Status]">{{ prLabels[r.Status] }}</span>@if (r.PoNo) { <div class="td-sub">{{ r.PoNo }}</div> }</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6">
+                @if (loading()) { <div class="row-skeleton"></div> }
+                @else { <div class="empty-state"><i class="pi pi-file-edit"></i><div class="empty-title">No purchase requests</div><div class="empty-text">Ask for parts or services; above the approval limit an approver signs off first.</div>
+                  @if (canCreate() && !hasFilters()) { <a class="btn-primary" routerLink="/app/inventory/requests/new">Raise a request</a> }</div> }
+              </td></tr>
+            }
+          </tbody>
+        </table>
+        <ng-container *ngTemplateOutlet="pager; context: { $implicit: requests() }" />
+      </div>
+    }
+
+    @case ('orders') {
+      <div class="filter-bar">
+        <div class="search-box"><i class="pi pi-search"></i><input type="search" placeholder="Search number, vendor, item" aria-label="Search purchase orders" [(ngModel)]="searchText" (ngModelChange)="onSearch($event)" /></div>
+        <select class="filter-select" aria-label="Status" [ngModel]="f('status')" (ngModelChange)="setFilter({ status: $event })">
+          <option value="">All statuses</option><option value="draft,sent,partially_received">Open</option><option value="draft">Draft</option><option value="sent">Sent to vendor</option>
+          <option value="partially_received">Partly received</option><option value="received">Received</option><option value="cancelled">Cancelled</option>
+        </select>
+        <select class="filter-select" aria-label="Vendor" [ngModel]="f('vendorId')" (ngModelChange)="setFilter({ vendorId: $event })">
+          <option value="">All vendors</option>@for (v of options()?.Vendors ?? []; track v.Id) { <option [value]="v.Id">{{ v.Name }}</option> }
+        </select>
+        @if (hasFilters()) { <button type="button" class="filter-clear" (click)="clearFilters()">Clear filters</button> }
+      </div>
+      <div class="table-card">
+        <table class="data-table">
+          <thead><tr><th>Order</th><th>Vendor</th><th>Deliver to</th><th>Expected</th><th class="right">Total</th><th>Status</th></tr></thead>
+          <tbody>
+            @for (o of orders()?.Items ?? []; track o.Id) {
+              <tr class="clickable" tabindex="0" (click)="openOrder(o)" (keydown.enter)="openOrder(o)">
+                <td><div class="td-primary">{{ o.PoNo }}</div><div class="td-sub">{{ o.LineCount }} line{{ o.LineCount === 1 ? '' : 's' }}{{ o.PrNo ? ' · from ' + o.PrNo : '' }}</div></td>
+                <td>{{ o.VendorName }}</td>
+                <td>{{ o.StoreName }}</td>
+                <td [class.late]="o.Late">{{ fmtDate(o.ExpectedDate) }}@if (o.Late) { <div class="td-sub late">Late</div> }</td>
+                <td class="right">{{ inr(o.Total) }}</td>
+                <td><span class="pill" [class]="'tone-' + poTone[o.Status]">{{ poLabels[o.Status] }}</span></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6">
+                @if (loading()) { <div class="row-skeleton"></div> }
+                @else { <div class="empty-state"><i class="pi pi-shopping-cart"></i><div class="empty-title">No purchase orders</div><div class="empty-text">Order from an approved request, or raise an order directly.</div>
+                  @if (canCreate() && !hasFilters()) { <a class="btn-primary" routerLink="/app/inventory/orders/new">Raise an order</a> }</div> }
+              </td></tr>
+            }
+          </tbody>
+        </table>
+        <ng-container *ngTemplateOutlet="pager; context: { $implicit: orders() }" />
+      </div>
+    }
+
+    @case ('stores') {
+      <div class="table-card">
+        <table class="data-table">
+          <thead><tr><th>Store</th><th>Building</th><th>Where</th><th class="right">Items in stock</th><th class="right">Stock value</th><th>Status</th><th class="right"></th></tr></thead>
+          <tbody>
+            @for (s of stores() ?? []; track s.Id) {
+              <tr>
+                <td><div class="td-primary">{{ s.Name }}</div><div class="td-sub">{{ s.Code }}</div></td>
+                <td>{{ s.BuildingName ?? '—' }}</td>
+                <td class="td-muted">{{ s.Location ?? '—' }}</td>
+                <td class="right"><a [routerLink]="[]" [queryParams]="{ storeId: s.Id }">{{ num(s.Items) }}</a></td>
+                <td class="right">{{ inr(s.StockValue) }}</td>
+                <td><span class="pill" [class]="s.Active ? 'tone-success' : 'tone-muted'">{{ s.Active ? 'Open' : 'Closed' }}</span></td>
+                <td class="right">@if (canEdit()) { <button type="button" class="action-btn" (click)="editStore(s)">Edit</button> }</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="7">@if (loading()) { <div class="row-skeleton"></div> } @else { <div class="empty-state"><i class="pi pi-warehouse"></i><div class="empty-title">No stores yet</div><div class="empty-text">A store is a place where stock is kept: a store room, a van, a site cabin.</div>
+                @if (canEdit()) { <button type="button" class="btn-primary" (click)="editStore('new')">Add a store</button> }</div> }</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</div>
+
+<ng-template #pager let-p>
+  <div class="table-footer">
+    <span class="table-count">{{ showing(p) }}</span>
+    @if ((p?.Pages ?? 1) > 1) {
+      <div class="table-pager">
+        <button class="pager-btn" type="button" aria-label="Previous page" [disabled]="(p?.Page ?? 1) <= 1" (click)="setFilter({ page: (p?.Page ?? 1) - 1 })"><i class="pi pi-chevron-left"></i></button>
+        <span class="pager-text">Page {{ p?.Page }} of {{ p?.Pages }}</span>
+        <button class="pager-btn" type="button" aria-label="Next page" [disabled]="(p?.Page ?? 1) >= (p?.Pages ?? 1)" (click)="setFilter({ page: (p?.Page ?? 1) + 1 })"><i class="pi pi-chevron-right"></i></button>
+      </div>
+    }
+  </div>
+</ng-template>
+
+@if (storeDialog(); as s) {
+  <div class="dialog-backdrop" (click)="storeDialog.set(null)"></div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-label="Store">
+    <h3>{{ s === 'new' ? 'New store' : 'Edit ' + s.Name }}</h3>
+    <form (ngSubmit)="saveStore()">
+      <div class="grid">
+        <label>Code <span class="req">*</span><input name="code" class="input" maxlength="20" placeholder="MAIN" [(ngModel)]="storeForm.Code" /></label>
+        <label>Name <span class="req">*</span><input name="name" class="input" maxlength="120" placeholder="Main store" [(ngModel)]="storeForm.Name" /></label>
+        <label>Building
+          <select name="building" class="input" [(ngModel)]="storeForm.BuildingId">
+            <option [ngValue]="null">Not in a building (e.g. a van)</option>@for (b of options()?.Buildings ?? []; track b.Id) { <option [ngValue]="b.Id">{{ b.Name }}</option> }
+          </select>
+        </label>
+        <label>Where <input name="location" class="input" maxlength="200" placeholder="Basement B1, room 4" [(ngModel)]="storeForm.Location" /></label>
+        @if (s !== 'new') { <label class="check full"><input type="checkbox" name="active" [(ngModel)]="storeForm.Active" /> Open (closing needs the stock moved or counted out first)</label> }
+      </div>
+      @if (storeError()) { <div class="notice error"><i class="pi pi-exclamation-circle"></i> {{ storeError() }}</div> }
+      <div class="dialog-actions">
+        <button type="button" class="btn-outline" (click)="storeDialog.set(null)">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save store' }}</button>
+      </div>
+    </form>
+  </div>
+}

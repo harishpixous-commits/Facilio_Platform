@@ -1,0 +1,10 @@
+@use "scss/console" as c;
+@use "scss/tokens" as t;
+@include c.blocks;
+
+.unit { font-size: 11.5px; color: t.$color-text-muted; }
+.strong { font-weight: 700; color: t.$color-text-strong; }
+.late { color: t.$color-error; }
+.data-table a { color: t.$color-primary; text-decoration: none; font-weight: 600; }
+.dialog { width: min(620px, calc(100vw - 32px)); }
+.dialog form { display: flex; flex-direction: column; gap: 12px; }
