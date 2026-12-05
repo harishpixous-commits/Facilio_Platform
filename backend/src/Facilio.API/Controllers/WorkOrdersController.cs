@@ -13,7 +13,7 @@ namespace Facilio.API.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/v1")]
-public sealed class WorkOrdersController(WorkOrderService workOrders, AuthRepository auth) : ControllerBase
+public sealed class WorkOrdersController(WorkOrderService workOrders, InventoryService inventory, AuthRepository auth) : ControllerBase
 {
     private static readonly HashSet<string> Actions =
         ["assign", "start", "hold", "resume", "complete", "verify", "reopen", "cancel"];
@@ -90,6 +90,40 @@ public sealed class WorkOrdersController(WorkOrderService workOrders, AuthReposi
         if (await OutOfScopeAsync(orgId, userId, id, Permissions.MaintenanceEdit, ct)) return NotVisible();
         return ApiResult.From(await workOrders.CommentAsync(orgId, id, request.Note, request.FileId, userId, ct));
     }
+
+    // ── Parts (V018) ────────────────────────────────────────────────
+    [RequirePermission(Permissions.MaintenanceEdit)]
+    [HttpPost("work-orders/{id:guid}/parts")]
+    public async Task<IActionResult> AddPart(Guid id, [FromBody] PartRequest request, CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        if (await OutOfScopeAsync(orgId, userId, id, Permissions.MaintenanceEdit, ct)) return NotVisible();
+        return await AfterPart(orgId, id, await inventory.AddPartAsync(orgId, id, request, userId, ct), ct);
+    }
+
+    [RequirePermission(Permissions.MaintenanceEdit)]
+    [HttpPost("work-orders/{id:guid}/parts/{partId:guid}/{step:regex(^(issue|return)$)}")]
+    public async Task<IActionResult> MovePart(Guid id, Guid partId, string step, [FromBody] PartQuantityRequest? request, CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        if (await OutOfScopeAsync(orgId, userId, id, Permissions.MaintenanceEdit, ct)) return NotVisible();
+        var result = step == "issue"
+            ? await inventory.IssuePartAsync(orgId, id, partId, request?.Quantity, userId, ct)
+            : await inventory.ReturnPartAsync(orgId, id, partId, request?.Quantity, userId, ct);
+        return await AfterPart(orgId, id, result, ct);
+    }
+
+    [RequirePermission(Permissions.MaintenanceEdit)]
+    [HttpDelete("work-orders/{id:guid}/parts/{partId:guid}")]
+    public async Task<IActionResult> RemovePart(Guid id, Guid partId, CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        if (await OutOfScopeAsync(orgId, userId, id, Permissions.MaintenanceEdit, ct)) return NotVisible();
+        return await AfterPart(orgId, id, await inventory.RemovePartAsync(orgId, id, partId, userId, ct), ct);
+    }
+
+    private async Task<IActionResult> AfterPart(Guid orgId, Guid id, ServiceResult result, CancellationToken ct) =>
+        result.Ok ? ApiResult.From(await workOrders.GetAsync(orgId, id, ct)) : ApiResult.From(result);
 
     // ── Checklist ───────────────────────────────────────────────────
     [RequirePermission(Permissions.MaintenanceEdit)]
