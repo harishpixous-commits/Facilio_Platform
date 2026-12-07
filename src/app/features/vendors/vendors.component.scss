@@ -1,0 +1,30 @@
+.page { padding: 1.5rem; max-width: 1200px; margin: 0 auto; }
+.page__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+.page__title { margin: 0; font-size: 1.5rem; }
+.page__sub { margin: .25rem 0 0; color: #6b7280; font-size: .9rem; }
+.toolbar { margin-bottom: 1rem; }
+.input { padding: .5rem .75rem; border: 1px solid #e5e7eb; border-radius: .5rem; font: inherit; width: 100%; box-sizing: border-box; }
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: .75rem; padding: 1rem; }
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { padding: .6rem .75rem; border-bottom: 1px solid #f3f4f6; text-align: left; font-size: .9rem; }
+.table th { color: #6b7280; font-weight: 600; }
+.row-actions { display: flex; gap: .4rem; }
+.btn { padding: .45rem .9rem; border: 1px solid #e5e7eb; background: #fff; border-radius: .5rem; cursor: pointer; font: inherit; }
+.btn--primary { background: #0e3aab; color: #fff; border-color: #0e3aab; }
+.btn--sm { padding: .25rem .6rem; font-size: .8rem; }
+.btn--danger { color: #dc2626; border-color: #fecaca; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.notice { background: #ecfdf5; color: #15803d; padding: .6rem .9rem; border-radius: .5rem; margin-bottom: 1rem; }
+.error { background: #fef2f2; color: #dc2626; padding: .6rem .9rem; border-radius: .5rem; margin-bottom: 1rem; }
+.badge { display: inline-block; padding: .15rem .5rem; border-radius: 999px; background: #f3f4f6; color: #374151; font-size: .75rem; }
+.badge--ok { background: #dcfce7; color: #15803d; }
+.pager { display: flex; justify-content: space-between; align-items: center; margin-top: .75rem; font-size: .85rem; color: #6b7280; }
+.pager__btns { display: flex; gap: .4rem; }
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.dialog { background: #fff; border-radius: .75rem; width: 90%; max-width: 480px; max-height: 90vh; overflow: auto; }
+.dialog__title { margin: 0; padding: 1rem 1.25rem; border-bottom: 1px solid #e5e7eb; }
+.dialog__body { padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: .75rem; }
+.dialog__foot { padding: 1rem 1.25rem; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: .5rem; }
+.field { display: flex; flex-direction: column; gap: .25rem; font-size: .85rem; color: #374151; }
+.field span { font-weight: 500; }

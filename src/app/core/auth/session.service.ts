@@ -99,6 +99,11 @@ export class SessionService {
   }
 
   logout(redirect = true): void {
+    const refresh = read(REFRESH_KEY);
+    if (refresh) {
+      // Revoke the refresh token server-side so it cannot be reused (bug B-011).
+      this.http.post(`${this.base}/auth/logout`, { RefreshToken: refresh }).subscribe({ error: () => {} });
+    }
     writeApiToken(null);
     write(REFRESH_KEY, null);
     write(PROFILE_KEY, null);

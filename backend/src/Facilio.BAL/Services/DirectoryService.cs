@@ -150,6 +150,21 @@ public sealed class DirectoryService(
         return ServiceResult<Vendor>.Success(saved!);
     }
 
+    public Task<Vendor?> GetVendorAsync(Guid orgId, Guid id, CancellationToken ct = default) =>
+        vendors.GetAsync(orgId, id, ct);
+
+    public async Task<ServiceResult<bool>> DeleteVendorAsync(Guid orgId, Guid userId, Guid id,
+        CancellationToken ct = default)
+    {
+        if (await vendors.GetAsync(orgId, id, ct) is null)
+            return ServiceResult<bool>.Fail("not_found", "Vendor not found.", 404);
+
+        var ok = await vendors.SoftDeleteAsync(orgId, id, ct);
+        if (ok) await audit.WriteAsync(orgId, userId, "vendors", "deleted", "vendors", id,
+            "Deleted a vendor", ct: ct);
+        return ok ? ServiceResult<bool>.Success(true) : ServiceResult<bool>.Fail("not_found", "Vendor not found.", 404);
+    }
+
     // ── Assets ───────────────────────────────────────────────────────
     public Task<PagedResult<Asset>> ListAssetsAsync(Guid orgId, ListQuery query,
         CancellationToken ct = default) => assets.ListAsync(orgId, query, ct: ct);

@@ -1,0 +1,78 @@
+<div class="page">
+  <header class="page__head">
+    <div>
+      <h1 class="page__title">Vendors</h1>
+      <p class="page__sub">Suppliers and service providers linked to assets, work orders and purchase orders.</p>
+    </div>
+    <button class="btn btn--primary" *ngIf="canCreate()" (click)="open('new')">+ New vendor</button>
+  </header>
+
+  <div class="toolbar">
+    <input class="input" type="search" placeholder="Search vendors…" [value]="search()" (input)="onSearch($any($event.target).value)" />
+  </div>
+
+  <div class="notice" *ngIf="notice()">{{ notice() }}</div>
+  <div class="error" *ngIf="error()">{{ error() }}</div>
+
+  <div class="card" *ngIf="loading()">Loading vendors…</div>
+
+  <div class="card" *ngIf="!loading() && (!data() || data()!.Items.length === 0)">
+    <p>No vendors yet. {{ canCreate() ? 'Add your first vendor.' : '' }}</p>
+  </div>
+
+  <div class="card table-wrap" *ngIf="!loading() && data() && data()!.Items.length">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th><th>Service type</th><th>Contact</th><th>Phone</th><th>Email</th><th>Status</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let v of data()!.Items">
+          <td><strong>{{ v.Name }}</strong></td>
+          <td>{{ v.ServiceType || '—' }}</td>
+          <td>{{ v.ContactName || '—' }}</td>
+          <td>{{ v.Phone || '—' }}</td>
+          <td>{{ v.Email || '—' }}</td>
+          <td><span class="badge" [class.badge--ok]="v.Status === 'active'">{{ v.Status }}</span></td>
+          <td class="row-actions">
+            <button class="btn btn--sm" *ngIf="canEdit()" (click)="open(v)">Edit</button>
+            <button class="btn btn--sm btn--danger" *ngIf="canEdit()" (click)="remove(v)">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="pager">
+      <span>{{ showing() }}</span>
+      <div class="pager__btns">
+        <button class="btn btn--sm" [disabled]="page() <= 1" (click)="setPage(page() - 1)">Prev</button>
+        <button class="btn btn--sm" [disabled]="!data() || page() >= data()!.Pages" (click)="setPage(page() + 1)">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" *ngIf="dialog()">
+  <div class="dialog">
+    <h2 class="dialog__title">{{ dialog() === 'new' ? 'New vendor' : 'Edit vendor' }}</h2>
+    <div class="dialog__body">
+      <label class="field"><span>Name *</span><input class="input" [(ngModel)]="form.Name" /></label>
+      <label class="field"><span>Service type</span><input class="input" [(ngModel)]="form.ServiceType" placeholder="e.g. HVAC, Cleaning" /></label>
+      <label class="field"><span>Contact name</span><input class="input" [(ngModel)]="form.ContactName" /></label>
+      <label class="field"><span>Phone</span><input class="input" [(ngModel)]="form.Phone" /></label>
+      <label class="field"><span>Email</span><input class="input" type="email" [(ngModel)]="form.Email" /></label>
+      <label class="field"><span>GSTIN</span><input class="input" [(ngModel)]="form.Gstin" /></label>
+      <label class="field"><span>Status</span>
+        <select class="input" [(ngModel)]="form.Status">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </label>
+      <div class="error" *ngIf="dialogError()">{{ dialogError() }}</div>
+    </div>
+    <div class="dialog__foot">
+      <button class="btn" (click)="dialog.set(null)">Cancel</button>
+      <button class="btn btn--primary" [disabled]="saving()" (click)="save()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+    </div>
+  </div>
+</div>

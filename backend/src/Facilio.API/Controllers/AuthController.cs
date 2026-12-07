@@ -23,6 +23,14 @@ public sealed class AuthController(AuthService auth) : ControllerBase
     public async Task<IActionResult> Refresh([FromBody] RefreshRequest request, CancellationToken ct)
         => ApiResult.From(await auth.RefreshAsync(request.RefreshToken, Ip, ct));
 
+    [AllowAnonymous]
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout([FromBody] RefreshRequest request, CancellationToken ct)
+    {
+        await auth.LogoutAsync(request.RefreshToken, ct);
+        return NoContent();
+    }
+
     [Authorize]
     [HttpGet("me")]
     public async Task<IActionResult> Me(CancellationToken ct)
