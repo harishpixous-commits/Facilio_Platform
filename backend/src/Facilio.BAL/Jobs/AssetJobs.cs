@@ -36,10 +36,13 @@ public sealed class AssetExpiryJob(MySqlConnectionFactory factory, NotificationS
                 WHERE a.org_id = @OrgId AND a.deleted_at IS NULL AND a.status <> 'retired'
                   AND a.warranty_until BETWEEN @Today AND DATE_ADD(@Today, INTERVAL 90 DAY)
                 UNION ALL
-                SELECT 'amc', c.id, CONCAT('AMC ', c.contract_no, COALESCE(CONCAT(' with ', v.name), '')), c.end_date, NULL
+                SELECT 'amc', c.id, CONCAT(COALESCE(c.title, CONCAT('Contract ', COALESCE(c.contract_no, ''))), COALESCE(CONCAT(' with ', v.name), '')), c.end_date, NULL
                 FROM amc_contracts c LEFT JOIN vendors v ON v.id = c.vendor_id
                 WHERE c.org_id = @OrgId AND c.deleted_at IS NULL
                   AND c.end_date BETWEEN @Today AND DATE_ADD(@Today, INTERVAL 90 DAY)
+                  -- already renewed: a later contract with the same vendor and title continues it
+                  AND NOT EXISTS (SELECT 1 FROM amc_contracts n WHERE n.org_id = c.org_id AND n.vendor_id = c.vendor_id AND n.id <> c.id
+                                  AND n.deleted_at IS NULL AND COALESCE(n.title, '') = COALESCE(c.title, '') AND n.start_date > c.start_date)
                 UNION ALL
                 SELECT 'document', d.id, CONCAT(d.title, ' for ', a.asset_code, ' ', a.name), d.expires_on, a.assigned_to
                 FROM asset_documents d JOIN assets a ON a.id = d.asset_id

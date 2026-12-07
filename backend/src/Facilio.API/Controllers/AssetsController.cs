@@ -17,50 +17,7 @@ public sealed class AssetsController(DirectoryService directory, MaintenanceServ
 {
     // Asset endpoints moved to AssetRegistryController (V017).
 
-    // ── Vendors ─────────────────────────────────────────────────────
-    [RequirePermission(Permissions.AssetsView)]
-    [HttpGet("vendors")]
-    public async Task<IActionResult> Vendors([FromQuery] int page = 1,
-        [FromQuery(Name = "page_size")] int pageSize = 20, [FromQuery] string? search = null,
-        CancellationToken ct = default)
-    {
-        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
-        return Ok(await directory.ListVendorsAsync(orgId, CrmController.Query(page, pageSize, search), ct));
-    }
-
-    [RequirePermission(Permissions.AssetsCreate)]
-    [HttpPost("vendors")]
-    public async Task<IActionResult> CreateVendor([FromBody] Vendor vendor, CancellationToken ct)
-    {
-        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
-        return ApiResult.From(await directory.CreateVendorAsync(orgId, userId, vendor, ct), 201);
-    }
-
-    [RequirePermission(Permissions.AssetsView)]
-    [HttpGet("vendors/{id:guid}")]
-    public async Task<IActionResult> Vendor(Guid id, CancellationToken ct)
-    {
-        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
-        var v = await directory.GetVendorAsync(orgId, id, ct);
-        return v is null ? NotFound() : Ok(v);
-    }
-
-    [RequirePermission(Permissions.AssetsEdit)]
-    [HttpPut("vendors/{id:guid}")]
-    public async Task<IActionResult> UpdateVendor(Guid id, [FromBody] Vendor vendor,
-        CancellationToken ct)
-    {
-        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
-        return ApiResult.From(await directory.UpdateVendorAsync(orgId, userId, id, vendor, ct));
-    }
-
-    [RequirePermission(Permissions.AssetsEdit)]
-    [HttpDelete("vendors/{id:guid}")]
-    public async Task<IActionResult> DeleteVendor(Guid id, CancellationToken ct)
-    {
-        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
-        return ApiResult.From(await directory.DeleteVendorAsync(orgId, userId, id, ct));
-    }
+    // Vendor endpoints moved to VendorsController (V023).
 
     // ── Maintenance ─────────────────────────────────────────────────
     [RequirePermission(Permissions.MaintenanceView)]
