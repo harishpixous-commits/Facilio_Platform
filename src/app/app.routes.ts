@@ -14,7 +14,7 @@ const PLATFORM_SLUGS: Record<string, string> = {
 const CONSOLE_ROOTS = new Set([
   'app', 'login', 'forgot', 'reset', 'invite', 'onboarding', 'demo', 'products',
   'business-hub', 'buildings', 'spaces', 'parking', 'lead-upload', 'companies', 'assets',
-  'vendors', 'maintenance', 'quotations', 'billing', 'payments', 'reports', 'notifications', 'settings'
+  'vendors', 'maintenance', 'inspections', 'quotations', 'billing', 'payments', 'reports', 'notifications', 'settings'
 ]);
 
 /** Matches console addresses without consuming them, so the child routes below see the full URL. */

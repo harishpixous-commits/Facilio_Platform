@@ -56,6 +56,61 @@ public sealed class WorkOrderLabour : Entity
     public string? Note { get; set; }
 }
 
+// Inspections (V019, milestone G).
+
+[Table("inspection_templates")]
+public sealed class InspectionTemplate : Entity
+{
+    public string Name { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    public Guid? BuildingId { get; set; }
+    public Guid? AssetId { get; set; }
+    public string? LocationText { get; set; }
+    public string? Category { get; set; }
+    public bool Active { get; set; } = true;
+}
+
+[Table("inspection_template_items", EntityTraits.OrgScoped | EntityTraits.CreatedOnly)]
+public sealed class InspectionTemplateItem : Entity
+{
+    public Guid TemplateId { get; set; }
+    public int SortOrder { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public bool Required { get; set; }
+    public string? ExpectedResult { get; set; }
+}
+
+[Table("inspection_runs")]
+public sealed class InspectionRun : Entity
+{
+    public Guid? TemplateId { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public Guid? BuildingId { get; set; }
+    public Guid? AssetId { get; set; }
+    public string? LocationText { get; set; }
+    public string Status { get; set; } = "scheduled";
+    public DateTime? ScheduledFor { get; set; }
+    public DateTime? StartedAt { get; set; }
+    public DateTime? CompletedAt { get; set; }
+    public Guid? InspectorId { get; set; }
+    public int FindingsTotal { get; set; }
+    public int PassCount { get; set; }
+    public int FailCount { get; set; }
+    public string? Notes { get; set; }
+}
+
+[Table("inspection_findings", EntityTraits.OrgScoped | EntityTraits.CreatedOnly | EntityTraits.CreatedBy)]
+public sealed class InspectionFinding : Entity
+{
+    public Guid RunId { get; set; }
+    public Guid? ItemId { get; set; }
+    public string ItemTitle { get; set; } = string.Empty;
+    public string Result { get; set; } = "pass";
+    public string? Remark { get; set; }
+    public Guid? PhotoFileId { get; set; }
+    public Guid? WorkOrderId { get; set; }
+}
+
 // Assets (V017): meters, readings and documents.
 
 [Table("asset_meters")]

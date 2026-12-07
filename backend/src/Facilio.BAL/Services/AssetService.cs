@@ -123,8 +123,7 @@ public sealed class AssetService(
         foreach (var row in rows) row.MaintenanceState = StateOf(row.NextServiceDue, today);
         return new PagedResult<AssetListItem>
         {
-            Items = rows.ToList(), Total = (int)total, Page = page, PageSize = pageSize,
-            Pages = (int)Math.Ceiling(total / (double)pageSize)
+            Items = rows.ToList(), Total = (int)total, Page = page, PageSize = pageSize
         };
     }
 
@@ -540,8 +539,7 @@ public sealed class AssetService(
             if (row.InvoiceFileId is { } invoice) row.InvoiceUrl = files.SignedUrl(orgId, invoice);
         return new PagedResult<AssetPurchaseDto>
         {
-            Items = rows.ToList(), Total = (int)total, Page = page, PageSize = pageSize,
-            Pages = (int)Math.Ceiling(total / (double)pageSize)
+            Items = rows.ToList(), Total = (int)total, Page = page, PageSize = pageSize
         };
     }
 

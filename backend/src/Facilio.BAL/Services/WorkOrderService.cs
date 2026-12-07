@@ -150,8 +150,7 @@ public sealed class WorkOrderService(
             Items = rows.ToList(),
             Total = (int)total,
             Page = page,
-            PageSize = pageSize,
-            Pages = (int)Math.Ceiling(total / (double)pageSize)
+            PageSize = pageSize
         };
     }
 

@@ -107,8 +107,7 @@ public sealed class PreventivePlanService(
             $"{SelectPlan} WHERE {where} ORDER BY p.active DESC, p.next_due IS NULL, p.next_due, p.title LIMIT @Limit OFFSET @Offset", p, ct);
         return new PagedResult<PmPlanDto>
         {
-            Items = rows.ToList(), Total = (int)total, Page = page, PageSize = pageSize,
-            Pages = (int)Math.Ceiling(total / (double)pageSize)
+            Items = rows.ToList(), Total = (int)total, Page = page, PageSize = pageSize
         };
     }
 

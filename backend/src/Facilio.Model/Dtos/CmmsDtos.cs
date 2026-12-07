@@ -367,3 +367,152 @@ public sealed class PmKpis
     public int GeneratedThisMonth { get; set; }
     public int OpenPreventive { get; set; }
 }
+
+// ---- Inspections (V019, milestone G) ----
+
+public sealed class InspectionTemplateQuery
+{
+    public int Page { get; set; } = 1;
+    public int PageSize { get; set; } = 20;
+    public string? Search { get; set; }
+    public Guid? BuildingId { get; set; }
+    public Guid? AssetId { get; set; }
+    public bool? Active { get; set; }
+}
+
+public sealed class InspectionTemplateItemRequest
+{
+    public string Title { get; set; } = string.Empty;
+    public bool Required { get; set; }
+    public string? ExpectedResult { get; set; }
+}
+
+public sealed class InspectionTemplateRequest
+{
+    public string Name { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    public Guid? BuildingId { get; set; }
+    public Guid? AssetId { get; set; }
+    public string? LocationText { get; set; }
+    public string? Category { get; set; }
+    public bool Active { get; set; } = true;
+    public List<InspectionTemplateItemRequest> Items { get; set; } = [];
+}
+
+public sealed class InspectionTemplateItemDto
+{
+    public Guid Id { get; set; }
+    public int SortOrder { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public bool Required { get; set; }
+    public string? ExpectedResult { get; set; }
+}
+
+public sealed class InspectionTemplateDto
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string? Description { get; set; }
+    public Guid? BuildingId { get; set; }
+    public string? BuildingName { get; set; }
+    public Guid? AssetId { get; set; }
+    public string? AssetName { get; set; }
+    public string? LocationText { get; set; }
+    public string? Category { get; set; }
+    public bool Active { get; set; }
+    public int ItemCount { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+public sealed class InspectionRunQuery
+{
+    public int Page { get; set; } = 1;
+    public int PageSize { get; set; } = 20;
+    public string? Status { get; set; }
+    public Guid? BuildingId { get; set; }
+    public Guid? AssetId { get; set; }
+    public Guid? TemplateId { get; set; }
+    public string? Search { get; set; }
+}
+
+public sealed class InspectionFindingRequest
+{
+    public Guid? ItemId { get; set; }
+    public string ItemTitle { get; set; } = string.Empty;
+    public string Result { get; set; } = "pass";
+    public string? Remark { get; set; }
+    public Guid? PhotoFileId { get; set; }
+}
+
+public sealed class InspectionRunCreateRequest
+{
+    public string Title { get; set; } = string.Empty;
+    public Guid? TemplateId { get; set; }
+    public Guid? BuildingId { get; set; }
+    public Guid? AssetId { get; set; }
+    public string? LocationText { get; set; }
+    public DateTime? ScheduledFor { get; set; }
+    public Guid? InspectorId { get; set; }
+    public string? Notes { get; set; }
+    public List<InspectionFindingRequest> Findings { get; set; } = [];
+}
+
+public sealed class InspectionRunActionRequest
+{
+    public string? Notes { get; set; }
+    public Guid? InspectorId { get; set; }
+    public List<InspectionFindingRequest>? Findings { get; set; }
+}
+
+public sealed class InspectionFindingDto
+{
+    public Guid Id { get; set; }
+    public Guid? ItemId { get; set; }
+    public string ItemTitle { get; set; } = string.Empty;
+    public string Result { get; set; } = "pass";
+    public string? Remark { get; set; }
+    public Guid? PhotoFileId { get; set; }
+    public Guid? WorkOrderId { get; set; }
+    public string? WorkOrderNo { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+public sealed class InspectionRunListItem
+{
+    public Guid Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public Guid? TemplateId { get; set; }
+    public string? TemplateName { get; set; }
+    public Guid? BuildingId { get; set; }
+    public string? BuildingName { get; set; }
+    public Guid? AssetId { get; set; }
+    public string? AssetName { get; set; }
+    public string? LocationText { get; set; }
+    public string Status { get; set; } = "scheduled";
+    public DateTime? ScheduledFor { get; set; }
+    public DateTime? StartedAt { get; set; }
+    public DateTime? CompletedAt { get; set; }
+    public Guid? InspectorId { get; set; }
+    public string? InspectorName { get; set; }
+    public int FindingsTotal { get; set; }
+    public int PassCount { get; set; }
+    public int FailCount { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+public sealed class InspectionRunDetail
+{
+    public InspectionRunListItem Summary { get; set; } = new();
+    public string? Notes { get; set; }
+    public IReadOnlyList<InspectionFindingDto> Findings { get; set; } = [];
+    public IReadOnlyList<string> Actions { get; set; } = [];
+}
+
+public sealed class InspectionKpis
+{
+    public int Total { get; set; }
+    public int Scheduled { get; set; }
+    public int InProgress { get; set; }
+    public int Completed { get; set; }
+    public int FailedFindings { get; set; }
+}

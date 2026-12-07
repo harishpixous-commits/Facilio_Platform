@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Dapper;
 using Facilio.DAL;
 using Facilio.Model.Common;
 using Facilio.Model.Entities;
@@ -134,14 +135,42 @@ public sealed class NumberingService(MySqlConnectionFactory factory)
             !column.All(c => char.IsLetterOrDigit(c) || c == '_'))
             throw new ArgumentException("Unsafe identifier");
 
-        var scope = yearly ? $"{prefix}-{DateTime.UtcNow.Year}-" : $"{prefix}-";
-        var sql = $"""
+        var year = yearly ? DateTime.UtcNow.Year.ToString() : null;
+        var scopeKey = yearly ? $"{table}:{column}:{prefix}:{year}" : $"{table}:{column}:{prefix}";
+        var scope = yearly ? $"{prefix}-{year}-" : $"{prefix}-";
+
+        // Seed from existing max so a freshly created sequence doesn't collide with
+        // numbers already issued before this migration (one-time, best effort).
+        var seedSql = $"""
             SELECT COALESCE(MAX(CAST(SUBSTRING_INDEX({column}, '-', -1) AS UNSIGNED)), 0)
             FROM {table}
             WHERE org_id = @OrgId AND {column} LIKE @Pattern
             """;
-        var max = await factory.ScalarAsync<long>(sql, new { OrgId = orgId, Pattern = scope + "%" }, ct);
-        return scope + (max + 1).ToString().PadLeft(pad, '0');
+        long seed;
+        try { seed = await factory.ScalarAsync<long>(seedSql, new { OrgId = orgId, Pattern = scope + "%" }, ct); }
+        catch { seed = 0; }
+        seed += 1;
+
+        await using var conn = await factory.OpenAsync(ct);
+        const string upsert = """
+            INSERT INTO numbering_sequences (org_id, scope, last_value)
+            VALUES (@OrgId, @Scope, @Seed)
+            ON DUPLICATE KEY UPDATE last_value = LAST_INSERT_ID(last_value + 1)
+            """;
+        await conn.ExecuteAsync(new Dapper.CommandDefinition(upsert,
+            new { OrgId = orgId, Scope = scopeKey, Seed = seed }, cancellationToken: ct));
+        var next = await conn.ExecuteScalarAsync<long>(
+            new Dapper.CommandDefinition("SELECT LAST_INSERT_ID()", cancellationToken: ct));
+        // If the row pre-existed, LAST_INSERT_ID() is 0 after a plain update without LAST_INSERT_ID expr;
+        // the upsert above sets it via LAST_INSERT_ID(last_value+1), so it is populated.
+        if (next == 0)
+        {
+            // Fallback: read the stored value.
+            next = await conn.ExecuteScalarAsync<long>(
+                new Dapper.CommandDefinition("SELECT last_value FROM numbering_sequences WHERE org_id=@OrgId AND scope=@Scope",
+                    new { OrgId = orgId, Scope = scopeKey }, cancellationToken: ct));
+        }
+        return scope + next.ToString().PadLeft(pad, '0');
     }
 
     public async Task<string> NextInvoiceNoAsync(Guid orgId, Guid buildingId, CancellationToken ct = default)

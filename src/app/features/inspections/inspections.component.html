@@ -1,0 +1,74 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1>Inspections</h1>
+      <p class="sub">Scheduled and completed inspections with pass/fail findings.</p>
+    </div>
+    <div class="actions">
+      <input type="search" placeholder="Search" [ngModel]="searchText()" (ngModelChange)="onSearch($event)" />
+      @if (canCreate()) { <button class="btn" (click)="openCreate()">New inspection</button> }
+      <button class="btn ghost" (click)="refresh()">Refresh</button>
+    </div>
+  </header>
+
+  @if (error()) { <div class="banner err">{{ error() }}</div> }
+
+  @if (kpis(); as k) {
+    <div class="kpis">
+      <div class="kpi"><span class="v">{{ fmtNumber(k.Total) }}</span><span class="l">Total</span></div>
+      <div class="kpi"><span class="v">{{ fmtNumber(k.Scheduled) }}</span><span class="l">Scheduled</span></div>
+      <div class="kpi"><span class="v">{{ fmtNumber(k.InProgress) }}</span><span class="l">In progress</span></div>
+      <div class="kpi"><span class="v">{{ fmtNumber(k.Completed) }}</span><span class="l">Completed</span></div>
+      <div class="kpi"><span class="v">{{ fmtNumber(k.FailedFindings) }}</span><span class="l">Failed findings</span></div>
+    </div>
+  }
+
+  <div class="filters">
+    @for (s of statuses; track s) {
+      <button class="chip" [class.active]="filters().status === s" (click)="setStatus(s)">{{ s }}</button>
+    }
+    <button class="chip" [class.active]="!filters().status" (click)="setStatus('')">All</button>
+  </div>
+
+  @if (loading()) { <p>Loading…</p> }
+  @if (page(); as p) {
+    <table class="tbl">
+      <thead><tr><th>Title</th><th>Building</th><th>Asset</th><th>Status</th><th>Scheduled</th><th>Pass/Fail</th><th></th></tr></thead>
+      <tbody>
+        @for (row of p.Items; track row.Id) {
+          <tr>
+            <td><a [routerLink]="['/app/inspections', row.Id]">{{ row.Title }}</a></td>
+            <td>{{ row.BuildingName || '—' }}</td>
+            <td>{{ row.AssetName || '—' }}</td>
+            <td><span class="badge" [class]="statusTone(row.Status)">{{ row.Status }}</span></td>
+            <td>{{ fmtDate(row.ScheduledFor) }}</td>
+            <td>{{ row.PassCount }}/{{ row.FailCount }}</td>
+            <td>
+              @if (row.Status === 'scheduled') { <button class="btn small" (click)="act(row, 'start')">Start</button> }
+              @if (row.Status === 'in_progress') { <button class="btn small" (click)="act(row, 'complete')">Complete</button> }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <div class="pager">
+      <button (click)="goToPage((page()?.Page ?? 1) - 1)">Prev</button>
+      <span>{{ showingRange() }}</span>
+      <button (click)="goToPage((page()?.Page ?? 1) + 1)">Next</button>
+    </div>
+  }
+
+  @if (showCreate()) {
+    <div class="modal">
+      <div class="modal-card">
+        <h2>New inspection</h2>
+        <label>Title <input [(ngModel)]="createTitle" /></label>
+        <label>Notes <textarea [(ngModel)]="createNotes"></textarea></label>
+        <div class="modal-actions">
+          <button class="btn ghost" (click)="closeCreate()">Cancel</button>
+          <button class="btn" (click)="submitCreate()" [disabled]="creating()">Create</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

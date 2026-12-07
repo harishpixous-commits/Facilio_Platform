@@ -72,6 +72,7 @@ builder.Services.AddScoped<PreventivePlanService>();
 builder.Services.AddSingleton(builder.Configuration.GetSection("Files").Get<FileStorageOptions>() ?? new FileStorageOptions());
 builder.Services.AddScoped<FileService>();
 builder.Services.AddScoped<AssetService>();
+builder.Services.AddScoped<InspectionService>();
 builder.Services.AddScoped<InventoryService>();
 builder.Services.AddScoped<PurchasingService>();
 
