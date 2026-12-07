@@ -108,11 +108,22 @@ public sealed class SiteVisit : Entity
 [Table("tenant_requests", EntityTraits.OrgScoped | EntityTraits.SoftDelete | EntityTraits.Audit | EntityTraits.CreatedBy)]
 public sealed class TenantRequest : Entity
 {
-    public Guid CustomerId { get; set; }
+    /// <summary>Null for public portal requests where the tenant is not a known customer.</summary>
+    public Guid? CustomerId { get; set; }
+    public Guid? BuildingId { get; set; }
+    public Guid? SpaceId { get; set; }
     public string Category { get; set; } = "other";
+    /// <summary>console, portal, email, whatsapp, phone (V021).</summary>
+    public string Source { get; set; } = "console";
     public string Priority { get; set; } = "medium";
     public string Description { get; set; } = string.Empty;
     public string Status { get; set; } = "open";
+    /// <summary>The reference shown to the tenant (usually the raised work order number).</summary>
+    public string? ReferenceNo { get; set; }
+    public string? RequesterName { get; set; }
+    public string? RequesterEmail { get; set; }
+    public string? RequesterPhone { get; set; }
+    public Guid? AttachmentFileId { get; set; }
     public Guid? MaintenanceTaskId { get; set; }
     public DateTime? ResolvedAt { get; set; }
 }

@@ -14,7 +14,7 @@ const PLATFORM_SLUGS: Record<string, string> = {
 const CONSOLE_ROOTS = new Set([
   'app', 'login', 'forgot', 'reset', 'invite', 'onboarding', 'demo', 'products',
   'business-hub', 'buildings', 'spaces', 'parking', 'lead-upload', 'companies', 'assets',
-  'vendors', 'maintenance', 'inspections', 'quotations', 'billing', 'payments', 'reports', 'notifications', 'settings'
+  'vendors', 'maintenance', 'inspections', 'service-requests', 'quotations', 'billing', 'payments', 'reports', 'notifications', 'settings'
 ]);
 
 /** Matches console addresses without consuming them, so the child routes below see the full URL. */
@@ -32,6 +32,8 @@ export const routes: Routes = [
 
   // ---- QR label scans: a public page outside the console chunk (no PrimeNG, no sign-in needed) ----
   { path: 'q/:token', loadComponent: () => import('./features/assets/public-scan.component').then(m => m.PublicScanComponent) },
+  // ---- Tenant service portal: a building shares this link; no sign-in needed ----
+  { path: 'portal/:token', loadComponent: () => import('./features/service-portal/public-portal.component').then(m => m.PublicPortalComponent) },
 
   // ---- Console, sign-in and demo: a lazy chunk (PrimeNG and the console layouts live there) ----
   { matcher: consoleMatcher, loadChildren: () => import('./console.routes').then(m => m.CONSOLE_ROUTES) },

@@ -92,6 +92,8 @@ public sealed class Building : Entity
     public decimal? GpsLng { get; set; }
     public Guid? LogoFileId { get; set; }
     public Guid? FaviconFileId { get; set; }
+    /// <summary>Random token behind the public tenant service portal link /portal/{token} (V021).</summary>
+    public string? PortalToken { get; set; }
 }
 
 [Table("building_documents", EntityTraits.OrgScoped | EntityTraits.SoftDelete | EntityTraits.Audit | EntityTraits.CreatedBy)]

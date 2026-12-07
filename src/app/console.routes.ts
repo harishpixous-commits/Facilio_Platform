@@ -122,6 +122,7 @@ export const CONSOLE_ROUTES: Routes = [
           { path: 'maintenance/:id', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/maintenance/maintenance-detail/maintenance-detail.component').then(m => m.MaintenanceDetailComponent) },
           { path: 'inspections', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/inspections/inspections.component').then(m => m.InspectionsComponent) },
           { path: 'inspections/:id', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/inspections/inspection-detail.component').then(m => m.InspectionDetailComponent) },
+          { path: 'service-requests', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/service-portal/service-requests.component').then(m => m.ServiceRequestsComponent) },
 
           // Finance
           { path: 'quotations', data: { permission: 'quotations.view' }, loadComponent: () => import('./features/quotations/quotations.component').then(m => m.QuotationsComponent) },

@@ -73,6 +73,7 @@ builder.Services.AddSingleton(builder.Configuration.GetSection("Files").Get<File
 builder.Services.AddScoped<FileService>();
 builder.Services.AddScoped<AssetService>();
 builder.Services.AddScoped<InspectionService>();
+builder.Services.AddScoped<ServicePortalService>();
 builder.Services.AddScoped<InventoryService>();
 builder.Services.AddScoped<PurchasingService>();
 

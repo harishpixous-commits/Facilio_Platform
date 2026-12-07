@@ -1,0 +1,90 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1>Service requests</h1>
+      <p class="sub">Requests raised by tenants through the public building portal.</p>
+    </div>
+    <div class="actions">
+      <input type="search" placeholder="Search" [ngModel]="searchText()" (ngModelChange)="onSearch($event)" />
+      <button class="btn ghost" (click)="refresh()">Refresh</button>
+    </div>
+  </header>
+
+  @if (error()) { <div class="banner err">{{ error() }}</div> }
+
+  @if (kpis(); as k) {
+    <div class="kpis">
+      <div class="kpi"><span class="v">{{ fmtNumber(k.Total) }}</span><span class="l">Total</span></div>
+      <div class="kpi"><span class="v">{{ fmtNumber(k.Open) }}</span><span class="l">Open</span></div>
+      <div class="kpi"><span class="v">{{ fmtNumber(k.InProgress) }}</span><span class="l">In progress</span></div>
+      <div class="kpi"><span class="v">{{ fmtNumber(k.Resolved) }}</span><span class="l">Resolved</span></div>
+    </div>
+  }
+
+  @if (canEdit()) {
+    <section class="portal-link">
+      <div class="portal-head">
+        <h2>Public portal link</h2>
+        <p class="sub">Share this link with tenants of a building so they can raise requests without signing in.</p>
+      </div>
+      <div class="portal-controls">
+        <select [ngModel]="selectedBuilding()" (ngModelChange)="selectedBuilding.set($event); loadLink()">
+          <option value="">Choose a building…</option>
+          @for (b of buildings(); track b.Id) { <option [value]="b.Id">{{ b.Name }}</option> }
+        </select>
+        @if (link(); as l) {
+          <div class="link-row">
+            <code>{{ fullLink() }}</code>
+            <button class="btn small" (click)="copyLink()">{{ copied() ? 'Copied' : 'Copy' }}</button>
+          </div>
+        } @else if (linkBusy()) {
+          <span class="muted">Preparing link…</span>
+        }
+      </div>
+    </section>
+  }
+
+  <div class="filters">
+    @for (s of statuses; track s) {
+      <button class="chip" [class.active]="filters().status === s" (click)="setStatus(s)">{{ categoryLabel(s) }}</button>
+    }
+    <button class="chip" [class.active]="!filters().status" (click)="setStatus('')">All</button>
+  </div>
+
+  @if (loading()) { <p>Loading…</p> }
+  @if (page(); as p) {
+    <table class="tbl">
+      <thead><tr><th>Reference</th><th>Category</th><th>Building</th><th>Requester</th><th>Priority</th><th>Status</th><th>Work order</th><th>Created</th><th></th></tr></thead>
+      <tbody>
+        @for (row of p.Items; track row.Id) {
+          <tr>
+            <td>{{ row.ReferenceNo || '—' }}</td>
+            <td>{{ categoryLabel(row.Category) }}</td>
+            <td>{{ row.BuildingName || '—' }}</td>
+            <td>{{ row.RequesterName || row.RequesterEmail || row.RequesterPhone || '—' }}</td>
+            <td>{{ categoryLabel(row.Priority) }}</td>
+            <td><span class="badge" [class]="statusTone(row.Status)">{{ categoryLabel(row.Status) }}</span></td>
+            <td>
+              @if (row.WorkOrderNo) {
+                <a [routerLink]="['/app/maintenance', row.MaintenanceTaskId]">{{ row.WorkOrderNo }}</a>
+              } @else { — }
+            </td>
+            <td>{{ fmtDate(row.CreatedAt) }}</td>
+            <td>
+              @if (canEdit() && row.Status !== 'resolved' && row.Status !== 'closed') {
+                <select class="mini" [ngModel]="row.Status" (ngModelChange)="changeStatus(row, $event)">
+                  @for (s of statuses; track s) { <option [value]="s">{{ categoryLabel(s) }}</option> }
+                </select>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <div class="pager">
+      <button (click)="goToPage((page()?.Page ?? 1) - 1)">Prev</button>
+      <span>{{ showingRange() }}</span>
+      <button (click)="goToPage((page()?.Page ?? 1) + 1)">Next</button>
+    </div>
+  }
+</div>
