@@ -428,18 +428,22 @@ public sealed class InspectionRunQuery
 {
     public int Page { get; set; } = 1;
     public int PageSize { get; set; } = 20;
+    /// <summary>Comma-separated statuses, or "overdue".</summary>
     public string? Status { get; set; }
+    public Guid? InspectorId { get; set; }
     public Guid? BuildingId { get; set; }
     public Guid? AssetId { get; set; }
     public Guid? TemplateId { get; set; }
     public string? Search { get; set; }
 }
 
+/// <summary>One item's result while inspecting (by finding id), or a new ad-hoc item when Id is empty.</summary>
 public sealed class InspectionFindingRequest
 {
+    public Guid? Id { get; set; }
     public Guid? ItemId { get; set; }
     public string ItemTitle { get; set; } = string.Empty;
-    public string Result { get; set; } = "pass";
+    public string Result { get; set; } = "pending";
     public string? Remark { get; set; }
     public Guid? PhotoFileId { get; set; }
 }
@@ -454,6 +458,12 @@ public sealed class InspectionRunCreateRequest
     public DateTime? ScheduledFor { get; set; }
     public Guid? InspectorId { get; set; }
     public string? Notes { get; set; }
+    /// <summary>Extra items when there is no template (or on top of it).</summary>
+    public List<InspectionFindingRequest> Findings { get; set; } = [];
+}
+
+public sealed class InspectionFindingsSaveRequest
+{
     public List<InspectionFindingRequest> Findings { get; set; } = [];
 }
 
@@ -469,11 +479,18 @@ public sealed class InspectionFindingDto
     public Guid Id { get; set; }
     public Guid? ItemId { get; set; }
     public string ItemTitle { get; set; } = string.Empty;
-    public string Result { get; set; } = "pass";
+    public bool Required { get; set; }
+    public int SortOrder { get; set; }
+    public string Result { get; set; } = "pending";
     public string? Remark { get; set; }
     public Guid? PhotoFileId { get; set; }
+    public string? PhotoUrl { get; set; }
     public Guid? WorkOrderId { get; set; }
     public string? WorkOrderNo { get; set; }
+    public string? WorkOrderStatus { get; set; }
+    /// <summary>False when the viewer's scope does not include that work order (shown as text, not a link).</summary>
+    public bool WorkOrderVisible { get; set; } = true;
+    public DateTime? CheckedAt { get; set; }
     public DateTime CreatedAt { get; set; }
 }
 
@@ -497,6 +514,8 @@ public sealed class InspectionRunListItem
     public int FindingsTotal { get; set; }
     public int PassCount { get; set; }
     public int FailCount { get; set; }
+    public int PendingCount { get; set; }
+    public bool Overdue { get; set; }
     public DateTime CreatedAt { get; set; }
 }
 
@@ -505,6 +524,7 @@ public sealed class InspectionRunDetail
     public InspectionRunListItem Summary { get; set; } = new();
     public string? Notes { get; set; }
     public IReadOnlyList<InspectionFindingDto> Findings { get; set; } = [];
+    /// <summary>start, record (save results), complete, cancel, reopen.</summary>
     public IReadOnlyList<string> Actions { get; set; } = [];
 }
 
@@ -514,5 +534,18 @@ public sealed class InspectionKpis
     public int Scheduled { get; set; }
     public int InProgress { get; set; }
     public int Completed { get; set; }
+    public int Overdue { get; set; }
     public int FailedFindings { get; set; }
+    /// <summary>Failed items whose work order is still open.</summary>
+    public int OpenFindings { get; set; }
+    /// <summary>Checked items that passed in the last 90 days, in %.</summary>
+    public decimal PassRate { get; set; }
+}
+
+public sealed class InspectionOptions
+{
+    public IReadOnlyList<OptionItem> Templates { get; set; } = [];
+    public IReadOnlyList<OptionItem> Buildings { get; set; } = [];
+    public IReadOnlyList<OptionItem> Assets { get; set; } = [];
+    public IReadOnlyList<OptionItem> Inspectors { get; set; } = [];
 }

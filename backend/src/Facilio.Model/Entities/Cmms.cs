@@ -58,7 +58,7 @@ public sealed class WorkOrderLabour : Entity
 
 // Inspections (V019, milestone G).
 
-[Table("inspection_templates")]
+[Table("inspection_templates", EntityTraits.OrgScoped | EntityTraits.Audit | EntityTraits.SoftDelete | EntityTraits.CreatedBy)]
 public sealed class InspectionTemplate : Entity
 {
     public string Name { get; set; } = string.Empty;
@@ -80,7 +80,7 @@ public sealed class InspectionTemplateItem : Entity
     public string? ExpectedResult { get; set; }
 }
 
-[Table("inspection_runs")]
+[Table("inspection_runs", EntityTraits.OrgScoped | EntityTraits.Audit | EntityTraits.CreatedBy)]
 public sealed class InspectionRun : Entity
 {
     public Guid? TemplateId { get; set; }
@@ -105,10 +105,14 @@ public sealed class InspectionFinding : Entity
     public Guid RunId { get; set; }
     public Guid? ItemId { get; set; }
     public string ItemTitle { get; set; } = string.Empty;
-    public string Result { get; set; } = "pass";
+    public bool Required { get; set; }
+    public int SortOrder { get; set; }
+    /// <summary>pending (not yet checked), pass, fail or na (V022).</summary>
+    public string Result { get; set; } = "pending";
     public string? Remark { get; set; }
     public Guid? PhotoFileId { get; set; }
     public Guid? WorkOrderId { get; set; }
+    public DateTime? CheckedAt { get; set; }
 }
 
 // Assets (V017): meters, readings and documents.
