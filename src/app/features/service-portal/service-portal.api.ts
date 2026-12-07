@@ -25,6 +25,10 @@ export interface PortalRequest {
 }
 
 export interface PortalResult { Reference: string; Message: string; }
+export interface PortalStatus {
+  Reference: string; Category: string; Status: 'open' | 'in_progress' | 'resolved' | 'closed'; CreatedAt: string; ResolvedAt: string | null;
+  ScheduledFor: string | null; LastUpdate: string | null; LastUpdateAt: string | null;
+}
 
 export interface ServiceRequestListItem {
   Id: string;
@@ -45,6 +49,7 @@ export interface ServiceRequestListItem {
   WorkOrderNo: string | null;
   WorkOrderStatus: string | null;
   AttachmentFileId: string | null;
+  AttachmentUrl: string | null;
   CreatedAt: string;
   ResolvedAt: string | null;
 }
@@ -75,6 +80,10 @@ export class ServicePortalApi {
 
   submit(token: string, body: PortalRequest): Observable<PortalResult> {
     return this.http.post<PortalResult>(`${this.base}/public/portal/${token}/requests`, body);
+  }
+
+  status(token: string, reference: string, contact: string): Observable<PortalStatus> {
+    return this.http.get<PortalStatus>(`${this.base}/public/portal/${token}/requests/${encodeURIComponent(reference.trim())}`, { params: { contact: contact.trim() } });
   }
 
   upload(token: string, file: File): Observable<{ Id: string; Filename: string }> {

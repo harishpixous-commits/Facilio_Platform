@@ -2,7 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { apiErrorMessage } from '../../core/api/api.config';
-import { PortalInfo, ServicePortalApi } from './service-portal.api';
+import { formatDate } from '../../core/format/format';
+import { PortalInfo, PortalStatus, ServicePortalApi } from './service-portal.api';
 
 /**
  * /portal/{token}: the page a building shares with its tenants. Anyone can
@@ -30,6 +31,8 @@ import { PortalInfo, ServicePortalApi } from './service-portal.api';
             <h2>Request received</h2>
             <p>{{ d.Message }}</p>
             <p>Your reference: <strong>{{ d.Reference }}</strong></p>
+            @if (contact.trim()) { <p class="muted">Check its progress below with this number and {{ contact.includes('@') ? 'your email' : 'your phone' }}.</p> }
+            <button type="button" class="link" (click)="another()">Raise another request</button>
           </section>
         } @else {
           <form class="box" (ngSubmit)="send()" novalidate>
@@ -54,12 +57,29 @@ import { PortalInfo, ServicePortalApi } from './service-portal.api';
             </label>
             <label>Photo or document (optional)
               <input name="file" type="file" (change)="onFile($event)" accept="image/*,.pdf,.docx,.xlsx,.csv,.txt" />
+              @if (uploading()) { <span class="muted small">Uploading…</span> } @else if (attachmentName()) { <span class="muted small">Attached: {{ attachmentName() }}</span> }
             </label>
             <input class="hp" name="website" tabindex="-1" autocomplete="off" [(ngModel)]="website" aria-hidden="true" />
             @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
-            <button type="submit" [disabled]="sending()">{{ sending() ? 'Sending…' : 'Send request' }}</button>
+            <button type="submit" [disabled]="sending() || uploading()">{{ sending() ? 'Sending…' : uploading() ? 'Uploading the file…' : 'Send request' }}</button>
           </form>
         }
+        <form class="box" (ngSubmit)="check()" novalidate>
+          <h2>Check a request</h2>
+          <div class="row">
+            <label>Reference <input name="ref" maxlength="20" placeholder="WO-00012" [(ngModel)]="checkRef" autocomplete="off" /></label>
+            <label>Email or phone you gave <input name="checkContact" maxlength="160" [(ngModel)]="checkContact" /></label>
+          </div>
+          @if (checkError()) { <p class="err" role="alert">{{ checkError() }}</p> }
+          <button type="submit" class="secondary" [disabled]="checking() || !checkRef.trim() || !checkContact.trim()">{{ checking() ? 'Checking…' : 'Check status' }}</button>
+          @if (status(); as st) {
+            <div class="status" role="status">
+              <div class="status-head"><strong>{{ st.Reference }}</strong> · {{ st.Category }} <span class="pill" [class]="'s-' + st.Status">{{ statusLabel[st.Status] }}</span></div>
+              @if (st.LastUpdate) { <p>{{ st.LastUpdate }} <span class="muted small">{{ fmtDate(st.LastUpdateAt) }}</span></p> }
+              <p class="muted small">Raised {{ fmtDate(st.CreatedAt) }}@if (st.ResolvedAt) { · finished {{ fmtDate(st.ResolvedAt) }} }@if (st.ScheduledFor) { · planned by {{ fmtDate(st.ScheduledFor) }} }</p>
+            </div>
+          }
+        </form>
       }
     </main>
   `,
@@ -67,7 +87,7 @@ import { PortalInfo, ServicePortalApi } from './service-portal.api';
     :host { display: block; min-height: 100vh; background: #f4f6fb; font-family: Inter, system-ui, sans-serif; color: #111827; }
     .portal { max-width: 520px; margin: 0 auto; padding: 24px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
     .box { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(15,23,42,.08); display: flex; flex-direction: column; gap: 10px; }
-    .box.ok { border-left: 4px solid #15803d; }
+    .box.ok { border-left: 4px solid #15803d; p { margin: 0; } }
     h1 { font-size: 22px; margin: 0; } h2 { font-size: 17px; margin: 0; }
     .org { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #0e3aab; }
     .muted { color: #6b7280; margin: 0; font-size: 14px; }
@@ -78,6 +98,15 @@ import { PortalInfo, ServicePortalApi } from './service-portal.api';
     button { padding: 12px; border: none; border-radius: 8px; background: #0e3aab; color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }
     button:disabled { opacity: .6; }
     .err { color: #dc2626; margin: 0; font-size: 13.5px; }
+    .small { font-size: 12.5px; font-weight: 400; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
+    button.secondary { background: #fff; color: #0e3aab; border: 1px solid #0e3aab; }
+    button.link { background: none; color: #0e3aab; padding: 0; text-align: left; font-size: 14px; }
+    .status { border-top: 1px solid #e5e7eb; padding-top: 10px; display: flex; flex-direction: column; gap: 6px; p { margin: 0; font-size: 14px; } }
+    .status-head { font-size: 14px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .pill { font-size: 12px; font-weight: 600; border-radius: 10px; padding: 2px 10px; background: #eef2ff; color: #0e3aab; }
+    .pill.s-resolved { background: #e8f5ec; color: #15803d; } .pill.s-closed { background: #f3f4f6; color: #6b7280; } .pill.s-in_progress { background: #fdf6e3; color: #a27d17; }
   `]
 })
 export class PublicPortalComponent {
@@ -90,6 +119,15 @@ export class PublicPortalComponent {
   readonly sending = signal(false);
   readonly error = signal('');
   readonly done = signal<{ Reference: string; Message: string } | null>(null);
+  readonly uploading = signal(false);
+  readonly attachmentName = signal('');
+  readonly checking = signal(false);
+  readonly checkError = signal('');
+  readonly status = signal<PortalStatus | null>(null);
+  readonly statusLabel: Record<PortalStatus['Status'], string> = { open: 'Received', in_progress: 'In progress', resolved: 'Done', closed: 'Closed' };
+  readonly fmtDate = formatDate;
+  checkRef = '';
+  checkContact = '';
 
   category = 'other';
   priority = 'medium';
@@ -111,10 +149,12 @@ export class PublicPortalComponent {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) return;
-    this.error.set('');
+    this.error.set(''); this.attachmentId = null; this.attachmentName.set('');
+    if (file.size > 15 * 1024 * 1024) { this.error.set('The file is too large (up to 15 MB).'); input.value = ''; return; }
+    this.uploading.set(true);
     this.api.upload(this.token, file).subscribe({
-      next: r => { this.attachmentId = r.Id; },
-      error: e => { this.attachmentId = null; this.error.set(apiErrorMessage(e, 'Could not upload the file.')); }
+      next: r => { this.attachmentId = r.Id; this.attachmentName.set(r.Filename ?? file.name); this.uploading.set(false); },
+      error: e => { this.attachmentId = null; this.uploading.set(false); input.value = ''; this.error.set(apiErrorMessage(e, 'Could not upload the file.')); }
     });
   }
 
@@ -133,8 +173,20 @@ export class PublicPortalComponent {
       AttachmentFileId: this.attachmentId,
       Website: this.website || undefined
     }).subscribe({
-      next: r => { this.sending.set(false); this.done.set(r); },
+      next: r => { this.sending.set(false); this.done.set(r); this.checkRef = r.Reference; this.checkContact = contact; },
       error: e => { this.sending.set(false); this.error.set(e?.status === 429 ? 'Too many requests from this device. Please try again in a minute.' : apiErrorMessage(e, 'Could not send. Please try again.')); }
+    });
+  }
+
+  another(): void {
+    this.done.set(null); this.description = ''; this.attachmentId = null; this.attachmentName.set(''); this.priority = 'medium';
+  }
+
+  check(): void {
+    this.checking.set(true); this.checkError.set(''); this.status.set(null);
+    this.api.status(this.token, this.checkRef, this.checkContact).subscribe({
+      next: st => { this.checking.set(false); this.status.set(st); },
+      error: e => { this.checking.set(false); this.checkError.set(e?.status === 429 ? 'Too many checks from this device. Please try again in a minute.' : apiErrorMessage(e, 'We could not find a request with that number and contact.')); }
     });
   }
 }

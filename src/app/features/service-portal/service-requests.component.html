@@ -1,90 +1,133 @@
-<div class="page">
-  <header class="page-header">
+<div class="page no-print">
+  <div class="page-header">
     <div>
       <h1>Service requests</h1>
-      <p class="sub">Requests raised by tenants through the public building portal.</p>
+      <p class="page-subtitle">Raised by tenants through a building's portal link or QR poster; each one is a work order</p>
     </div>
-    <div class="actions">
-      <input type="search" placeholder="Search" [ngModel]="searchText()" (ngModelChange)="onSearch($event)" />
-      <button class="btn ghost" (click)="refresh()">Refresh</button>
-    </div>
-  </header>
+  </div>
 
-  @if (error()) { <div class="banner err">{{ error() }}</div> }
+  @if (notice()) { <div class="notice success" role="status"><i class="pi pi-check-circle"></i> {{ notice() }}</div> }
+  @if (error()) { <div class="notice error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
 
-  @if (kpis(); as k) {
-    <div class="kpis">
-      <div class="kpi"><span class="v">{{ fmtNumber(k.Total) }}</span><span class="l">Total</span></div>
-      <div class="kpi"><span class="v">{{ fmtNumber(k.Open) }}</span><span class="l">Open</span></div>
-      <div class="kpi"><span class="v">{{ fmtNumber(k.InProgress) }}</span><span class="l">In progress</span></div>
-      <div class="kpi"><span class="v">{{ fmtNumber(k.Resolved) }}</span><span class="l">Resolved</span></div>
-    </div>
-  }
+  <div class="kpi-row four">
+    @for (card of kpiCards(); track card.key) {
+      <button type="button" class="kpi-card" (click)="go(card.go)">
+        <span class="kpi-label">{{ card.label }}</span><span class="kpi-value">{{ card.value }}</span><span class="kpi-sub">{{ card.sub }}</span>
+      </button>
+    } @empty { @for (i of [1,2,3,4]; track i) { <div class="kpi-card skeleton"></div> } }
+  </div>
 
   @if (canEdit()) {
-    <section class="portal-link">
-      <div class="portal-head">
-        <h2>Public portal link</h2>
-        <p class="sub">Share this link with tenants of a building so they can raise requests without signing in.</p>
-      </div>
-      <div class="portal-controls">
-        <select [ngModel]="selectedBuilding()" (ngModelChange)="selectedBuilding.set($event); loadLink()">
-          <option value="">Choose a building…</option>
-          @for (b of buildings(); track b.Id) { <option [value]="b.Id">{{ b.Name }}</option> }
+    <section class="card portal-card">
+      <div>
+        <h3>Building portal link</h3>
+        <p class="hint">Tenants open it (or scan the QR poster) to raise a request without an account, and to check its progress.</p>
+        <select class="input" aria-label="Building for the portal link" [ngModel]="linkBuilding()" (ngModelChange)="loadLink($event)">
+          <option value="">Choose a building…</option>@for (b of buildings(); track b.Id) { <option [value]="b.Id">{{ b.Name }}</option> }
         </select>
+        @if (linkBusy()) { <p class="hint">Preparing the link…</p> }
         @if (link(); as l) {
           <div class="link-row">
             <code>{{ fullLink() }}</code>
-            <button class="btn small" (click)="copyLink()">{{ copied() ? 'Copied' : 'Copy' }}</button>
+            <button type="button" class="btn-outline small" (click)="copyLink()"><i class="pi pi-copy"></i> {{ copied() ? 'Copied' : 'Copy' }}</button>
+            <a class="btn-outline small" [href]="l.Path" target="_blank" rel="noopener"><i class="pi pi-external-link"></i> Open</a>
+            <button type="button" class="btn-outline small" (click)="printPoster()" [disabled]="!qr()"><i class="pi pi-print"></i> Print QR poster</button>
           </div>
-        } @else if (linkBusy()) {
-          <span class="muted">Preparing link…</span>
         }
       </div>
+      @if (qr()) { <img class="qr" [src]="qr()" alt="QR code for the portal link" /> }
     </section>
   }
 
-  <div class="filters">
-    @for (s of statuses; track s) {
-      <button class="chip" [class.active]="filters().status === s" (click)="setStatus(s)">{{ categoryLabel(s) }}</button>
-    }
-    <button class="chip" [class.active]="!filters().status" (click)="setStatus('')">All</button>
+  <div class="filter-bar">
+    <div class="search-box"><i class="pi pi-search"></i><input type="search" placeholder="Search text, reference, requester" aria-label="Search requests" [(ngModel)]="searchText" (ngModelChange)="onSearch($event)" /></div>
+    <select class="filter-select" aria-label="Status" [ngModel]="f('status')" (ngModelChange)="setFilter({ status: $event })">
+      <option value="">All statuses</option><option value="open,in_progress">Open</option>
+      @for (s of ['open','in_progress','resolved','closed']; track s) { <option [value]="s">{{ status[s] }}</option> }
+    </select>
+    <select class="filter-select" aria-label="Category" [ngModel]="f('category')" (ngModelChange)="setFilter({ category: $event })">
+      <option value="">All categories</option>@for (c of categories; track c) { <option [value]="c">{{ category[c] }}</option> }
+    </select>
+    <select class="filter-select" aria-label="Building" [ngModel]="f('buildingId')" (ngModelChange)="setFilter({ buildingId: $event })">
+      <option value="">All buildings</option>@for (b of buildings(); track b.Id) { <option [value]="b.Id">{{ b.Name }}</option> }
+    </select>
+    @if (hasFilters()) { <button type="button" class="filter-clear" (click)="clearFilters()">Clear filters</button> }
   </div>
 
-  @if (loading()) { <p>Loading…</p> }
-  @if (page(); as p) {
-    <table class="tbl">
-      <thead><tr><th>Reference</th><th>Category</th><th>Building</th><th>Requester</th><th>Priority</th><th>Status</th><th>Work order</th><th>Created</th><th></th></tr></thead>
+  <div class="table-card">
+    <table class="data-table">
+      <thead><tr><th>Request</th><th>Building</th><th>From</th><th>Priority</th><th>Work order</th><th>Status</th></tr></thead>
       <tbody>
-        @for (row of p.Items; track row.Id) {
-          <tr>
-            <td>{{ row.ReferenceNo || '—' }}</td>
-            <td>{{ categoryLabel(row.Category) }}</td>
-            <td>{{ row.BuildingName || '—' }}</td>
-            <td>{{ row.RequesterName || row.RequesterEmail || row.RequesterPhone || '—' }}</td>
-            <td>{{ categoryLabel(row.Priority) }}</td>
-            <td><span class="badge" [class]="statusTone(row.Status)">{{ categoryLabel(row.Status) }}</span></td>
-            <td>
-              @if (row.WorkOrderNo) {
-                <a [routerLink]="['/app/maintenance', row.MaintenanceTaskId]">{{ row.WorkOrderNo }}</a>
-              } @else { — }
-            </td>
-            <td>{{ fmtDate(row.CreatedAt) }}</td>
-            <td>
-              @if (canEdit() && row.Status !== 'resolved' && row.Status !== 'closed') {
-                <select class="mini" [ngModel]="row.Status" (ngModelChange)="changeStatus(row, $event)">
-                  @for (s of statuses; track s) { <option [value]="s">{{ categoryLabel(s) }}</option> }
-                </select>
-              }
-            </td>
+        @for (r of page()?.Items ?? []; track r.Id) {
+          <tr class="clickable" tabindex="0" (click)="open.set(r)" (keydown.enter)="open.set(r)">
+            <td><div class="td-primary">{{ category[r.Category] ?? r.Category }}@if (r.AttachmentUrl) { <i class="pi pi-paperclip clip" aria-label="Has an attachment"></i> }</div>
+              <div class="td-sub excerpt">{{ r.Description }}</div></td>
+            <td>{{ r.BuildingName ?? '—' }}<div class="td-sub">{{ r.SpaceCode ?? '' }}</div></td>
+            <td>{{ requester(r) }}<div class="td-sub">{{ fmtDateTime(r.CreatedAt) }}</div></td>
+            <td>{{ priority[r.Priority] ?? r.Priority }}</td>
+            <td>@if (r.MaintenanceTaskId) { <a [routerLink]="['/app/maintenance', r.MaintenanceTaskId]" (click)="$event.stopPropagation()">{{ r.WorkOrderNo }}</a><div class="td-sub">{{ r.WorkOrderStatus }}</div> } @else { — }</td>
+            <td><span class="pill" [class]="'tone-' + (tone[r.Status] ?? 'muted')">{{ status[r.Status] ?? r.Status }}</span></td>
           </tr>
+        } @empty {
+          <tr><td colspan="6">
+            @if (loading()) { <div class="row-skeleton"></div> }
+            @else {
+              <div class="empty-state"><i class="pi pi-inbox"></i>
+                <div class="empty-title">{{ hasFilters() ? 'No requests match these filters' : 'No requests yet' }}</div>
+                <div class="empty-text">{{ hasFilters() ? 'Change or clear the filters.' : 'Share a building\'s portal link or print its QR poster for the lobby.' }}</div>
+                @if (hasFilters()) { <button type="button" class="action-btn" (click)="clearFilters()">Clear filters</button> }
+              </div>
+            }
+          </td></tr>
         }
       </tbody>
     </table>
-    <div class="pager">
-      <button (click)="goToPage((page()?.Page ?? 1) - 1)">Prev</button>
-      <span>{{ showingRange() }}</span>
-      <button (click)="goToPage((page()?.Page ?? 1) + 1)">Next</button>
+    <div class="table-footer">
+      <span class="table-count">{{ showing(page()) }}</span>
+      @if ((page()?.Pages ?? 1) > 1) {
+        <div class="table-pager">
+          <button class="pager-btn" type="button" aria-label="Previous page" [disabled]="(page()?.Page ?? 1) <= 1" (click)="setFilter({ page: (page()?.Page ?? 1) - 1 })"><i class="pi pi-chevron-left"></i></button>
+          <span class="pager-text">Page {{ page()?.Page }} of {{ page()?.Pages }}</span>
+          <button class="pager-btn" type="button" aria-label="Next page" [disabled]="(page()?.Page ?? 1) >= (page()?.Pages ?? 1)" (click)="setFilter({ page: (page()?.Page ?? 1) + 1 })"><i class="pi pi-chevron-right"></i></button>
+        </div>
+      }
     </div>
-  }
+  </div>
 </div>
+
+@if (open(); as r) {
+  <div class="dialog-backdrop no-print" (click)="open.set(null)"></div>
+  <div class="dialog wide no-print" role="dialog" aria-modal="true" aria-label="Service request">
+    <h3>{{ category[r.Category] ?? r.Category }} <span class="pill" [class]="'tone-' + (tone[r.Status] ?? 'muted')">{{ status[r.Status] ?? r.Status }}</span></h3>
+    <p class="hint">{{ r.ReferenceNo }} · {{ r.BuildingName }}{{ r.SpaceCode ? ' · ' + r.SpaceCode : '' }} · {{ fmtDateTime(r.CreatedAt) }} · {{ priority[r.Priority] }} priority</p>
+    <p class="desc">{{ r.Description }}</p>
+    @if (r.AttachmentUrl) { <a class="attachment" [href]="r.AttachmentUrl" target="_blank" rel="noopener"><i class="pi pi-paperclip"></i> Open the attachment</a> }
+    <dl class="facts">
+      <dt>From</dt><dd>{{ r.RequesterName ?? 'No name given' }}</dd>
+      <dt>Email</dt><dd>@if (r.RequesterEmail) { <a [href]="'mailto:' + r.RequesterEmail">{{ r.RequesterEmail }}</a> } @else { — }</dd>
+      <dt>Phone</dt><dd>@if (r.RequesterPhone) { <a [href]="'tel:' + r.RequesterPhone">{{ r.RequesterPhone }}</a> } @else { — }</dd>
+      <dt>Work order</dt><dd>@if (r.MaintenanceTaskId) { <a [routerLink]="['/app/maintenance', r.MaintenanceTaskId]">{{ r.WorkOrderNo }}</a> · {{ r.WorkOrderStatus }} } @else { — }</dd>
+      @if (r.ResolvedAt) { <dt>Finished</dt><dd>{{ fmtDateTime(r.ResolvedAt) }}</dd> }
+    </dl>
+    <p class="hint">The status follows the work order. Change it here only for requests handled outside a work order.</p>
+    <div class="dialog-actions">
+      @if (canEdit()) {
+        @if (r.Status !== 'closed') { <button type="button" class="btn-text-danger push-left" [disabled]="busy()" (click)="setStatus(r, 'closed')">Close without work</button> }
+        @if (r.Status === 'resolved' || r.Status === 'closed') { <button type="button" class="btn-outline" [disabled]="busy()" (click)="setStatus(r, 'open')">Reopen</button> }
+        @else if (r.Status !== 'in_progress') { <button type="button" class="btn-outline" [disabled]="busy()" (click)="setStatus(r, 'in_progress')">Mark in progress</button> }
+      }
+      @if (r.MaintenanceTaskId) { <a class="btn-primary" [routerLink]="['/app/maintenance', r.MaintenanceTaskId]">Open work order</a> }
+      <button type="button" class="btn-outline" (click)="open.set(null)">Close</button>
+    </div>
+  </div>
+}
+
+@if (link(); as l) {
+  <section class="poster print-only" aria-hidden="true">
+    <div class="poster-title">Need something fixed?</div>
+    <div class="poster-building">{{ l.BuildingName }}</div>
+    @if (qr()) { <img [src]="qr()" alt="" /> }
+    <div class="poster-steps">Scan with your phone camera to report a problem<br />and follow its progress. No app or account needed.</div>
+    <div class="poster-link">{{ fullLink() }}</div>
+  </section>
+}
