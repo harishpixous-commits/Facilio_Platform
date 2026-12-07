@@ -114,6 +114,7 @@ export const CONSOLE_ROUTES: Routes = [
           { path: 'inventory/orders/new', data: { permission: 'inventory.create' }, loadComponent: () => import('./features/inventory/purchase-order.component').then(m => m.PurchaseOrderComponent) },
           { path: 'inventory/orders/:id', data: { permission: 'inventory.view' }, loadComponent: () => import('./features/inventory/purchase-order.component').then(m => m.PurchaseOrderComponent) },
           { path: 'vendors', data: { permission: 'assets.view' }, loadComponent: () => import('./features/vendors/vendors.component').then(m => m.VendorsComponent) },
+          { path: 'vendors/:id', data: { permission: 'assets.view' }, loadComponent: () => import('./features/vendors/vendor-detail.component').then(m => m.VendorDetailComponent) },
           { path: 'maintenance', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/maintenance/maintenance.component').then(m => m.MaintenanceComponent) },
           { path: 'maintenance/create', data: { permission: 'maintenance.create' }, loadComponent: () => import('./features/maintenance/maintenance-create/maintenance-create.component').then(m => m.MaintenanceCreateComponent) },
           { path: 'maintenance/plans', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/maintenance/plans/pm-plans.component').then(m => m.PmPlansComponent) },

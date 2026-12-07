@@ -1,78 +1,136 @@
 <div class="page">
-  <header class="page__head">
+  <div class="page-header">
     <div>
-      <h1 class="page__title">Vendors</h1>
-      <p class="page__sub">Suppliers and service providers linked to assets, work orders and purchase orders.</p>
+      <h1>Vendors</h1>
+      <p class="page-subtitle">Service providers and suppliers, their contracts and how they perform</p>
     </div>
-    <button class="btn btn--primary" *ngIf="canCreate()" (click)="open('new')">+ New vendor</button>
-  </header>
-
-  <div class="toolbar">
-    <input class="input" type="search" placeholder="Search vendors…" [value]="search()" (input)="onSearch($any($event.target).value)" />
+    <div class="header-actions">
+      @if (canCreate()) {
+        @if (tab() === 'contracts') { <button type="button" class="btn-primary" (click)="contractDialog.set({ contract: null, mode: 'edit' })"><i class="pi pi-plus"></i> New contract</button> }
+        @else { <button type="button" class="btn-primary" (click)="creatingVendor.set(true)"><i class="pi pi-plus"></i> New vendor</button> }
+      }
+    </div>
   </div>
 
-  <div class="notice" *ngIf="notice()">{{ notice() }}</div>
-  <div class="error" *ngIf="error()">{{ error() }}</div>
+  <nav class="sub-tabs" aria-label="Vendor sections">
+    <button type="button" class="sub-tab" [class.active]="tab() === 'vendors'" (click)="setTab('vendors')">Vendors</button>
+    <button type="button" class="sub-tab" [class.active]="tab() === 'contracts'" (click)="setTab('contracts')">Contracts</button>
+  </nav>
 
-  <div class="card" *ngIf="loading()">Loading vendors…</div>
+  @if (notice()) { <div class="notice success" role="status"><i class="pi pi-check-circle"></i> {{ notice() }}</div> }
+  @if (error()) { <div class="notice error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
 
-  <div class="card" *ngIf="!loading() && (!data() || data()!.Items.length === 0)">
-    <p>No vendors yet. {{ canCreate() ? 'Add your first vendor.' : '' }}</p>
+  <div class="kpi-row">
+    @for (card of kpiCards(); track card.key) {
+      <button type="button" class="kpi-card" (click)="go(card.go)">
+        <span class="kpi-label">{{ card.label }}</span><span class="kpi-value">{{ card.value }}</span><span class="kpi-sub">{{ card.sub }}</span>
+      </button>
+    } @empty { @for (i of [1,2,3,4,5]; track i) { <div class="kpi-card skeleton"></div> } }
   </div>
 
-  <div class="card table-wrap" *ngIf="!loading() && data() && data()!.Items.length">
-    <table class="table">
-      <thead>
-        <tr>
-          <th>Name</th><th>Service type</th><th>Contact</th><th>Phone</th><th>Email</th><th>Status</th><th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let v of data()!.Items">
-          <td><strong>{{ v.Name }}</strong></td>
-          <td>{{ v.ServiceType || '—' }}</td>
-          <td>{{ v.ContactName || '—' }}</td>
-          <td>{{ v.Phone || '—' }}</td>
-          <td>{{ v.Email || '—' }}</td>
-          <td><span class="badge" [class.badge--ok]="v.Status === 'active'">{{ v.Status }}</span></td>
-          <td class="row-actions">
-            <button class="btn btn--sm" *ngIf="canEdit()" (click)="open(v)">Edit</button>
-            <button class="btn btn--sm btn--danger" *ngIf="canEdit()" (click)="remove(v)">Delete</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="pager">
-      <span>{{ showing() }}</span>
-      <div class="pager__btns">
-        <button class="btn btn--sm" [disabled]="page() <= 1" (click)="setPage(page() - 1)">Prev</button>
-        <button class="btn btn--sm" [disabled]="!data() || page() >= data()!.Pages" (click)="setPage(page() + 1)">Next</button>
+  @if (tab() === 'vendors') {
+    <div class="filter-bar">
+      <div class="search-box"><i class="pi pi-search"></i><input type="search" placeholder="Search name, service, contact, GSTIN" aria-label="Search vendors" [(ngModel)]="searchText" (ngModelChange)="onSearch($event)" /></div>
+      <select class="filter-select" aria-label="Service" [ngModel]="f('serviceType')" (ngModelChange)="setFilter({ serviceType: $event })">
+        <option value="">All services</option>@for (t of serviceTypes(); track t) { <option [value]="t">{{ t }}</option> }
+      </select>
+      <select class="filter-select" aria-label="Status" [ngModel]="f('status')" (ngModelChange)="setFilter({ status: $event })">
+        <option value="">Active and inactive</option><option value="active">Active</option><option value="inactive">Inactive</option>
+      </select>
+      <select class="filter-select" aria-label="Sort" [ngModel]="f('sort')" (ngModelChange)="setFilter({ sort: $event })">
+        <option value="">Sort by name</option><option value="spend">Highest spend first</option><option value="score">Best on-time first</option><option value="open">Most open work first</option>
+      </select>
+      @if (hasFilters()) { <button type="button" class="filter-clear" (click)="clearFilters()">Clear filters</button> }
+    </div>
+    <div class="table-card">
+      <table class="data-table">
+        <thead><tr><th>Vendor</th><th>Contact</th><th class="right">Open work</th><th class="right">On time</th><th class="right">Rating</th><th class="right">Spend, 12 m</th><th>Contracts</th><th>Status</th></tr></thead>
+        <tbody>
+          @for (v of vendors()?.Items ?? []; track v.Id) {
+            <tr class="clickable" tabindex="0" (click)="open(v)" (keydown.enter)="open(v)">
+              <td><div class="td-primary">{{ v.Name }}</div><div class="td-sub">{{ v.ServiceType ?? '—' }}{{ v.City ? ' · ' + v.City : '' }}</div></td>
+              <td>{{ v.ContactName ?? '—' }}<div class="td-sub">{{ v.Phone ?? v.Email ?? '' }}</div></td>
+              <td class="right">{{ v.OpenWorkOrders }}<div class="td-sub">{{ v.CompletedWorkOrders }} done</div></td>
+              <td class="right"><span class="pill" [class]="'tone-' + scoreTone(v.OnTimeRate)">{{ pct(v.OnTimeRate) }}</span></td>
+              <td class="right">@if (v.AverageRating) { <i class="pi pi-star-fill star"></i> {{ v.AverageRating }} } @else { — }</td>
+              <td class="right">{{ inr(v.Spend) }}</td>
+              <td>{{ v.ActiveContracts || '—' }}@if (v.NextContractEnd) { <div class="td-sub">next ends {{ fmtDate(v.NextContractEnd) }}</div> }</td>
+              <td><span class="pill" [class]="v.Status === 'active' ? 'tone-success' : 'tone-muted'">{{ v.Status === 'active' ? 'Active' : 'Inactive' }}</span></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="8">
+              @if (loading()) { <div class="row-skeleton"></div> }
+              @else { <div class="empty-state"><i class="pi pi-truck"></i>
+                <div class="empty-title">{{ hasFilters() ? 'No vendors match these filters' : 'No vendors yet' }}</div>
+                <div class="empty-text">{{ hasFilters() ? 'Change or clear the filters.' : 'Add the companies that service your buildings and supply parts.' }}</div>
+                @if (hasFilters()) { <button type="button" class="action-btn" (click)="clearFilters()">Clear filters</button> }
+                @else if (canCreate()) { <button type="button" class="btn-primary" (click)="creatingVendor.set(true)">Add a vendor</button> }</div> }
+            </td></tr>
+          }
+        </tbody>
+      </table>
+      <ng-container *ngTemplateOutlet="pager; context: { $implicit: vendors() }" />
+    </div>
+  } @else {
+    <div class="filter-bar">
+      <div class="search-box"><i class="pi pi-search"></i><input type="search" placeholder="Search title, number, vendor" aria-label="Search contracts" [(ngModel)]="searchText" (ngModelChange)="onSearch($event)" /></div>
+      <select class="filter-select" aria-label="State" [ngModel]="f('state')" (ngModelChange)="setFilter({ state: $event })">
+        <option value="">All contracts</option><option value="active">Active</option><option value="expiring">Ending in 60 days</option><option value="expired">Ended, not renewed</option><option value="upcoming">Starts later</option><option value="renewed">Renewed</option>
+      </select>
+      <select class="filter-select" aria-label="Type" [ngModel]="f('type')" (ngModelChange)="setFilter({ type: $event })">
+        <option value="">All types</option>@for (t of contractTypes; track t) { <option [value]="t">{{ typeLabels[t] }}</option> }
+      </select>
+      @if (hasFilters()) { <button type="button" class="filter-clear" (click)="clearFilters()">Clear filters</button> }
+    </div>
+    <div class="table-card">
+      <table class="data-table">
+        <thead><tr><th>Contract</th><th>Vendor</th><th>Building</th><th>Period</th><th class="right">Yearly value</th><th class="right">Assets</th><th>State</th><th></th></tr></thead>
+        <tbody>
+          @for (c of contracts()?.Items ?? []; track c.Id) {
+            <tr>
+              <td><div class="td-primary">{{ c.Title }}</div><div class="td-sub">{{ typeLabels[c.ContractType] }}{{ c.ContractNo ? ' · ' + c.ContractNo : '' }}@if (c.FileUrl) { · <a [href]="c.FileUrl" target="_blank" rel="noopener">signed copy</a> }</div></td>
+              <td><a [routerLink]="['/app/vendors', c.VendorId]">{{ c.VendorName }}</a></td>
+              <td>{{ c.BuildingName ?? 'All buildings' }}</td>
+              <td>{{ fmtDate(c.StartDate) }} – {{ fmtDate(c.EndDate) }}
+                @if (c.State === 'expiring' || c.State === 'active') { <div class="td-sub" [class.late]="c.State === 'expiring'">{{ c.DaysLeft }} days left · notice by {{ fmtDate(c.NoticeBy) }}</div> }</td>
+              <td class="right">{{ inr(c.AnnualCost) }}</td>
+              <td class="right">{{ c.AssetCount || '—' }}</td>
+              <td><span class="pill" [class]="'tone-' + stateTone[c.State]">{{ stateLabels[c.State] }}</span>@if (c.AutoRenew) { <div class="td-sub">auto-renews</div> }</td>
+              <td class="right nowrap">
+                @if (canEdit()) {
+                  @if (c.State === 'expiring' || c.State === 'expired') { <button type="button" class="action-btn" (click)="contractDialog.set({ contract: c, mode: 'renew' })">Renew</button> }
+                  <button type="button" class="action-btn" (click)="contractDialog.set({ contract: c, mode: 'edit' })">Edit</button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="8">
+              @if (loading()) { <div class="row-skeleton"></div> }
+              @else { <div class="empty-state"><i class="pi pi-file"></i>
+                <div class="empty-title">{{ hasFilters() ? 'No contracts match these filters' : 'No contracts yet' }}</div>
+                <div class="empty-text">Record AMC and service contracts to be reminded before they end and to link the assets they cover.</div>
+                @if (canCreate() && !hasFilters()) { <button type="button" class="btn-primary" (click)="contractDialog.set({ contract: null, mode: 'edit' })">Add a contract</button> }</div> }
+            </td></tr>
+          }
+        </tbody>
+      </table>
+      <ng-container *ngTemplateOutlet="pager; context: { $implicit: contracts() }" />
+    </div>
+  }
+</div>
+
+<ng-template #pager let-p>
+  <div class="table-footer">
+    <span class="table-count">{{ showing(p) }}</span>
+    @if ((p?.Pages ?? 1) > 1) {
+      <div class="table-pager">
+        <button class="pager-btn" type="button" aria-label="Previous page" [disabled]="(p?.Page ?? 1) <= 1" (click)="setFilter({ page: (p?.Page ?? 1) - 1 })"><i class="pi pi-chevron-left"></i></button>
+        <span class="pager-text">Page {{ p?.Page }} of {{ p?.Pages }}</span>
+        <button class="pager-btn" type="button" aria-label="Next page" [disabled]="(p?.Page ?? 1) >= (p?.Pages ?? 1)" (click)="setFilter({ page: (p?.Page ?? 1) + 1 })"><i class="pi pi-chevron-right"></i></button>
       </div>
-    </div>
+    }
   </div>
-</div>
+</ng-template>
 
-<div class="overlay" *ngIf="dialog()">
-  <div class="dialog">
-    <h2 class="dialog__title">{{ dialog() === 'new' ? 'New vendor' : 'Edit vendor' }}</h2>
-    <div class="dialog__body">
-      <label class="field"><span>Name *</span><input class="input" [(ngModel)]="form.Name" /></label>
-      <label class="field"><span>Service type</span><input class="input" [(ngModel)]="form.ServiceType" placeholder="e.g. HVAC, Cleaning" /></label>
-      <label class="field"><span>Contact name</span><input class="input" [(ngModel)]="form.ContactName" /></label>
-      <label class="field"><span>Phone</span><input class="input" [(ngModel)]="form.Phone" /></label>
-      <label class="field"><span>Email</span><input class="input" type="email" [(ngModel)]="form.Email" /></label>
-      <label class="field"><span>GSTIN</span><input class="input" [(ngModel)]="form.Gstin" /></label>
-      <label class="field"><span>Status</span>
-        <select class="input" [(ngModel)]="form.Status">
-          <option value="active">Active</option>
-          <option value="inactive">Inactive</option>
-        </select>
-      </label>
-      <div class="error" *ngIf="dialogError()">{{ dialogError() }}</div>
-    </div>
-    <div class="dialog__foot">
-      <button class="btn" (click)="dialog.set(null)">Cancel</button>
-      <button class="btn btn--primary" [disabled]="saving()" (click)="save()">{{ saving() ? 'Saving…' : 'Save' }}</button>
-    </div>
-  </div>
-</div>
+@if (creatingVendor()) { <app-vendor-form (closed)="creatingVendor.set(false)" (saved)="vendorCreated($event)" /> }
+@if (contractDialog(); as d) { <app-contract-dialog [contract]="d.contract" [mode]="d.mode" (closed)="contractDialog.set(null)" (saved)="contractSaved($event)" /> }
