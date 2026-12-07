@@ -1,74 +1,221 @@
 <div class="page">
-  <header class="page-header">
+  <div class="page-header">
     <div>
       <h1>Inspections</h1>
-      <p class="sub">Scheduled and completed inspections with pass/fail findings.</p>
+      <p class="page-subtitle">Checklists walked on site; every failed item becomes a work order</p>
     </div>
-    <div class="actions">
-      <input type="search" placeholder="Search" [ngModel]="searchText()" (ngModelChange)="onSearch($event)" />
-      @if (canCreate()) { <button class="btn" (click)="openCreate()">New inspection</button> }
-      <button class="btn ghost" (click)="refresh()">Refresh</button>
+    <div class="header-actions">
+      @if (canCreate()) {
+        @if (tab() === 'templates') { <button type="button" class="btn-primary" (click)="editTemplate('new')"><i class="pi pi-plus"></i> New template</button> }
+        @else { <button type="button" class="btn-primary" (click)="openCreate()"><i class="pi pi-plus"></i> New inspection</button> }
+      }
     </div>
-  </header>
-
-  @if (error()) { <div class="banner err">{{ error() }}</div> }
-
-  @if (kpis(); as k) {
-    <div class="kpis">
-      <div class="kpi"><span class="v">{{ fmtNumber(k.Total) }}</span><span class="l">Total</span></div>
-      <div class="kpi"><span class="v">{{ fmtNumber(k.Scheduled) }}</span><span class="l">Scheduled</span></div>
-      <div class="kpi"><span class="v">{{ fmtNumber(k.InProgress) }}</span><span class="l">In progress</span></div>
-      <div class="kpi"><span class="v">{{ fmtNumber(k.Completed) }}</span><span class="l">Completed</span></div>
-      <div class="kpi"><span class="v">{{ fmtNumber(k.FailedFindings) }}</span><span class="l">Failed findings</span></div>
-    </div>
-  }
-
-  <div class="filters">
-    @for (s of statuses; track s) {
-      <button class="chip" [class.active]="filters().status === s" (click)="setStatus(s)">{{ s }}</button>
-    }
-    <button class="chip" [class.active]="!filters().status" (click)="setStatus('')">All</button>
   </div>
 
-  @if (loading()) { <p>Loading…</p> }
-  @if (page(); as p) {
-    <table class="tbl">
-      <thead><tr><th>Title</th><th>Building</th><th>Asset</th><th>Status</th><th>Scheduled</th><th>Pass/Fail</th><th></th></tr></thead>
-      <tbody>
-        @for (row of p.Items; track row.Id) {
-          <tr>
-            <td><a [routerLink]="['/app/inspections', row.Id]">{{ row.Title }}</a></td>
-            <td>{{ row.BuildingName || '—' }}</td>
-            <td>{{ row.AssetName || '—' }}</td>
-            <td><span class="badge" [class]="statusTone(row.Status)">{{ row.Status }}</span></td>
-            <td>{{ fmtDate(row.ScheduledFor) }}</td>
-            <td>{{ row.PassCount }}/{{ row.FailCount }}</td>
-            <td>
-              @if (row.Status === 'scheduled') { <button class="btn small" (click)="act(row, 'start')">Start</button> }
-              @if (row.Status === 'in_progress') { <button class="btn small" (click)="act(row, 'complete')">Complete</button> }
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-    <div class="pager">
-      <button (click)="goToPage((page()?.Page ?? 1) - 1)">Prev</button>
-      <span>{{ showingRange() }}</span>
-      <button (click)="goToPage((page()?.Page ?? 1) + 1)">Next</button>
-    </div>
-  }
+  <nav class="sub-tabs" aria-label="Inspection sections">
+    <button type="button" class="sub-tab" [class.active]="tab() === 'inspections'" (click)="setTab('inspections')">Inspections</button>
+    <button type="button" class="sub-tab" [class.active]="tab() === 'templates'" (click)="setTab('templates')">Templates</button>
+  </nav>
 
-  @if (showCreate()) {
-    <div class="modal">
-      <div class="modal-card">
-        <h2>New inspection</h2>
-        <label>Title <input [(ngModel)]="createTitle" /></label>
-        <label>Notes <textarea [(ngModel)]="createNotes"></textarea></label>
-        <div class="modal-actions">
-          <button class="btn ghost" (click)="closeCreate()">Cancel</button>
-          <button class="btn" (click)="submitCreate()" [disabled]="creating()">Create</button>
-        </div>
-      </div>
+  @if (notice()) { <div class="notice success" role="status"><i class="pi pi-check-circle"></i> {{ notice() }}</div> }
+  @if (error()) { <div class="notice error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
+
+  @if (tab() === 'inspections') {
+    <div class="kpi-row">
+      @for (card of kpiCards(); track card.key) {
+        <button type="button" class="kpi-card" (click)="go(card.go)">
+          <span class="kpi-label">{{ card.label }}</span><span class="kpi-value">{{ card.value }}</span><span class="kpi-sub">{{ card.sub }}</span>
+        </button>
+      } @empty { @for (i of [1,2,3,4,5]; track i) { <div class="kpi-card skeleton"></div> } }
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-box"><i class="pi pi-search"></i><input type="search" placeholder="Search title or location" aria-label="Search inspections" [(ngModel)]="searchText" (ngModelChange)="onSearch($event)" /></div>
+      <select class="filter-select" aria-label="Status" [ngModel]="f('status')" (ngModelChange)="setFilter({ status: $event })">
+        <option value="">All statuses</option><option value="scheduled,in_progress">Open</option><option value="overdue">Overdue</option>
+        <option value="scheduled">Scheduled</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option>
+      </select>
+      <select class="filter-select" aria-label="Building" [ngModel]="f('buildingId')" (ngModelChange)="setFilter({ buildingId: $event })">
+        <option value="">All buildings</option>@for (b of options()?.Buildings ?? []; track b.Id) { <option [value]="b.Id">{{ b.Name }}</option> }
+      </select>
+      <select class="filter-select" aria-label="Template" [ngModel]="f('templateId')" (ngModelChange)="setFilter({ templateId: $event })">
+        <option value="">All templates</option>@for (t of options()?.Templates ?? []; track t.Id) { <option [value]="t.Id">{{ t.Name }}</option> }
+      </select>
+      <select class="filter-select" aria-label="Inspector" [ngModel]="f('inspectorId')" (ngModelChange)="setFilter({ inspectorId: $event })">
+        <option value="">All inspectors</option>@for (u of options()?.Inspectors ?? []; track u.Id) { <option [value]="u.Id">{{ u.Name }}</option> }
+      </select>
+      @if (hasFilters()) { <button type="button" class="filter-clear" (click)="clearFilters()">Clear filters</button> }
+    </div>
+
+    <div class="table-card">
+      <table class="data-table">
+        <thead><tr><th>Inspection</th><th>Where</th><th>Inspector</th><th>Scheduled</th><th>Progress</th><th class="right">Pass / fail</th><th>Status</th></tr></thead>
+        <tbody>
+          @for (r of runs()?.Items ?? []; track r.Id) {
+            <tr class="clickable" tabindex="0" (click)="open(r)" (keydown.enter)="open(r)">
+              <td><div class="td-primary">{{ r.Title }}</div><div class="td-sub">{{ r.TemplateName ?? 'Ad-hoc checklist' }}</div></td>
+              <td>{{ r.BuildingName ?? '—' }}<div class="td-sub">{{ r.AssetName ?? r.LocationText ?? '' }}</div></td>
+              <td>{{ r.InspectorName ?? 'Not assigned' }}</td>
+              <td [class.late]="r.Overdue">{{ fmtDate(r.ScheduledFor) }}@if (r.Overdue) { <div class="td-sub late">Overdue</div> }</td>
+              <td><div class="bar" [attr.aria-label]="progress(r) + '% checked'"><span [style.width.%]="progress(r)"></span></div><div class="td-sub">{{ r.FindingsTotal - r.PendingCount }} of {{ r.FindingsTotal }} checked</div></td>
+              <td class="right"><span class="pass">{{ r.PassCount }}</span> / <span [class.fail]="r.FailCount">{{ r.FailCount }}</span></td>
+              <td><span class="pill" [class]="'tone-' + tone[r.Status]">{{ labels[r.Status] }}</span></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7">
+              @if (loading()) { <div class="row-skeleton"></div> }
+              @else {
+                <div class="empty-state"><i class="pi pi-check-square"></i>
+                  <div class="empty-title">{{ hasFilters() ? 'No inspections match these filters' : 'No inspections yet' }}</div>
+                  <div class="empty-text">{{ hasFilters() ? 'Change or clear the filters.' : 'Make a template (a checklist), then schedule inspections from it.' }}</div>
+                  @if (hasFilters()) { <button type="button" class="action-btn" (click)="clearFilters()">Clear filters</button> }
+                  @else if (canCreate()) { <button type="button" class="btn-primary" (click)="openCreate()">Schedule an inspection</button> }
+                </div>
+              }
+            </td></tr>
+          }
+        </tbody>
+      </table>
+      <ng-container [ngTemplateOutlet]="pager" [ngTemplateOutletContext]="{ $implicit: runs() }" />
+    </div>
+  } @else {
+    <div class="filter-bar">
+      <div class="search-box"><i class="pi pi-search"></i><input type="search" placeholder="Search templates" aria-label="Search templates" [(ngModel)]="searchText" (ngModelChange)="onSearch($event)" /></div>
+    </div>
+    <div class="table-card">
+      <table class="data-table">
+        <thead><tr><th>Template</th><th>Category</th><th>For</th><th class="right">Items</th><th>Status</th></tr></thead>
+        <tbody>
+          @for (t of templates()?.Items ?? []; track t.Id) {
+            <tr class="clickable" tabindex="0" (click)="canCreate() && editTemplate(t)" (keydown.enter)="canCreate() && editTemplate(t)">
+              <td><div class="td-primary">{{ t.Name }}</div><div class="td-sub">{{ t.Description ?? '' }}</div></td>
+              <td>{{ t.Category ?? '—' }}</td>
+              <td>{{ t.BuildingName ?? 'Any building' }}<div class="td-sub">{{ t.AssetName ?? t.LocationText ?? '' }}</div></td>
+              <td class="right">{{ t.ItemCount }}</td>
+              <td><span class="pill" [class]="t.Active ? 'tone-success' : 'tone-muted'">{{ t.Active ? 'Active' : 'Inactive' }}</span></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5">
+              @if (loading()) { <div class="row-skeleton"></div> }
+              @else { <div class="empty-state"><i class="pi pi-list-check"></i><div class="empty-title">No templates yet</div>
+                <div class="empty-text">A template is the list of things to check, such as a monthly fire safety walk or a daily washroom check.</div>
+                @if (canCreate()) { <button type="button" class="btn-primary" (click)="editTemplate('new')">Make a template</button> }</div> }
+            </td></tr>
+          }
+        </tbody>
+      </table>
+      <ng-container [ngTemplateOutlet]="pager" [ngTemplateOutletContext]="{ $implicit: templates() }" />
     </div>
   }
 </div>
+
+<ng-template #pager let-p>
+  <div class="table-footer">
+    <span class="table-count">{{ showing(p) }}</span>
+    @if ((p?.Pages ?? 1) > 1) {
+      <div class="table-pager">
+        <button class="pager-btn" type="button" aria-label="Previous page" [disabled]="(p?.Page ?? 1) <= 1" (click)="setFilter({ page: (p?.Page ?? 1) - 1 })"><i class="pi pi-chevron-left"></i></button>
+        <span class="pager-text">Page {{ p?.Page }} of {{ p?.Pages }}</span>
+        <button class="pager-btn" type="button" aria-label="Next page" [disabled]="(p?.Page ?? 1) >= (p?.Pages ?? 1)" (click)="setFilter({ page: (p?.Page ?? 1) + 1 })"><i class="pi pi-chevron-right"></i></button>
+      </div>
+    }
+  </div>
+</ng-template>
+
+@if (creating()) {
+  <div class="dialog-backdrop" (click)="creating.set(false)"></div>
+  <div class="dialog wide" role="dialog" aria-modal="true" aria-label="New inspection">
+    <h3>New inspection</h3>
+    <form (ngSubmit)="submitRun()">
+      <div class="grid">
+        <label class="full">Template
+          <select name="template" class="input" [ngModel]="run.TemplateId" (ngModelChange)="pickTemplate($event)">
+            <option [ngValue]="null">No template (list the items below)</option>
+            @for (t of options()?.Templates ?? []; track t.Id) { <option [ngValue]="t.Id">{{ t.Name }} ({{ t.Detail }})</option> }
+          </select>
+        </label>
+        <label class="full">Title <input name="title" class="input" maxlength="200" placeholder="Taken from the template when left empty" [class.invalid]="fields()['title']" [(ngModel)]="run.Title" /></label>
+        <label>Building <span class="req">*</span>
+          <select name="building" class="input" [class.invalid]="fields()['buildingId']" [(ngModel)]="run.BuildingId">
+            <option [ngValue]="null">Choose…</option>@for (b of options()?.Buildings ?? []; track b.Id) { <option [ngValue]="b.Id">{{ b.Name }}</option> }
+          </select>
+        </label>
+        <label>Asset
+          <select name="asset" class="input" [(ngModel)]="run.AssetId">
+            <option [ngValue]="null">None</option>@for (a of assetsIn(run.BuildingId); track a.Id) { <option [ngValue]="a.Id">{{ a.Name }} ({{ a.Detail }})</option> }
+          </select>
+        </label>
+        <label>Location <input name="loc" class="input" maxlength="120" placeholder="Floor 3, east wing" [(ngModel)]="run.LocationText" /></label>
+        <label>Scheduled for <input name="date" class="input" type="date" [(ngModel)]="run.ScheduledFor" /></label>
+        <label class="full">Inspector
+          <select name="inspector" class="input" [(ngModel)]="run.InspectorId">
+            <option [ngValue]="null">Whoever starts it</option>@for (u of options()?.Inspectors ?? []; track u.Id) { <option [ngValue]="u.Id">{{ u.Name }} — {{ u.Detail }}</option> }
+          </select>
+        </label>
+        @if (!run.TemplateId) {
+          <div class="full">
+            <div class="label">Items to check <span class="req">*</span></div>
+            @for (item of extraItems; track trackIndex($index); let i = $index) {
+              <div class="item-row">
+                <input class="input" [name]="'extra' + i" maxlength="240" [attr.aria-label]="'Item ' + (i + 1)" placeholder="e.g. Fire exit signs lit" [(ngModel)]="extraItems[i]" />
+                <button type="button" class="btn-text-danger" [attr.aria-label]="'Remove item ' + (i + 1)" (click)="removeExtra(i)" [disabled]="extraItems.length === 1"><i class="pi pi-times"></i></button>
+              </div>
+            }
+            <button type="button" class="btn-outline small" (click)="addExtra()"><i class="pi pi-plus"></i> Add item</button>
+          </div>
+        }
+        <label class="full">Notes <textarea name="notes" class="input" rows="2" maxlength="4000" [(ngModel)]="run.Notes"></textarea></label>
+      </div>
+      @if (dialogError()) { <div class="notice error"><i class="pi pi-exclamation-circle"></i> {{ dialogError() }}</div> }
+      <div class="dialog-actions">
+        <button type="button" class="btn-outline" (click)="creating.set(false)">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Schedule inspection' }}</button>
+      </div>
+    </form>
+  </div>
+}
+
+@if (editing(); as t) {
+  <div class="dialog-backdrop" (click)="editing.set(null)"></div>
+  <div class="dialog wide" role="dialog" aria-modal="true" aria-label="Inspection template">
+    <h3>{{ t === 'new' ? 'New template' : 'Edit ' + t.Name }}</h3>
+    <form (ngSubmit)="saveTemplate()">
+      <div class="grid">
+        <label>Name <span class="req">*</span><input name="name" class="input" maxlength="120" placeholder="Monthly fire safety walk" [class.invalid]="fields()['name']" [(ngModel)]="template.Name" /></label>
+        <label>Category <input name="category" class="input" maxlength="40" placeholder="Fire safety, Hygiene, HVAC…" [(ngModel)]="template.Category" /></label>
+        <label>Building
+          <select name="building" class="input" [(ngModel)]="template.BuildingId">
+            <option [ngValue]="null">Any building</option>@for (b of options()?.Buildings ?? []; track b.Id) { <option [ngValue]="b.Id">{{ b.Name }}</option> }
+          </select>
+        </label>
+        <label>Asset
+          <select name="asset" class="input" [(ngModel)]="template.AssetId">
+            <option [ngValue]="null">None</option>@for (a of assetsIn(template.BuildingId); track a.Id) { <option [ngValue]="a.Id">{{ a.Name }}</option> }
+          </select>
+        </label>
+        <label class="full">Description <input name="desc" class="input" maxlength="400" [(ngModel)]="template.Description" /></label>
+        <div class="full">
+          <div class="label">Items to check <span class="req">*</span></div>
+          @for (item of template.Items; track trackIndex($index); let i = $index) {
+            <div class="item-row">
+              <span class="item-no">{{ i + 1 }}</span>
+              <input class="input" [name]="'item' + i" maxlength="240" [attr.aria-label]="'Item ' + (i + 1)" placeholder="What to check" [(ngModel)]="item.Title" />
+              <label class="check" [title]="'Must be checked before the inspection can be completed'"><input type="checkbox" [name]="'req' + i" [(ngModel)]="item.Required" /> Required</label>
+              <button type="button" class="icon-btn" [attr.aria-label]="'Move item ' + (i + 1) + ' up'" (click)="moveItem(i, -1)" [disabled]="i === 0"><i class="pi pi-arrow-up"></i></button>
+              <button type="button" class="icon-btn" [attr.aria-label]="'Move item ' + (i + 1) + ' down'" (click)="moveItem(i, 1)" [disabled]="i === template.Items.length - 1"><i class="pi pi-arrow-down"></i></button>
+              <button type="button" class="btn-text-danger" [attr.aria-label]="'Remove item ' + (i + 1)" (click)="removeItem(i)" [disabled]="template.Items.length === 1"><i class="pi pi-times"></i></button>
+            </div>
+          }
+          <button type="button" class="btn-outline small" (click)="addItem()"><i class="pi pi-plus"></i> Add item</button>
+        </div>
+        @if (t !== 'new') { <label class="check full"><input type="checkbox" name="active" [(ngModel)]="template.Active" /> Active (inactive templates cannot be used for new inspections)</label> }
+      </div>
+      @if (dialogError()) { <div class="notice error"><i class="pi pi-exclamation-circle"></i> {{ dialogError() }}</div> }
+      <div class="dialog-actions">
+        @if (t !== 'new') { <button type="button" class="btn-text-danger push-left" (click)="deleteTemplate()" [disabled]="saving()">Delete template</button> }
+        <button type="button" class="btn-outline" (click)="editing.set(null)">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save template' }}</button>
+      </div>
+    </form>
+  </div>
+}
