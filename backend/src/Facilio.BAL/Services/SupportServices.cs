@@ -139,37 +139,25 @@ public sealed class NumberingService(MySqlConnectionFactory factory)
         var scopeKey = yearly ? $"{table}:{column}:{prefix}:{year}" : $"{table}:{column}:{prefix}";
         var scope = yearly ? $"{prefix}-{year}-" : $"{prefix}-";
 
-        // Seed from existing max so a freshly created sequence doesn't collide with
-        // numbers already issued before this migration (one-time, best effort).
+        // Highest number already issued for this scope (numbers created before
+        // V020, or by imports). The sequence never hands out anything at or below it.
         var seedSql = $"""
             SELECT COALESCE(MAX(CAST(SUBSTRING_INDEX({column}, '-', -1) AS UNSIGNED)), 0)
             FROM {table}
             WHERE org_id = @OrgId AND {column} LIKE @Pattern
             """;
-        long seed;
-        try { seed = await factory.ScalarAsync<long>(seedSql, new { OrgId = orgId, Pattern = scope + "%" }, ct); }
-        catch { seed = 0; }
-        seed += 1;
+        var seed = await factory.ScalarAsync<long>(seedSql, new { OrgId = orgId, Pattern = scope + "%" }, ct) + 1;
 
+        // One statement, atomic under concurrency: both the insert and the update
+        // set LAST_INSERT_ID on this connection, so the value read back is ours.
         await using var conn = await factory.OpenAsync(ct);
         const string upsert = """
-            INSERT INTO numbering_sequences (org_id, scope, last_value)
-            VALUES (@OrgId, @Scope, @Seed)
-            ON DUPLICATE KEY UPDATE last_value = LAST_INSERT_ID(last_value + 1)
+            INSERT INTO numbering_sequences (org_id, scope, current_value)
+            VALUES (@OrgId, @Scope, LAST_INSERT_ID(@Seed))
+            ON DUPLICATE KEY UPDATE current_value = LAST_INSERT_ID(GREATEST(current_value + 1, @Seed))
             """;
-        await conn.ExecuteAsync(new Dapper.CommandDefinition(upsert,
-            new { OrgId = orgId, Scope = scopeKey, Seed = seed }, cancellationToken: ct));
-        var next = await conn.ExecuteScalarAsync<long>(
-            new Dapper.CommandDefinition("SELECT LAST_INSERT_ID()", cancellationToken: ct));
-        // If the row pre-existed, LAST_INSERT_ID() is 0 after a plain update without LAST_INSERT_ID expr;
-        // the upsert above sets it via LAST_INSERT_ID(last_value+1), so it is populated.
-        if (next == 0)
-        {
-            // Fallback: read the stored value.
-            next = await conn.ExecuteScalarAsync<long>(
-                new Dapper.CommandDefinition("SELECT last_value FROM numbering_sequences WHERE org_id=@OrgId AND scope=@Scope",
-                    new { OrgId = orgId, Scope = scopeKey }, cancellationToken: ct));
-        }
+        await conn.ExecuteAsync(new CommandDefinition(upsert, new { OrgId = orgId, Scope = scopeKey, Seed = seed }, cancellationToken: ct));
+        var next = await conn.ExecuteScalarAsync<long>(new CommandDefinition("SELECT LAST_INSERT_ID()", cancellationToken: ct));
         return scope + next.ToString().PadLeft(pad, '0');
     }
 
