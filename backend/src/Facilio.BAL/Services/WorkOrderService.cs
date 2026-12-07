@@ -504,10 +504,6 @@ public sealed class WorkOrderService(
                 task.RespondedAt ??= task.StartedAt ?? now;
                 task.ActualCost = cost;
                 summary = "Completed";
-                if (task.TenantRequestId is { } requestId)
-                    await factory.ExecuteAsync(
-                        "UPDATE tenant_requests SET status = 'resolved', resolved_at = UTC_TIMESTAMP(6) WHERE id = @Id AND org_id = @OrgId",
-                        new { Id = requestId, OrgId = orgId }, ct);
                 break;
             }
             case "verify":
@@ -538,6 +534,7 @@ public sealed class WorkOrderService(
         }
 
         await tasks.UpdateAsync(task, ct);
+        if (task.TenantRequestId is { } tenantRequest) await SyncTenantRequestAsync(orgId, tenantRequest, task.Status, ct);
         var note = string.IsNullOrWhiteSpace(request.Note) ? summary : $"{summary}. {request.Note.Trim()}";
         await Timeline(orgId, id, userId, note, task.Status, ct, request.FileId);
 
@@ -557,6 +554,21 @@ public sealed class WorkOrderService(
             ServiceResult<WorkOrderDetail>.Fail("validation", message, 400, new Dictionary<string, string> { [field] = message });
     }
 
+    /// <summary>
+    /// The tenant's request follows its work order: done → resolved, cancelled →
+    /// closed, being worked on → in progress, reopened → in progress again.
+    /// </summary>
+    public Task SyncTenantRequestAsync(Guid orgId, Guid requestId, string workOrderStatus, CancellationToken ct = default) =>
+        factory.ExecuteAsync("""
+            UPDATE tenant_requests SET
+              status = CASE WHEN @Status IN ('completed','verified') THEN 'resolved'
+                            WHEN @Status = 'cancelled' THEN 'closed'
+                            WHEN @Status IN ('open','scheduled') THEN 'open'
+                            ELSE 'in_progress' END,
+              resolved_at = CASE WHEN @Status IN ('completed','verified','cancelled') THEN COALESCE(resolved_at, UTC_TIMESTAMP(6)) ELSE NULL END
+            WHERE id = @Id AND org_id = @OrgId AND deleted_at IS NULL
+            """, new { Status = workOrderStatus, Id = requestId, OrgId = orgId }, ct);
+
     public async Task<ServiceResult<WorkOrderDetail>> CommentAsync(Guid orgId, Guid id, string? note, Guid? fileId,
         Guid userId, CancellationToken ct = default)
     {
@@ -572,6 +584,10 @@ public sealed class WorkOrderService(
                 note.Trim().Length > 200 ? note.Trim()[..200] + "…" : note.Trim(), "maintenance_tasks", id, ct);
         return await GetAsync(orgId, id, ct);
     }
+
+    /// <summary>Adds a file to the timeline on behalf of the system or a public requester (no signed-in user).</summary>
+    public Task AttachAsync(Guid orgId, Guid taskId, Guid fileId, string note, Guid? userId = null, CancellationToken ct = default) =>
+        Timeline(orgId, taskId, userId, note, null, ct, fileId);
 
     private Task Timeline(Guid orgId, Guid taskId, Guid? userId, string? note, string? status,
         CancellationToken ct, Guid? fileId = null) =>

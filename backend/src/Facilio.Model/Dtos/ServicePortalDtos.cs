@@ -38,6 +38,20 @@ public sealed class PortalRequestResult
     public string Message { get; set; } = string.Empty;
 }
 
+/// <summary>What a requester sees when they check their request (no internal notes or names).</summary>
+public sealed class PortalStatus
+{
+    public string Reference { get; set; } = string.Empty;
+    public string Category { get; set; } = string.Empty;
+    /// <summary>open, in_progress, resolved or closed.</summary>
+    public string Status { get; set; } = "open";
+    public DateTime CreatedAt { get; set; }
+    public DateTime? ResolvedAt { get; set; }
+    public DateTime? ScheduledFor { get; set; }
+    public string? LastUpdate { get; set; }
+    public DateTime? LastUpdateAt { get; set; }
+}
+
 public sealed class ServiceRequestQuery
 {
     public int Page { get; set; } = 1;
@@ -68,6 +82,7 @@ public sealed class ServiceRequestListItem
     public string? WorkOrderNo { get; set; }
     public string? WorkOrderStatus { get; set; }
     public Guid? AttachmentFileId { get; set; }
+    public string? AttachmentUrl { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? ResolvedAt { get; set; }
 }

@@ -118,7 +118,7 @@ public sealed class ApprovalService(
                         task.RespondedAt ??= task.StartedAt ?? now;
                         if (task.TenantRequestId is { } tenantRequest)
                             await factory.ExecuteAsync(
-                                "UPDATE tenant_requests SET status = 'resolved', resolved_at = UTC_TIMESTAMP(6) WHERE id = @Id AND org_id = @OrgId",
+                                "UPDATE tenant_requests SET status = 'resolved', resolved_at = COALESCE(resolved_at, UTC_TIMESTAMP(6)) WHERE id = @Id AND org_id = @OrgId AND deleted_at IS NULL",
                                 new { Id = tenantRequest, OrgId = orgId }, ct);
                     }
                     else

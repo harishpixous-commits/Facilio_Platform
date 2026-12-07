@@ -134,9 +134,10 @@ public sealed class ServicePortalService(
                 created.Message ?? "Could not send your request. Please try again.", 400);
 
         var order = created.Value.Summary;
+        var requestId = Guid.NewGuid();
         await requests.InsertAsync(new TenantRequest
         {
-            Id = Guid.NewGuid(),
+            Id = requestId,
             OrgId = building.OrgId,
             BuildingId = building.Id,
             SpaceId = spaceCode is null ? null : request.SpaceId,
@@ -152,12 +153,96 @@ public sealed class ServicePortalService(
             AttachmentFileId = attachmentId,
             MaintenanceTaskId = order.Id
         }, ct);
+        if (attachmentId is { } attached)
+            await workOrders.AttachAsync(building.OrgId, order.Id, attached, "Attached by the requester", null, ct);
+        // Link both ways, so finishing or cancelling the work order updates the request.
+        await factory.ExecuteAsync("UPDATE maintenance_tasks SET tenant_request_id = @Request WHERE id = @Task AND org_id = @OrgId",
+            new { Request = requestId, Task = order.Id, OrgId = building.OrgId }, ct);
 
         return ServiceResult<PortalRequestResult>.Success(new PortalRequestResult
         {
             Reference = order.TaskNo,
             Message = "Thank you. The building team has your request and will be in touch."
         });
+    }
+
+    private sealed class LastChange
+    {
+        public string? StatusAfter { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+
+    private sealed class StatusRow
+    {
+        public string ReferenceNo { get; set; } = string.Empty;
+        public string Category { get; set; } = string.Empty;
+        public string Status { get; set; } = "open";
+        public DateTime CreatedAt { get; set; }
+        public DateTime? ResolvedAt { get; set; }
+        public DateTime? DueDate { get; set; }
+        public string? RequesterEmail { get; set; }
+        public string? RequesterPhone { get; set; }
+        public Guid? MaintenanceTaskId { get; set; }
+    }
+
+    /// <summary>
+    /// A requester checks their request with its reference and the email or phone
+    /// they gave. Only status and dates are returned; a wrong contact looks the
+    /// same as an unknown reference, so references cannot be probed.
+    /// </summary>
+    public async Task<ServiceResult<PortalStatus>> StatusAsync(string token, string reference, string contact, CancellationToken ct = default)
+    {
+        var notFound = ServiceResult<PortalStatus>.Fail("not_found", "We could not find a request with that number and contact.", 404);
+        if (!IsToken(token) || string.IsNullOrWhiteSpace(reference) || string.IsNullOrWhiteSpace(contact)) return notFound;
+        var row = await factory.QuerySingleAsync<StatusRow>("""
+            SELECT tr.reference_no, tr.category, tr.status, tr.created_at, tr.resolved_at, w.due_date,
+                   tr.requester_email, tr.requester_phone, tr.maintenance_task_id
+            FROM tenant_requests tr
+            JOIN buildings b ON b.id = tr.building_id AND b.portal_token = @Token AND b.deleted_at IS NULL
+            LEFT JOIN maintenance_tasks w ON w.id = tr.maintenance_task_id
+            WHERE tr.reference_no = @Reference AND tr.deleted_at IS NULL
+            LIMIT 1
+            """, new { Token = token, Reference = reference.Trim().ToUpperInvariant() }, ct);
+        if (row is null || !ContactMatches(row, contact.Trim())) return notFound;
+
+        // The last status change the requester may see (not internal notes).
+        var last = row.MaintenanceTaskId is { } task
+            ? await factory.QuerySingleAsync<LastChange>("""
+                SELECT status_after, created_at FROM maintenance_updates
+                WHERE task_id = @Task AND status_after IS NOT NULL ORDER BY created_at DESC LIMIT 1
+                """, new { Task = task }, ct)
+            : null;
+        return ServiceResult<PortalStatus>.Success(new PortalStatus
+        {
+            Reference = row.ReferenceNo,
+            Category = Categories.FirstOrDefault(c => c.Value == row.Category).Label ?? row.Category,
+            Status = row.Status,
+            CreatedAt = row.CreatedAt,
+            ResolvedAt = row.ResolvedAt,
+            ScheduledFor = row.Status is "open" or "in_progress" ? row.DueDate : null,
+            LastUpdate = last?.StatusAfter switch
+            {
+                "assigned" => "A technician has been assigned.",
+                "in_progress" => "Work has started.",
+                "on_hold" => "Work is paused (waiting for parts or access).",
+                "completed" or "verified" => "The work is done.",
+                "cancelled" => "The request was closed by the building team.",
+                null => null,
+                _ => "The building team is on it."
+            },
+            LastUpdateAt = last?.CreatedAt
+        });
+    }
+
+    private static bool ContactMatches(StatusRow row, string contact)
+    {
+        if (contact.Contains('@'))
+            return string.Equals(row.RequesterEmail?.Trim(), contact, StringComparison.OrdinalIgnoreCase);
+        static string Digits(string? v) => new((v ?? string.Empty).Where(char.IsDigit).ToArray());
+        var given = Digits(contact);
+        var stored = Digits(row.RequesterPhone);
+        // Last 10 digits, so +91 98400 11111 matches 9840011111.
+        return given.Length >= 6 && stored.Length >= 6 && stored[^Math.Min(10, stored.Length)..] == given[^Math.Min(10, given.Length)..];
     }
 
     /// <summary>Uploads a photo or document for a public portal request (token-scoped, honeypot not needed).</summary>
@@ -245,9 +330,11 @@ public sealed class ServicePortalService(
             {from} WHERE {where}
             ORDER BY tr.status IN ('resolved','closed'), tr.created_at DESC LIMIT @Limit OFFSET @Offset
             """, p, ct);
+        var items = rows.ToList();
+        foreach (var r in items) if (r.AttachmentFileId is { } file) r.AttachmentUrl = files.SignedUrl(orgId, file);
         return new PagedResult<ServiceRequestListItem>
         {
-            Items = rows.ToList(), Total = (int)total, Page = page, PageSize = pageSize
+            Items = items, Total = (int)total, Page = page, PageSize = pageSize
         };
     }
 
@@ -274,9 +361,9 @@ public sealed class ServicePortalService(
             LEFT JOIN maintenance_tasks w ON w.id = tr.maintenance_task_id
             WHERE tr.id = @Id AND tr.org_id = @OrgId AND tr.deleted_at IS NULL
             """, new { Id = id, OrgId = orgId }, ct);
-        return row is null
-            ? ServiceResult<ServiceRequestListItem>.Fail("not_found", "Request not found.", 404)
-            : ServiceResult<ServiceRequestListItem>.Success(row);
+        if (row is null) return ServiceResult<ServiceRequestListItem>.Fail("not_found", "Request not found.", 404);
+        if (row.AttachmentFileId is { } file) row.AttachmentUrl = files.SignedUrl(orgId, file);
+        return ServiceResult<ServiceRequestListItem>.Success(row);
     }
 
     public async Task<ServiceResult<ServiceRequestListItem>> SetStatusAsync(Guid orgId, Guid id, string status,

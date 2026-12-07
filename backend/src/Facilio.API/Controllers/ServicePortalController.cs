@@ -35,6 +35,12 @@ public sealed class PublicServicePortalController(ServicePortalService portal) :
         return ApiResult.From(await portal.UploadAttachmentAsync(token, stream, file.FileName, file.Length, ct), 201);
     }
 
+    /// <summary>A requester checks their request: reference plus the email or phone they gave.</summary>
+    [HttpGet("{token}/requests/{reference}")]
+    [EnableRateLimiting(SiteRateLimits.Forms)]
+    public async Task<IActionResult> Status(string token, string reference, [FromQuery] string? contact, CancellationToken ct) =>
+        ApiResult.From(await portal.StatusAsync(token, reference, contact ?? string.Empty, ct));
+
     [HttpPost("{token}/requests")]
     [EnableRateLimiting(SiteRateLimits.Forms)]
     public async Task<IActionResult> Submit(string token, [FromBody] PortalRequest request, CancellationToken ct) =>

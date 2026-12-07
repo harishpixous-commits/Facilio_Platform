@@ -371,7 +371,7 @@ public sealed class InspectionService(
                     var wo = await workOrders.CreateAsync(orgId, userId, new WorkOrderCreateRequest
                     {
                         Title = Shorten($"Inspection: {f.ItemTitle}", 200),
-                        Description = $"{f.Remark}\n\nFound during inspection \"{run.Title}\" on {now:dd MMM yyyy}{(f.PhotoFileId is null ? "" : " (photo on the inspection)")}.",
+                        Description = $"{f.Remark}\n\nFound during inspection \"{run.Title}\" on {now:dd MMM yyyy}.",
                         BuildingId = run.BuildingId!.Value,
                         AssetId = run.AssetId,
                         LocationText = run.LocationText,
@@ -382,6 +382,8 @@ public sealed class InspectionService(
                     if (!wo.Ok)
                         return ServiceResult<InspectionRunDetail>.Fail("work_order", $"Could not raise the work order for \"{f.ItemTitle}\": {wo.Message}", wo.Status ?? 400);
                     await factory.ExecuteAsync("UPDATE inspection_findings SET work_order_id = @Wo WHERE id = @Id", new { Wo = wo.Value!.Summary.Id, f.Id }, ct);
+                    if (f.PhotoFileId is { } photo)
+                        await workOrders.AttachAsync(orgId, wo.Value.Summary.Id, photo, "Photo taken during the inspection", userId, ct);
                     raised++;
                 }
                 run = (await runs.GetAsync(orgId, id, ct))!;
