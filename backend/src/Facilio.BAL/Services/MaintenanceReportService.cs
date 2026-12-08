@@ -160,7 +160,7 @@ public sealed class MaintenanceReportService(MySqlConnectionFactory factory)
 
         var now = await factory.QuerySingleAsync<NowRow>($"""
             SELECT COUNT(1) AS OpenNow,
-                   SUM(t.status = 'overdue' OR t.due_date < @Today OR t.sla_due_at < UTC_TIMESTAMP(6)) AS OverdueNow
+                   SUM(t.status = 'overdue' OR t.due_date < @Today OR (t.sla_due_at < UTC_TIMESTAMP(6) AND t.on_hold_since IS NULL)) AS OverdueNow
             FROM maintenance_tasks t
             WHERE {OpenStatus}{w.Filter}
             """, w.Args, ct) ?? new NowRow();
@@ -294,7 +294,7 @@ public sealed class MaintenanceReportService(MySqlConnectionFactory factory)
         var sql = $"""
             SELECT u.id AS UserId, u.full_name AS Name,
                    SUM({OpenStatus}) AS OpenNow,
-                   SUM({OpenStatus} AND (t.status = 'overdue' OR t.due_date < @Today OR t.sla_due_at < UTC_TIMESTAMP(6))) AS OverdueNow,
+                   SUM({OpenStatus} AND (t.status = 'overdue' OR t.due_date < @Today OR (t.sla_due_at < UTC_TIMESTAMP(6) AND t.on_hold_since IS NULL))) AS OverdueNow,
                    SUM({Done} AND t.completed_at >= @FromUtc AND t.completed_at < @ToUtc) AS Completed,
                    ROUND(AVG(CASE WHEN {Done} AND t.completed_at >= @FromUtc AND t.completed_at < @ToUtc
                                   THEN TIMESTAMPDIFF(MINUTE, t.created_at, t.completed_at) / 60 END), 1) AS AvgHours,

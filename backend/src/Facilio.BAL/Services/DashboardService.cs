@@ -16,7 +16,7 @@ public sealed class DashboardService(MySqlConnectionFactory factory)
     private const string OpenTask = "t.status NOT IN ('completed','verified','cancelled')";
     /// <summary>The same overdue rule as the Maintenance list and its KPI (B-039).</summary>
     private const string OverdueTask = OpenTask +
-        " AND (t.status = 'overdue' OR t.due_date < @Today OR t.sla_due_at < UTC_TIMESTAMP(6))";
+        " AND (t.status = 'overdue' OR t.due_date < @Today OR (t.sla_due_at < UTC_TIMESTAMP(6) AND t.on_hold_since IS NULL))";
 
     /// <summary>Audit module → the permission that opens it.</summary>
     private static readonly Dictionary<string, string> ModulePermission = new(StringComparer.OrdinalIgnoreCase)
