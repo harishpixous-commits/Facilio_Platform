@@ -13,7 +13,7 @@ namespace Facilio.BAL.Jobs;
 /// last_sent_on stops a second email when the job is run again the same day.
 /// </summary>
 public sealed class MaintenanceReportJob(MySqlConnectionFactory factory, MaintenanceReportService reports,
-    AuthRepository auth, IEmailSender mail) : IBackgroundJob
+    AuthRepository auth, IEmailSender mail, OrgAdminService admin) : IBackgroundJob
 {
     public string Key => "maintenance.report";
 
@@ -72,7 +72,8 @@ public sealed class MaintenanceReportJob(MySqlConnectionFactory factory, Mainten
             if (!report.Ok) continue;
 
             var subject = $"Maintenance report {from:dd MMM} to {to:dd MMM yyyy}";
-            await mail.SendAsync(s.Email, subject, MaintenanceReportService.EmailHtml(report.Value!, s.BuildingName), ct);
+            var brand = await admin.EmailBrandAsync(s.OrgId, ct);
+            await mail.SendAsync(s.Email, subject, OrgAdminService.Frame(brand, MaintenanceReportService.EmailHtml(report.Value!, s.BuildingName)), ct);
             await factory.ExecuteAsync("UPDATE maintenance_report_subscriptions SET last_sent_on = @Today WHERE id = @Id",
                 new { Today = today, s.Id }, ct);
             sent++;

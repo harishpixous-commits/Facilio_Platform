@@ -159,7 +159,8 @@ public sealed class MonthlyBillJob(MySqlConnectionFactory factory, BillingServic
 /// and the billing team sees each one in the app. Every notice is logged in
 /// payment_reminders; its unique (invoice, notice) key stops repeats.
 /// </summary>
-public sealed class PaymentReminderJob(MySqlConnectionFactory factory, NotificationService notifications, IEmailSender mail)
+public sealed class PaymentReminderJob(MySqlConnectionFactory factory, NotificationService notifications, IEmailSender mail,
+    OrgAdminService admin)
     : IBackgroundJob
 {
     public string Key => "billing.reminders";
@@ -222,8 +223,9 @@ public sealed class PaymentReminderJob(MySqlConnectionFactory factory, Notificat
                 var subject = notice == 1
                     ? $"Invoice {inv.InvoiceNo} is due on {inv.DueDate:dd MMM yyyy}"
                     : $"Invoice {inv.InvoiceNo} is {daysLate} day{(daysLate == 1 ? "" : "s")} overdue";
+                var brand = await admin.EmailBrandAsync(org.Id, ct);
                 foreach (var contact in contacts)
-                    await mail.SendAsync(contact.Email, subject, Html(org.Name, inv, contact.Name, notice, daysLate), ct);
+                    await mail.SendAsync(contact.Email, subject, OrgAdminService.Frame(brand, Html(brand.Name, inv, contact.Name, notice, daysLate)), ct);
 
                 await notifications.NotifyOrganisationAsync(org.Id, "payments", notice == 1 ? "Payment reminder sent" : "Overdue reminder sent",
                     $"{inv.InvoiceNo} · {inv.CustomerName} · ₹{inv.BalanceDue:N0} · {(contacts.Count == 0 ? "no contact email on file" : $"emailed {contacts.Count} contact(s)")}",
@@ -241,7 +243,7 @@ public sealed class PaymentReminderJob(MySqlConnectionFactory factory, Notificat
             ? $"This is a reminder that invoice <strong>{E(inv.InvoiceNo)}</strong> for <strong>₹{inv.BalanceDue:N0}</strong> is due on <strong>{inv.DueDate:dd MMM yyyy}</strong>."
             : $"Invoice <strong>{E(inv.InvoiceNo)}</strong> for <strong>₹{inv.BalanceDue:N0}</strong> was due on {inv.DueDate:dd MMM yyyy} and is now {daysLate} day(s) overdue.";
         return $"""
-            <div style="font-family:Inter,Arial,sans-serif;color:#111827;max-width:560px">
+            <div>
               <p>Dear {E(contactName ?? inv.CustomerName)},</p>
               <p>{line}</p>
               <p>{E(inv.BuildingName)} · {E(org)}</p>

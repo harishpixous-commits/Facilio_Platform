@@ -20,7 +20,7 @@ namespace Facilio.BAL.Services;
 /// organisation's calendar day.
 /// </summary>
 public sealed class VisitorService(MySqlConnectionFactory factory, NumberingService numbering,
-    NotificationService notifications, AuditService audit, IEmailSender mail)
+    NotificationService notifications, AuditService audit, IEmailSender mail, OrgAdminService admin, FileService files)
 {
     public static readonly string[] Purposes = ["meeting", "interview", "delivery", "contractor", "vendor", "guest", "other"];
     public static readonly string[] Statuses = ["expected", "checked_in", "checked_out", "cancelled", "no_show"];
@@ -316,36 +316,49 @@ public sealed class VisitorService(MySqlConnectionFactory factory, NumberingServ
     private async Task SendPassAsync(Guid orgId, VisitorListItem v, CancellationToken ct)
     {
         if (string.IsNullOrEmpty(v.Email)) return;
-        var org = await factory.ScalarAsync<string>("SELECT name FROM organizations WHERE id = @Id", new { Id = orgId }, ct);
+        var brand = await admin.EmailBrandAsync(orgId, ct);
         static string E(string? s) => WebUtility.HtmlEncode(s ?? string.Empty);
-        var html = $"""
-            <div style="font-family:Inter,Arial,sans-serif;color:#111827;max-width:560px">
-              <h2 style="color:#0e3aab;margin:0 0 8px">Your visitor pass</h2>
-              <p>Hello {E(v.FullName)}, you are expected at <strong>{E(v.BuildingName)}</strong>{(string.IsNullOrEmpty(v.HostLabel) ? "" : " to meet " + E(v.HostLabel))}
-                 on <strong>{v.ExpectedAt:dd MMM yyyy, HH:mm} UTC</strong>.</p>
-              <p>Show this pass at reception: <strong>{E(v.VisitorNo)}</strong>. Open it on your phone: /visit/{E(v.BadgeToken)}</p>
-              <p style="color:#6b7280;font-size:12px">Sent by {E(org)} through Facilio.</p>
-            </div>
-            """;
+        var html = OrgAdminService.Frame(brand, $"""
+            <h2 style="margin:0 0 8px">Your visitor pass</h2>
+            <p>Hello {E(v.FullName)}, you are expected at <strong>{E(v.BuildingName)}</strong>{(string.IsNullOrEmpty(v.HostLabel) ? "" : " to meet " + E(v.HostLabel))}
+               on <strong>{v.ExpectedAt:dd MMM yyyy, HH:mm} UTC</strong>.</p>
+            <p>Show this pass at reception: <strong>{E(v.VisitorNo)}</strong>. Open it on your phone: /visit/{E(v.BadgeToken)}</p>
+            """);
         await mail.SendAsync(v.Email, $"Visitor pass {v.VisitorNo}", html, ct);
     }
 
     /// <summary>The pass a visitor shows on their phone (no contact details).</summary>
+    private sealed class PassRow
+    {
+        public Guid OrgId { get; set; }
+        public Guid? LogoFileId { get; set; }
+        public string? AccentColor { get; set; }
+    }
+
     public async Task<VisitorPass?> PassAsync(string token, CancellationToken ct = default)
     {
         if (string.IsNullOrEmpty(token) || token.Length != 24 || !token.All(Uri.IsHexDigit)) return null;
-        return await factory.QuerySingleAsync<VisitorPass>("""
+        const string sql = """
             SELECT v.id AS Id, v.visitor_no AS VisitorNo, v.full_name AS FullName, v.company_name AS CompanyName,
                    TRIM(BOTH ' · ' FROM CONCAT_WS(' · ', COALESCE(hu.full_name, v.host_name), hc.name)) AS HostLabel,
-                   b.name AS BuildingName, o.name AS OrgName, v.expected_at AS ExpectedAt, v.expected_until AS ExpectedUntil,
-                   v.status AS Status, v.badge_token AS BadgeToken
+                   b.name AS BuildingName, COALESCE(NULLIF(ob.display_name, ''), o.name) AS OrgName, v.expected_at AS ExpectedAt,
+                   v.expected_until AS ExpectedUntil, v.status AS Status, v.badge_token AS BadgeToken,
+                   v.org_id AS OrgId, ob.logo_file_id AS LogoFileId, COALESCE(ob.accent_color, '#0e3aab') AS AccentColor
             FROM visitors v
             JOIN buildings b ON b.id = v.building_id
             JOIN organizations o ON o.id = v.org_id
+            LEFT JOIN org_branding ob ON ob.org_id = v.org_id
             LEFT JOIN users hu ON hu.id = v.host_user_id
             LEFT JOIN customers hc ON hc.id = v.host_customer_id
             WHERE v.badge_token = @Token AND v.deleted_at IS NULL
-            """, new { Token = token.ToLowerInvariant() }, ct);
+            """;
+        var args = new { Token = token.ToLowerInvariant() };
+        var pass = await factory.QuerySingleAsync<VisitorPass>(sql, args, ct);
+        if (pass is null) return null;
+        var brand = await factory.QuerySingleAsync<PassRow>(sql, args, ct);
+        pass.AccentColor = brand?.AccentColor ?? "#0e3aab";
+        if (brand?.LogoFileId is Guid logo) pass.LogoUrl = files.SignedUrl(brand.OrgId, logo);
+        return pass;
     }
 
     public async Task<byte[]> ExportAsync(Guid orgId, VisitorQuery query, VisitorScope scope, CancellationToken ct = default)

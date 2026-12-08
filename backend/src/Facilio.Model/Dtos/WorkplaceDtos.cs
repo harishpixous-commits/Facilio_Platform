@@ -104,6 +104,9 @@ public sealed class VisitorPass
     public DateTime? ExpectedUntil { get; set; }
     public string Status { get; set; } = "expected";
     public string BadgeToken { get; set; } = string.Empty;
+    /// <summary>The organisation's logo (a signed link) and accent colour, from Settings › Organisation.</summary>
+    public string? LogoUrl { get; set; }
+    public string AccentColor { get; set; } = "#0e3aab";
 }
 
 // ---- Bookings (/api/v1/bookings, /api/v1/booking-resources) ----
