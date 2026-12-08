@@ -46,6 +46,14 @@ public sealed class PermissionFilter(AuthRepository auth) : IAsyncAuthorizationF
             if (await auth.HasPermissionAsync(orgId, userId, key, context.HttpContext.RequestAborted))
                 return;
 
+        // A switched-off module explains itself instead of looking like a missing role.
+        foreach (var key in required)
+            if (await auth.IsModuleOffAsync(orgId, key, context.HttpContext.RequestAborted))
+            {
+                context.Result = ApiResult.Forbidden("This module is switched off for your organisation. An Owner can turn it on in Settings › Organisation.");
+                return;
+            }
+
         context.Result = ApiResult.Forbidden(
             $"Missing permission: {string.Join(", ", required)}.");
     }

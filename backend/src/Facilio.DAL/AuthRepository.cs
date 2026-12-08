@@ -45,6 +45,8 @@ public sealed class AuthRepository(MySqlConnectionFactory factory)
             JOIN role_permissions rp ON rp.role_id = ubr.role_id
             JOIN permissions p ON p.id = rp.permission_id
             WHERE ubr.org_id = @OrgId AND ubr.user_id = @UserId
+              AND NOT EXISTS (SELECT 1 FROM org_modules om JOIN module_permissions mp ON mp.module_key = om.module_key
+                              WHERE om.org_id = @OrgId AND om.enabled = 0 AND mp.perm_module = p.module)
             ORDER BY p.perm_key
             """;
         var rows = await factory.QueryAsync<string>(sql, new { OrgId = orgId, UserId = userId }, ct);
@@ -111,6 +113,19 @@ public sealed class AuthRepository(MySqlConnectionFactory factory)
         return await factory.QuerySingleAsync<Organization>(sql, new { OrgId = orgId }, ct);
     }
 
+    /// <summary>True when the permission belongs to a module the organisation has switched off (V053).</summary>
+    public async Task<bool> IsModuleOffAsync(Guid orgId, string key, CancellationToken ct = default)
+    {
+        const string sql = """
+            SELECT COUNT(1)
+            FROM permissions p
+            JOIN module_permissions mp ON mp.perm_module = p.module
+            JOIN org_modules om ON om.module_key = mp.module_key AND om.org_id = p.org_id AND om.enabled = 0
+            WHERE p.org_id = @OrgId AND p.perm_key = @Key
+            """;
+        return await factory.ScalarAsync<int>(sql, new { OrgId = orgId, Key = key }, ct) > 0;
+    }
+
     public async Task<bool> HasPermissionAsync(Guid orgId, Guid userId, string key, CancellationToken ct = default)
     {
         const string sql = """
@@ -119,6 +134,8 @@ public sealed class AuthRepository(MySqlConnectionFactory factory)
             JOIN role_permissions rp ON rp.role_id = ubr.role_id
             JOIN permissions p ON p.id = rp.permission_id
             WHERE ubr.org_id = @OrgId AND ubr.user_id = @UserId AND p.perm_key = @Key
+              AND NOT EXISTS (SELECT 1 FROM org_modules om JOIN module_permissions mp ON mp.module_key = om.module_key
+                              WHERE om.org_id = @OrgId AND om.enabled = 0 AND mp.perm_module = p.module)
             """;
         var count = await factory.ScalarAsync<int>(sql, new { OrgId = orgId, UserId = userId, Key = key }, ct);
         return count > 0;
@@ -136,6 +153,8 @@ public sealed class AuthRepository(MySqlConnectionFactory factory)
             JOIN role_permissions rp ON rp.role_id = ubr.role_id
             JOIN permissions p ON p.id = rp.permission_id
             WHERE ubr.org_id = @OrgId AND ubr.user_id = @UserId AND p.perm_key = @Key
+              AND NOT EXISTS (SELECT 1 FROM org_modules om JOIN module_permissions mp ON mp.module_key = om.module_key
+                              WHERE om.org_id = @OrgId AND om.enabled = 0 AND mp.perm_module = p.module)
             ORDER BY FIELD(rp.scope_rule, 'all', 'own', 'assigned')
             LIMIT 1
             """;

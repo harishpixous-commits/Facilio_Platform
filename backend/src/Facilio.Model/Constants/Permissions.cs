@@ -128,6 +128,9 @@ public static class Permissions
     public const string InventoryApprove = "inventory.approve";
     public const string InventoryDelete = "inventory.delete";
     public const string InventoryExport = "inventory.export";
+    // Added by V053: Settings › Organisation (modules, numbering, branding).
+    public const string SettingsOrgView = "settings_org.view";
+    public const string SettingsOrgEdit = "settings_org.edit";
     // Added by V051: visitors and space booking (milestone J).
     public const string VisitorsView = "visitors.view";
     public const string VisitorsCreate = "visitors.create";
