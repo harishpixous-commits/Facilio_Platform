@@ -32,10 +32,13 @@ public sealed class InspectionService(
     private const string SelectTemplate = """
         SELECT t.id, t.name, t.description, t.building_id, b.name AS building_name,
                t.asset_id, a.name AS asset_name, t.location_text, t.category, t.active, t.created_at,
+               t.repeat_unit, t.repeat_every, t.repeat_start, t.repeat_end, t.repeat_time, t.lead_days,
+               t.default_inspector_id, ui.full_name AS default_inspector_name, t.next_due,
                (SELECT COUNT(1) FROM inspection_template_items i WHERE i.template_id = t.id) AS item_count
         FROM inspection_templates t
         LEFT JOIN buildings b ON b.id = t.building_id
         LEFT JOIN assets a ON a.id = t.asset_id
+        LEFT JOIN users ui ON ui.id = t.default_inspector_id
         """;
 
     public async Task<PagedResult<InspectionTemplateDto>> ListTemplatesAsync(Guid orgId, InspectionTemplateQuery query,
@@ -83,6 +86,8 @@ public sealed class InspectionService(
         else if (steps.Count > 200) errors["items"] = "Up to 200 items.";
         else if (steps.Any(s => s.Title.Trim().Length > 240)) errors["items"] = "Keep each item under 240 characters.";
         if (await RefErrorAsync(orgId, request.BuildingId, request.AssetId, null, ct) is { } refError) errors[refError.Field] = refError.Message;
+        var repeats = !string.IsNullOrWhiteSpace(request.RepeatUnit);
+        if (repeats) await RepeatErrorsAsync(orgId, request, errors, ct);
         if (errors.Count > 0)
             return ServiceResult<InspectionTemplateDto>.Fail("validation", "Please correct the highlighted fields.", 400, errors);
 
@@ -102,6 +107,14 @@ public sealed class InspectionService(
         template.LocationText = Clean(request.LocationText, 120);
         template.Category = Clean(request.Category, 40);
         template.Active = request.Active;
+        template.RepeatUnit = repeats ? request.RepeatUnit!.Trim().ToLowerInvariant() : null;
+        template.RepeatEvery = repeats ? request.RepeatEvery : null;
+        template.RepeatStart = repeats ? request.RepeatStart!.Value.Date : null;
+        template.RepeatEnd = repeats ? request.RepeatEnd?.Date : null;
+        template.RepeatTime = repeats ? (string.IsNullOrWhiteSpace(request.RepeatTime) ? "09:00" : request.RepeatTime.Trim()) : null;
+        template.LeadDays = repeats ? request.LeadDays : 0;
+        template.DefaultInspectorId = repeats ? request.DefaultInspectorId : null;
+        template.NextDue = await NextDueAsync(orgId, template, ct);
         if (id is null) await templates.InsertAsync(template, ct);
         else await templates.UpdateAsync(template, ct);
 
@@ -216,7 +229,10 @@ public sealed class InspectionService(
     }
 
     public async Task<ServiceResult<InspectionRunDetail>> CreateRunAsync(Guid orgId, Guid? userId, InspectionRunCreateRequest request,
-        CancellationToken ct = default)
+        CancellationToken ct = default) => await CreateRunAsync(orgId, userId, request, null, ct);
+
+    private async Task<ServiceResult<InspectionRunDetail>> CreateRunAsync(Guid orgId, Guid? userId, InspectionRunCreateRequest request,
+        DateTime? occurrenceDate, CancellationToken ct)
     {
         var errors = new Dictionary<string, string>();
         InspectionTemplate? template = null;
@@ -244,7 +260,8 @@ public sealed class InspectionService(
         {
             Id = Guid.NewGuid(), OrgId = orgId, CreatedBy = userId, TemplateId = template?.Id, Title = title!,
             BuildingId = buildingId, AssetId = assetId, LocationText = Clean(request.LocationText, 120) ?? template?.LocationText,
-            Status = "scheduled", ScheduledFor = request.ScheduledFor, InspectorId = request.InspectorId, Notes = Clean(request.Notes, 4000)
+            Status = "scheduled", ScheduledFor = request.ScheduledFor, OccurrenceDate = occurrenceDate?.Date,
+            InspectorId = request.InspectorId, Notes = Clean(request.Notes, 4000)
         };
         await runs.InsertAsync(run, ct);
 
@@ -483,6 +500,125 @@ public sealed class InspectionService(
     private sealed record RefError(string Field, string Message);
 
     /// <summary>Building, asset and inspector must exist in this organisation.</summary>
+    // ------------------------------------------------------ recurring (V055)
+
+    public static readonly string[] RepeatUnits = ["day", "week", "month", "year"];
+
+    /// <summary>Shortest length of one period in days, so a lead time never reaches past the previous occurrence.</summary>
+    private static int PeriodDays(string unit, int every) => unit switch
+    {
+        "day" => every, "week" => 7 * every, "year" => 365 * every, _ => 28 * every
+    };
+
+    private async Task RepeatErrorsAsync(Guid orgId, InspectionTemplateRequest r, Dictionary<string, string> errors, CancellationToken ct)
+    {
+        var unit = r.RepeatUnit!.Trim().ToLowerInvariant();
+        if (!RepeatUnits.Contains(unit)) errors["repeatUnit"] = "Repeat every day, week, month or year.";
+        if (r.RepeatEvery is not (>= 1 and <= 365)) errors["repeatEvery"] = "Enter how often, from 1 to 365.";
+        if (r.RepeatStart is null) errors["repeatStart"] = "Choose the date of the first inspection.";
+        else if (r.RepeatEnd is { } end && end.Date < r.RepeatStart.Value.Date) errors["repeatEnd"] = "The last date must be on or after the first.";
+        if (!string.IsNullOrWhiteSpace(r.RepeatTime) && !System.Text.RegularExpressions.Regex.IsMatch(r.RepeatTime.Trim(), "^([01][0-9]|2[0-3]):[0-5][0-9]$"))
+            errors["repeatTime"] = "Enter a time such as 09:00.";
+        if (r.LeadDays is < 0 or > 60) errors["leadDays"] = "Create it from 0 to 60 days before it is due.";
+        else if (RepeatUnits.Contains(unit) && r.RepeatEvery is >= 1 and <= 365 && r.LeadDays >= PeriodDays(unit, r.RepeatEvery.Value))
+            errors["leadDays"] = $"Create it fewer than {PeriodDays(unit, r.RepeatEvery.Value)} days before, so each inspection is made after the previous one is due.";
+        // Work orders for failed items need a building, so a repeating template must know it.
+        var building = r.BuildingId;
+        if (building is null && r.AssetId is { } asset)
+            building = await factory.ScalarAsync<Guid?>("SELECT building_id FROM assets WHERE id = @Id AND org_id = @OrgId", new { Id = asset, OrgId = orgId }, ct);
+        if (building is null) errors["buildingId"] = "A repeating inspection needs a building or an asset.";
+        if (await RefErrorAsync(orgId, null, null, r.DefaultInspectorId, ct) is { } inspectorError)
+            errors["defaultInspectorId"] = inspectorError.Message;
+    }
+
+    private async Task<string?> OrgZoneAsync(Guid orgId, CancellationToken ct) =>
+        await factory.ScalarAsync<string?>("SELECT timezone FROM organizations WHERE id = @OrgId", new { OrgId = orgId }, ct);
+
+    /// <summary>
+    /// The next occurrence still to create: the first one on or after today (the
+    /// organisation's day) and after any occurrence already created. Null when
+    /// the template does not repeat, is inactive, or its schedule has ended.
+    /// </summary>
+    private async Task<DateTime?> NextDueAsync(Guid orgId, InspectionTemplate t, CancellationToken ct)
+    {
+        if (!t.Active || t.RepeatUnit is null || t.RepeatEvery is null || t.RepeatStart is null) return null;
+        var today = Jobs.Zones.Today(await OrgZoneAsync(orgId, ct), DateTime.UtcNow);
+        var last = await factory.ScalarAsync<DateTime?>(
+            "SELECT MAX(occurrence_date) FROM inspection_runs WHERE org_id = @OrgId AND template_id = @Id",
+            new { OrgId = orgId, t.Id }, ct);
+        var from = last is { } done && done.Date >= today ? done.Date.AddDays(1) : today;
+        var next = PreventivePlanService.OnOrAfter(t.RepeatStart.Value, t.RepeatUnit, t.RepeatEvery.Value, from);
+        return t.RepeatEnd is { } end && next > end.Date ? null : next;
+    }
+
+    /// <summary>
+    /// Creates the inspections that repeating templates owe for <paramref name="today"/>
+    /// (each occurrence lead_days before it is due). An occurrence missed by more
+    /// than one period (the server was off) is skipped rather than created late.
+    /// The unique key on (template, occurrence) stops a second run creating it again.
+    /// </summary>
+    public async Task<(int Created, int Skipped, List<string> Errors)> GenerateRecurringAsync(Guid orgId, DateTime today,
+        string? timezone, CancellationToken ct = default)
+    {
+        var due = await factory.QueryAsync<InspectionTemplate>("""
+            SELECT * FROM inspection_templates
+            WHERE org_id = @OrgId AND deleted_at IS NULL AND active = 1 AND repeat_unit IS NOT NULL AND next_due IS NOT NULL
+              AND DATE_SUB(next_due, INTERVAL lead_days DAY) <= @Today
+              AND (repeat_end IS NULL OR next_due <= repeat_end)
+            """, new { OrgId = orgId, Today = today.Date }, ct);
+
+        int created = 0, skipped = 0;
+        var errors = new List<string>();
+        var zone = Jobs.Zones.Find(timezone);
+        foreach (var t in due)
+        {
+            var unit = t.RepeatUnit!;
+            var every = t.RepeatEvery ?? 1;
+            var anchor = (t.RepeatStart ?? t.NextDue!.Value).Date;
+            var next = t.NextDue!.Value.Date;
+            while (PreventivePlanService.NextAfter(anchor, unit, every, next) <= today)
+            {
+                next = PreventivePlanService.NextAfter(anchor, unit, every, next);
+                skipped++;
+            }
+
+            var count = 0;
+            while (count < 31 && next.AddDays(-t.LeadDays) <= today && (t.RepeatEnd is null || next <= t.RepeatEnd.Value.Date))
+            {
+                var time = TimeSpan.TryParse(t.RepeatTime ?? "09:00", out var at) ? at : TimeSpan.FromHours(9);
+                var local = DateTime.SpecifyKind(next + time, DateTimeKind.Unspecified);
+                DateTime dueUtc;
+                try { dueUtc = TimeZoneInfo.ConvertTimeToUtc(local, zone); }
+                catch (ArgumentException) { dueUtc = TimeZoneInfo.ConvertTimeToUtc(local.AddHours(1), zone); } // a clock-change gap
+
+                var request = new InspectionRunCreateRequest { TemplateId = t.Id, ScheduledFor = dueUtc, InspectorId = t.DefaultInspectorId };
+                try
+                {
+                    var result = await CreateRunAsync(orgId, null, request, next, ct);
+                    if (!result.Ok && result.FieldErrors?.ContainsKey("inspectorId") == true)
+                    {
+                        // The default inspector left: create it unassigned rather than stall the schedule.
+                        request.InspectorId = null;
+                        result = await CreateRunAsync(orgId, null, request, next, ct);
+                    }
+                    if (!result.Ok) { errors.Add($"{t.Name}: {result.Message}"); break; }
+                    created++;
+                }
+                catch (MySqlConnector.MySqlException ex) when (ex.ErrorCode == MySqlConnector.MySqlErrorCode.DuplicateKeyEntry)
+                {
+                    // Already created by an earlier run.
+                }
+                count++;
+                next = PreventivePlanService.NextAfter(anchor, unit, every, next);
+            }
+
+            t.NextDue = t.RepeatEnd is { } end && next > end.Date ? null : next;
+            await factory.ExecuteAsync("UPDATE inspection_templates SET next_due = @Next WHERE id = @Id AND org_id = @OrgId",
+                new { Next = t.NextDue, t.Id, OrgId = orgId }, ct);
+        }
+        return (created, skipped, errors);
+    }
+
     private async Task<RefError?> RefErrorAsync(Guid orgId, Guid? buildingId, Guid? assetId, Guid? inspectorId, CancellationToken ct)
     {
         if (buildingId is { } b && await factory.ScalarAsync<long>(

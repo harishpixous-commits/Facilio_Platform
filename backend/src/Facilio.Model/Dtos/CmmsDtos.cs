@@ -399,6 +399,15 @@ public sealed class InspectionTemplateRequest
     public string? Category { get; set; }
     public bool Active { get; set; } = true;
     public List<InspectionTemplateItemRequest> Items { get; set; } = [];
+    /// <summary>Repeat on a schedule: day, week, month or year. Null or empty: made by hand only.</summary>
+    public string? RepeatUnit { get; set; }
+    public int? RepeatEvery { get; set; }
+    public DateTime? RepeatStart { get; set; }
+    public DateTime? RepeatEnd { get; set; }
+    /// <summary>HH:MM, local time; 09:00 when not given.</summary>
+    public string? RepeatTime { get; set; }
+    public int LeadDays { get; set; }
+    public Guid? DefaultInspectorId { get; set; }
 }
 
 public sealed class InspectionTemplateItemDto
@@ -424,6 +433,16 @@ public sealed class InspectionTemplateDto
     public bool Active { get; set; }
     public int ItemCount { get; set; }
     public DateTime CreatedAt { get; set; }
+    public string? RepeatUnit { get; set; }
+    public int? RepeatEvery { get; set; }
+    public DateTime? RepeatStart { get; set; }
+    public DateTime? RepeatEnd { get; set; }
+    public string? RepeatTime { get; set; }
+    public int LeadDays { get; set; }
+    public Guid? DefaultInspectorId { get; set; }
+    public string? DefaultInspectorName { get; set; }
+    /// <summary>The next occurrence still to be created; null when it does not repeat or the schedule has ended.</summary>
+    public DateTime? NextDue { get; set; }
 }
 
 public sealed class InspectionRunQuery

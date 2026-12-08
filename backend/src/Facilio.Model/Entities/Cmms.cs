@@ -68,6 +68,16 @@ public sealed class InspectionTemplate : Entity
     public string? LocationText { get; set; }
     public string? Category { get; set; }
     public bool Active { get; set; } = true;
+    /// <summary>day, week, month or year; null when the template does not repeat (V055).</summary>
+    public string? RepeatUnit { get; set; }
+    public int? RepeatEvery { get; set; }
+    public DateTime? RepeatStart { get; set; }
+    public DateTime? RepeatEnd { get; set; }
+    /// <summary>Local time of day the inspection is due, HH:MM.</summary>
+    public string? RepeatTime { get; set; }
+    public int LeadDays { get; set; }
+    public Guid? DefaultInspectorId { get; set; }
+    public DateTime? NextDue { get; set; }
 }
 
 [Table("inspection_template_items", EntityTraits.OrgScoped | EntityTraits.CreatedOnly)]
@@ -90,6 +100,8 @@ public sealed class InspectionRun : Entity
     public string? LocationText { get; set; }
     public string Status { get; set; } = "scheduled";
     public DateTime? ScheduledFor { get; set; }
+    /// <summary>The template occurrence this inspection was made for; null when made by hand.</summary>
+    public DateTime? OccurrenceDate { get; set; }
     public DateTime? StartedAt { get; set; }
     public DateTime? CompletedAt { get; set; }
     public Guid? InspectorId { get; set; }
