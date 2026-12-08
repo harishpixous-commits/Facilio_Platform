@@ -146,15 +146,27 @@ public sealed class BillingService(
         return ServiceResult.Success();
     }
 
+    private sealed class BillingTerms
+    {
+        public decimal GstPct { get; set; } = 18m;
+        public int DueDays { get; set; } = 10;
+    }
+
     /// <summary>Monthly job/manual run: one invoice per active lease for the billing month.</summary>
     public async Task<ServiceResult<IReadOnlyList<string>>> GenerateMonthlyAsync(Guid orgId, Guid userId,
         InvoiceGenerateRequest request, CancellationToken ct = default)
     {
         var month = Formatters.MonthBounds(request.BillingMonth ?? DateTime.UtcNow.AddMonths(-1).Date);
-        var leasesForMonth = (await leases.ListAsync(orgId, new ListQuery { PageSize = 50 },
-            "status IN ('active','expiring') AND start_date <= @MonthEnd AND end_date >= @MonthStart",
-            new { MonthStart = month.Start, MonthEnd = month.End }, ct)).Items
-            .ToList();
+        // Every lease, page by page (B-045: only the first 50 were billed before).
+        var leasesForMonth = new List<Lease>();
+        for (var page = 1; ; page++)
+        {
+            var batch = await leases.ListAsync(orgId, new ListQuery { Page = page, PageSize = 50 },
+                "status IN ('active','expiring') AND start_date <= @MonthEnd AND end_date >= @MonthStart",
+                new { MonthStart = month.Start, MonthEnd = month.End }, ct);
+            leasesForMonth.AddRange(batch.Items);
+            if (batch.Items.Count < 50 || leasesForMonth.Count >= batch.Total) break;
+        }
 
         var created = new List<string>();
         foreach (var lease in leasesForMonth)
@@ -181,7 +193,11 @@ public sealed class BillingService(
                 continue;
             }
 
-            var tax = Math.Round(lease.MonthlyRent * 0.18m, 2);
+            // The building's own GST rate and payment terms (Settings › Billing), else 18% and 10 days (B-045).
+            var terms = await factory.QuerySingleAsync<BillingTerms>(
+                "SELECT gst_pct AS GstPct, payment_due_days AS DueDays FROM billing_settings WHERE org_id = @OrgId AND building_id = @BuildingId LIMIT 1",
+                new { OrgId = orgId, BuildingId = buildingId }, ct) ?? new BillingTerms();
+            var tax = Math.Round(lease.MonthlyRent * terms.GstPct / 100m, 2);
             var invoice = await invoices.InsertAsync(new Invoice
             {
                 Id = Guid.NewGuid(),
@@ -192,7 +208,7 @@ public sealed class BillingService(
                 LeaseId = lease.Id,
                 Status = "draft",
                 BillDate = DateTime.UtcNow.Date,
-                DueDate = DateTime.UtcNow.Date.AddDays(10),
+                DueDate = DateTime.UtcNow.Date.AddDays(terms.DueDays),
                 PeriodStart = month.Start,
                 PeriodEnd = month.End,
                 Subtotal = lease.MonthlyRent,
