@@ -18,4 +18,6 @@ Open decisions and anything a document marks "proposed" (CLAUDE.md rule).
 14. **Recurring inspections.** Inspections are scheduled one at a time today. Should templates repeat on a schedule (for example, a weekly fire round), in the same way as preventive plans?
 15. **Scanning in the browser.** The in-page QR scanner works in Chrome on Android. On iPhone, the technician uses the phone's camera app, which opens the same asset page. Is that acceptable, or do you want a native app later?
 16. **Offline work.** Technicians in basements often have no signal. Should My work keep working offline and sync later? This is a larger change (a service worker and a local queue).
+17. **What a digest means.** Today a daily or weekly digest is an extra in-app summary, and alerts still arrive one by one. Should choosing a digest hold back the individual alerts, and send the summary by email? Sending email needs the outgoing mail account from question 4.
+18. **Building picker for Viewers.** The building list comes from the maintenance options, which Viewers cannot open, so their picker stays on "All buildings". Should Viewers be able to pick a building?
 

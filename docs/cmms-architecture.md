@@ -289,3 +289,26 @@ Orders outside the scope answer 404. The sidebar, Settings cards and console rou
 - All SQL was run on MySQL with V001–V023.
 - Chrome suites `e2e_f`, `e2e_g`, `e2e_h` and `e2e_i` passed. `e2e_i` ran at phone width (390 px) with no sideways scrolling.
 - The full regression of milestones B–I passed on the newest schema.
+
+## Live notifications and dashboard (V024, reviewed 08 Dec)
+
+- **Built by Codebuff in commit `765750c`:**
+  - **Notifications:** an unread count, a top bar badge that checks every minute, and the inbox now reads the API.
+  - **Settings › Channels:** each person's category × channel matrix and digest (real-time, daily or weekly).
+  - **Digest job** (`notifications.digest`, 08:00): sends one in-app summary of unread alerts to daily and weekly subscribers. Weekly digests go out on Mondays.
+  - **In-app preference:** switching in-app off for a category stops new inbox rows for that category.
+  - **Building picker** in the top bar: scopes Maintenance, Assets, Inspections, Service requests and the dashboard, and is remembered in the browser.
+  - **AI search panel:** Ctrl/Cmd+K, wired to `/ai/ask`.
+- **Review fixes (B-037 to B-040):**
+  - **Dashboard permissions:** the dashboard now follows the person's permissions (`DashboardAccess`).
+    - Spaces cards need spaces.view, Collected needs payments.view, Outstanding needs billing.view, Pipeline needs leads.view, Leases needs companies.view and Approvals needs settings_approval.view.
+    - Overdue work orders uses the person's work order scope.
+    - Activity is limited to modules they can open. Work order history is shown only to people who see all work orders.
+  - **Same overdue rule everywhere:** the dashboard uses the same overdue rule as Maintenance, against the organisation's date. The card opens `/app/maintenance?due=overdue`.
+  - **Notification links:** every notification type opens its record or module.
+  - **Badge:** the badge refreshes as soon as something is marked read.
+  - **Own settings:** anyone with notifications.view can save their own channels and digest.
+- **Tested here:**
+  - New SQL was run on MySQL with V001–V024.
+  - The Chrome suite `e2e_n` signed in as Owner, Technician and Facility Manager. It checked the dashboard cards, links and the match with the Maintenance count, then the technician's limited view, saving channels and digest, notification links and the badge, and building scope.
+

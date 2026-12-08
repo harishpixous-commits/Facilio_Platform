@@ -1,6 +1,6 @@
 # Facilio — what is done and what remains
 
-Last updated: 08 Dec 2026. This page is the single list of open work. Questions that need the owner's decision are in [questions.md](questions.md), and bugs are in [bug-log.md](bug-log.md).
+Last updated: 08 Dec 2026 (after the live notifications and dashboard review). This page is the single list of open work. Questions that need the owner's decision are in [questions.md](questions.md), and bugs are in [bug-log.md](bug-log.md).
 
 ## Done and tested
 
@@ -17,6 +17,8 @@ The console screens below use the live .NET API and MySQL, with no mock data.
 | Inspections | Templates, phone checklist, photo, failed items become work orders | Milestone G |
 | Service portal | Tenant request page, QR poster, request inbox, status check | Milestone H |
 | My work | Technician phone home: own and team work, one-tap start, inspections, asset scan | Milestone I |
+| Dashboard | Live KPIs, attention list, activity, upcoming, lease income chart, export | Cut to each role's permissions (B-040) |
+| Notifications | Inbox, live badge, Settings › Channels, digest job, top bar building picker | B-010 fixed; B-037, B-038 fixed |
 | Public website | Angular site on the API, editable in Settings › Site content | Pixel match with facilio.com is pending (see below) |
 
 The backend services and REST endpoints for leasing, billing, payments, quotations, CRM, reports and system also exist (Phase 2).
@@ -27,15 +29,14 @@ The backend services and REST endpoints for leasing, billing, payments, quotatio
 
 These screens still show the Phase 1 sample data. The API for each one is already built. Each screen still needs its client service, real filters, paging, export and actions.
 
-- [ ] Dashboard: KPIs, attention list, charts and activity from `/dashboard`.
 - [ ] Business Hub and Lead upload: leads pipeline, plus AI extraction once an LLM key is set.
 - [ ] Buildings, Spaces and allocation wizard, Parking and allocation.
 - [ ] Companies and company detail (8 tabs).
 - [ ] Quotations and quotation create.
 - [ ] Billing, bill create and Payments.
 - [ ] Reports (5 tabs) with export.
-- [ ] Notifications page and live topbar bell (B-010), with SignalR for real-time updates.
-- [ ] The remaining Settings sub-pages: users, roles editor, approval, channels, space config, billing config, audit, archive, contact upload.
+- [ ] Real-time push with SignalR. The badge checks every minute today.
+- [ ] The remaining Settings sub-pages: users, roles editor, approval, space config, billing config, audit, archive, contact upload.
 
 ### 2. Maintenance product (CMMS) milestones still to build
 
@@ -75,6 +76,5 @@ All of these need the owner's provider accounts. See question 4.
 
 - [ ] B-008: PrimeNG shows "Invalid PrimeUI License". Needs a licence key or a move off PrimeNG.
 - [ ] B-009: demo passwords are stored in plain text.
-- [ ] B-010: the topbar notifications are static.
 - [ ] B-012: work orders made before V015 have no SLA targets. Open by design; they can be backfilled if wanted (question 5).
 - [ ] The initial bundle is about 507 kB, against a 500 kB budget. This is a warning only.
