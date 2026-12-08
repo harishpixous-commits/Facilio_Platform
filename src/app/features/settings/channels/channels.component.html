@@ -1,68 +1,60 @@
 <div class="settings-sub-page">
   <div class="page-header">
     <div>
-      <div class="breadcrumb"><a routerLink="/settings">Settings</a> <i class="pi pi-angle-right"></i> Channels and Notifications</div>
+      <div class="breadcrumb"><a routerLink="/app/settings">Settings</a> <i class="pi pi-angle-right"></i> Channels and Notifications</div>
       <h1>Channels and Notifications</h1>
       <p class="page-subtitle">Choose how alerts are delivered</p>
     </div>
   </div>
 
-  <div class="channel-matrix">
-    <table class="data-table">
-      <thead><tr><th>Category</th>
-        <th class="th-center">Email</th>
-        <th class="th-center">SMS</th>
-        <th class="th-center">Push</th>
-        <th class="th-center">In-app</th>
-      </tr></thead>
-      <tbody>
-        <tr><td>Payments</td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-        </tr>
-        <tr><td>Maintenance</td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-        </tr>
-        <tr><td>Leads</td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-        </tr>
-        <tr><td>Quotations</td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-        </tr>
-        <tr><td>Operations</td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-        </tr>
-        <tr><td>Documents</td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-        </tr>
-        <tr><td>Companies</td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-          <td class="td-center"><input type="checkbox" checked /></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="digest-section">
-    <h3>Digest frequency</h3>
-    <select class="filter-select"><option>Real-time</option><option>Daily</option><option>Weekly</option></select>
-  </div>
+  @if (error()) { <div class="banner err">{{ error() }}</div> }
+  @if (notice()) { <div class="banner ok">{{ notice() }}</div> }
+
+  @if (loading()) {
+    <div class="channel-matrix">
+      <div class="loading-rows">
+        @for (i of [1, 2, 3, 4, 5]; track i) { <div class="skeleton skeleton-text"></div> }
+      </div>
+    </div>
+  } @else {
+    <div class="channel-matrix">
+      <table class="data-table">
+        <thead><tr><th>Category</th>
+          <th class="th-center">Email</th>
+          <th class="th-center">SMS</th>
+          <th class="th-center">Push</th>
+          <th class="th-center">In-app</th>
+        </tr></thead>
+        <tbody>
+          @for (row of categories(); track row.Category) {
+            <tr>
+              <td class="td-primary">{{ row.Label }}</td>
+              <td class="td-center"><input type="checkbox" [checked]="row.Email" [disabled]="!canEdit()" (change)="toggle(row, 'Email')" [attr.aria-label]="row.Label + ' email'" /></td>
+              <td class="td-center"><input type="checkbox" [checked]="row.Sms" [disabled]="!canEdit()" (change)="toggle(row, 'Sms')" [attr.aria-label]="row.Label + ' SMS'" /></td>
+              <td class="td-center"><input type="checkbox" [checked]="row.Push" [disabled]="!canEdit()" (change)="toggle(row, 'Push')" [attr.aria-label]="row.Label + ' push'" /></td>
+              <td class="td-center"><input type="checkbox" [checked]="row.InApp" [disabled]="!canEdit()" (change)="toggle(row, 'InApp')" [attr.aria-label]="row.Label + ' in-app'" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="digest-section">
+      <h3>Digest frequency</h3>
+      <p class="page-subtitle">Real-time shows every alert as it happens. Daily and weekly send one summary of unread alerts instead.</p>
+      <select class="filter-select" [ngModel]="digest()" [disabled]="!canEdit() || savingDigest()"
+              (ngModelChange)="saveDigest($event)" aria-label="Digest frequency">
+        @for (d of digests; track d) { <option [value]="d">{{ d === 'realtime' ? 'Real-time' : (d === 'daily' ? 'Daily' : 'Weekly') }}</option> }
+      </select>
+    </div>
+
+    @if (canEdit()) {
+      <div class="form-actions">
+        <button class="btn-primary-sm" [disabled]="saving()" (click)="save()">
+          <i class="pi" [class]="saving() ? 'pi-spin pi-spinner' : 'pi-check'"></i>
+          {{ saving() ? 'Saving…' : 'Save preferences' }}
+        </button>
+      </div>
+    }
+  }
 </div>

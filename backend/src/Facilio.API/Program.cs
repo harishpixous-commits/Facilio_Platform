@@ -88,6 +88,7 @@ builder.Services.AddBackgroundJob<PreventiveGeneratorJob>("maintenance.pm");
 builder.Services.AddBackgroundJob<SlaWatchJob>("maintenance.sla");
 builder.Services.AddBackgroundJob<AssetExpiryJob>("assets.expiry");
 builder.Services.AddBackgroundJob<ReorderJob>("inventory.reorder");
+builder.Services.AddBackgroundJob<NotificationDigestJob>("notifications.digest");
 builder.Services.AddHostedService<JobRunnerService>();
 builder.Services.AddScoped<AiService>();
 builder.Services.AddScoped<ReportService>();

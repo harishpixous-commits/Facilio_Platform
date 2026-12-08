@@ -101,7 +101,7 @@ public sealed class SystemController(
         return Ok(await notifications.GetSettingAsync(orgId, userId, ct));
     }
 
-    [RequirePermission(Permissions.NotificationsEdit)]
+    [RequirePermission(Permissions.NotificationsView)]
     [HttpPost("notifications/read")]
     public async Task<IActionResult> Read([FromBody] NotificationReadRequest request,
         CancellationToken ct)
@@ -110,12 +110,46 @@ public sealed class SystemController(
         return Ok(new { updated = await notifications.MarkReadAsync(orgId, userId, request.Ids, ct) });
     }
 
-    [RequirePermission(Permissions.NotificationsEdit)]
+    [RequirePermission(Permissions.NotificationsView)]
     [HttpPost("notifications/read-all")]
     public async Task<IActionResult> ReadAll(CancellationToken ct)
     {
         if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
         return Ok(new { updated = await notifications.MarkAllReadAsync(orgId, userId, ct) });
+    }
+
+    [RequirePermission(Permissions.NotificationsView)]
+    [HttpGet("notifications/unread-count")]
+    public async Task<IActionResult> UnreadCount(CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        return Ok(new { Count = await notifications.UnreadCountAsync(orgId, userId, ct) });
+    }
+
+    [RequirePermission(Permissions.NotificationsEdit)]
+    [HttpPut("notifications/settings")]
+    public async Task<IActionResult> SaveNotificationSettings([FromBody] NotificationDigestRequest request,
+        CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        return ApiResult.From(await notifications.SetDigestAsync(orgId, userId, request.Digest, ct));
+    }
+
+    [RequirePermission(Permissions.NotificationsView)]
+    [HttpGet("notifications/preferences")]
+    public async Task<IActionResult> Preferences(CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        return Ok(await notifications.PreferencesAsync(orgId, userId, ct));
+    }
+
+    [RequirePermission(Permissions.NotificationsEdit)]
+    [HttpPut("notifications/preferences")]
+    public async Task<IActionResult> SavePreferences([FromBody] NotificationPreferencesRequest request,
+        CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        return ApiResult.From(await notifications.SavePreferencesAsync(orgId, userId, request.Items, ct));
     }
 
     // ── Audit ──────────────────────────────────────────────────────

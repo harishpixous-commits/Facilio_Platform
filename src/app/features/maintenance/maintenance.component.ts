@@ -5,6 +5,7 @@ import { Subject, debounceTime, forkJoin, switchMap, catchError, of, tap, timer 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { apiErrorMessage } from '../../core/api/api.config';
 import { SessionService } from '../../core/auth/session.service';
+import { BuildingScope } from '../../core/scope/building-scope.service';
 import { formatDate, formatInr, formatNumber, relativeTime, titleCase } from '../../core/format/format';
 import {
   Paged, PRIORITIES, SLA_LABELS, SOURCES, STATUS_LABELS, STATUS_TONE, WORK_TYPES, WorkOrderFilters,
@@ -32,6 +33,7 @@ export class MaintenanceComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly scope = inject(BuildingScope);
   readonly session = inject(SessionService);
 
   readonly priorities = PRIORITIES;
@@ -126,6 +128,12 @@ export class MaintenanceComponent {
     this.search$.pipe(debounceTime(350), takeUntilDestroyed()).subscribe(text => this.setFilter({ search: text.trim() || undefined }));
 
     this.api.options().pipe(takeUntilDestroyed()).subscribe({ next: o => this.options.set(o), error: () => this.options.set(null) });
+
+    // Building scope from the top bar (bug B-010): apply the saved choice, then follow changes.
+    const scopeBuilding = this.scope.selectedId();
+    if (scopeBuilding && this.filters().buildingId !== scopeBuilding) this.setFilter({ buildingId: scopeBuilding });
+    this.scope.changes.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(id =>
+      this.setFilter({ buildingId: id ?? undefined }));
 
     // Live: refresh quietly every 30 s while the page is open and visible.
     timer(REFRESH_MS, REFRESH_MS).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {

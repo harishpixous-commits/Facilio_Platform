@@ -6,6 +6,7 @@ import { Subject, debounceTime } from 'rxjs';
 import QRCode from 'qrcode';
 import { apiErrorMessage } from '../../core/api/api.config';
 import { SessionService } from '../../core/auth/session.service';
+import { BuildingScope } from '../../core/scope/building-scope.service';
 import { formatDate, formatDateTime, formatNumber } from '../../core/format/format';
 import { OptionItem, WorkOrdersApi } from '../maintenance/work-orders.api';
 import { Paged, PortalLink, ServicePortalApi, ServiceRequestKpis, ServiceRequestListItem } from './service-portal.api';
@@ -31,6 +32,7 @@ export class ServiceRequestsComponent {
   private readonly workOrders = inject(WorkOrdersApi);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly scope = inject(BuildingScope);
   private readonly session = inject(SessionService);
   readonly category = CATEGORY;
   readonly status = STATUS;
@@ -83,6 +85,11 @@ export class ServiceRequestsComponent {
     this.search$.pipe(debounceTime(350), takeUntilDestroyed()).subscribe(text => this.setFilter({ search: text.trim() }));
     this.workOrders.options().subscribe({ next: o => this.buildings.set(o.Buildings), error: () => {} });
     this.loadKpis();
+
+    // Building scope from the top bar (bug B-010).
+    const scopeBuilding = this.scope.selectedId();
+    if (scopeBuilding && !this.qp()['buildingId']) this.setFilter({ buildingId: scopeBuilding });
+    this.scope.changes.pipe(takeUntilDestroyed()).subscribe(id => this.setFilter({ buildingId: id }));
   }
 
   loadKpis(): void { this.api.kpis().subscribe({ next: k => this.kpis.set(k), error: () => {} }); }

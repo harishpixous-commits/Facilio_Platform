@@ -1,6 +1,21 @@
 @use 'scss/tokens' as t;
 @use 'scss/mixins' as m;
 
+.banner.err {
+  padding: 12px 16px;
+  border-radius: t.$radius-md;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: t.$color-error;
+  font-size: 13.5px;
+}
+
+.att-empty {
+  padding: 16px 0;
+  font-size: 13px;
+  color: t.$color-text-muted;
+}
+
 .dashboard {
   display: flex;
   flex-direction: column;

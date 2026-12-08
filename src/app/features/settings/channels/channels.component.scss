@@ -56,6 +56,11 @@
 }
 
 .channel-matrix { @include m.card; overflow-x: auto; }
+.loading-rows { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+.banner { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: t.$radius-md; font-size: 13.5px;
+  &.err { background: #fef2f2; color: t.$color-error; border: 1px solid #fecaca; }
+  &.ok { background: t.$color-success-bg; color: t.$color-success; border: 1px solid #a7f3d0; }
+}
 .digest-section { h3 { font-size: 15px; font-weight: 600; margin: 0 0 10px; } }
 .filter-select { padding: 8px 32px 8px 12px; border-radius: t.$radius-md; border: 1px solid t.$color-border; background: t.$color-surface; font-size: 13px; cursor: pointer; appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");

@@ -1,6 +1,16 @@
-import { Component, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { apiErrorMessage } from '../../core/api/api.config';
+import { SessionService } from '../../core/auth/session.service';
+import { BuildingScope } from '../../core/scope/building-scope.service';
+import { formatDate, formatInr, formatNumber, relativeTime } from '../../core/format/format';
+import {
+  ChartPoint, DashboardActivity, DashboardApi, DashboardAttention, DashboardKpi, DashboardUpcoming
+} from './dashboard.api';
 
 interface KpiCard {
   label: string;
@@ -12,7 +22,7 @@ interface KpiCard {
   route?: string;
 }
 
-interface AttentionItem {
+interface AttentionRow {
   icon: string;
   iconClass: string;
   text: string;
@@ -20,7 +30,7 @@ interface AttentionItem {
   route: string;
 }
 
-interface UpcomingItem {
+interface UpcomingRow {
   type: string;
   title: string;
   date: string;
@@ -28,12 +38,49 @@ interface UpcomingItem {
   badgeClass?: string;
 }
 
-interface ActivityItem {
+interface ActivityRow {
   icon: string;
   iconBg: string;
   text: string;
   time: string;
 }
+
+interface InsightCard { label: string; value: string; sub: string; color: string; }
+
+const KPI_STYLE: Record<string, { icon: string; iconBg: string; iconColor: string }> = {
+  occupancy: { icon: 'pi-chart-pie', iconBg: '#eff6ff', iconColor: '#0e3aab' },
+  collected: { icon: 'pi-indian-rupee', iconBg: '#ecfdf5', iconColor: '#15803d' },
+  outstanding: { icon: 'pi-receipt', iconBg: '#fef2f2', iconColor: '#dc2626' },
+  pipeline: { icon: 'pi-chart-line', iconBg: '#eff6ff', iconColor: '#0e3aab' },
+  overdue_tasks: { icon: 'pi-wrench', iconBg: '#fff8e8', iconColor: '#a27d17' },
+  expiring_leases: { icon: 'pi-calendar', iconBg: '#fff8e8', iconColor: '#a27d17' },
+  available_spaces: { icon: 'pi-inbox', iconBg: '#ecfdf5', iconColor: '#15803d' },
+  approvals: { icon: 'pi-check-circle', iconBg: '#eff6ff', iconColor: '#0e3aab' }
+};
+
+const ATTENTION_STYLE: Record<string, { icon: string; iconClass: string; action: string }> = {
+  payments: { icon: 'pi-credit-card', iconClass: 'att-red', action: 'Collect' },
+  maintenance: { icon: 'pi-wrench', iconClass: 'att-red', action: 'Open' },
+  approvals: { icon: 'pi-check-square', iconClass: 'att-amber', action: 'Decide' },
+  leases: { icon: 'pi-calendar', iconClass: 'att-amber', action: 'View' },
+  leads: { icon: 'pi-users', iconClass: 'att-blue', action: 'Review' },
+  quotations: { icon: 'pi-file', iconClass: 'att-blue', action: 'Follow up' },
+  inventory: { icon: 'pi-box', iconClass: 'att-amber', action: 'Reorder' },
+  portal: { icon: 'pi-inbox', iconClass: 'att-blue', action: 'Open' }
+};
+
+const ACTIVITY_STYLE: Record<string, { icon: string; iconBg: string }> = {
+  billing: { icon: 'pi-receipt', iconBg: '#ecfdf5' },
+  payments: { icon: 'pi-credit-card', iconBg: '#ecfdf5' },
+  maintenance: { icon: 'pi-wrench', iconBg: '#fff8e8' },
+  companies: { icon: 'pi-users', iconBg: '#eff6ff' },
+  leads: { icon: 'pi-user-plus', iconBg: '#eff6ff' },
+  quotations: { icon: 'pi-file', iconBg: '#eff6ff' },
+  assets: { icon: 'pi-box', iconBg: '#fff8e8' },
+  inventory: { icon: 'pi-warehouse', iconBg: '#fff8e8' },
+  spaces: { icon: 'pi-table', iconBg: '#eff6ff' },
+  settings: { icon: 'pi-cog', iconBg: '#f1f5f9' }
+};
 
 @Component({
   selector: 'app-dashboard',
@@ -43,59 +90,125 @@ interface ActivityItem {
   styleUrl: './dashboard.component.scss'
 })
 export class DashboardComponent {
-  greeting = this.getGreeting();
-  selectedBuilding = signal('All Buildings');
+  private readonly api = inject(DashboardApi);
+  private readonly session = inject(SessionService);
+  private readonly scope = inject(BuildingScope);
+  private readonly destroyRef = inject(DestroyRef);
 
-  kpiCards: KpiCard[] = [
-    { label: 'Total Space', value: '1,24,500', sub: 'sq.ft · 78% occupied', icon: 'pi-th-large', iconBg: '#eff6ff', iconColor: '#0e3aab' },
-    { label: 'Occupancy', value: '97,100', sub: 'sq.ft · 42 spaces available', icon: 'pi-chart-pie', iconBg: '#ecfdf5', iconColor: '#15803d' },
-    { label: 'Available', value: '27,400', sub: 'sq.ft · 8 same-size requests', icon: 'pi-inbox', iconBg: '#fff8e8', iconColor: '#a27d17' },
-    { label: 'Active Tenants', value: '34', sub: 'with dues: 12', icon: 'pi-users', iconBg: '#f0fdf4', iconColor: '#15803d' },
-    { label: 'Pending Amount', value: '₹18,45,000', sub: 'due this month', icon: 'pi-indian-rupee', iconBg: '#fef2f2', iconColor: '#dc2626' },
-    { label: 'Allocated', value: '28', sub: 'tenants booked', icon: 'pi-check-circle', iconBg: '#eff6ff', iconColor: '#0e3aab' },
-    { label: 'Available Parking', value: '45', sub: 'free slots', icon: 'pi-car', iconBg: '#ecfdf5', iconColor: '#15803d' },
-    { label: 'New Requests', value: '7', sub: 'parking: 3, floor: 4', icon: 'pi-bell', iconBg: '#fff8e8', iconColor: '#a27d17' },
-  ];
+  readonly greeting = this.getGreeting();
+  readonly userName = computed(() => this.session.profile()?.FullName?.split(/\s+/)[0] ?? '');
+  readonly loading = signal(true);
+  readonly error = signal('');
 
-  attentionItems: AttentionItem[] = [
-    { icon: 'pi-id-card', iconClass: 'att-blue', text: '3 registrations to verify', action: 'Review', route: '/companies' },
-    { icon: 'pi-file', iconClass: 'att-amber', text: '2 quotations awaiting tenant reply', action: 'Follow up', route: '/quotations' },
-    { icon: 'pi-check-square', iconClass: 'att-green', text: '1 quotation ready for allocation', action: 'Allocate', route: '/spaces/allocate' },
-    { icon: 'pi-users', iconClass: 'att-blue', text: '5 new leads need review', action: 'Review Leads', route: '/business-hub' },
-    { icon: 'pi-car', iconClass: 'att-amber', text: '2 parking requests pending', action: 'Review', route: '/parking' },
-    { icon: 'pi-box', iconClass: 'att-red', text: '1 space becoming available in 7 days', action: 'View', route: '/spaces' },
-    { icon: 'pi-wrench', iconClass: 'att-red', text: '3 maintenance tickets close to SLA', action: 'Assign', route: '/maintenance' },
-    { icon: 'pi-receipt', iconClass: 'att-amber', text: '2 drafted bills waiting approval', action: 'Approve', route: '/billing' },
-    { icon: 'pi-credit-card', iconClass: 'att-red', text: '₹4,20,000 large overdue amount', action: 'Collect', route: '/payments' },
-  ];
+  readonly kpiCards = signal<KpiCard[]>([]);
+  readonly attentionItems = signal<AttentionRow[]>([]);
+  readonly insightCards = signal<InsightCard[]>([]);
+  readonly upcomingItems = signal<UpcomingRow[]>([]);
+  readonly activityFeed = signal<ActivityRow[]>([]);
 
-  insightCards = [
-    { label: 'Vacancy > 30 days', value: '3', sub: 'spaces flagged', color: '#dc2626' },
-    { label: 'High-value Spaces', value: '5', sub: 'at premium rates', color: '#15803d' },
-    { label: 'Largest Outstanding', value: '₹8,50,000', sub: 'tenant: Nexus Corp', color: '#a27d17' },
-  ];
+  readonly chartMonths = signal<string[]>([]);
+  readonly chartValues = signal<number[]>([]);
+  readonly chartMax = computed(() => Math.max(1, ...this.chartValues()));
 
-  upcomingItems: UpcomingItem[] = [
-    { type: 'renewal', title: 'TechPark Solutions — Lease renewal', date: '5 Dec 2026', badge: 'Renewal', badgeClass: 'badge-amber' },
-    { type: 'visit', title: 'Bright Interiors — Site visit', date: '6 Dec 2026', badge: 'Visit', badgeClass: 'badge-blue' },
-    { type: 'maintenance', title: 'Generator PM — Building A', date: '7 Dec 2026', badge: 'Maintenance', badgeClass: 'badge-green' },
-    { type: 'renewal', title: 'DataSync Ltd — Lease expires', date: '12 Dec 2026', badge: 'Expiring', badgeClass: 'badge-red' },
-  ];
+  constructor() {
+    this.load();
+    this.scope.changes.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.load());
+  }
 
-  activityFeed: ActivityItem[] = [
-    { icon: 'pi-user-plus', iconBg: '#eff6ff', text: 'New company registered: Greenfield Corp', time: '12 min ago' },
-    { icon: 'pi-file', iconBg: '#ecfdf5', text: 'Quotation QTN-0042 sent to Nexus Corp', time: '34 min ago' },
-    { icon: 'pi-credit-card', iconBg: '#f0fdf4', text: 'Payment ₹2,45,000 received from TechPark', time: '1 hr ago' },
-    { icon: 'pi-wrench', iconBg: '#fff8e8', text: 'Maintenance task MNT-089 completed', time: '2 hr ago' },
-    { icon: 'pi-check-circle', iconBg: '#eff6ff', text: 'Space 4F-201 allocated to BrightLine', time: '3 hr ago' },
-    { icon: 'pi-bell', iconBg: '#fef2f2', text: 'Lease renewal alert: DataSync Ltd (30 days)', time: '5 hr ago' },
-  ];
+  export(): void {
+    this.api.exportCsv().subscribe({
+      next: blob => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'dashboard.csv';
+        link.click();
+        URL.revokeObjectURL(url);
+      },
+      error: err => this.error.set(apiErrorMessage(err, 'Could not export the dashboard.'))
+    });
+  }
 
-  // Chart data placeholder
-  chartMonths = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  chartThisYear = [18, 22, 19, 25, 21, 28];
-  chartLastYear = [14, 16, 20, 18, 17, 22];
-  chartMax = 30;
+  private load(): void {
+    this.loading.set(true);
+    this.error.set('');
+    const buildingId = this.scope.selectedId();
+
+    forkJoin({
+      summary: this.api.summary(buildingId),
+      upcoming: this.api.upcoming(buildingId),
+      chart: this.api.spaceSelling(new Date().getFullYear())
+    }).pipe(
+      catchError(err => {
+        this.error.set(apiErrorMessage(err, 'Could not load the dashboard.'));
+        return of(null);
+      })
+    ).subscribe(result => {
+      this.loading.set(false);
+      if (!result) return;
+      this.applySummary(result.summary.Kpis, result.summary.Attention, result.summary.Activity);
+      this.upcomingItems.set(result.upcoming.slice(0, 6).map(item => this.toUpcoming(item)));
+      this.applyChart(result.chart);
+    });
+  }
+
+  private applySummary(kpis: DashboardKpi[], attention: DashboardAttention[], activity: DashboardActivity[]): void {
+    this.kpiCards.set(kpis.map(kpi => ({
+      label: kpi.Label,
+      value: this.formatKpi(kpi),
+      sub: kpi.Hint ?? undefined,
+      ...(KPI_STYLE[kpi.Key] ?? { icon: 'pi-chart-bar', iconBg: '#eff6ff', iconColor: '#0e3aab' }),
+      route: kpi.Link ?? undefined
+    })));
+
+    this.attentionItems.set(attention.slice(0, 10).map(item => {
+      const style = ATTENTION_STYLE[item.Category] ?? { icon: 'pi-exclamation-circle', iconClass: 'att-blue', action: 'Open' };
+      return {
+        ...style,
+        text: item.Detail ? `${item.Title} · ${item.Detail}` : item.Title,
+        route: item.Link ?? '/app'
+      };
+    }));
+
+    const byKey = new Map(kpis.map(kpi => [kpi.Key, kpi]));
+    const insights: InsightCard[] = [];
+    const outstanding = byKey.get('outstanding');
+    const overdue = byKey.get('overdue_tasks');
+    const approvals = byKey.get('approvals');
+    if (outstanding) insights.push({ label: outstanding.Label, value: this.formatKpi(outstanding), sub: 'open invoices', color: '#dc2626' });
+    if (overdue) insights.push({ label: overdue.Label, value: this.formatKpi(overdue), sub: 'past their due date', color: '#a27d17' });
+    if (approvals) insights.push({ label: approvals.Label, value: this.formatKpi(approvals), sub: 'need your decision', color: '#0e3aab' });
+    this.insightCards.set(insights);
+
+    this.activityFeed.set(activity.slice(0, 8).map(item => ({
+      ...(ACTIVITY_STYLE[item.Module] ?? { icon: 'pi-bell', iconBg: '#eff6ff' }),
+      text: item.Summary,
+      time: relativeTime(item.OccurredAt)
+    })));
+  }
+
+  private applyChart(points: ChartPoint[]): void {
+    this.chartMonths.set(points.map(p => p.Label));
+    this.chartValues.set(points.map(p => p.Value));
+  }
+
+  private toUpcoming(item: DashboardUpcoming): UpcomingRow {
+    const badge = item.Kind === 'lease' ? 'Renewal' : item.Kind === 'maintenance' ? 'Maintenance' : 'Visit';
+    const badgeClass = item.Kind === 'lease' ? 'badge-amber' : item.Kind === 'maintenance' ? 'badge-green' : 'badge-blue';
+    return {
+      type: item.Kind,
+      title: item.Title,
+      date: formatDate(item.At),
+      badge,
+      badgeClass
+    };
+  }
+
+  private formatKpi(kpi: DashboardKpi): string {
+    if (kpi.Unit === 'INR') return formatInr(kpi.Value);
+    if (kpi.Unit === '%') return `${kpi.Value}%`;
+    return formatNumber(kpi.Value);
+  }
 
   private getGreeting(): string {
     const h = new Date().getHours();

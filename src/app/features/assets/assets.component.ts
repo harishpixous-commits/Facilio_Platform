@@ -5,6 +5,7 @@ import { Subject, debounceTime, forkJoin, switchMap, catchError, of, tap } from 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { apiErrorMessage } from '../../core/api/api.config';
 import { SessionService } from '../../core/auth/session.service';
+import { BuildingScope } from '../../core/scope/building-scope.service';
 import { FilesApi } from '../../core/files/files.api';
 import { formatDate, formatInr, formatNumber, titleCase } from '../../core/format/format';
 import { Paged } from '../maintenance/work-orders.api';
@@ -26,6 +27,7 @@ const KEYS = ['search', 'buildingId', 'floorId', 'categoryId', 'status', 'mainte
 })
 export class AssetsComponent {
   private readonly api = inject(AssetsApi);
+  private readonly scope = inject(BuildingScope);
   private readonly filesApi = inject(FilesApi);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -101,6 +103,11 @@ export class AssetsComponent {
     });
     this.search$.pipe(debounceTime(350), takeUntilDestroyed()).subscribe(text => this.setFilter({ search: text.trim() || undefined }));
     this.api.options().pipe(takeUntilDestroyed()).subscribe({ next: o => this.options.set(o), error: () => {} });
+
+    // Building scope from the top bar (bug B-010): apply the saved choice, then follow changes.
+    const scopeBuilding = this.scope.selectedId();
+    if (scopeBuilding && this.filters().buildingId !== scopeBuilding) this.setFilter({ buildingId: scopeBuilding });
+    this.scope.changes.pipe(takeUntilDestroyed()).subscribe(id => this.setFilter({ buildingId: id ?? undefined }));
   }
 
   setFilter(patch: Partial<AssetFilters>): void {

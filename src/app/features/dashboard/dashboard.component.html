@@ -2,158 +2,171 @@
   <!-- Header -->
   <div class="dash-header">
     <div class="dash-header-left">
-      <h1 class="dash-greeting">{{ greeting }}, John</h1>
+      <h1 class="dash-greeting">{{ greeting }}{{ userName() ? ', ' + userName() : '' }}</h1>
       <p class="dash-subtitle">Here's what needs your attention today</p>
     </div>
     <div class="dash-header-right">
-      <button class="dash-export-btn">
+      <button class="dash-export-btn" (click)="export()">
         <i class="pi pi-download"></i>
         Export
-        <i class="pi pi-chevron-down" style="font-size: 11px;"></i>
       </button>
     </div>
   </div>
 
-  <!-- KPI Cards Row 1: 4 cards -->
-  <div class="kpi-row">
-    @for (card of kpiCards.slice(0, 4); track card.label) {
-      <div class="kpi-card" [routerLink]="card.route">
-        <div class="kpi-icon" [style.background]="card.iconBg">
-          <i class="pi" [class]="card.icon" [style.color]="card.iconColor"></i>
-        </div>
-        <div class="kpi-label">{{ card.label }}</div>
-        <div class="kpi-value">{{ card.value }}</div>
-        <div class="kpi-sub">{{ card.sub }}</div>
-      </div>
-    }
-  </div>
+  @if (error()) { <div class="banner err">{{ error() }}</div> }
 
-  <!-- KPI Cards Row 2: 4 cards -->
-  <div class="kpi-row">
-    @for (card of kpiCards.slice(4, 8); track card.label) {
-      <div class="kpi-card" [routerLink]="card.route">
-        <div class="kpi-icon" [style.background]="card.iconBg">
-          <i class="pi" [class]="card.icon" [style.color]="card.iconColor"></i>
+  @if (loading()) {
+    <div class="kpi-row">
+      @for (i of [1, 2, 3, 4]; track i) { <div class="kpi-card"><div class="skeleton skeleton-card"></div></div> }
+    </div>
+    <div class="kpi-row">
+      @for (i of [1, 2, 3, 4]; track i) { <div class="kpi-card"><div class="skeleton skeleton-card"></div></div> }
+    </div>
+  } @else {
+    <!-- KPI cards -->
+    <div class="kpi-row">
+      @for (card of kpiCards().slice(0, 4); track card.label) {
+        <div class="kpi-card" [routerLink]="card.route">
+          <div class="kpi-icon" [style.background]="card.iconBg">
+            <i class="pi" [class]="card.icon" [style.color]="card.iconColor"></i>
+          </div>
+          <div class="kpi-label">{{ card.label }}</div>
+          <div class="kpi-value">{{ card.value }}</div>
+          <div class="kpi-sub">{{ card.sub }}</div>
         </div>
-        <div class="kpi-label">{{ card.label }}</div>
-        <div class="kpi-value">{{ card.value }}</div>
-        <div class="kpi-sub">{{ card.sub }}</div>
-      </div>
-    }
-  </div>
+      }
+    </div>
 
-  <!-- Main grid: Attention + Insights -->
-  <div class="dash-grid">
-    <!-- Needs Your Attention -->
-    <div class="dash-attention">
-      <div class="card-block">
-        <div class="card-block-header">
-          <h3>
-            <i class="pi pi-exclamation-circle"></i>
-            Needs your attention
-          </h3>
-          <span class="att-count">{{ attentionItems.length }}</span>
+    <div class="kpi-row">
+      @for (card of kpiCards().slice(4, 8); track card.label) {
+        <div class="kpi-card" [routerLink]="card.route">
+          <div class="kpi-icon" [style.background]="card.iconBg">
+            <i class="pi" [class]="card.icon" [style.color]="card.iconColor"></i>
+          </div>
+          <div class="kpi-label">{{ card.label }}</div>
+          <div class="kpi-value">{{ card.value }}</div>
+          <div class="kpi-sub">{{ card.sub }}</div>
         </div>
-        <div class="att-list">
-          @for (item of attentionItems; track item.text) {
-            <div class="att-item">
-              <div class="att-icon" [class]="item.iconClass">
-                <i class="pi" [class]="item.icon"></i>
+      }
+    </div>
+
+    <!-- Main grid: Attention + Insights -->
+    <div class="dash-grid">
+      <div class="dash-attention">
+        <div class="card-block">
+          <div class="card-block-header">
+            <h3>
+              <i class="pi pi-exclamation-circle"></i>
+              Needs your attention
+            </h3>
+            <span class="att-count">{{ attentionItems().length }}</span>
+          </div>
+          <div class="att-list">
+            @for (item of attentionItems(); track item.text) {
+              <div class="att-item">
+                <div class="att-icon" [class]="item.iconClass">
+                  <i class="pi" [class]="item.icon"></i>
+                </div>
+                <span class="att-text">{{ item.text }}</span>
+                <a class="att-action" [routerLink]="item.route">{{ item.action }}</a>
               </div>
-              <span class="att-text">{{ item.text }}</span>
-              <a class="att-action" [routerLink]="item.route">{{ item.action }}</a>
-            </div>
-          }
+            } @empty {
+              <div class="att-empty">Nothing needs your attention right now.</div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-side">
+        <div class="card-block">
+          <div class="card-block-header">
+            <h3><i class="pi pi-lightbulb"></i> Insights</h3>
+          </div>
+          <div class="insight-cards">
+            @for (ins of insightCards(); track ins.label) {
+              <div class="insight-card">
+                <div class="insight-dot" [style.background]="ins.color"></div>
+                <div class="insight-info">
+                  <span class="insight-label">{{ ins.label }}</span>
+                  <span class="insight-value" [style.color]="ins.color">{{ ins.value }}</span>
+                  <span class="insight-sub">{{ ins.sub }}</span>
+                </div>
+              </div>
+            } @empty {
+              <div class="att-empty">No insights yet.</div>
+            }
+          </div>
+        </div>
+
+        <div class="card-block">
+          <div class="card-block-header">
+            <h3><i class="pi pi-calendar"></i> Upcoming this week</h3>
+          </div>
+          <div class="upcoming-list">
+            @for (item of upcomingItems(); track item.title + item.date) {
+              <div class="upcoming-item">
+                <div class="upcoming-date">{{ item.date }}</div>
+                <div class="upcoming-title">{{ item.title }}</div>
+                @if (item.badge) {
+                  <span class="upcoming-badge" [class]="item.badgeClass">{{ item.badge }}</span>
+                }
+              </div>
+            } @empty {
+              <div class="att-empty">Nothing scheduled.</div>
+            }
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Right column: Insights + Upcoming -->
-    <div class="dash-side">
-      <!-- Insight Cards -->
+    <!-- Bottom row: Chart + Activity -->
+    <div class="dash-grid">
       <div class="card-block">
         <div class="card-block-header">
-          <h3><i class="pi pi-lightbulb"></i> Insights</h3>
+          <h3><i class="pi pi-chart-bar"></i> Rent from new leases</h3>
+          <span class="chart-legend">
+            <span class="legend-item"><span class="legend-dot" style="background: #3d4ff2;"></span> This year</span>
+          </span>
         </div>
-        <div class="insight-cards">
-          @for (ins of insightCards; track ins.label) {
-            <div class="insight-card">
-              <div class="insight-dot" [style.background]="ins.color"></div>
-              <div class="insight-info">
-                <span class="insight-label">{{ ins.label }}</span>
-                <span class="insight-value" [style.color]="ins.color">{{ ins.value }}</span>
-                <span class="insight-sub">{{ ins.sub }}</span>
-              </div>
-            </div>
-          }
-        </div>
-      </div>
-
-      <!-- Upcoming This Week -->
-      <div class="card-block">
-        <div class="card-block-header">
-          <h3><i class="pi pi-calendar"></i> Upcoming this week</h3>
-        </div>
-        <div class="upcoming-list">
-          @for (item of upcomingItems; track item.title) {
-            <div class="upcoming-item">
-              <div class="upcoming-date">{{ item.date }}</div>
-              <div class="upcoming-title">{{ item.title }}</div>
-              @if (item.badge) {
-                <span class="upcoming-badge" [class]="item.badgeClass">{{ item.badge }}</span>
+        <div class="chart-container">
+          @if (chartMonths().length) {
+            <div class="chart-bars">
+              @for (month of chartMonths(); track month; let i = $index) {
+                <div class="chart-col">
+                  <div class="chart-bar-group">
+                    <div class="chart-bar chart-bar-this" [style.height.%]="(chartValues()[i] / chartMax()) * 100"></div>
+                  </div>
+                  <div class="chart-label">{{ month }}</div>
+                </div>
               }
             </div>
+          } @else {
+            <div class="att-empty">No leases started this year yet.</div>
           }
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Bottom row: Chart + Activity -->
-  <div class="dash-grid">
-    <!-- Space Selling Chart -->
-    <div class="card-block">
-      <div class="card-block-header">
-        <h3><i class="pi pi-chart-bar"></i> Spaces sold</h3>
-        <span class="chart-legend">
-          <span class="legend-item"><span class="legend-dot" style="background: #3d4ff2;"></span> This year</span>
-          <span class="legend-item"><span class="legend-dot" style="background: #d1d5db;"></span> Last year</span>
-        </span>
-      </div>
-      <div class="chart-container">
-        <div class="chart-bars">
-          @for (month of chartMonths; track month; let i = $index) {
-            <div class="chart-col">
-              <div class="chart-bar-group">
-                <div class="chart-bar chart-bar-last" [style.height.%]="(chartLastYear[i] / chartMax) * 100"></div>
-                <div class="chart-bar chart-bar-this" [style.height.%]="(chartThisYear[i] / chartMax) * 100"></div>
+      <div class="card-block">
+        <div class="card-block-header">
+          <h3><i class="pi pi-clock"></i> Recent activity</h3>
+          <a routerLink="/app/notifications" class="see-all">View all</a>
+        </div>
+        <div class="activity-feed">
+          @for (item of activityFeed(); track item.text + item.time) {
+            <div class="activity-item">
+              <div class="activity-icon" [style.background]="item.iconBg">
+                <i class="pi" [class]="item.icon"></i>
               </div>
-              <div class="chart-label">{{ month }}</div>
+              <div class="activity-info">
+                <span class="activity-text">{{ item.text }}</span>
+                <span class="activity-time">{{ item.time }}</span>
+              </div>
             </div>
+          } @empty {
+            <div class="att-empty">No activity yet.</div>
           }
         </div>
       </div>
     </div>
-
-    <!-- Recent Activity -->
-    <div class="card-block">
-      <div class="card-block-header">
-        <h3><i class="pi pi-clock"></i> Recent activity</h3>
-        <a routerLink="/notifications" class="see-all">View all</a>
-      </div>
-      <div class="activity-feed">
-        @for (item of activityFeed; track item.text) {
-          <div class="activity-item">
-            <div class="activity-icon" [style.background]="item.iconBg">
-              <i class="pi" [class]="item.icon"></i>
-            </div>
-            <div class="activity-info">
-              <span class="activity-text">{{ item.text }}</span>
-              <span class="activity-time">{{ item.time }}</span>
-            </div>
-          </div>
-        }
-      </div>
-    </div>
-  </div>
+  }
 </div>

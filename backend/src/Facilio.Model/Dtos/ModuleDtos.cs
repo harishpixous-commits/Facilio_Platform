@@ -275,6 +275,25 @@ public sealed class NotificationReadRequest
     public List<Guid> Ids { get; set; } = [];
 }
 
+public sealed class NotificationDigestRequest
+{
+    public string? Digest { get; set; }
+}
+
+public sealed class NotificationPreferenceRequest
+{
+    public string Category { get; set; } = string.Empty;
+    public bool Email { get; set; } = true;
+    public bool Sms { get; set; }
+    public bool Push { get; set; } = true;
+    public bool InApp { get; set; } = true;
+}
+
+public sealed class NotificationPreferencesRequest
+{
+    public List<NotificationPreferenceRequest> Items { get; set; } = [];
+}
+
 public sealed class SpaceMatch
 {
     public Guid Id { get; set; }

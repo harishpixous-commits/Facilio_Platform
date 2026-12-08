@@ -6,6 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime } from 'rxjs';
 import { apiErrorMessage, apiFieldErrors } from '../../core/api/api.config';
 import { SessionService } from '../../core/auth/session.service';
+import { BuildingScope } from '../../core/scope/building-scope.service';
 import { formatDate, formatNumber } from '../../core/format/format';
 import { Paged } from '../maintenance/work-orders.api';
 import {
@@ -27,6 +28,7 @@ export class InspectionsComponent {
   private readonly api = inject(InspectionsApi);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly scope = inject(BuildingScope);
   private readonly session = inject(SessionService);
   readonly labels = STATUS_LABELS;
   readonly tone = STATUS_TONE;
@@ -85,6 +87,11 @@ export class InspectionsComponent {
     this.api.options().subscribe({ next: o => this.options.set(o), error: () => {} });
     this.loadKpis();
     if (this.route.snapshot.queryParamMap.has('new')) setTimeout(() => this.openCreate());
+
+    // Building scope from the top bar (bug B-010).
+    const scopeBuilding = this.scope.selectedId();
+    if (scopeBuilding && !this.qp()['buildingId']) this.setFilter({ buildingId: scopeBuilding });
+    this.scope.changes.pipe(takeUntilDestroyed()).subscribe(id => this.setFilter({ buildingId: id }));
   }
 
   loadKpis(): void { this.api.kpis().subscribe({ next: k => this.kpis.set(k), error: () => {} }); }

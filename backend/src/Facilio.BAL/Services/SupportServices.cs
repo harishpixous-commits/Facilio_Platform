@@ -2,6 +2,7 @@ using System.Text.Json;
 using Dapper;
 using Facilio.DAL;
 using Facilio.Model.Common;
+using Facilio.Model.Dtos;
 using Facilio.Model.Entities;
 using Facilio.Utils.Formatting;
 
@@ -47,11 +48,23 @@ public sealed class AuditService(MySqlConnectionFactory factory)
 public sealed class NotificationService(
     MySqlConnectionFactory factory,
     CrudRepository<Notification> notifications,
-    CrudRepository<NotificationSetting> settings)
+    CrudRepository<NotificationSetting> settings,
+    CrudRepository<NotificationPreference> preferences)
 {
+    /// <summary>The categories a user can switch channels on (V007 check values).</summary>
+    public static readonly string[] Categories =
+        ["payments", "maintenance", "leads", "quotations", "operations", "documents", "companies"];
+
     public async Task NotifyAsync(Guid orgId, Guid userId, string category, string title, string? body,
         string? entityType = null, Guid? entityId = null, CancellationToken ct = default)
     {
+        // A user who switched in-app alerts off for a category gets no inbox row.
+        var inApp = await factory.ScalarAsync<long?>("""
+            SELECT in_app FROM notification_preferences
+            WHERE org_id = @OrgId AND user_id = @UserId AND category = @Category LIMIT 1
+            """, new { OrgId = orgId, UserId = userId, Category = category }, ct);
+        if (inApp == 0) return;
+
         await notifications.InsertAsync(new Notification
         {
             Id = Guid.NewGuid(),
@@ -73,7 +86,10 @@ public sealed class NotificationService(
             INSERT INTO notifications (id, org_id, user_id, category, title, body, entity_type, entity_id, created_at)
             SELECT UUID(), @OrgId, u.id, @Category, @Title, @Body, @EntityType, @EntityId, UTC_TIMESTAMP(6)
             FROM users u
+            LEFT JOIN notification_preferences p
+              ON p.org_id = @OrgId AND p.user_id = u.id AND p.category = @Category
             WHERE u.org_id = @OrgId AND u.status = 'active' AND u.deleted_at IS NULL
+              AND (p.in_app IS NULL OR p.in_app = 1)
             """;
         await factory.ExecuteAsync(sql, new
         {
@@ -119,6 +135,71 @@ public sealed class NotificationService(
             Id = Guid.NewGuid(), OrgId = orgId, UserId = userId, Digest = "realtime"
         }, ct);
         return created;
+    }
+
+    public async Task<ServiceResult<NotificationSetting>> SetDigestAsync(Guid orgId, Guid userId, string? digest,
+        CancellationToken ct = default)
+    {
+        var value = (digest ?? string.Empty).Trim().ToLowerInvariant();
+        if (value is not ("realtime" or "daily" or "weekly"))
+            return ServiceResult<NotificationSetting>.Fail("validation",
+                "Choose real-time, daily or weekly.", 400,
+                new Dictionary<string, string> { ["Digest"] = "Choose real-time, daily or weekly." });
+
+        var setting = await GetSettingAsync(orgId, userId, ct);
+        setting.Digest = value;
+        return ServiceResult<NotificationSetting>.Success(await settings.UpdateAsync(setting, ct) ?? setting);
+    }
+
+    public async Task<int> UnreadCountAsync(Guid orgId, Guid userId, CancellationToken ct = default) =>
+        await factory.ScalarAsync<int>("""
+            SELECT COUNT(1) FROM notifications
+            WHERE org_id = @OrgId AND user_id = @UserId AND read_at IS NULL
+            """, new { OrgId = orgId, UserId = userId }, ct);
+
+    /// <summary>Every category with the user's channels; defaults when nothing is stored yet.</summary>
+    public async Task<IReadOnlyList<NotificationPreference>> PreferencesAsync(Guid orgId, Guid userId,
+        CancellationToken ct = default)
+    {
+        var stored = (await preferences.ListAsync(orgId, new ListQuery { PageSize = 50 }, "user_id = @UserId",
+            new { UserId = userId }, ct)).Items;
+        var byCategory = stored.ToDictionary(p => p.Category, StringComparer.OrdinalIgnoreCase);
+
+        return Categories.Select(category => byCategory.TryGetValue(category, out var row)
+            ? row
+            : new NotificationPreference
+            {
+                OrgId = orgId, UserId = userId, Category = category,
+                Email = true, Sms = false, Push = true, InApp = true
+            }).ToList();
+    }
+
+    public async Task<ServiceResult<IReadOnlyList<NotificationPreference>>> SavePreferencesAsync(Guid orgId,
+        Guid userId, IEnumerable<NotificationPreferenceRequest> items, CancellationToken ct = default)
+    {
+        const string upsert = """
+            INSERT INTO notification_preferences (id, org_id, user_id, category, email, sms, push, in_app)
+            VALUES (UUID(), @OrgId, @UserId, @Category, @Email, @Sms, @Push, @InApp)
+            ON DUPLICATE KEY UPDATE email = VALUES(email), sms = VALUES(sms), push = VALUES(push),
+              in_app = VALUES(in_app), updated_at = UTC_TIMESTAMP(6)
+            """;
+
+        foreach (var item in items)
+        {
+            var category = (item.Category ?? string.Empty).Trim().ToLowerInvariant();
+            if (!Categories.Contains(category))
+                return ServiceResult<IReadOnlyList<NotificationPreference>>.Fail("validation",
+                    $"Unknown notification category '{item.Category}'.");
+
+            await factory.ExecuteAsync(upsert, new
+            {
+                OrgId = orgId, UserId = userId, Category = category,
+                Email = item.Email, Sms = item.Sms, Push = item.Push, InApp = item.InApp
+            }, ct);
+        }
+
+        return ServiceResult<IReadOnlyList<NotificationPreference>>.Success(
+            await PreferencesAsync(orgId, userId, ct));
     }
 }
 

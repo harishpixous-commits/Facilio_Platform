@@ -293,6 +293,129 @@
   i { margin-top: 1px; font-size: 11px; }
 }
 
+// Building scope picker (bug B-010).
+.topbar-menu-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.building-dropdown {
+  left: 0;
+  right: auto;
+  width: 260px;
+  max-height: 320px;
+  overflow-y: auto;
+
+  .dropdown-item {
+    width: 100%;
+    border: none;
+    background: none;
+    text-align: left;
+    font-family: inherit;
+
+    &.active {
+      background: t.$color-primary-soft;
+      color: t.$color-primary;
+      font-weight: 600;
+    }
+  }
+}
+
+// AI search panel (Cmd/Ctrl+K).
+.ai-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(5, 11, 46, 0.35);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh 16px 16px;
+}
+
+.ai-panel {
+  width: min(640px, 100%);
+  background: t.$color-surface;
+  border-radius: t.$radius-lg;
+  border: 1px solid t.$color-border;
+  box-shadow: 0 24px 60px rgba(5, 11, 46, 0.25);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ai-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid t.$color-border;
+  padding-bottom: 12px;
+
+  > i { color: t.$color-primary; font-size: 16px; }
+}
+
+.ai-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 15px;
+  font-family: inherit;
+  color: t.$color-text-strong;
+  background: transparent;
+}
+
+.ai-close {
+  border: none;
+  background: none;
+  color: t.$color-text-muted;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.ai-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ai-chip {
+  border: 1px solid t.$color-border;
+  border-radius: t.$radius-pill;
+  background: t.$color-page-bg;
+  color: t.$color-text-body;
+  font-size: 12.5px;
+  padding: 6px 12px;
+  cursor: pointer;
+
+  &:hover { border-color: t.$color-primary; color: t.$color-primary; }
+}
+
+.ai-muted { font-size: 13px; color: t.$color-text-muted; }
+.ai-error { font-size: 13px; color: t.$color-error; }
+.ai-answer { font-size: 14px; line-height: 1.55; color: t.$color-text-body; }
+.ai-facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ai-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: t.$radius-md;
+  background: t.$color-page-bg;
+  .l { font-size: 11px; color: t.$color-text-muted; }
+  .v { font-size: 14px; font-weight: 600; color: t.$color-text-strong; }
+}
+.ai-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: t.$color-primary;
+  text-decoration: none;
+}
+
 // Phones: keep the bar inside the screen (icons only for the building picker and user).
 @include m.mobile {
   .topbar-right { gap: 4px; min-width: 0; }
