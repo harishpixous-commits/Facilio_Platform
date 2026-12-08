@@ -54,6 +54,8 @@ public static partial class SpaHosting
                 var path = context.Context.Request.Path.Value ?? string.Empty;
                 context.Context.Response.Headers[HeaderNames.CacheControl] =
                     name.EndsWith(".html", StringComparison.OrdinalIgnoreCase) ? "no-cache"
+                    // The service worker and its manifest must be checked on every visit so updates arrive (question 16).
+                    : name is "ngsw-worker.js" or "ngsw.json" or "safety-worker.js" or "worker-basic.min.js" ? "no-cache"
                     : HashedBundle().IsMatch(name) ? "public, max-age=31536000, immutable"
                     : path.StartsWith("/site-assets/", StringComparison.OrdinalIgnoreCase) ? "public, max-age=86400"
                     : "public, max-age=3600";
