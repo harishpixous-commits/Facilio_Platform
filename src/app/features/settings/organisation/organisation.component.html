@@ -1,0 +1,120 @@
+<div class="page">
+  <div class="breadcrumb"><a routerLink="/app/settings">Settings</a> <i class="pi pi-chevron-right"></i> Organisation</div>
+  <div class="page-header">
+    <div>
+      <h1>Organisation</h1>
+      <p class="page-subtitle">Which modules you use, how document numbers look, and your name and logo on emails and visitor passes.</p>
+    </div>
+  </div>
+
+  @if (!canEdit()) { <div class="notice info"><i class="pi pi-lock"></i> Only an Owner can change these settings.</div> }
+  @if (error()) { <div class="notice error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
+  @if (notice()) { <div class="notice success" role="status"><i class="pi pi-check-circle"></i> {{ notice() }}</div> }
+
+  <div class="table-card">
+    <nav class="sub-tabs" aria-label="Organisation settings">
+      <button type="button" class="sub-tab" [class.active]="tab() === 'modules'" (click)="setTab('modules')">Modules</button>
+      <button type="button" class="sub-tab" [class.active]="tab() === 'numbering'" (click)="setTab('numbering')">Numbering</button>
+      <button type="button" class="sub-tab" [class.active]="tab() === 'branding'" (click)="setTab('branding')">Branding</button>
+    </nav>
+
+    @switch (tab()) {
+      @case ('modules') {
+        <div class="pad">
+          <p class="lead">Switch off what your organisation does not use. Its menu entries, screens and data access disappear for everyone; nothing is deleted, and switching it back on restores everything. Dashboard, buildings, spaces, companies, reports and settings are always on.</p>
+          <ul class="modules">
+            @for (m of modules(); track m.Key) {
+              <li>
+                <label class="switch-row">
+                  <span class="text"><strong>{{ m.Label }}</strong><span class="muted">{{ m.Covers }}</span></span>
+                  <input type="checkbox" role="switch" [attr.aria-label]="m.Label" [checked]="draftModules()[m.Key]" [disabled]="!canEdit()" (change)="toggle(m.Key, $any($event.target).checked)" />
+                </label>
+              </li>
+            }
+          </ul>
+          @if (switchingOff().length) {
+            <div class="notice warning"><i class="pi pi-info-circle"></i> Switching off {{ switchingOff().map(m => m.Label).join(', ') }} hides it for everyone. Its background jobs keep their data but nobody can open it until it is switched on again.</div>
+          }
+          @if (canEdit()) {
+            <div class="actions"><button type="button" class="btn-primary" [disabled]="!modulesChanged() || saving()" (click)="saveModules()">{{ saving() ? 'Saving…' : 'Save modules' }}</button></div>
+          }
+        </div>
+      }
+      @case ('numbering') {
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th scope="col">Document</th><th scope="col">Looks like</th><th scope="col">Restarts each year</th><th scope="col">Last issued</th><th scope="col"><span class="sr-only">Edit</span></th></tr></thead>
+            <tbody>
+              @for (n of numbering(); track n.DocType) {
+                <tr>
+                  <td>{{ n.Label }}@if (n.Custom) { <span class="pill tone-info">Custom</span> }</td>
+                  <td class="mono">{{ n.Example }}</td>
+                  <td>{{ n.Yearly ? 'Yes' : 'No' }}</td>
+                  <td class="mono muted">{{ n.LastIssued ?? '—' }}</td>
+                  <td class="right">@if (canEdit()) { <button type="button" class="btn-link" (click)="edit(n)">Change</button> }</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">Invoice numbers are set per building in Settings › Billing. A new prefix starts its own sequence; numbers already issued never change.</p>
+      }
+      @case ('branding') {
+        @if (brand; as b) {
+          <form class="pad form-grid" (ngSubmit)="saveBranding()">
+            <fieldset class="span-2 logo-row" [disabled]="!canEdit()">
+              <legend>Logo</legend>
+              <div class="logo-box">@if (logoPreview()) { <img [src]="logoPreview()" alt="Organisation logo" /> } @else { <span class="muted">No logo</span> }</div>
+              <div class="logo-actions">
+                <label class="btn-outline file-btn">{{ logoUploading() ? 'Uploading…' : 'Upload a logo' }}<input type="file" [accept]="acceptImages" (change)="onLogo($event)" /></label>
+                @if (logoPreview()) { <button type="button" class="btn-link" (click)="dropLogo()">Remove</button> }
+                <span class="muted">PNG, JPG or WebP, under 2 MB. Shown in the menu, on visitor passes and emails.</span>
+              </div>
+            </fieldset>
+            <label>Display name <input class="input" name="name" [(ngModel)]="b.DisplayName" [disabled]="!canEdit()" /></label>
+            <label>Legal name <input class="input" name="legal" [(ngModel)]="b.LegalName" [disabled]="!canEdit()" /></label>
+            <label>GSTIN <input class="input" name="gstin" [(ngModel)]="b.Gstin" [disabled]="!canEdit()" [class.invalid]="err('Gstin')" />
+              @if (err('Gstin')) { <span class="field-error">{{ err('Gstin') }}</span> }</label>
+            <label>Website <input class="input" name="website" [(ngModel)]="b.Website" [disabled]="!canEdit()" [class.invalid]="err('Website')" />
+              @if (err('Website')) { <span class="field-error">{{ err('Website') }}</span> }</label>
+            <label>Support email <input class="input" name="email" type="email" [(ngModel)]="b.SupportEmail" [disabled]="!canEdit()" [class.invalid]="err('SupportEmail')" />
+              @if (err('SupportEmail')) { <span class="field-error">{{ err('SupportEmail') }}</span> }</label>
+            <label>Support phone <input class="input" name="phone" [(ngModel)]="b.SupportPhone" [disabled]="!canEdit()" /></label>
+            <label class="span-2">Address <textarea class="input" name="address" rows="2" [(ngModel)]="b.Address" [disabled]="!canEdit()"></textarea></label>
+            <label>Accent colour
+              <span class="color-row"><input type="color" aria-label="Pick the accent colour" name="accentPicker" [(ngModel)]="b.AccentColor" [disabled]="!canEdit()" />
+                <input class="input" name="accent" [(ngModel)]="b.AccentColor" [disabled]="!canEdit()" [class.invalid]="err('AccentColor')" /></span>
+              <span class="hint">Contrast with white text: {{ contrast() }}:1 {{ contrast() >= 4.5 ? '(readable)' : '(too light, needs 4.5:1)' }}</span>
+              @if (err('AccentColor')) { <span class="field-error">{{ err('AccentColor') }}</span> }</label>
+            <div class="preview" [style.border-top-color]="b.AccentColor">
+              <span class="preview-name" [style.color]="b.AccentColor">{{ b.DisplayName }}</span>
+              <span class="preview-btn" [style.background]="b.AccentColor">Button</span>
+              <span class="muted">Email preview</span>
+            </div>
+            <label class="span-2">Email footer <textarea class="input" name="footer" rows="2" placeholder="Registered office, support hours…" [(ngModel)]="b.EmailFooter" [disabled]="!canEdit()"></textarea></label>
+            @if (canEdit()) { <div class="actions span-2"><button type="submit" class="btn-primary" [disabled]="saving() || logoUploading()">{{ saving() ? 'Saving…' : 'Save branding' }}</button></div> }
+          </form>
+        }
+      }
+    }
+  </div>
+</div>
+
+@if (editing(); as n) {
+  <div class="dialog-backdrop" (click)="editing.set(null)"></div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="num-title">
+    <h3 id="num-title">{{ n.Label }} numbers</h3>
+    <form (ngSubmit)="saveNumber()" class="form-grid">
+      <label>Prefix <input class="input mono" name="prefix" maxlength="8" [(ngModel)]="numDraft.Prefix" [class.invalid]="err('Prefix')" />
+        @if (err('Prefix')) { <span class="field-error">{{ err('Prefix') }}</span> }</label>
+      <label>Digits <select class="input" name="pad" [(ngModel)]="numDraft.Pad">@for (d of [3, 4, 5, 6, 7, 8]; track d) { <option [ngValue]="d">{{ d }}</option> }</select></label>
+      <label class="check span-2"><input type="checkbox" name="yearly" [(ngModel)]="numDraft.Yearly" /> Restart the count each year (adds the year)</label>
+      <p class="span-2">New numbers will look like <strong class="mono">{{ preview() }}</strong></p>
+      <div class="dialog-actions span-2">
+        @if (n.Custom) { <button type="button" class="btn-link reset" (click)="saveNumber(true)">Back to the default</button> }
+        <button type="button" class="btn-outline" (click)="editing.set(null)">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="saving()">Save</button>
+      </div>
+    </form>
+  </div>
+}

@@ -26,6 +26,7 @@ export class SettingsComponent {
   readonly visibleCards = computed(() => { this.session.profile(); return this.cards.filter(c => this.session.canAny(c.permission)); });
 
   cards: SettingsCard[] = [
+    { title: 'Organisation', description: 'Switch modules on or off, document number formats, your logo and colours on emails and passes', icon: 'pi-sitemap', route: '/app/settings/organisation', permission: 'settings_org.view', iconBg: '#f0f4fb', iconColor: '#0e3aab' },
     { title: 'Building Profile', description: 'Building information, address, contacts, documents and branding', icon: 'pi-building', route: '/app/settings/building', permission: 'settings_building.view', iconBg: '#eff6ff', iconColor: '#0e3aab' },
     { title: 'Users', description: 'Invite, change roles, disable and manage user accounts', icon: 'pi-users', route: '/app/settings/users', permission: 'settings_users.view', iconBg: '#ecfdf5', iconColor: '#15803d' },
     { title: 'Roles and Privileges', description: 'Define roles, module permissions and scope access', icon: 'pi-shield', route: '/app/settings/roles', permission: 'settings_roles.view', iconBg: '#f0f4fb', iconColor: '#3a56bd' },

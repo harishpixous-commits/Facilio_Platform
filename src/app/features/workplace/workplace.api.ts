@@ -74,6 +74,7 @@ export interface VisitorCreate {
 export interface VisitorPass {
   Id: string; VisitorNo: string; FullName: string; CompanyName: string | null; HostLabel: string | null; BuildingName: string | null;
   OrgName: string | null; ExpectedAt: string; ExpectedUntil: string | null; Status: VisitorStatus; BadgeToken: string;
+  LogoUrl: string | null; AccentColor: string;
 }
 
 export type ResourceKind = 'meeting_room' | 'desk' | 'amenity';

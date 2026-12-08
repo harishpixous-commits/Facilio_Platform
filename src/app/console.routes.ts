@@ -146,6 +146,7 @@ export const CONSOLE_ROUTES: Routes = [
             path: 'settings',
             children: [
               { path: '', data: { permission: 'settings_*.view' }, loadComponent: () => import('./features/settings/settings.component').then(m => m.SettingsComponent) },
+              { path: 'organisation', data: { permission: 'settings_org.view' }, loadComponent: () => import('./features/settings/organisation/organisation.component').then(m => m.OrganisationComponent) },
               { path: 'building', data: { permission: 'settings_building.view' }, loadComponent: () => import('./features/settings/building-profile/building-profile.component').then(m => m.BuildingProfileComponent) },
               { path: 'users', data: { permission: 'settings_users.view' }, loadComponent: () => import('./features/settings/users/users.component').then(m => m.UsersComponent) },
               { path: 'roles', data: { permission: 'settings_roles.view' }, loadComponent: () => import('./features/settings/roles/roles.component').then(m => m.RolesComponent) },

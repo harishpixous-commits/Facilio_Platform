@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, RouterLinkActive } from '@angular/router';
 import { NAV_GROUPS } from '../../../../core/models/nav.model';
 import { SessionService } from '../../../../core/auth/session.service';
+import { OrgApi } from '../../../../core/org/org.api';
 
 @Component({
   selector: 'app-sidebar',
@@ -28,6 +29,16 @@ import { SessionService } from '../../../../core/auth/session.service';
           <i class="pi" [class.pi-angle-left]="!collapsed" [class.pi-angle-right]="collapsed"></i>
         </button>
       </div>
+
+      <!-- The organisation using Facilio (Settings › Organisation) -->
+      @if (org.brand(); as b) {
+        @if (!collapsed && (b.LogoUrl || b.DisplayName)) {
+          <div class="org-chip" [title]="b.DisplayName">
+            @if (b.LogoUrl) { <img [src]="b.LogoUrl" alt="" /> }
+            <span>{{ b.DisplayName }}</span>
+          </div>
+        }
+      }
 
       <!-- Navigation -->
       <nav class="sidebar-nav">
@@ -68,6 +79,9 @@ export class SidebarComponent {
   @Output() toggleCollapse = new EventEmitter<void>();
 
   private readonly session = inject(SessionService);
+  readonly org = inject(OrgApi);
+
+  constructor() { this.org.loadBrand(); }
 
   /** Only the modules the signed-in role can open; empty groups are hidden. */
   readonly navGroups = computed(() => {
