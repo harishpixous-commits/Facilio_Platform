@@ -1,6 +1,6 @@
 # Facilio — what is done and what remains
 
-Last updated: 08 Dec 2026 (after Step 0: the baseline build, a real MySQL run and the end-to-end suite). This page is the single list of open work. Questions that need the owner's decision are in [questions.md](questions.md), and bugs are in [bug-log.md](bug-log.md). The step-by-step brief for finishing everything is [CODEBUFF_PROMPT.md](CODEBUFF_PROMPT.md).
+Last updated: 08 Dec 2026 (after milestones J, K, L, the business jobs, the export builder and the owner-question defaults 7, 9, 12, 14, 16 and 17). This page is the single list of open work. Questions that need the owner's decision are in [questions.md](questions.md), and bugs are in [bug-log.md](bug-log.md). The step-by-step brief for finishing everything is [CODEBUFF_PROMPT.md](CODEBUFF_PROMPT.md).
 
 ## Done and tested
 
@@ -20,10 +20,15 @@ The console screens below use the live .NET API and MySQL, with no mock data.
 | Dashboard | Live KPIs, attention list, activity, upcoming, lease income chart, export | Cut to each role's permissions (B-040) |
 | Notifications | Inbox, live badge, Settings › Channels, digest job, top bar building picker | B-010 fixed; B-037, B-038 fixed |
 | Public website | Angular site on the API, editable in Settings › Site content | Pixel match with facilio.com is pending (see below) |
+| Maintenance reports | Summary, trend, breakdowns, technicians, parts, CSV/Excel, email subscriptions | Milestone K (V050) |
+| Visitors and room booking | Pre-registration, walk-in, QR pass, host told; rooms and desks with a locked clash check | Milestone J (V051) |
+| Settings › Organisation | Modules on/off, numbering formats, branding on passes and emails | Milestone L (V053) |
+| Exports | Insights › Exports: CSV, Excel and PDF built in the background, kept 7 days | V054, B-046 to B-050 |
+| Owner-question defaults | SLA pause on hold (Q7), parts on assets (Q9), emailing purchase orders (Q12), recurring inspections (Q14), offline My work (Q16), alert emails and digests (Q17) | V055–V057 |
 
 The backend services and REST endpoints for leasing, billing, payments, quotations, CRM, reports and system also exist (Phase 2).
 
-**Regression suite (Step 0).** `npm run test:e2e` recreates a throwaway MySQL database, builds, starts the API, waits for `/health`, runs 44 Playwright tests and stops the API. The tests drive the same REST API the screens use: sign-in, lockout, refresh and logout; work orders end to end; preventive plans; assets, meters, QR and the public scan page; inventory, parts, purchase requests and receipts; vendors and contracts; inspections; the tenant portal; the dashboard per role; notifications. `docs/running-locally.md` has the exact commands for a fresh database, and `tests/e2e/README.md` maps each file to what it proves. Every feature from here on adds its tests to this suite.
+**Regression suite (Step 0).** `npm run test:e2e` recreates a throwaway MySQL database, builds, starts the API, waits for `/health`, runs the Playwright suite (79 tests in 18 files) and stops the API. The tests drive the same REST API the screens use: sign-in, lockout, refresh and logout; work orders end to end; preventive plans; assets, meters, QR and the public scan page; inventory, parts, purchase requests and receipts; vendors and contracts; inspections; the tenant portal; the dashboard per role; notifications; maintenance reports; visitors and booking; business jobs; organisation settings; exports; recurring inspections; the SLA pause; parts on assets, purchase-order email and alert emails. `docs/running-locally.md` has the exact commands for a fresh database, and `tests/e2e/README.md` maps each file to what it proves. Every feature from here on adds its tests to this suite.
 
 ## Remaining work
 
@@ -45,7 +50,7 @@ These screens still show the Phase 1 sample data. The API for each one is alread
 - [x] **J — Visitors and space booking:** done (V051, `/app/visitors`, `/app/bookings`, `/visit/{token}`). See questions 19–21.
 - [x] **K — Maintenance reports and exports:** done (V050, `/app/maintenance/reports`).
 - [x] **L — Admin panel (Claude's part):** modules on or off, numbering formats and branding are done (V053, Settings › Organisation). Users, the roles editor and the audit viewer are Settings pages in Step 1 (Codebuff). Teams are already in Settings › Maintenance setup.
-- [ ] Vendor portal and quotes (RFQ). See question 13.
+- [ ] Vendor portal and quotes (RFQ). See question 13. Next for Claude.
 - [x] Recurring inspections (V055): templates repeat every n days, weeks, months or years, with a due time, a default inspector, a lead time and an end date; job `inspections.recurring`. Question 14 default.
 - [x] Offline My work (question 16): service worker for the app shell, per-user saved copy, queued Start/Resume/Complete synced when back online.
 
@@ -90,4 +95,5 @@ All of these need the owner's provider accounts. See question 4.
 - [x] B-042: warranty/AMC expiry alerts reached nobody because of a bad seeded preference (fixed in Step 0, V025).
 - [ ] B-009: demo passwords are stored in plain text.
 - [ ] B-012: work orders made before V015 have no SLA targets. Open by design; they can be backfilled if wanted (question 5).
-- [ ] The initial bundle is about 507 kB, against a 500 kB budget. This is a warning only.
+- [ ] The initial bundle is about 504 kB, against a 500 kB budget. This is a warning only (Step 7).
+- [ ] B-053: tables cut off and tab rows past the screen edge at phone width on Lead upload, Business Hub, Buildings, Reports, Settings › Users and Settings › Audit (Step 1 screens, Codebuff).
