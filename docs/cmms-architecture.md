@@ -380,3 +380,45 @@ This module is not in the specification documents; it delivers the website's "Co
   - phone width.
 - The day-close job SQL was run on MySQL.
 
+## Milestone L: organisation admin (V053)
+
+The Settings › Organisation page (`/app/settings/organisation`, `OrgAdminService`) has three tabs. The Owner changes them (settings_org.edit). The Admin can look (settings_org.view).
+
+### Modules
+
+- **What it does:** the Owner switches product modules on or off: leads and pipeline, quotations, billing and payments, maintenance, assets and vendors, inventory, parking, visitors, room booking and AI.
+- **How it works:**
+  - `module_permissions` maps each module to its permission modules.
+  - `AuthRepository` (the profile, the permission filter and the scope check) ignores permissions of a switched-off module.
+  - So the module's menu entries, routes and API endpoints disappear together, for every role. The API answers "This module is switched off for your organisation…".
+  - Nothing is deleted; switching it back on restores everything.
+- **Always on:** dashboard, buildings, spaces, companies, reports, notifications and settings.
+
+### Numbering
+
+- **What can change:** prefix (1 to 8 capital letters or digits, starting with a letter), digits (3 to 8) and a yearly restart, for 14 document types.
+- **Rules:**
+  - `NumberingService` uses the organisation's format when one is set.
+  - Two document types cannot share a prefix.
+  - Numbers already issued never change; a new prefix starts its own sequence.
+- **Not here:** invoice numbers stay in Settings › Billing, per building.
+
+### Branding
+
+- **What it holds:** display and legal name, GSTIN, address, support email and phone, website, logo and accent colour, plus an email footer.
+- **Accent colour:** must give at least 4.5:1 contrast with white text. The page shows the ratio and a preview.
+- **Where it appears:**
+  - the sidebar (the organisation's logo and name, for everyone);
+  - the visitor's phone pass (logo, name, colour);
+  - emails: the visitor pass, payment reminders and the maintenance report are framed in the organisation's colour, name and footer.
+
+### Tested
+
+- `tests/e2e/organisation.spec.ts` (4 tests).
+- Stand-in Chrome run `e2e_l`. The stand-in now uses `AuthRepository`'s own permission query, read fresh on every request like the API.
+- It covered:
+  - switching visitors and booking off and on: menu entries gone, route refused, API 403;
+  - a bad prefix and a shared prefix refused, then a custom format saved and reset;
+  - a too-light colour refused, a logo uploaded, and the brand shown on the sidebar and the pass;
+  - the Facility Manager and Technician cannot open the page.
+

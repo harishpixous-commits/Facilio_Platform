@@ -44,7 +44,7 @@ These screens still show the Phase 1 sample data. The API for each one is alread
 
 - [x] **J — Visitors and space booking:** done (V051, `/app/visitors`, `/app/bookings`, `/visit/{token}`). See questions 19–21.
 - [x] **K — Maintenance reports and exports:** done (V050, `/app/maintenance/reports`).
-- [ ] **L — Admin panel:** module on/off per organisation, users and teams, roles and permission editor, numbering settings, branding, audit viewer.
+- [x] **L — Admin panel (Claude's part):** modules on or off, numbering formats and branding are done (V053, Settings › Organisation). Users, the roles editor and the audit viewer are Settings pages in Step 1 (Codebuff). Teams are already in Settings › Maintenance setup.
 - [ ] Vendor portal and quotes (RFQ). See question 13.
 - [ ] Recurring inspections. See question 14.
 - [ ] Offline mode for My work. See question 16.
