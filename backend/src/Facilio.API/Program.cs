@@ -93,6 +93,7 @@ builder.Services.AddBackgroundJob<SlaWatchJob>("maintenance.sla");
 builder.Services.AddBackgroundJob<AssetExpiryJob>("assets.expiry");
 builder.Services.AddBackgroundJob<ReorderJob>("inventory.reorder");
 builder.Services.AddBackgroundJob<NotificationDigestJob>("notifications.digest");
+builder.Services.AddBackgroundJob<NotificationEmailJob>("notifications.email");
 builder.Services.AddBackgroundJob<MaintenanceReportJob>("maintenance.report");
 builder.Services.AddBackgroundJob<VisitorsCloseDayJob>("visitors.close_day");
 builder.Services.AddBackgroundJob<NightlyStatusJob>("billing.nightly");

@@ -37,11 +37,12 @@
           }
         </tbody>
       </table>
+      <p class="channel-note">Email alerts go out once outgoing mail is set up for your organisation. SMS and push need a provider account and are not connected yet; your choices are kept for when they are.</p>
     </div>
 
     <div class="digest-section">
       <h3>Digest frequency</h3>
-      <p class="page-subtitle">Real-time shows every alert as it happens. Daily and weekly send one summary of unread alerts instead.</p>
+      <p class="page-subtitle">Real-time: every alert appears in the app and, where email is ticked, is emailed as it happens. Daily or weekly: alerts still appear in the app, but instead of one email per alert you get one summary email of what is unread.</p>
       <select class="filter-select" [ngModel]="digest()" [disabled]="!canEdit() || savingDigest()"
               (ngModelChange)="saveDigest($event)" aria-label="Digest frequency">
         @for (d of digests; track d) { <option [value]="d">{{ d === 'realtime' ? 'Real-time' : (d === 'daily' ? 'Daily' : 'Weekly') }}</option> }

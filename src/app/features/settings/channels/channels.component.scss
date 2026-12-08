@@ -91,3 +91,5 @@
 }
 .btn-outline { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: t.$radius-md; border: 1px solid t.$color-border; background: #fff; color: t.$color-text-body; font-size: 13.5px; font-weight: 500; cursor: pointer; &:hover { border-color: t.$color-primary; color: t.$color-primary; } }
 
+
+.channel-note { margin: 10px 0 0; font-size: 12.5px; color: #6b7280; }
