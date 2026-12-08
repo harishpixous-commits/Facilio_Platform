@@ -41,6 +41,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: 'Assets', icon: 'pi pi-box', route: '/app/assets', permission: 'assets.view' },
       { label: 'Maintenance', icon: 'pi pi-wrench', route: '/app/maintenance', permission: 'maintenance.view' },
+      { label: 'Maintenance reports', icon: 'pi pi-chart-pie', route: '/app/maintenance/reports', permission: ['reports.view', 'maintenance.export'] },
       { label: 'Inspections', icon: 'pi pi-check-square', route: '/app/inspections', permission: 'maintenance.view' },
       { label: 'Service requests', icon: 'pi pi-inbox', route: '/app/service-requests', permission: 'maintenance.view' },
       { label: 'Inventory', icon: 'pi pi-warehouse', route: '/app/inventory', permission: 'inventory.view' },

@@ -1,0 +1,236 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <a class="back-link" routerLink="/app/maintenance"><i class="pi pi-arrow-left"></i> Maintenance</a>
+      <h1>Maintenance reports</h1>
+      <p class="page-subtitle">{{ rangeLabel() }} · {{ buildingName(filters().buildingId ?? null) }}@if (report() && !report()!.AllWork) { · your work only }</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-outline" (click)="openSubscription()">
+        <i class="pi pi-envelope"></i> {{ subscription()?.Subscribed ? 'Email: ' + (subscription()!.Frequency === 'weekly' ? 'weekly' : 'monthly') : 'Email me this report' }}
+      </button>
+      @if (canExport()) {
+        <button type="button" class="btn-primary" [disabled]="exporting() || loading()" (click)="exportSection('work-orders')">
+          <i class="pi pi-download"></i> {{ exporting() ? 'Exporting…' : 'Export work orders' }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (error()) { <div class="notice error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
+  @if (notice()) { <div class="notice success" role="status"><i class="pi pi-check-circle"></i> {{ notice() }}</div> }
+
+  <div class="filter-bar" role="search" aria-label="Report filters">
+    <select class="filter-select" aria-label="Period" [ngModel]="activePreset()" (ngModelChange)="choosePreset($event)">
+      @for (p of presets; track p.key) { <option [value]="p.key">{{ p.label }}</option> }
+    </select>
+    @if (activePreset() === 'custom') {
+      <label class="date-field">From <input type="date" class="input" aria-label="From date" [max]="filters().to ?? ''" [ngModel]="filters().from" (change)="setFilter({ from: $any($event.target).value })" /></label>
+      <label class="date-field">To <input type="date" class="input" aria-label="To date" [min]="filters().from ?? ''" [ngModel]="filters().to" (change)="setFilter({ to: $any($event.target).value })" /></label>
+    }
+    <select class="filter-select" aria-label="Building" [ngModel]="filters().buildingId ?? ''" (ngModelChange)="chooseBuilding($event)">
+      <option value="">All buildings</option>
+      @for (b of scope.buildings(); track b.Id) { <option [value]="b.Id">{{ b.Name }}</option> }
+    </select>
+    <select class="filter-select" aria-label="Category" [ngModel]="category() ?? ''" (ngModelChange)="setFilter({ category: $event })">
+      <option value="">All categories</option>
+      @for (c of categories(); track c) { <option [value]="c">{{ titleCase(c) }}</option> }
+    </select>
+    <select class="filter-select" aria-label="Priority" [ngModel]="priority() ?? ''" (ngModelChange)="setFilter({ priority: $event })">
+      <option value="">All priorities</option>
+      <option value="critical">Critical</option>
+      <option value="high">High</option>
+      <option value="medium">Medium</option>
+      <option value="low">Low</option>
+    </select>
+    @if (hasFilters()) { <button type="button" class="btn-link" (click)="clearFilters()">Clear filters</button> }
+  </div>
+
+  @if (loading() && !report()) {
+    <div class="kpi-row">@for (i of [1, 2, 3, 4]; track i) { <div class="kpi-card"><div class="row-skeleton"></div><div class="row-skeleton"></div></div> }</div>
+    <div class="card"><div class="row-skeleton tall"></div></div>
+  } @else if (report(); as r) {
+    <div class="kpi-row" [class.dim]="loading()">
+      @for (k of kpis().slice(0, 4); track k.label) {
+        @if (k.link) {
+          <a class="kpi-card" [routerLink]="k.link" [queryParams]="k.query"><span class="kpi-icon" [class]="'kpi-icon tone-' + k.tone"><i class="pi" [class]="k.icon"></i></span>
+            <span class="kpi-label">{{ k.label }}</span><span class="kpi-value">{{ k.value }}</span><span class="kpi-sub">{{ k.sub }}</span></a>
+        } @else {
+          <div class="kpi-card"><span class="kpi-icon" [class]="'kpi-icon tone-' + k.tone"><i class="pi" [class]="k.icon"></i></span>
+            <span class="kpi-label">{{ k.label }}</span><span class="kpi-value">{{ k.value }}</span><span class="kpi-sub">{{ k.sub }}</span></div>
+        }
+      }
+    </div>
+    <div class="kpi-row" [class.dim]="loading()">
+      @for (k of kpis().slice(4); track k.label) {
+        @if (k.link) {
+          <a class="kpi-card" [routerLink]="k.link"><span class="kpi-icon" [class]="'kpi-icon tone-' + k.tone"><i class="pi" [class]="k.icon"></i></span>
+            <span class="kpi-label">{{ k.label }}</span><span class="kpi-value">{{ k.value }}</span><span class="kpi-sub">{{ k.sub }}</span></a>
+        } @else {
+          <div class="kpi-card"><span class="kpi-icon" [class]="'kpi-icon tone-' + k.tone"><i class="pi" [class]="k.icon"></i></span>
+            <span class="kpi-label">{{ k.label }}</span><span class="kpi-value">{{ k.value }}</span><span class="kpi-sub">{{ k.sub }}</span></div>
+        }
+      }
+    </div>
+
+    <div class="grid-2">
+      <section class="card chart-card" aria-labelledby="trend-title">
+        <div class="card-head">
+          <h2 id="trend-title">Raised and finished <span class="muted">per {{ r.Grouping }}</span></h2>
+          <div class="legend" aria-hidden="true">
+            <span><i class="swatch c-1"></i> Raised</span>
+            <span><i class="swatch c-2"></i> Finished</span>
+          </div>
+          <button type="button" class="btn-link" (click)="showTable.set(!showTable())" [attr.aria-pressed]="showTable()">{{ showTable() ? 'Show chart' : 'Show as table' }}</button>
+        </div>
+        @if (!r.Summary.Created && !r.Summary.Completed) {
+          <div class="empty-state small"><i class="pi pi-chart-bar"></i><div class="empty-title">No work orders in this period</div>
+            <div class="empty-text">Pick a longer period or clear the filters.</div></div>
+        } @else if (showTable()) {
+          <div class="table-scroll"><table class="data-table compact">
+            <thead><tr><th scope="col">{{ r.Grouping === 'month' ? 'Month' : r.Grouping === 'week' ? 'Week of' : 'Day' }}</th><th scope="col" class="num">Raised</th><th scope="col" class="num">Finished</th></tr></thead>
+            <tbody>@for (p of r.Trend; track p.Bucket) { <tr><td>{{ p.Label }}</td><td class="num">{{ p.Created }}</td><td class="num">{{ p.Completed }}</td></tr> }</tbody>
+          </table></div>
+        } @else if (chart(); as c) {
+          <div class="chart-scroll" (mouseleave)="hover.set(null)">
+            <svg [attr.viewBox]="'-36 -8 ' + (c.width + 44) + ' ' + (c.height + 34)" width="100%" [style.min-width.px]="Math.min(c.width + 44, 560)" preserveAspectRatio="xMinYMin meet" role="img"
+                 [attr.aria-label]="'Work orders raised and finished per ' + r.Grouping + ', ' + rangeLabel()">
+              @for (t of c.ticks; track t) {
+                <line class="grid" x1="0" [attr.x2]="c.width" [attr.y1]="c.y(t)" [attr.y2]="c.y(t)" />
+                <text class="axis" x="-8" [attr.y]="c.y(t) + 4" text-anchor="end">{{ t }}</text>
+              }
+              @for (b of c.bars; track b.Bucket) {
+                <g class="bucket" (mouseenter)="hover.set(b.i)" (focus)="hover.set(b.i)" (blur)="hover.set(null)" tabindex="0"
+                   [attr.aria-label]="b.Label + ': ' + b.Created + ' raised, ' + b.Completed + ' finished'">
+                  <rect class="hit" [attr.x]="b.cx - c.slot / 2" y="0" [attr.width]="c.slot" [attr.height]="c.height" />
+                  @if (hover() === b.i) { <rect class="hover-band" [attr.x]="b.cx - c.slot / 2 + 2" y="0" [attr.width]="c.slot - 4" [attr.height]="c.height" /> }
+                  <path class="c-1" [attr.d]="column(b.created.x, b.created.h, c.bar, c.height)" />
+                  <path class="c-2" [attr.d]="column(b.completed.x, b.completed.h, c.bar, c.height)" />
+                  @if (b.i % c.every === 0) { <text class="axis" [attr.x]="b.cx" [attr.y]="c.height + 18" text-anchor="middle">{{ b.Label }}</text> }
+                </g>
+              }
+              <line class="baseline" x1="0" [attr.x2]="c.width" [attr.y1]="c.height" [attr.y2]="c.height" />
+            </svg>
+            @if (hover() !== null && c.bars[hover()!]; as b) {
+              <div class="tooltip" role="status" [style.left.%]="((b.cx + 36) / (c.width + 44)) * 100">
+                <strong>{{ b.Label }}</strong>
+                <span><i class="swatch c-1"></i> Raised <b>{{ b.Created }}</b></span>
+                <span><i class="swatch c-2"></i> Finished <b>{{ b.Completed }}</b></span>
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      @if (cost(); as k) {
+        <section class="card cost-card" aria-labelledby="cost-title">
+          <div class="card-head"><h2 id="cost-title">Cost of finished work</h2></div>
+          <div class="hero">{{ fmtInr(k.total) }}</div>
+          <div class="muted">{{ hoursLabel(k.hours) }} of labour logged</div>
+          @if (k.total > 0) {
+            <div class="seg-bar" role="img" [attr.aria-label]="'Labour ' + fmtInr(k.parts[0].value) + ', parts ' + fmtInr(k.parts[1].value) + ', other ' + fmtInr(k.parts[2].value)">
+              @for (p of k.parts; track p.key) { @if (p.value > 0) { <span [class]="p.cls" [style.width.%]="p.share" [title]="p.label + ' ' + fmtInr(p.value)"></span> } }
+            </div>
+          }
+          <ul class="cost-legend">
+            @for (p of k.parts; track p.key) {
+              <li><i class="swatch" [class]="'swatch ' + p.cls"></i><span>{{ p.label }}</span><b>{{ fmtInr(p.value) }}</b><span class="muted">{{ k.total > 0 ? (p.share | number: '1.0-0') + '%' : '' }}</span></li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+
+    <section class="table-card" aria-label="Breakdowns">
+      <div class="tabs-row">
+        <nav class="sub-tabs" aria-label="Breakdown">
+          @for (t of tabs; track t.key) {
+            <button type="button" class="sub-tab" [class.active]="activeTab() === t.key" [attr.aria-current]="activeTab() === t.key ? 'page' : null" (click)="setFilter({ tab: t.key })">{{ t.label }}</button>
+          }
+        </nav>
+        @if (canExport()) { <button type="button" class="btn-link" [disabled]="exporting()" (click)="exportSection(tabSection())"><i class="pi pi-download"></i> Export this table</button> }
+      </div>
+
+      @switch (activeTab()) {
+        @case ('technicians') {
+          @if (!r.Technicians.length) {
+            <div class="empty-state small"><i class="pi pi-users"></i><div class="empty-title">No assigned work</div><div class="empty-text">Work orders assigned to people appear here.</div></div>
+          } @else {
+            <div class="table-scroll"><table class="data-table">
+              <thead><tr><th scope="col">Technician</th><th scope="col" class="num">Open now</th><th scope="col" class="num">Overdue now</th><th scope="col" class="num">Finished</th>
+                <th scope="col" class="num">Average time</th><th scope="col" class="num">On time</th><th scope="col" class="num">Labour hours</th></tr></thead>
+              <tbody>@for (t of r.Technicians; track t.UserId) {
+                <tr><td>{{ t.Name }}</td><td class="num">{{ t.OpenNow }}</td><td class="num" [class.bad]="t.OverdueNow > 0">{{ t.OverdueNow }}</td><td class="num">{{ t.Completed }}</td>
+                  <td class="num">{{ hoursLabel(t.AvgHours) }}</td><td class="num">{{ pctLabel(t.OnTime) }}</td><td class="num">{{ t.LabourHours | number: '1.0-1' }}</td></tr>
+              }</tbody>
+            </table></div>
+          }
+        }
+        @case ('parts') {
+          @if (!r.Parts.length) {
+            <div class="empty-state small"><i class="pi pi-box"></i><div class="empty-title">No parts used</div><div class="empty-text">Parts issued to work orders in this period appear here.</div></div>
+          } @else {
+            <div class="table-scroll"><table class="data-table">
+              <thead><tr><th scope="col">Item</th><th scope="col">SKU</th><th scope="col" class="num">Used</th><th scope="col" class="num">Work orders</th><th scope="col" class="num">Cost</th></tr></thead>
+              <tbody>@for (p of r.Parts; track p.ItemId) {
+                <tr><td>{{ p.Name }}</td><td class="muted">{{ p.Sku }}</td><td class="num">{{ qty(p.Quantity, p.Unit) }}</td><td class="num">{{ p.WorkOrders }}</td><td class="num">{{ fmtInr(p.Cost) }}</td></tr>
+              }</tbody>
+            </table></div>
+          }
+        }
+        @default {
+          @if (!rows().length) {
+            <div class="empty-state small"><i class="pi pi-table"></i><div class="empty-title">Nothing to show</div>
+              <div class="empty-text">{{ activeTab() === 'vendors' ? 'No work orders in this period went to a vendor.' : activeTab() === 'assets' ? 'No work orders in this period were linked to an asset.' : 'No work orders in this period.' }}</div></div>
+          } @else {
+            <div class="table-scroll"><table class="data-table">
+              <thead><tr><th scope="col">{{ activeTab() === 'categories' ? 'Category' : activeTab() === 'buildings' ? 'Building' : activeTab() === 'assets' ? 'Asset' : 'Vendor' }}</th>
+                <th scope="col" class="num">Raised</th><th scope="col" class="num">Finished</th><th scope="col" class="num">Still open</th>
+                <th scope="col" class="num">Average time</th><th scope="col" class="num">On time</th><th scope="col" class="num">Cost</th></tr></thead>
+              <tbody>@for (row of rows(); track row.Key + row.Name) {
+                <tr>
+                  <td>
+                    @if (activeTab() === 'assets' && row.Key) { <a [routerLink]="['/app/assets', row.Key]">{{ row.Name }}</a> }
+                    @else if (activeTab() === 'vendors' && row.Key) { <a [routerLink]="['/app/vendors', row.Key]">{{ row.Name }}</a> }
+                    @else { {{ activeTab() === 'categories' ? titleCase(row.Name) : row.Name }} }
+                  </td>
+                  <td class="num">{{ row.WorkOrders }}</td><td class="num">{{ row.Completed }}</td><td class="num">{{ row.Open }}</td>
+                  <td class="num">{{ hoursLabel(row.AvgHours) }}</td><td class="num">{{ pctLabel(row.OnTime) }}</td><td class="num">{{ fmtInr(row.Cost) }}</td>
+                </tr>
+              }</tbody>
+            </table></div>
+          }
+        }
+      }
+      <p class="table-note">Raised, finished and cost count work orders raised in the period. The summary cards count work finished in the period.</p>
+    </section>
+  }
+</div>
+
+@if (subOpen()) {
+  <div class="dialog-backdrop" (click)="subOpen.set(false)"></div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="sub-title">
+    <h3 id="sub-title">Email me this report</h3>
+    @if (subscription() && !subscription()!.MailConfigured) {
+      <div class="notice warning"><i class="pi pi-info-circle"></i> Outgoing email is not set up yet, so reports are only written to the server log until an administrator adds the mail settings.</div>
+    }
+    <label class="field">How often
+      <select class="input" name="frequency" [(ngModel)]="subFrequency">
+        <option value="weekly">Every Monday (last week)</option>
+        <option value="monthly">On the 1st (last month)</option>
+      </select>
+    </label>
+    <label class="field">Building
+      <select class="input" name="building" [(ngModel)]="subBuilding">
+        <option value="">All buildings</option>
+        @for (b of scope.buildings(); track b.Id) { <option [value]="b.Id">{{ b.Name }}</option> }
+      </select>
+    </label>
+    @if (subscription()?.LastSentOn) { <p class="muted">Last sent {{ fmtDate(subscription()!.LastSentOn) }}.</p> }
+    <div class="dialog-actions">
+      @if (subscription()?.Subscribed) { <button type="button" class="btn-outline danger" [disabled]="subSaving()" (click)="saveSubscription(false)">Stop emails</button> }
+      <button type="button" class="btn-outline" (click)="subOpen.set(false)">Cancel</button>
+      <button type="button" class="btn-primary" [disabled]="subSaving()" (click)="saveSubscription(true)">{{ subSaving() ? 'Saving…' : 'Save' }}</button>
+    </div>
+  </div>
+}
