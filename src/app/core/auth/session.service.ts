@@ -104,6 +104,9 @@ export class SessionService {
       // Revoke the refresh token server-side so it cannot be reused (bug B-011).
       this.http.post(`${this.base}/auth/logout`, { RefreshToken: refresh }).subscribe({ error: () => {} });
     }
+    // The offline copy of My work belongs to this person only (owner question 16).
+    const userId = this.profileState()?.Id;
+    if (userId) { try { localStorage.removeItem('facilio.mywork.' + userId); } catch { /* storage blocked */ } }
     writeApiToken(null);
     write(REFRESH_KEY, null);
     write(PROFILE_KEY, null);
@@ -158,7 +161,9 @@ export const apiRefreshInterceptor: HttpInterceptorFn = (request, next) => {
       if (!(error instanceof HttpErrorResponse) || error.status !== 401 || !read(REFRESH_KEY)) return throwError(() => error);
       return session.refresh().pipe(
         catchError(refreshError => {
-          session.logout();
+          // Only a refusal ends the session. A network failure (offline: status 0,
+          // or 504 from the service worker) keeps it, so a technician who loses signal is not signed out (B-055).
+          if (!(refreshError instanceof HttpErrorResponse) || (refreshError.status !== 0 && refreshError.status !== 504)) session.logout();
           return throwError(() => refreshError);
         }),
         switchMap(token => next(request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })))
