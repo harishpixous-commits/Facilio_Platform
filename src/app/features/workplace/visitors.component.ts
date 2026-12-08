@@ -104,7 +104,10 @@ export class VisitorsComponent {
       next: page => { if (mine !== this.requestNo) return; this.rows.set(page.Items); this.total.set(page.Total); this.loading.set(false); },
       error: e => { if (mine !== this.requestNo) return; this.loading.set(false); this.error.set(apiErrorMessage(e, 'Could not load visitors.')); }
     });
-    this.api.visitorKpis(building).subscribe({ next: k => this.kpis.set(k), error: () => this.kpis.set(null) });
+    this.api.visitorKpis(building).subscribe({
+      next: k => { if (mine === this.requestNo) this.kpis.set(k); },
+      error: () => { if (mine === this.requestNo) this.kpis.set(null); }
+    });
   }
 
   setView(v: VisitorView): void { this.view.set(v); this.status = ''; this.load(); }

@@ -133,7 +133,10 @@ export class BookingsComponent {
       error: e => { if (mine !== this.requestNo) return; this.loading.set(false); this.error.set(apiErrorMessage(e, 'Could not load bookings.')); }
     });
     this.api.mine().subscribe({ next: m => this.mine.set(m), error: () => this.mine.set([]) });
-    this.api.bookingKpis(building).subscribe({ next: k => this.kpis.set(k), error: () => this.kpis.set(null) });
+    this.api.bookingKpis(building).subscribe({
+      next: k => { if (mine === this.requestNo) this.kpis.set(k); },
+      error: () => { if (mine === this.requestNo) this.kpis.set(null); }
+    });
   }
 
   shiftDay(days: number): void {
