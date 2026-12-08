@@ -39,3 +39,10 @@ build/site-compare/
 
 # Uploaded files (Files:Root)
 App_Data/
+
+# End-to-end test output
+build/e2e-results/
+build/site-capture/
+build/site-compare/
+test-results/
+playwright-report/

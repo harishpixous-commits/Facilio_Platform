@@ -1,6 +1,6 @@
 # Facilio — what is done and what remains
 
-Last updated: 08 Dec 2026 (after the live notifications and dashboard review). This page is the single list of open work. Questions that need the owner's decision are in [questions.md](questions.md), and bugs are in [bug-log.md](bug-log.md). The step-by-step brief for finishing everything is [CODEBUFF_PROMPT.md](CODEBUFF_PROMPT.md).
+Last updated: 08 Dec 2026 (after Step 0: the baseline build, a real MySQL run and the end-to-end suite). This page is the single list of open work. Questions that need the owner's decision are in [questions.md](questions.md), and bugs are in [bug-log.md](bug-log.md). The step-by-step brief for finishing everything is [CODEBUFF_PROMPT.md](CODEBUFF_PROMPT.md).
 
 ## Done and tested
 
@@ -22,6 +22,8 @@ The console screens below use the live .NET API and MySQL, with no mock data.
 | Public website | Angular site on the API, editable in Settings › Site content | Pixel match with facilio.com is pending (see below) |
 
 The backend services and REST endpoints for leasing, billing, payments, quotations, CRM, reports and system also exist (Phase 2).
+
+**Regression suite (Step 0).** `npm run test:e2e` recreates a throwaway MySQL database, builds, starts the API, waits for `/health`, runs 44 Playwright tests and stops the API. The tests drive the same REST API the screens use: sign-in, lockout, refresh and logout; work orders end to end; preventive plans; assets, meters, QR and the public scan page; inventory, parts, purchase requests and receipts; vendors and contracts; inspections; the tenant portal; the dashboard per role; notifications. `docs/running-locally.md` has the exact commands for a fresh database, and `tests/e2e/README.md` maps each file to what it proves. Every feature from here on adds its tests to this suite.
 
 ## Remaining work
 
@@ -60,8 +62,10 @@ All of these need the owner's provider accounts. See question 4.
 
 ### 4. Testing and release (Phase 5)
 
-- [ ] Compile and run the C# backend. This workspace cannot reach `api.nuget.org`, so the SQL is tested on MySQL and the screens are tested against a stand-in API, but the C# itself is not compiled yet. See question 3.
-- [ ] Full test under all 6 roles against the compiled API, using the acceptance checklist in document 07.
+- [x] Compile and run the C# backend against MySQL 8 (2 package-advisory warnings, no errors). `dotnet build backend/Facilio.slnx`.
+- [x] An end-to-end suite on the real API and a fresh database: `npm run test:e2e` (44 tests, green).
+- [ ] Run the whole suite under all 6 roles and compare the numbers between them, using the acceptance checklist in document 07.
+- [ ] Write `docs/acceptance-report.md` (one row per requirement ID, with the test that proves it).
 - [ ] IIS deployment guide and a production configuration with no credentials in git.
 
 ### 5. Website pixel match with facilio.com
@@ -75,6 +79,8 @@ All of these need the owner's provider accounts. See question 4.
 ### 6. Known open bugs and housekeeping
 
 - [ ] B-008: PrimeNG shows "Invalid PrimeUI License". Needs a licence key or a move off PrimeNG.
+- [x] B-041: a Viewer had no buildings list for the picker (fixed in Step 0).
+- [x] B-042: warranty/AMC expiry alerts reached nobody because of a bad seeded preference (fixed in Step 0, V025).
 - [ ] B-009: demo passwords are stored in plain text.
 - [ ] B-012: work orders made before V015 have no SLA targets. Open by design; they can be backfilled if wanted (question 5).
 - [ ] The initial bundle is about 507 kB, against a 500 kB budget. This is a warning only.

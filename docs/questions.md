@@ -21,3 +21,12 @@ Open decisions and anything a document marks "proposed" (CLAUDE.md rule).
 17. **What a digest means.** Today a daily or weekly digest is an extra in-app summary, and alerts still arrive one by one. Should choosing a digest hold back the individual alerts, and send the summary by email? Sending email needs the outgoing mail account from question 4.
 18. **Building picker for Viewers.** The building list comes from the maintenance options, which Viewers cannot open, so their picker stays on "All buildings". Should Viewers be able to pick a building?
 
+
+## Defaults in use (master prompt §7)
+
+Where a question above is still open, the product builds the agreed default until the owner says otherwise. Built so far:
+
+- **Q18 — Viewer building picker:** built. `GET /buildings` accepts `buildings.view` or `dashboard.view`, so a Viewer can use the top-bar picker; creating or editing a building still needs `buildings.*`.
+- **Q6 — Background jobs page:** currently Owner and Admin of the organisation (default). A platform-admin flag for multi-tenant hosting is not built yet.
+
+Not started: Q1 (PrimeNG key), Q2 (hash-only demo passwords), Q4 (AI and channel accounts), Q7 (pause SLA on hold), Q9–Q12 (inventory tab, limits, GST, PO email), Q13–Q16 (vendor portal, recurring inspections, iPhone scanning, offline). Each will be built with its default when its step is reached.

@@ -9,7 +9,9 @@
     "site:compare": "python3 backend/database/tools/compare_site.py --sitemap --ours http://localhost:5000",
     "site:capture": "python3 backend/database/tools/capture_site.py && python3 backend/database/tools/extract_site.py build/site-capture/pages",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "test:e2e": "node tests/e2e/run-e2e.mjs",
+    "test:e2e:reset": "node tests/e2e/reset-db.mjs"
   },
   "private": true,
   "packageManager": "npm@10.9.9",
@@ -34,7 +36,9 @@
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
+    "@playwright/test": "^1.65.2",
     "@types/qrcode": "^1.5.6",
+    "mysql2": "^3.26.1",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2"
   }
