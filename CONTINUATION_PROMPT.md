@@ -1,3 +1,5 @@
+> **Superseded (08 Dec 2026):** use [`docs/CODEBUFF_PROMPT.md`](docs/CODEBUFF_PROMPT.md), the up-to-date prompt for finishing the project.
+
 # Facilio — Continuation Prompt
 
 ## Copy this ENTIRE prompt into a new Claude session to continue the work

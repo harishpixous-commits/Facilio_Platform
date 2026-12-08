@@ -1,6 +1,6 @@
 # Facilio — what is done and what remains
 
-Last updated: 08 Dec 2026 (after the live notifications and dashboard review). This page is the single list of open work. Questions that need the owner's decision are in [questions.md](questions.md), and bugs are in [bug-log.md](bug-log.md).
+Last updated: 08 Dec 2026 (after the live notifications and dashboard review). This page is the single list of open work. Questions that need the owner's decision are in [questions.md](questions.md), and bugs are in [bug-log.md](bug-log.md). The step-by-step brief for finishing everything is [CODEBUFF_PROMPT.md](CODEBUFF_PROMPT.md).
 
 ## Done and tested
 
