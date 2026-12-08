@@ -35,7 +35,8 @@
       &:focus { outline: none; border-color: t.$color-primary; box-shadow: 0 0 0 3px rgba(14,58,171,.1); } } }
   .filter-clear { border: none; background: none; color: t.$color-primary; font-size: 13px; font-weight: 600; cursor: pointer; }
 
-  .table-card { @include m.card; overflow: hidden; }
+  // Rounded corners still clip; a table wider than a phone scrolls sideways instead of being cut off (B-052).
+  .table-card { @include m.card; overflow: hidden; overflow-x: auto; }
   .data-table { width: 100%; border-collapse: collapse;
     th { text-align: left; padding: 11px 14px; font-size: 12px; font-weight: 600; color: t.$color-text-muted; background: #fafafc; border-bottom: 1px solid t.$color-border;
       text-transform: uppercase; letter-spacing: .03em; white-space: nowrap; }
