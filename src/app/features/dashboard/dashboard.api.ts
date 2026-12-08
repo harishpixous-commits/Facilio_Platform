@@ -72,8 +72,8 @@ export class DashboardApi {
     });
   }
 
-  exportCsv(): Observable<Blob> {
-    return this.http.get(`${this.base}/dashboard/export`, { params: new HttpParams().set('format', 'csv'), responseType: 'blob' });
+  exportCsv(buildingId?: string | null): Observable<Blob> {
+    return this.http.get(`${this.base}/dashboard/export`, { params: this.buildingParams(buildingId), responseType: 'blob' });
   }
 
   private buildingParams(buildingId?: string | null): HttpParams {

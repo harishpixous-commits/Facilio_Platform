@@ -26,7 +26,7 @@
     <!-- KPI cards -->
     <div class="kpi-row">
       @for (card of kpiCards().slice(0, 4); track card.label) {
-        <div class="kpi-card" [routerLink]="card.route">
+        <div class="kpi-card" [routerLink]="card.route?.path" [queryParams]="card.route?.query">
           <div class="kpi-icon" [style.background]="card.iconBg">
             <i class="pi" [class]="card.icon" [style.color]="card.iconColor"></i>
           </div>
@@ -37,9 +37,10 @@
       }
     </div>
 
+    @if (kpiCards().length > 4) {
     <div class="kpi-row">
       @for (card of kpiCards().slice(4, 8); track card.label) {
-        <div class="kpi-card" [routerLink]="card.route">
+        <div class="kpi-card" [routerLink]="card.route?.path" [queryParams]="card.route?.query">
           <div class="kpi-icon" [style.background]="card.iconBg">
             <i class="pi" [class]="card.icon" [style.color]="card.iconColor"></i>
           </div>
@@ -49,6 +50,7 @@
         </div>
       }
     </div>
+    }
 
     <!-- Main grid: Attention + Insights -->
     <div class="dash-grid">
@@ -68,7 +70,7 @@
                   <i class="pi" [class]="item.icon"></i>
                 </div>
                 <span class="att-text">{{ item.text }}</span>
-                <a class="att-action" [routerLink]="item.route">{{ item.action }}</a>
+                <a class="att-action" [routerLink]="item.route.path" [queryParams]="item.route.query">{{ item.action }}</a>
               </div>
             } @empty {
               <div class="att-empty">Nothing needs your attention right now.</div>

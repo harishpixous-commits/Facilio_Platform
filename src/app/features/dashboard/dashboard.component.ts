@@ -12,6 +12,17 @@ import {
   ChartPoint, DashboardActivity, DashboardApi, DashboardAttention, DashboardKpi, DashboardUpcoming
 } from './dashboard.api';
 
+/** A console link split into path and query, so "/app/maintenance?due=overdue" opens the filtered list. */
+interface RouteLink { path: string; query: Record<string, string>; }
+
+function toLink(url: string | null | undefined, fallback = '/app'): RouteLink {
+  const value = url && url.startsWith('/') ? url : fallback;
+  const [path, search = ''] = value.split('?');
+  const query: Record<string, string> = {};
+  new URLSearchParams(search).forEach((v, k) => { query[k] = v; });
+  return { path: path.startsWith('/app') ? path : '/app' + path, query };
+}
+
 interface KpiCard {
   label: string;
   value: string;
@@ -19,7 +30,7 @@ interface KpiCard {
   icon: string;
   iconBg: string;
   iconColor: string;
-  route?: string;
+  route?: RouteLink;
 }
 
 interface AttentionRow {
@@ -27,7 +38,7 @@ interface AttentionRow {
   iconClass: string;
   text: string;
   action: string;
-  route: string;
+  route: RouteLink;
 }
 
 interface UpcomingRow {
@@ -116,7 +127,7 @@ export class DashboardComponent {
   }
 
   export(): void {
-    this.api.exportCsv().subscribe({
+    this.api.exportCsv(this.scope.selectedId()).subscribe({
       next: blob => {
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -158,7 +169,7 @@ export class DashboardComponent {
       value: this.formatKpi(kpi),
       sub: kpi.Hint ?? undefined,
       ...(KPI_STYLE[kpi.Key] ?? { icon: 'pi-chart-bar', iconBg: '#eff6ff', iconColor: '#0e3aab' }),
-      route: kpi.Link ?? undefined
+      route: kpi.Link ? toLink(kpi.Link) : undefined
     })));
 
     this.attentionItems.set(attention.slice(0, 10).map(item => {
@@ -166,7 +177,7 @@ export class DashboardComponent {
       return {
         ...style,
         text: item.Detail ? `${item.Title} · ${item.Detail}` : item.Title,
-        route: item.Link ?? '/app'
+        route: toLink(item.Link)
       };
     }));
 

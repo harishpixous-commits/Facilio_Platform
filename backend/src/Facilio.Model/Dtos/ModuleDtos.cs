@@ -48,6 +48,16 @@ public sealed class ChartPoint
     public decimal? Secondary { get; set; }
 }
 
+/// <summary>
+/// What the signed-in person may see on the dashboard: their permission keys and
+/// their work order scope. Cards, lists and activity for modules they cannot open
+/// are left out, so a technician never sees revenue or the pipeline.
+/// </summary>
+public sealed record DashboardAccess(IReadOnlySet<string> Permissions, WorkOrderScope Maintenance)
+{
+    public bool Can(string key) => Permissions.Contains(key);
+}
+
 public sealed class DashboardSummary
 {
     public IReadOnlyList<DashboardKpi> Kpis { get; set; } = [];
