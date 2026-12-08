@@ -191,6 +191,20 @@ public sealed class AssetDetail
     public IReadOnlyList<WorkOrderListItem> WorkOrders { get; set; } = [];
     public IReadOnlyList<PmPlanDto> Plans { get; set; } = [];
     public AssetCostSummary Cost { get; set; } = new();
+    /// <summary>Spare parts used on this asset's work orders (owner question 9): issued minus returned.</summary>
+    public IReadOnlyList<AssetPartUsed> Parts { get; set; } = [];
+}
+
+public sealed class AssetPartUsed
+{
+    public Guid ItemId { get; set; }
+    public string Sku { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string Unit { get; set; } = "pcs";
+    public decimal Quantity { get; set; }
+    public decimal Cost { get; set; }
+    public int WorkOrders { get; set; }
+    public DateTime LastUsedAt { get; set; }
 }
 
 public sealed class MeterRequest

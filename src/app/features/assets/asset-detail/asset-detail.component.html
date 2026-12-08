@@ -105,6 +105,22 @@
         </section>
 
         <section class="card">
+          <div class="card-head"><h3>Parts used</h3><span class="td-sub">from this asset's work orders</span></div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr><th>Part</th><th class="right">Quantity</th><th class="right">Cost</th><th class="right">Work orders</th><th>Last used</th></tr></thead>
+              <tbody>
+                @for (part of d.Parts; track part.ItemId) {
+                  <tr><td><span class="td-primary">{{ part.Name }}</span><div class="td-sub">{{ part.Sku }}</div></td>
+                    <td class="right">{{ num(part.Quantity) }} {{ part.Unit }}</td><td class="right">{{ inr(part.Cost) }}</td>
+                    <td class="right">{{ part.WorkOrders }}</td><td>{{ fmtDate(part.LastUsedAt) }}</td></tr>
+                } @empty { <tr><td colspan="5" class="empty-line">No spare parts issued on this asset's work orders yet.</td></tr> }
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
           <div class="card-head"><h3>Preventive plans</h3>@if (canWork()) { <a class="btn-text" routerLink="/app/maintenance/plans/new" [queryParams]="{ asset: a.Id }">New plan</a> }</div>
           @for (p of d.Plans; track p.Id) {
             <a class="row-link" [routerLink]="['/app/maintenance/plans', p.Id]">

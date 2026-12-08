@@ -225,9 +225,30 @@ public sealed class AssetService(
             Purchases = (await ListPurchasesAsync(orgId, new PurchaseQuery { PageSize = 100 }, id, ct)).Items,
             WorkOrders = history.Items,
             Plans = assetPlans.Items,
-            Cost = cost
+            Cost = cost,
+            Parts = await PartsUsedAsync(orgId, id, ct)
         });
     }
+
+    /// <summary>
+    /// Parts used on the asset's work orders, per item: quantity issued minus returned,
+    /// at the cost booked on the work order. Read-only; stock itself is in Inventory.
+    /// </summary>
+    private async Task<IReadOnlyList<AssetPartUsed>> PartsUsedAsync(Guid orgId, Guid assetId, CancellationToken ct) =>
+        await factory.QueryAsync<AssetPartUsed>("""
+            SELECT i.id AS ItemId, i.sku AS Sku, i.name AS Name, i.unit AS Unit,
+                   SUM(p.issued_qty - p.returned_qty) AS Quantity,
+                   SUM((p.issued_qty - p.returned_qty) * p.unit_cost) AS Cost,
+                   COUNT(DISTINCT p.task_id) AS WorkOrders,
+                   MAX(p.updated_at) AS LastUsedAt
+            FROM work_order_parts p
+            JOIN maintenance_tasks t ON t.id = p.task_id AND t.org_id = p.org_id AND t.deleted_at IS NULL
+            JOIN inventory_items i ON i.id = p.item_id
+            WHERE p.org_id = @OrgId AND t.asset_id = @AssetId AND p.issued_qty > p.returned_qty
+            GROUP BY i.id, i.sku, i.name, i.unit
+            ORDER BY LastUsedAt DESC
+            LIMIT 100
+            """, new { OrgId = orgId, AssetId = assetId }, ct);
 
     private async Task<IReadOnlyList<AssetMeterDto>> MetersAsync(Guid orgId, Guid assetId, CancellationToken ct)
     {

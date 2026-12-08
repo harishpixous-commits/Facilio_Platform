@@ -44,8 +44,10 @@ export interface AssetCost { Purchase: number; Maintenance: number; Labour: numb
 export interface AssetDetail {
   Asset: AssetListItem; Notes: string | null; SpaceId: string | null; QrToken: string; PhotoUrl: string | null;
   Path: OptionItem[]; Children: AssetListItem[]; Meters: AssetMeter[]; Documents: AssetDocument[]; Purchases: AssetPurchase[];
-  WorkOrders: WorkOrderListItem[]; Plans: PmPlan[]; Cost: AssetCost;
+  WorkOrders: WorkOrderListItem[]; Plans: PmPlan[]; Cost: AssetCost; Parts: AssetPartUsed[];
 }
+/** Spare parts used on the asset's work orders, issued minus returned (owner question 9). */
+export interface AssetPartUsed { ItemId: string; Sku: string; Name: string; Unit: string; Quantity: number; Cost: number; WorkOrders: number; LastUsedAt: string; }
 export interface AssetBody {
   AssetCode: string | null; Name: string; ParentId: string | null; CategoryId: string | null; BuildingId: string; FloorId: string | null;
   SpaceId: string | null; LocationText: string | null; PinX: number | null; PinY: number | null; BrandModel: string | null; SerialNo: string | null;
