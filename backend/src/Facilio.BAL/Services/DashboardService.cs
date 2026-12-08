@@ -34,6 +34,8 @@ public sealed class DashboardService(MySqlConnectionFactory factory)
         ["leads"] = Permissions.LeadsView,
         ["quotations"] = Permissions.QuotationsView,
         ["inventory"] = Permissions.InventoryView,
+        ["visitors"] = Permissions.VisitorsView,
+        ["bookings"] = Permissions.BookingsView,
         ["approvals"] = Permissions.SettingsApprovalView,
         ["settings"] = Permissions.SettingsAuditView,
         ["auth"] = Permissions.SettingsAuditView

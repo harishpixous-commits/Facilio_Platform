@@ -128,6 +128,14 @@ public static class Permissions
     public const string InventoryApprove = "inventory.approve";
     public const string InventoryDelete = "inventory.delete";
     public const string InventoryExport = "inventory.export";
+    // Added by V051: visitors and space booking (milestone J).
+    public const string VisitorsView = "visitors.view";
+    public const string VisitorsCreate = "visitors.create";
+    public const string VisitorsEdit = "visitors.edit";
+    public const string VisitorsExport = "visitors.export";
+    public const string BookingsView = "bookings.view";
+    public const string BookingsCreate = "bookings.create";
+    public const string BookingsEdit = "bookings.edit";
     public const string ArchiveView = "archive.view";
     public const string ArchiveEdit = "archive.edit";
     public const string ArchiveDelete = "archive.delete";
