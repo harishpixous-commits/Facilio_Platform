@@ -15,6 +15,8 @@ public sealed class WorkOrderQuery
     public Guid? AssetId { get; set; }
     public Guid? AssignedTo { get; set; }
     public Guid? TeamId { get; set; }
+    /// <summary>Only work given to the signed-in person or to a team they belong to (My work).</summary>
+    public bool Mine { get; set; }
     /// <summary>Orders raised by one preventive plan.</summary>
     public Guid? PmScheduleId { get; set; }
     /// <summary>today, tomorrow, week, overdue, stale (no update for 3 days).</summary>

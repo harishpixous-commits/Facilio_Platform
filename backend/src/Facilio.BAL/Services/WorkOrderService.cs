@@ -91,6 +91,11 @@ public sealed class WorkOrderService(
         AddId(where, p, "t.assigned_to", "AssignedTo", query.AssignedTo);
         AddId(where, p, "t.team_id", "TeamId", query.TeamId);
         AddId(where, p, "t.pm_schedule_id", "PmScheduleId", query.PmScheduleId);
+        if (query.Mine)
+        {
+            where.Append(" AND (t.assigned_to = @Me OR t.team_id IN (SELECT tm.team_id FROM maintenance_team_members tm WHERE tm.user_id = @Me))");
+            p.Add("Me", scope.UserId);
+        }
 
         var today = await OrgTodayAsync(orgId, ct);
         p.Add("Today", today);
