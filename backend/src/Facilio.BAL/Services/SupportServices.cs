@@ -79,9 +79,26 @@ public sealed class NotificationService(
     }
 
     /// <summary>Notifies every active user of the organisation in one insert.</summary>
+    /// <summary>
+    /// Who may hear about each category: only people who can open that module (B-044).
+    /// Before this, every user got every organisation alert, so a technician was told
+    /// about invoices, payments and quotation values.
+    /// </summary>
+    private static readonly Dictionary<string, string[]> CategoryPermissions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["payments"] = ["billing.view", "payments.view"],
+        ["quotations"] = ["quotations.view"],
+        ["leads"] = ["leads.view"],
+        ["companies"] = ["companies.view"],
+        ["maintenance"] = ["maintenance.view"],
+        ["documents"] = ["buildings.view"],
+        ["operations"] = ["assets.view", "maintenance.view"]
+    };
+
     public async Task NotifyOrganisationAsync(Guid orgId, string category, string title, string? body,
         string? entityType = null, Guid? entityId = null, CancellationToken ct = default)
     {
+        var keys = CategoryPermissions.TryGetValue(category, out var k) ? k : ["dashboard.view"];
         const string sql = """
             INSERT INTO notifications (id, org_id, user_id, category, title, body, entity_type, entity_id, created_at)
             SELECT UUID(), @OrgId, u.id, @Category, @Title, @Body, @EntityType, @EntityId, UTC_TIMESTAMP(6)
@@ -90,11 +107,15 @@ public sealed class NotificationService(
               ON p.org_id = @OrgId AND p.user_id = u.id AND p.category = @Category
             WHERE u.org_id = @OrgId AND u.status = 'active' AND u.deleted_at IS NULL
               AND (p.in_app IS NULL OR p.in_app = 1)
+              AND EXISTS (SELECT 1 FROM user_building_roles ubr
+                          JOIN role_permissions rp ON rp.role_id = ubr.role_id
+                          JOIN permissions pm ON pm.id = rp.permission_id
+                          WHERE ubr.org_id = @OrgId AND ubr.user_id = u.id AND pm.perm_key IN @Keys)
             """;
         await factory.ExecuteAsync(sql, new
         {
             OrgId = orgId, Category = category, Title = title, Body = body,
-            EntityType = entityType, EntityId = entityId
+            EntityType = entityType, EntityId = entityId, Keys = keys
         }, ct);
     }
 
