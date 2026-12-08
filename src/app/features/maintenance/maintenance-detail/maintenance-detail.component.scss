@@ -35,6 +35,7 @@
 .priority-medium { background: #eff6ff; color: #0e3aab; } .priority-low { background: #f3f4f6; color: #6b7280; }
 .sla-on_track, .sla-met { background: t.$color-success-bg; color: t.$color-success; } .sla-at_risk { background: t.$color-warning-bg; color: t.$color-warning; }
 .sla-breached { background: t.$color-error-bg; color: t.$color-error; } .sla-none { background: t.$color-inactive-bg; color: t.$color-inactive; }
+.sla-paused { background: t.$color-info-bg; color: t.$color-info; }
 
 .notice { display: flex; align-items: center; gap: 8px; padding: 11px 14px; border-radius: t.$radius-md; font-size: 13.5px;
   &.success { background: t.$color-success-bg; color: t.$color-success; } &.error { background: t.$color-error-bg; color: t.$color-error; }

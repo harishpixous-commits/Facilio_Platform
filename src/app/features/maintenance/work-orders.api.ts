@@ -9,7 +9,7 @@ import type { WorkOrderPart } from '../inventory/inventory.api';
 export type WorkOrderStatus = 'open' | 'scheduled' | 'assigned' | 'in_progress' | 'on_hold' | 'overdue'
   | 'awaiting_approval' | 'completed' | 'verified' | 'under_amc' | 'cancelled';
 export type WorkOrderAction = 'assign' | 'start' | 'hold' | 'resume' | 'complete' | 'verify' | 'reopen' | 'cancel';
-export type SlaState = 'on_track' | 'at_risk' | 'breached' | 'met' | 'none';
+export type SlaState = 'on_track' | 'at_risk' | 'breached' | 'met' | 'paused' | 'none';
 
 export interface WorkOrderListItem {
   Id: string;
@@ -41,7 +41,13 @@ export interface WorkOrderListItem {
   UpdatedAt: string | null;
   SlaState: SlaState;
   Overdue: boolean;
+  /** When the SLA clock was paused for the current hold (V056). */
+  OnHoldSince: string | null;
+  /** Minutes the SLA was paused on earlier holds; the resolve-by time already includes them. */
+  HeldMinutes: number;
 }
+/** Organisation maintenance settings (V056). */
+export interface MaintenanceSettings { PauseSlaOnHold: boolean; }
 
 export interface WorkOrderChecklistItem {
   Id: string;
@@ -209,7 +215,7 @@ export const ACTION_LABELS: Record<WorkOrderAction, string> = {
   verify: 'Verify', reopen: 'Reopen', cancel: 'Cancel'
 };
 export const SLA_LABELS: Record<SlaState, string> = {
-  on_track: 'On track', at_risk: 'At risk', breached: 'Breached', met: 'Met', none: 'No SLA'
+  on_track: 'On track', at_risk: 'At risk', breached: 'Breached', met: 'Met', paused: 'Paused', none: 'No SLA'
 };
 
 @Injectable({ providedIn: 'root' })
@@ -281,6 +287,8 @@ export class WorkOrdersApi {
   saveTeam(body: TeamBody, id?: string): Observable<TeamDto> {
     return id ? this.http.put<TeamDto>(`${this.base}/cmms/teams/${id}`, body) : this.http.post<TeamDto>(`${this.base}/cmms/teams`, body);
   }
+  settings(): Observable<MaintenanceSettings> { return this.http.get<MaintenanceSettings>(`${this.base}/cmms/settings`); }
+  saveSettings(body: MaintenanceSettings): Observable<MaintenanceSettings> { return this.http.put<MaintenanceSettings>(`${this.base}/cmms/settings`, body); }
   slaPolicies(): Observable<SlaPolicy[]> { return this.http.get<SlaPolicy[]>(`${this.base}/cmms/sla-policies`); }
   saveSlaPolicy(body: SlaPolicyBody, id?: string): Observable<SlaPolicy> {
     return id ? this.http.put<SlaPolicy>(`${this.base}/cmms/sla-policies/${id}`, body) : this.http.post<SlaPolicy>(`${this.base}/cmms/sla-policies`, body);

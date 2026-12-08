@@ -153,7 +153,9 @@
           <dl class="facts">
             <dt>Respond by</dt><dd>{{ fmtDateTime(s.ResponseDueAt) }}@if (s.ResponseDueAt && !s.RespondedAt) { <span class="td-sub">{{ relative(s.ResponseDueAt) }}</span> }</dd>
             <dt>Responded</dt><dd>{{ fmtDateTime(s.RespondedAt) }}</dd>
-            <dt>Resolve by</dt><dd>{{ fmtDateTime(s.SlaDueAt) }}@if (s.SlaDueAt && !s.CompletedAt) { <span class="td-sub">{{ relative(s.SlaDueAt) }}</span> }</dd>
+            <dt>Resolve by</dt><dd>{{ fmtDateTime(s.SlaDueAt) }}@if (s.SlaDueAt && !s.CompletedAt && !s.OnHoldSince) { <span class="td-sub">{{ relative(s.SlaDueAt) }}</span> }</dd>
+            @if (s.OnHoldSince) { <dt>Clock paused</dt><dd>since {{ fmtDateTime(s.OnHoldSince) }}<span class="td-sub">Resolve-by moves later by the time on hold when work resumes</span></dd> }
+            @if (s.HeldMinutes > 0) { <dt>Time on hold</dt><dd>{{ heldText(s.HeldMinutes) }}<span class="td-sub">not counted against the SLA</span></dd> }
             <dt>Started</dt><dd>{{ fmtDateTime(d.StartedAt) }}</dd>
             <dt>Completed</dt><dd>{{ fmtDateTime(s.CompletedAt) }}</dd>
             <dt>Verified</dt><dd>{{ fmtDateTime(d.VerifiedAt) }}@if (d.Rating) { <span class="stars" [attr.aria-label]="d.Rating + ' of 5'">@for (i of stars(d.Rating); track i) {★}</span> }</dd>

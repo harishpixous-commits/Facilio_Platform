@@ -35,14 +35,31 @@ export class MaintenanceSetupComponent {
 
   teamDraft: (TeamBody & { Id?: string }) | null = null;
   slaDraft: SlaDraft | null = null;
+  readonly pauseOnHold = signal(true);
+  readonly savingSettings = signal(false);
 
   constructor() { this.load(); }
 
   load(): void {
     this.loading.set(true);
-    forkJoin({ teams: this.api.teams(), policies: this.api.slaPolicies(), options: this.api.options() }).subscribe({
-      next: r => { this.teams.set(r.teams); this.policies.set(r.policies); this.people.set(r.options.People); this.loading.set(false); },
+    forkJoin({ teams: this.api.teams(), policies: this.api.slaPolicies(), options: this.api.options(), settings: this.api.settings() }).subscribe({
+      next: r => {
+        this.teams.set(r.teams); this.policies.set(r.policies); this.people.set(r.options.People);
+        this.pauseOnHold.set(r.settings.PauseSlaOnHold); this.loading.set(false);
+      },
       error: e => { this.loading.set(false); this.error.set(apiErrorMessage(e, 'Could not load maintenance settings.')); }
+    });
+  }
+
+  /** Owner question 7: pause the SLA clock while work is on hold. Saved as soon as it is switched. */
+  setPauseOnHold(on: boolean): void {
+    this.savingSettings.set(true); this.notice.set(''); this.error.set('');
+    this.api.saveSettings({ PauseSlaOnHold: on }).subscribe({
+      next: s => {
+        this.savingSettings.set(false); this.pauseOnHold.set(s.PauseSlaOnHold);
+        this.notice.set(s.PauseSlaOnHold ? 'The SLA clock now pauses while work is on hold.' : 'The SLA clock now keeps running while work is on hold.');
+      },
+      error: e => { this.savingSettings.set(false); this.pauseOnHold.set(!on); this.error.set(apiErrorMessage(e, 'Could not save the setting.')); }
     });
   }
 

@@ -127,6 +127,7 @@
   &.sla-breached { background: t.$color-error-bg; color: t.$color-error; }
   &.sla-met { background: t.$color-success-bg; color: t.$color-success; }
   &.sla-none { background: t.$color-inactive-bg; color: t.$color-inactive; }
+  &.sla-paused { background: t.$color-info-bg; color: t.$color-info; }
 }
 .row-skeleton { height: 18px; border-radius: 4px; @include m.skeleton; }
 .empty-state { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 40px 16px; text-align: center;

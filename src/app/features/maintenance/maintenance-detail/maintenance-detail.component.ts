@@ -173,4 +173,12 @@ export class MaintenanceDetailComponent {
   }
 
   stars(n: number): number[] { return Array.from({ length: n }, (_, i) => i + 1); }
+
+  /** "45 min", "3 h 10 min", "2 days 4 h" (matches WorkOrderService.HeldText). */
+  heldText(minutes: number): string {
+    if (minutes < 60) return `${minutes} min`;
+    if (minutes < 1440) return minutes % 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes / 60} h`;
+    const days = Math.floor(minutes / 1440), hours = Math.floor((minutes % 1440) / 60);
+    return `${days} day${days === 1 ? '' : 's'}${hours ? ` ${hours} h` : ''}`;
+  }
 }

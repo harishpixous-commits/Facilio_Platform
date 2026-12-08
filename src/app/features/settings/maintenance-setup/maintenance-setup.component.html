@@ -34,6 +34,19 @@
 
   <section class="card">
     <div class="card-head">
+      <div><h2>SLA clock while on hold</h2>
+        <p class="hint">Work waiting for a part or for the tenant is put on hold. When the clock pauses, the resolve-by time moves later by the time spent on hold, and the work is not shown as late meanwhile.</p></div>
+    </div>
+    <label class="switch-row">
+      <input type="checkbox" role="switch" name="pauseOnHold" [checked]="pauseOnHold()" [disabled]="!canEdit() || savingSettings() || loading()"
+             (change)="setPauseOnHold($any($event.target).checked)" />
+      <span><strong>Pause the SLA clock while work is on hold</strong>
+        <span class="hint">{{ pauseOnHold() ? 'On: time on hold does not count against the SLA.' : 'Off: the clock keeps running on hold, so held work can breach its SLA.' }} Work already on hold keeps the rule it was put on hold under.</span></span>
+    </label>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
       <div><h2>Teams</h2><p class="hint">Group technicians by trade or site, then assign work orders to a team.</p></div>
       @if (canEdit()) { <button type="button" class="btn-outline" (click)="editTeam()"><i class="pi pi-plus"></i> Add team</button> }
     </div>
