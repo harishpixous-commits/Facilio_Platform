@@ -226,3 +226,66 @@ Orders outside the scope answer 404. The sidebar, Settings cards and console rou
   - The reorder job.
 - In Chrome, the same flows through the screens as Facility Manager, Technician, Accountant and Viewer, plus the print layout and a phone-width check.
 - The B, C and D suites passed again.
+
+## Milestone F — vendors and contracts (V023)
+
+- **Vendors** (`VendorService`, `VendorsController`, Inventory › Vendors and `/app/vendors/:id`):
+  - Address, city, payment terms and notes.
+  - GSTIN, email and phone are checked.
+  - A vendor cannot be set inactive while it has open work orders or purchase orders.
+  - Only a vendor that was never used can be deleted.
+- **Scorecard:** work orders done and on time, on-time percentage, average rating, purchase order spend, and the vendor's contracts and assets.
+- **Contracts** (`amc_contracts`):
+  - A contract has a title, a type (AMC, service, supply or other), a building, visits per year, notice days, auto-renew and the contract file.
+  - Covered assets are set in one transaction (`assets.amc_id`).
+  - **Renew** creates the next contract and moves its assets. The old contract shows *Renewed* and stops raising expiry alerts.
+- The expiry alert job uses the contract title in its message and skips renewed contracts.
+
+## Milestone G — inspections (V019, V022)
+
+- **Templates:** each template has ordered items, and an item can be marked required. Deleting a template is a soft delete, so past inspections keep their history.
+- **Starting an inspection:**
+  - An inspection belongs to a building, taken from its asset or its template.
+  - Every item starts as *not checked*, and the inspector is notified.
+  - Saving any result starts the inspection automatically.
+- **On a phone**, each item has Pass, Fail and N/A buttons, a remark and a photo taken with the camera. The inspector can also add an extra failed item.
+- **Completing an inspection:**
+  - Every required item must be checked, and every failed item needs a remark.
+  - Optional items that were not checked become N/A.
+  - Each failed item raises a repair work order with the photo attached. Its priority is high when the item is required, otherwise medium.
+- Cancelling an inspection needs a reason. A completed or cancelled inspection can be reopened.
+- **Who sees what:**
+  - A technician sees inspections where they are the inspector or the creator.
+  - A work order link is shown only when the person can open that work order.
+- **Overdue** is counted against the organisation's own date (`OrgTodayAsync`).
+
+## Milestone H — service portal (V021)
+
+- **Staff screen:** Service requests shows each building's portal link, its QR code and a printable poster. Staff see the request inbox with a detail view, the attachment (a signed link) and status buttons.
+- **Tenant page** (`/portal/{token}`, no sign-in):
+  - Category, description, priority and a photo. Send waits until the upload has finished.
+  - A hidden field blocks simple bots, and requests are rate-limited.
+- **Link to the work order:**
+  - The request and its work order are linked both ways (`maintenance_tasks.tenant_request_id`), and the photo is attached to the work order.
+  - The request status follows the work order (`SyncTenantRequestAsync`):
+    - Done or verified gives *resolved*.
+    - Cancelled gives *closed*.
+    - Open or scheduled gives *open*.
+    - Anything else gives *in progress*.
+- **Status check:** the tenant enters the reference with the email (exact match) or the phone (last 10 digits) used on the request. This is rate-limited.
+
+## Milestone I — My work (technician phone view)
+
+- **The screen:** `/app/my-work`, shown in the sidebar as *My work*. Technicians land here after signing in, and everyone else lands on the dashboard.
+- **What it lists:**
+  - Work orders given to me or to a team I belong to, using `WorkOrderQuery.Mine`.
+  - They are grouped as Overdue, Today (including work in progress), Coming up and Paused, with counter chips at the top.
+  - My scheduled and in-progress inspections, with checked / total counts.
+- **Actions:**
+  - **Start** or **Resume** with one tap, using the same state machine and checks as the work order page.
+  - **Scan asset:** where the browser has `BarcodeDetector` (Chrome on Android), the camera reads the asset QR label and opens the asset. Otherwise the person types the asset code, which searches the asset register.
+
+### Tested here (F–I)
+- All SQL was run on MySQL with V001–V023.
+- Chrome suites `e2e_f`, `e2e_g`, `e2e_h` and `e2e_i` passed. `e2e_i` ran at phone width (390 px) with no sideways scrolling.
+- The full regression of milestones B–I passed on the newest schema.

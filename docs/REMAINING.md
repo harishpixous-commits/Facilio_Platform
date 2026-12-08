@@ -1,0 +1,80 @@
+# Facilio — what is done and what remains
+
+Last updated: 08 Dec 2026. This page is the single list of open work. Questions that need the owner's decision are in [questions.md](questions.md), and bugs are in [bug-log.md](bug-log.md).
+
+## Done and tested
+
+The console screens below use the live .NET API and MySQL, with no mock data.
+
+| Area | Screens | Notes |
+|------|---------|-------|
+| Sign-in | Login, token refresh, route guard, permission-checked navigation | Argon2id, JWT 15 min, refresh 14 days, lockout |
+| Work orders | Maintenance list, create and detail; Settings › Maintenance | SLA, teams, checklists, labour, hold/resume, cost approval |
+| Preventive maintenance | Plans, generator job, usage-based plans | Background job runner, Settings › Background jobs |
+| Assets | Register, hierarchy, floor-plan pins, meters, documents, purchases, QR labels, public scan page | Warranty, AMC and certificate alerts |
+| Inventory and purchasing | Stores, items, stock ledger, parts on work orders, purchase requests, orders and receipts | Daily reorder check |
+| Vendors and contracts | Vendor list, detail and scorecard; contracts with renewal | Milestone F |
+| Inspections | Templates, phone checklist, photo, failed items become work orders | Milestone G |
+| Service portal | Tenant request page, QR poster, request inbox, status check | Milestone H |
+| My work | Technician phone home: own and team work, one-tap start, inspections, asset scan | Milestone I |
+| Public website | Angular site on the API, editable in Settings › Site content | Pixel match with facilio.com is pending (see below) |
+
+The backend services and REST endpoints for leasing, billing, payments, quotations, CRM, reports and system also exist (Phase 2).
+
+## Remaining work
+
+### 1. Connect the leasing and finance screens to the API (Phase 4)
+
+These screens still show the Phase 1 sample data. The API for each one is already built. Each screen still needs its client service, real filters, paging, export and actions.
+
+- [ ] Dashboard: KPIs, attention list, charts and activity from `/dashboard`.
+- [ ] Business Hub and Lead upload: leads pipeline, plus AI extraction once an LLM key is set.
+- [ ] Buildings, Spaces and allocation wizard, Parking and allocation.
+- [ ] Companies and company detail (8 tabs).
+- [ ] Quotations and quotation create.
+- [ ] Billing, bill create and Payments.
+- [ ] Reports (5 tabs) with export.
+- [ ] Notifications page and live topbar bell (B-010), with SignalR for real-time updates.
+- [ ] The remaining Settings sub-pages: users, roles editor, approval, channels, space config, billing config, audit, archive, contact upload.
+
+### 2. Maintenance product (CMMS) milestones still to build
+
+- [ ] **J — Visitors and space booking:** visitor pre-registration, check-in and badge; meeting room and desk booking.
+- [ ] **K — Maintenance reports and exports:** MTTR, SLA compliance, cost by asset, building and vendor, PM compliance, scheduled email reports.
+- [ ] **L — Admin panel:** module on/off per organisation, users and teams, roles and permission editor, numbering settings, branding, audit viewer.
+- [ ] Vendor portal and quotes (RFQ). See question 13.
+- [ ] Recurring inspections. See question 14.
+- [ ] Offline mode for My work. See question 16.
+
+### 3. AI features (Phase 3)
+
+- [ ] Lead extraction from business cards, PDFs and images.
+- [ ] Lead scoring.
+- [ ] AI search panel.
+- [ ] Space recommendations for quotations.
+- [ ] Maintenance insights.
+- [ ] AI agents over email, WhatsApp and voice.
+
+All of these need the owner's provider accounts. See question 4.
+
+### 4. Testing and release (Phase 5)
+
+- [ ] Compile and run the C# backend. This workspace cannot reach `api.nuget.org`, so the SQL is tested on MySQL and the screens are tested against a stand-in API, but the C# itself is not compiled yet. See question 3.
+- [ ] Full test under all 6 roles against the compiled API, using the acceptance checklist in document 07.
+- [ ] IIS deployment guide and a production configuration with no credentials in git.
+
+### 5. Website pixel match with facilio.com
+
+- [ ] This workspace cannot reach facilio.com. To unblock it, either:
+  - run `npm run site:capture` on a machine with internet and commit the capture, or
+  - allow `facilio.com` in Settings › Capabilities.
+
+  Then run `npm run site:compare`, which writes `build/site-compare/report.html`.
+
+### 6. Known open bugs and housekeeping
+
+- [ ] B-008: PrimeNG shows "Invalid PrimeUI License". Needs a licence key or a move off PrimeNG.
+- [ ] B-009: demo passwords are stored in plain text.
+- [ ] B-010: the topbar notifications are static.
+- [ ] B-012: work orders made before V015 have no SLA targets. Open by design; they can be backfilled if wanted (question 5).
+- [ ] The initial bundle is about 507 kB, against a 500 kB budget. This is a warning only.

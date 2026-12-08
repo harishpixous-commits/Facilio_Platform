@@ -14,3 +14,8 @@ Open decisions and anything a document marks "proposed" (CLAUDE.md rule).
 10. **Purchase approval limit.** Purchase requests above ₹25,000 need approval, by Admin. Is that the right limit and approver? Change it in Settings › Approval workflow, or tell us.
 11. **Default GST on purchase orders.** New orders start at 18% GST, editable per order. Should the default be different, or should GST be set per item (for example, 5%, 12% or 28%)?
 12. **Sending purchase orders by email.** Today the order is printed or saved as PDF and sent by you, then marked as sent. Should Facilio email it to the vendor directly? This needs an outgoing mail account, as in question 4.
+13. **Vendor portal and quotes (RFQ).** Vendors cannot yet sign in to see their work orders, or send quotes against a request. Do you want a vendor portal, and should vendors quote on purchase requests, on work orders, or on both?
+14. **Recurring inspections.** Inspections are scheduled one at a time today. Should templates repeat on a schedule (for example, a weekly fire round), in the same way as preventive plans?
+15. **Scanning in the browser.** The in-page QR scanner works in Chrome on Android. On iPhone, the technician uses the phone's camera app, which opens the same asset page. Is that acceptable, or do you want a native app later?
+16. **Offline work.** Technicians in basements often have no signal. Should My work keep working offline and sync later? This is a larger change (a service worker and a local queue).
+

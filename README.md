@@ -4,6 +4,10 @@
 
 A complete enterprise platform for commercial building management: leasing, tenant operations, assets, maintenance, billing, and AI-powered insights.
 
+## Status
+
+What is finished and what remains is listed in [docs/REMAINING.md](docs/REMAINING.md). Open questions for the owner are in [docs/questions.md](docs/questions.md).
+
 ## Tech Stack
 
 | Layer | Technology |
