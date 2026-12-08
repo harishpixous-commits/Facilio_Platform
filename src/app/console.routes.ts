@@ -139,6 +139,7 @@ export const CONSOLE_ROUTES: Routes = [
 
           // Insights
           { path: 'reports', data: { permission: 'reports.view' }, loadComponent: () => import('./features/reports/reports.component').then(m => m.ReportsComponent) },
+          { path: 'exports', data: { permission: 'reports.export' }, loadComponent: () => import('./features/exports/exports.component').then(m => m.ExportsComponent) },
 
           // System
           { path: 'notifications', data: { permission: 'notifications.view' }, loadComponent: () => import('./features/notifications/notifications.component').then(m => m.NotificationsComponent) },

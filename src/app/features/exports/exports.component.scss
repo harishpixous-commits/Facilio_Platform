@@ -1,0 +1,55 @@
+@use "scss/console" as c;
+@use "scss/tokens" as t;
+@use "scss/mixins" as m;
+@include c.blocks;
+
+.page { display: flex; flex-direction: column; gap: 16px; }
+h2 { font-size: 15px; font-weight: 700; margin: 0; color: t.$color-text-strong; }
+
+.new-export { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.form-row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end;
+  > label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; min-width: 170px; flex: 1 1 170px;
+    .input { width: 100%; } }
+  > .btn-primary { flex: 0 0 auto; }
+  @include m.mobile { > label, > .formats, > .btn-primary { flex: 1 1 100%; } > .btn-primary { justify-content: center; } } }
+.formats { border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px;
+  legend { font-size: 13px; font-weight: 600; padding: 0; margin-bottom: 6px; } }
+.seg { display: inline-flex; border: 1px solid t.$color-border; border-radius: t.$radius-md; overflow: hidden; background: t.$color-surface; }
+.seg-option { position: relative; display: inline-flex; align-items: center; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; color: t.$color-text-muted;
+  & + & { border-left: 1px solid t.$color-border; }
+  input { position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer; }
+  &.on { background: t.$color-primary; color: #fff; }
+  &:focus-within { outline: 2px solid t.$color-primary; outline-offset: -2px; }
+  @include m.mobile { flex: 1; justify-content: center; } }
+.hint { margin: 0; font-size: 12.5px; color: t.$color-text-muted; }
+.field-error { font-size: 12px; color: t.$color-error; }
+
+.table-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid t.$color-border; }
+.live { font-size: 12.5px; color: t.$color-text-muted; display: inline-flex; align-items: center; gap: 6px; }
+.pad { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.table-scroll { overflow-x: auto; }
+.data-table { min-width: 680px; td { vertical-align: top; } .num { text-align: right; white-space: nowrap; } }
+.strong { font-weight: 600; color: t.$color-text-strong; }
+.muted { color: t.$color-text-muted; font-size: 12.5px; margin-top: 4px; }
+.error-text { color: t.$color-error; max-width: 360px; }
+.actions-col { width: 1%; }
+.actions-cell { text-align: right; white-space: nowrap; }
+.btn-outline.sm { padding: 6px 12px; font-size: 12.5px; text-decoration: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.pager { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 16px; border-top: 1px solid t.$color-border; }
+
+// Phone: each export is a small card, with Download beside it instead of off-screen.
+@include m.mobile {
+  .table-scroll { overflow: visible; }
+  .data-table { min-width: 0;
+    thead { display: none; }
+    tbody tr { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; row-gap: 4px; padding: 12px 16px; border-bottom: 1px solid t.$color-border; }
+    tbody tr:last-child { border-bottom: none; }
+    td { display: block; padding: 0; border: none; grid-column: 1; font-size: 13px; }
+    td.num { text-align: left; }
+    td[data-label="Format"], td[data-label="Rows"], td[data-label="Asked for"] { color: t.$color-text-muted; font-size: 12.5px;
+      &::before { content: attr(data-label) ": "; } }
+    td[data-label="Status"] { margin-top: 4px; }
+    .actions-cell { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+  }
+}

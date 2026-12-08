@@ -1,0 +1,110 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Exports</h1>
+      <p class="page-subtitle">Reports built in the background as Excel, CSV or PDF. Each file can be downloaded for 7 days.</p>
+    </div>
+  </div>
+
+  @if (error()) { <div class="notice error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
+  @if (notice()) { <div class="notice success" role="status"><i class="pi pi-check-circle"></i> {{ notice() }}</div> }
+
+  <form class="card new-export" (ngSubmit)="start()" aria-labelledby="new-export-title">
+    <h2 id="new-export-title">New export</h2>
+    <div class="form-row">
+      <label>Report
+        <select class="input" name="report" [ngModel]="report" (ngModelChange)="setReport($event)">
+          @for (r of reports; track r.key) { <option [value]="r.key">{{ r.label }}</option> }
+        </select>
+      </label>
+      <label>{{ current.statusLabel }}
+        <select class="input" name="status" [(ngModel)]="status">
+          <option value="">Any {{ current.statusLabel.toLowerCase() }}</option>
+          @for (s of current.statuses; track s) { <option [value]="s">{{ humanise(s) }}</option> }
+        </select>
+      </label>
+      @if (current.byBuilding) {
+        <label>Building
+          <select class="input" name="building" [(ngModel)]="building">
+            <option value="">All buildings</option>
+            @for (b of scope.buildings(); track b.Id) { <option [value]="b.Id">{{ b.Name }}</option> }
+          </select>
+        </label>
+      }
+      <fieldset class="formats">
+        <legend>Format</legend>
+        <div class="seg">
+          @for (f of formats; track f.key) {
+            <label class="seg-option" [class.on]="format === f.key">
+              <input type="radio" name="format" [value]="f.key" [(ngModel)]="format" /> {{ f.label }}
+            </label>
+          }
+        </div>
+        @if (fieldErrors()['format']) { <span class="field-error">{{ fieldErrors()['format'] }}</span> }
+      </fieldset>
+      <button type="submit" class="btn-primary" [disabled]="saving()">
+        <i class="pi" [class.pi-spin]="saving()" [class.pi-spinner]="saving()" [class.pi-file-export]="!saving()"></i>
+        {{ saving() ? 'Starting…' : 'Build export' }}
+      </button>
+    </div>
+    @if (format === 'pdf') { <p class="hint">A PDF holds up to 10,000 rows. For more, choose Excel or CSV.</p> }
+  </form>
+
+  <section class="table-card" aria-labelledby="your-exports-title">
+    <div class="table-head">
+      <h2 id="your-exports-title">Your exports</h2>
+      @if (busy()) { <span class="live"><i class="pi pi-spin pi-spinner"></i> Updating while files are built</span> }
+    </div>
+
+    @if (loading()) {
+      <div class="pad"><div class="row-skeleton"></div><div class="row-skeleton"></div><div class="row-skeleton"></div></div>
+    } @else if (!rows().length) {
+      <div class="empty-state">
+        <i class="pi pi-file-export"></i>
+        <div class="empty-title">No exports yet</div>
+        <div class="empty-text">Choose a report and a format above. Large reports are built in the background, so you can keep working.</div>
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr><th scope="col">Report</th><th scope="col">Format</th><th scope="col" class="num">Rows</th><th scope="col">Asked for</th><th scope="col">Status</th><th scope="col" class="actions-col"><span class="sr-only">Download</span></th></tr>
+          </thead>
+          <tbody>
+            @for (job of rows(); track job.Id) {
+              <tr>
+                <td data-label="Report"><span class="strong">{{ reportLabel(job.ReportType) }}</span></td>
+                <td data-label="Format">{{ formatLabel(job.Format) }}</td>
+                <td data-label="Rows" class="num">{{ count(job.RowCount) }}</td>
+                <td data-label="Asked for">{{ when(job.CreatedAt) }}</td>
+                <td data-label="Status">
+                  <span [class]="'pill tone-' + statusInfo[job.Status].tone">
+                    @if (job.Status === 'queued' || job.Status === 'running') { <i class="pi pi-spin pi-spinner" aria-hidden="true"></i> }
+                    {{ statusInfo[job.Status].label }}
+                  </span>
+                  @if (job.Status === 'failed' && job.Error) { <div class="muted error-text">{{ job.Error }}</div> }
+                  @if (job.Status === 'done' && job.ExpiresAt) { <div class="muted">{{ expiry(job) }}</div> }
+                  @if (job.Status === 'expired') { <div class="muted">Removed after 7 days. Build it again if you need it.</div> }
+                </td>
+                <td class="actions-cell">
+                  @if (href(job); as link) {
+                    <a class="btn-outline sm" [href]="link" [attr.download]="job.FileName" [attr.aria-label]="'Download ' + job.FileName">
+                      <i class="pi pi-download"></i> Download
+                    </a>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (pages() > 1) {
+        <div class="pager">
+          <button type="button" class="btn-outline sm" [disabled]="page() === 1" (click)="goTo(page() - 1)">Previous</button>
+          <span class="muted">Page {{ page() }} of {{ pages() }}</span>
+          <button type="button" class="btn-outline sm" [disabled]="page() === pages()" (click)="goTo(page() + 1)">Next</button>
+        </div>
+      }
+    }
+  </section>
+</div>

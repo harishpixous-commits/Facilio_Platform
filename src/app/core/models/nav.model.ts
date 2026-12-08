@@ -67,6 +67,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Insights',
     items: [
       { label: 'Reports', icon: 'pi pi-chart-bar', route: '/app/reports', permission: 'reports.view' },
+      { label: 'Exports', icon: 'pi pi-file-export', route: '/app/exports', permission: 'reports.export' },
     ]
   },
   {

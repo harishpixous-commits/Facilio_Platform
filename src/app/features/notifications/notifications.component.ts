@@ -44,7 +44,8 @@ const LINKS: Record<string, string> = {
   purchase_orders: '/app/inventory',
   purchase_requests: '/app/inventory',
   visitors: '/app/visitors',
-  bookings: '/app/bookings'
+  bookings: '/app/bookings',
+  export_jobs: '/app/exports'
 };
 
 @Component({
