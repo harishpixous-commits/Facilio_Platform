@@ -1,3 +1,4 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, HostListener, OnDestroy, Output, EventEmitter, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -204,6 +205,7 @@ export class TopbarComponent implements OnDestroy {
   constructor() {
     this.scope.load();
     this.refreshUnread();
+    this.notifications.changed.pipe(takeUntilDestroyed()).subscribe(() => this.refreshUnread());
   }
 
   @HostListener('window:keydown', ['$event'])

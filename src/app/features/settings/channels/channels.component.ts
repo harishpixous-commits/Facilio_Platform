@@ -34,7 +34,8 @@ export class ChannelsComponent {
   readonly digests = Object.keys(DIGEST_LABELS) as DigestFrequency[];
   readonly categories = computed(() =>
     this.preferences().map(p => ({ ...p, Label: CATEGORY_LABELS[p.Category] ?? p.Category })));
-  readonly canEdit = computed(() => this.session.can('notifications.edit'));
+  /** Everyone sets their own channels (UI spec 3.29: "users for own"). */
+  readonly canEdit = computed(() => this.session.can('notifications.view'));
 
   constructor() {
     forkJoin({

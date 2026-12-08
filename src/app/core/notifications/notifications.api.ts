@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, Subject, tap } from 'rxjs';
 import { API_BASE_URL } from '../api/api.config';
 
 /** Shapes of /api/v1/notifications (PascalCase JSON). */
@@ -50,6 +50,8 @@ export const DIGEST_LABELS: Record<DigestFrequency, string> = {
 export class NotificationsApi {
   private readonly http = inject(HttpClient);
   private readonly base = inject(API_BASE_URL);
+  /** Fires after notifications are marked read, so the top bar badge refreshes at once. */
+  readonly changed = new Subject<void>();
 
   list(page = 1, pageSize = 20): Observable<Paged<NotificationRow>> {
     const params = new HttpParams().set('page', page).set('page_size', pageSize);
@@ -61,11 +63,11 @@ export class NotificationsApi {
   }
 
   markRead(ids: string[]): Observable<{ updated: number }> {
-    return this.http.post<{ updated: number }>(`${this.base}/notifications/read`, { Ids: ids });
+    return this.http.post<{ updated: number }>(`${this.base}/notifications/read`, { Ids: ids }).pipe(tap(() => this.changed.next()));
   }
 
   markAllRead(): Observable<{ updated: number }> {
-    return this.http.post<{ updated: number }>(`${this.base}/notifications/read-all`, {});
+    return this.http.post<{ updated: number }>(`${this.base}/notifications/read-all`, {}).pipe(tap(() => this.changed.next()));
   }
 
   setting(): Observable<NotificationSetting> {

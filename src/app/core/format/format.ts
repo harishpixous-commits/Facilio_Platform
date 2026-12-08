@@ -50,6 +50,7 @@ export function relativeTime(value: string | Date | null | undefined, now = Date
   if (!date) return '';
   const minutes = Math.round((date.getTime() - now) / 60000);
   const abs = Math.abs(minutes);
+  if (abs < 1) return 'just now';
   const text = abs < 60 ? `${abs} min` : abs < 48 * 60 ? `${Math.round(abs / 60)} h` : `${Math.round(abs / 1440)} d`;
   return minutes >= 0 ? `in ${text}` : `${text} ago`;
 }

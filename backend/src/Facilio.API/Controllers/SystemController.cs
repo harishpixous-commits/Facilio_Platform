@@ -126,7 +126,8 @@ public sealed class SystemController(
         return Ok(new { Count = await notifications.UnreadCountAsync(orgId, userId, ct) });
     }
 
-    [RequirePermission(Permissions.NotificationsEdit)]
+    // Each person sets their own channels (UI spec 3.29, B-038).
+    [RequirePermission(Permissions.NotificationsView)]
     [HttpPut("notifications/settings")]
     public async Task<IActionResult> SaveNotificationSettings([FromBody] NotificationDigestRequest request,
         CancellationToken ct)
@@ -143,7 +144,8 @@ public sealed class SystemController(
         return Ok(await notifications.PreferencesAsync(orgId, userId, ct));
     }
 
-    [RequirePermission(Permissions.NotificationsEdit)]
+    // Each person sets their own channels (UI spec 3.29, B-038).
+    [RequirePermission(Permissions.NotificationsView)]
     [HttpPut("notifications/preferences")]
     public async Task<IActionResult> SavePreferences([FromBody] NotificationPreferencesRequest request,
         CancellationToken ct)

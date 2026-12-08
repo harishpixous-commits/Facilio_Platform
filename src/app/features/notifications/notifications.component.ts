@@ -27,13 +27,22 @@ const ICONS: Record<NotificationCategory, { icon: string; iconBg: string }> = {
   companies: { icon: 'pi-building', iconBg: '#eff6ff' }
 };
 
+/** Where each kind of notification opens; ':id' becomes the record's id (B-037). */
 const LINKS: Record<string, string> = {
-  maintenance_tasks: '/app/maintenance',
+  maintenance_tasks: '/app/maintenance/:id',
+  inspection_runs: '/app/inspections/:id',
+  assets: '/app/assets/:id',
+  asset_documents: '/app/assets',
+  amc_contracts: '/app/vendors',
+  vendors: '/app/vendors/:id',
   invoices: '/app/billing',
   payments: '/app/payments',
   quotations: '/app/quotations',
+  leads: '/app/business-hub',
+  space_allocations: '/app/spaces',
   tenant_requests: '/app/service-requests',
-  purchase_orders: '/app/inventory'
+  purchase_orders: '/app/inventory',
+  purchase_requests: '/app/inventory'
 };
 
 @Component({
@@ -44,9 +53,12 @@ const LINKS: Record<string, string> = {
     <div class="notifications-page">
       <div class="page-header">
         <h1>Notifications</h1>
-        <button class="btn-link" [disabled]="markingAll() || unread() === 0" (click)="markAllRead()">
-          <i class="pi pi-check-circle"></i> Mark all as read
-        </button>
+        <div class="header-actions">
+          <a class="btn-link" routerLink="/app/settings/channels"><i class="pi pi-cog"></i> Notification settings</a>
+          <button class="btn-link" [disabled]="markingAll() || unread() === 0" (click)="markAllRead()">
+            <i class="pi pi-check-circle"></i> Mark all as read
+          </button>
+        </div>
       </div>
 
       @if (error()) { <div class="banner err">{{ error() }}</div> }
@@ -182,10 +194,8 @@ export class NotificationsComponent {
 
   private toView(row: NotificationRow): ViewRow {
     const icon = ICONS[row.Category] ?? ICONS.operations;
-    // A work order opens its own page; other entities open their module list.
-    const link = row.EntityType === 'maintenance_tasks' && row.EntityId
-      ? `/app/maintenance/${row.EntityId}`
-      : (row.EntityType && LINKS[row.EntityType]) || '/app/notifications';
+        const pattern = (row.EntityType && LINKS[row.EntityType]) || '/app/notifications';
+    const link = pattern.includes(':id') ? (row.EntityId ? pattern.replace(':id', row.EntityId) : pattern.replace('/:id', '')) : pattern;
     return {
       ...row,
       ...icon,

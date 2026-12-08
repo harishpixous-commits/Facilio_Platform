@@ -146,7 +146,7 @@ export const CONSOLE_ROUTES: Routes = [
               { path: 'users', data: { permission: 'settings_users.view' }, loadComponent: () => import('./features/settings/users/users.component').then(m => m.UsersComponent) },
               { path: 'roles', data: { permission: 'settings_roles.view' }, loadComponent: () => import('./features/settings/roles/roles.component').then(m => m.RolesComponent) },
               { path: 'approval', data: { permission: 'settings_approval.view' }, loadComponent: () => import('./features/settings/approval/approval.component').then(m => m.ApprovalComponent) },
-              { path: 'channels', data: { permission: 'settings_channels.view' }, loadComponent: () => import('./features/settings/channels/channels.component').then(m => m.ChannelsComponent) },
+              { path: 'channels', data: { permission: ['settings_channels.view', 'notifications.view'] }, loadComponent: () => import('./features/settings/channels/channels.component').then(m => m.ChannelsComponent) },
               { path: 'spaces', data: { permission: 'settings_spaces.view' }, loadComponent: () => import('./features/settings/spaces-config/spaces-config.component').then(m => m.SpacesConfigComponent) },
               { path: 'billing', data: { permission: 'settings_billing.view' }, loadComponent: () => import('./features/settings/billing-config/billing-config.component').then(m => m.BillingConfigComponent) },
               { path: 'ai-agent', data: { permission: 'ai.view' }, loadComponent: () => import('./features/settings/ai-agent/ai-agent.component').then(m => m.AiAgentComponent) },

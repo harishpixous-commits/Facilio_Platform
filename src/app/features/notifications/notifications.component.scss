@@ -46,3 +46,5 @@
   .empty-title { font-size: 16px; font-weight: 600; color: t.$color-text-strong; }
   .empty-text { font-size: 14px; color: t.$color-text-muted; }
 }
+
+.header-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; a.btn-link { text-decoration: none; } }
