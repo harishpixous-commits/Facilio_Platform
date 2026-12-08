@@ -4,6 +4,22 @@
 
 ---
 
+## 0. Work split (updated 08 Dec 2026 — read this first)
+
+Two agents are working on this repository at the same time:
+
+- **Codebuff:** Step 1 (leasing and finance screens on the live API), then Steps 4–8.
+- **Claude:** Step 3 (K maintenance reports, J visitors and booking, L admin panel) and Step 2 (missing background jobs).
+
+So that the two of you don't collide:
+
+- **Migration numbers:** Codebuff uses `V026`–`V049` and Claude uses `V050`–`V069`. The runner applies any file it hasn't seen yet, sorted by name, so gaps are fine.
+- **Pull before you start each item**, and rebase before every push. Never force-push.
+- **Don't edit the other agent's screens or services** while that item is in progress. If you find a bug there, log it in `docs/bug-log.md` and fix it only if it blocks you.
+- **Bug numbers:** keep one sequence. Pull the bug log first and take the next free number.
+
+---
+
 ## 1. Your role and your goal
 
 You are the lead engineer finishing **Facilio**, the property leasing and building operations platform by PIXOUS Technologies, in the repository `harishpixous-commits/Facilio_Platform`.

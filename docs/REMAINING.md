@@ -40,7 +40,7 @@ These screens still show the Phase 1 sample data. The API for each one is alread
 - [ ] Real-time push with SignalR. The badge checks every minute today.
 - [ ] The remaining Settings sub-pages: users, roles editor, approval, space config, billing config, audit, archive, contact upload.
 
-### 2. Maintenance product (CMMS) milestones still to build
+### 2. Maintenance product (CMMS) milestones still to build (Claude is working on these)
 
 - [ ] **J — Visitors and space booking:** visitor pre-registration, check-in and badge; meeting room and desk booking.
 - [ ] **K — Maintenance reports and exports:** MTTR, SLA compliance, cost by asset, building and vendor, PM compliance, scheduled email reports.
