@@ -2,9 +2,11 @@ import { Component, ElementRef, OnDestroy, computed, inject, signal, viewChild }
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { forkJoin, of, catchError } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { OfflineWorkService } from '../../core/offline/offline-work.service';
 import { apiErrorMessage } from '../../core/api/api.config';
 import { SessionService } from '../../core/auth/session.service';
-import { formatDate } from '../../core/format/format';
+import { formatDate, formatDateTime } from '../../core/format/format';
 import { InspectionRunListItem, InspectionsApi } from '../inspections/inspections.api';
 import { SLA_LABELS, STATUS_LABELS, WorkOrderListItem, WorkOrdersApi } from '../maintenance/work-orders.api';
 
@@ -33,6 +35,14 @@ declare const BarcodeDetector: { new (options: { formats: string[] }): Detector 
         <button type="button" class="btn-primary scan-btn" (click)="openScanner()"><i class="pi pi-qrcode"></i> Scan asset</button>
       </div>
 
+      @if (!offline.online() || savedAt()) {
+        <div class="notice warning offline" role="status"><i class="pi pi-wifi"></i>
+          <span>You are offline.{{ savedAt() ? ' Showing your work as of ' + fmtTime(savedAt()) + '.' : '' }} Start, Resume and Complete are kept on this phone and sent when you are back online.</span></div>
+      }
+      @if (offline.pending()) {
+        <div class="notice info" role="status"><i class="pi" [class.pi-spin]="offline.syncing()" [class.pi-spinner]="offline.syncing()" [class.pi-clock]="!offline.syncing()"></i>
+          <span>{{ offline.syncing() ? 'Sending' : 'Waiting to send' }}: @for (q of offline.queue(); track q.Id; let last = $last) {{{ q.TaskNo }} {{ stepLabel[q.Action] }}{{ last ? '' : ', ' }}}</span></div>
+      }
       @if (error()) { <div class="notice error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
       @if (notice()) { <div class="notice success" role="status"><i class="pi pi-check-circle"></i> {{ notice() }}</div> }
 
@@ -63,8 +73,10 @@ declare const BarcodeDetector: { new (options: { formats: string[] }): Detector 
                     <div class="job-meta">{{ status[w.Status] }}{{ w.DueDate ? ' · due ' + fmtDate(w.DueDate) : '' }}{{ w.TeamName && !w.AssigneeName ? ' · team ' + w.TeamName : '' }}</div>
                   </a>
                   <div class="job-actions">
-                    @if (canStart(w)) { <button type="button" class="btn-primary" [disabled]="busy() === w.Id" (click)="start(w)">{{ busy() === w.Id ? 'Starting…' : 'Start' }}</button> }
+                    @if (offline.queuedFor(w.Id); as q) { <span class="pill tone-info queued"><i class="pi pi-clock"></i> {{ stepLabel[q.Action] }}, not sent yet</span> }
+                    @else if (canStart(w)) { <button type="button" class="btn-primary" [disabled]="busy() === w.Id" (click)="start(w)">{{ busy() === w.Id ? 'Starting…' : 'Start' }}</button> }
                     @else if (w.Status === 'on_hold') { <button type="button" class="btn-outline" [disabled]="busy() === w.Id" (click)="resume(w)">Resume</button> }
+                    @else if (w.Status === 'in_progress' && canEdit()) { <button type="button" class="btn-primary" [disabled]="busy() === w.Id" (click)="complete(w)">{{ busy() === w.Id ? 'Completing…' : 'Complete' }}</button> }
                     <a class="btn-outline" [routerLink]="['/app/maintenance', w.Id]">Open</a>
                   </div>
                 </article>
@@ -129,6 +141,8 @@ declare const BarcodeDetector: { new (options: { formats: string[] }): Detector 
     .job-where, .job-meta { font-size: 13px; color: t.$color-text-muted; }
     .job-actions { display: flex; gap: 8px; flex: none; a, button { text-align: center; text-decoration: none; min-height: 40px; }
       @include m.mobile { > * { flex: 1; } } }
+    .offline { align-items: flex-start; }
+    .queued { white-space: nowrap; align-self: center; }
     .scanner video { width: 100%; border-radius: 10px; background: #000; aspect-ratio: 1; object-fit: cover; }
     .code-form { display: flex; gap: 8px; align-items: flex-end; margin-top: 10px; label { flex: 1; font-size: 13px; font-weight: 600; .input { margin-top: 6px; } } }
   `]
@@ -137,6 +151,11 @@ export class MyWorkComponent implements OnDestroy {
   private readonly workOrders = inject(WorkOrdersApi);
   private readonly inspectionsApi = inject(InspectionsApi);
   private readonly session = inject(SessionService);
+  readonly offline = inject(OfflineWorkService);
+  /** When the copy shown was saved, while showing the offline copy. */
+  readonly savedAt = signal<string | null>(null);
+  readonly stepLabel = { start: 'started', resume: 'resumed', complete: 'completed' } as const;
+  readonly fmtTime = formatDateTime;
   private readonly router = inject(Router);
   readonly status = STATUS_LABELS;
   readonly sla = SLA_LABELS;
@@ -172,30 +191,79 @@ export class MyWorkComponent implements OnDestroy {
   ]);
   readonly total = computed(() => this.orders().length + this.inspections().length);
 
-  constructor() { this.load(); }
+  constructor() {
+    this.offline.synced.pipe(takeUntilDestroyed()).subscribe(r => {
+      if (r.sent.length) this.notice.set(`Back online: ${r.sent.join(', ')}.`);
+      if (r.refused.length) this.error.set(`Not accepted when sent: ${r.refused.join('; ')}`);
+      this.load();
+    });
+    this.offline.attach();
+    this.load();
+  }
 
   load(): void {
     const me = this.session.profile()?.Id;
     forkJoin({
       orders: this.workOrders.list({ status: 'active', mine: true, sort: 'due', pageSize: 100 }),
-      inspections: this.inspectionsApi.runs({ status: 'scheduled,in_progress', inspectorId: me, pageSize: 50 }).pipe(catchError(() => of({ Items: [] as InspectionRunListItem[] })))
+      inspections: this.inspectionsApi.runs({ status: 'scheduled,in_progress', inspectorId: me, pageSize: 50 }).pipe(catchError(e => {
+        if (OfflineWorkService.isOffline(e)) throw e;
+        return of({ Items: [] as InspectionRunListItem[] });
+      }))
     }).subscribe({
-      next: r => { this.orders.set(r.orders.Items); this.inspections.set(r.inspections.Items); this.loading.set(false); },
-      error: e => { this.loading.set(false); this.error.set(apiErrorMessage(e, 'Could not load your work.')); }
+      next: r => {
+        this.orders.set(r.orders.Items); this.inspections.set(r.inspections.Items); this.loading.set(false); this.savedAt.set(null);
+        this.offline.save(r.orders.Items, r.inspections.Items);
+      },
+      error: e => {
+        this.loading.set(false);
+        const copy = OfflineWorkService.isOffline(e) ? this.offline.snapshot() : null;
+        if (copy) {
+          this.offline.online.set(false);
+          this.orders.set(this.withQueued(copy.Orders)); this.inspections.set(copy.Inspections); this.savedAt.set(copy.SavedAt);
+        } else {
+          this.error.set(OfflineWorkService.isOffline(e) ? 'You are offline and this phone has no saved copy of your work yet.' : apiErrorMessage(e, 'Could not load your work.'));
+        }
+      }
     });
   }
+
+  /** The offline copy, with steps tapped offline already applied, so the card shows what will happen. */
+  private withQueued(orders: WorkOrderListItem[]): WorkOrderListItem[] {
+    return orders.flatMap(w => {
+      const q = this.offline.queuedFor(w.Id);
+      if (!q) return [w];
+      if (q.Action === 'complete') return [{ ...w, Status: 'completed' as WorkOrderListItem['Status'] }];
+      return [{ ...w, Status: 'in_progress' as WorkOrderListItem['Status'] }];
+    });
+  }
+
+  canEdit(): boolean { return this.session.can('maintenance.edit'); }
 
   prioTone(p: string): string { return p === 'critical' ? 'error' : p === 'high' ? 'warning' : p === 'medium' ? 'info' : 'muted'; }
   canStart(w: WorkOrderListItem): boolean { return ['open', 'assigned', 'scheduled', 'overdue', 'under_amc'].includes(w.Status) && this.session.can('maintenance.edit'); }
 
   start(w: WorkOrderListItem): void { this.step(w, 'start', `${w.TaskNo} started.`); }
   resume(w: WorkOrderListItem): void { this.step(w, 'resume', `${w.TaskNo} resumed.`); }
-  private step(w: WorkOrderListItem, action: 'start' | 'resume', message: string): void {
-    this.busy.set(w.Id); this.error.set(''); this.notice.set('');
+  complete(w: WorkOrderListItem): void { this.step(w, 'complete', `${w.TaskNo} completed.`); }
+  private step(w: WorkOrderListItem, action: 'start' | 'resume' | 'complete', message: string): void {
+    this.error.set(''); this.notice.set('');
+    if (!this.offline.online()) { this.keepForLater(w, action); return; }
+    this.busy.set(w.Id);
     this.workOrders.act(w.Id, action).subscribe({
       next: () => { this.busy.set(null); this.notice.set(message); this.load(); },
-      error: e => { this.busy.set(null); this.error.set(apiErrorMessage(e, 'That did not work.')); }
+      error: e => {
+        this.busy.set(null);
+        if (OfflineWorkService.isOffline(e)) { this.offline.online.set(false); this.keepForLater(w, action); return; }
+        this.error.set(apiErrorMessage(e, 'That did not work.') + (action === 'complete' ? ' Open the work order to finish it.' : ''));
+      }
     });
+  }
+
+  /** No signal: keep the step on the phone and show it as done-but-not-sent. */
+  private keepForLater(w: WorkOrderListItem, action: 'start' | 'resume' | 'complete'): void {
+    this.offline.enqueue(w, action);
+    this.orders.set(this.withQueued(this.orders()));
+    this.notice.set(`${w.TaskNo} ${this.stepLabel[action]} on this phone. It is sent when you are back online.`);
   }
 
   jump(event: Event, key: string): void {
