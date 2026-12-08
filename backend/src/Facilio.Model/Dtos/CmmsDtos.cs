@@ -55,7 +55,11 @@ public sealed class WorkOrderListItem
     public DateTime? CompletedAt { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
-    /// <summary>on_track, at_risk, breached, met, none.</summary>
+    /// <summary>When the SLA clock was paused for the current hold (V056); null when it is running.</summary>
+    public DateTime? OnHoldSince { get; set; }
+    /// <summary>Minutes the SLA has been paused on earlier holds.</summary>
+    public int HeldMinutes { get; set; }
+    /// <summary>on_track, at_risk, breached, met, paused, none.</summary>
     public string SlaState { get; set; } = "none";
     public bool Overdue { get; set; }
 }
@@ -569,4 +573,11 @@ public sealed class InspectionOptions
     public IReadOnlyList<OptionItem> Buildings { get; set; } = [];
     public IReadOnlyList<OptionItem> Assets { get; set; } = [];
     public IReadOnlyList<OptionItem> Inspectors { get; set; } = [];
+}
+
+/// <summary>Organisation-wide maintenance settings (V056).</summary>
+public sealed class MaintenanceSettingsDto
+{
+    /// <summary>Owner question 7, default on: time on hold does not count against the SLA.</summary>
+    public bool PauseSlaOnHold { get; set; } = true;
 }

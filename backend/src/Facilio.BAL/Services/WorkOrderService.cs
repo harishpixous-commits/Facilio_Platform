@@ -55,7 +55,7 @@ public sealed class WorkOrderService(
                t.assigned_to, u.full_name AS assignee_name,
                t.team_id, tm.name AS team_name, t.vendor_id, v.name AS vendor_name,
                t.due_date, t.response_due_at, t.responded_at, t.sla_due_at, t.completed_at,
-               t.created_at, t.updated_at
+               t.on_hold_since, t.held_minutes, t.created_at, t.updated_at
         FROM maintenance_tasks t
         LEFT JOIN buildings b ON b.id = t.building_id
         LEFT JOIN assets a ON a.id = t.asset_id
@@ -111,7 +111,7 @@ public sealed class WorkOrderService(
                 where.Append(" AND t.due_date BETWEEN @Today AND DATE_ADD(@Today, INTERVAL 7 DAY)");
                 break;
             case "overdue":
-                where.Append(OpenOnly + " AND (t.status = 'overdue' OR t.due_date < @Today OR t.sla_due_at < UTC_TIMESTAMP(6))");
+                where.Append(OpenOnly + " AND (t.status = 'overdue' OR t.due_date < @Today OR (t.sla_due_at < UTC_TIMESTAMP(6) AND t.on_hold_since IS NULL))");
                 break;
             case "stale":
                 // MNT-04: open work with no update for 3 days.
@@ -209,12 +209,19 @@ public sealed class WorkOrderService(
     public static void Decorate(WorkOrderListItem row, DateTime now)
     {
         var closed = Closed.Contains(row.Status);
+        // Paused work (on hold while the organisation pauses SLA on hold) is not late on its SLA.
+        var paused = !closed && row.Status == "on_hold" && row.OnHoldSince is not null;
         row.Overdue = !closed && (row.Status == "overdue"
                                   || (row.DueDate is { } due && due.Date < now.Date)
-                                  || (row.SlaDueAt is { } sla && sla < now));
+                                  || (!paused && row.SlaDueAt is { } sla && sla < now));
         if (row.SlaDueAt is not { } target)
         {
             row.SlaState = "none";
+            return;
+        }
+        if (paused)
+        {
+            row.SlaState = "paused";
             return;
         }
 
@@ -467,11 +474,25 @@ public sealed class WorkOrderService(
                 task.OnHoldReason = request.Reason.Trim();
                 task.RespondedAt ??= now;
                 summary = $"On hold: {task.OnHoldReason}";
+                if (task.SlaDueAt is not null && await PausesSlaOnHoldAsync(orgId, ct))
+                {
+                    task.OnHoldSince = now;
+                    summary += " (SLA clock paused)";
+                }
                 break;
             case "resume":
                 task.Status = task.StartedAt is null ? "assigned" : "in_progress";
                 task.OnHoldReason = null;
                 summary = "Resumed";
+                if (task.OnHoldSince is { } since)
+                {
+                    // Time on hold does not count: the resolve-by time moves later by that much.
+                    var held = (int)Math.Ceiling(Math.Max(0, (now - since).TotalMinutes));
+                    task.SlaDueAt = task.SlaDueAt?.AddMinutes(held);
+                    task.HeldMinutes += held;
+                    task.OnHoldSince = null;
+                    if (held > 0) summary += $"; resolve-by moved {HeldText(held)} later for the time on hold";
+                }
                 break;
             case "complete":
             {
@@ -528,6 +549,7 @@ public sealed class WorkOrderService(
                 summary = "Reopened";
                 break;
             case "cancel":
+                task.OnHoldSince = null;
                 if (string.IsNullOrWhiteSpace(request.Reason))
                     return Invalid("reason", "Say why the work order is cancelled.");
                 task.Status = "cancelled";
@@ -738,7 +760,7 @@ public sealed class WorkOrderService(
               COALESCE(SUM(status NOT IN ('completed','verified','cancelled') AND assigned_to IS NULL
                            AND team_id IS NULL AND vendor_id IS NULL), 0) AS Unassigned,
               COALESCE(SUM(status NOT IN ('completed','verified','cancelled')
-                           AND (status = 'overdue' OR due_date < @Today OR sla_due_at < UTC_TIMESTAMP(6))), 0) AS Overdue,
+                           AND (status = 'overdue' OR due_date < @Today OR (sla_due_at < UTC_TIMESTAMP(6) AND on_hold_since IS NULL))), 0) AS Overdue,
               COALESCE(SUM(status NOT IN ('completed','verified','cancelled') AND due_date = @Today), 0) AS DueToday,
               COALESCE(SUM(status = 'in_progress'), 0) AS InProgress,
               COALESCE(SUM(status = 'on_hold'), 0) AS OnHold,
@@ -855,6 +877,44 @@ public sealed class WorkOrderService(
         await teams.ExistsAsync(orgId, id, ct)
             ? await SaveTeamAsync(orgId, id, request, userId, ct)
             : ServiceResult<TeamDto>.Fail("not_found", "Team not found.", 404);
+
+    // ------------------------------------------------------ settings (V056)
+
+    /// <summary>Owner question 7: pause the SLA clock while on hold. On unless the organisation turned it off.</summary>
+    public async Task<bool> PausesSlaOnHoldAsync(Guid orgId, CancellationToken ct = default) =>
+        await factory.ScalarAsync<bool?>("SELECT pause_sla_on_hold FROM maintenance_settings WHERE org_id = @OrgId",
+            new { OrgId = orgId }, ct) ?? true;
+
+    public async Task<MaintenanceSettingsDto> SettingsAsync(Guid orgId, CancellationToken ct = default) =>
+        new() { PauseSlaOnHold = await PausesSlaOnHoldAsync(orgId, ct) };
+
+    /// <summary>
+    /// Saves the setting. Work already on hold keeps the rule it was put on hold
+    /// under; the new rule applies from the next hold.
+    /// </summary>
+    public async Task<MaintenanceSettingsDto> SaveSettingsAsync(Guid orgId, MaintenanceSettingsDto request, Guid userId,
+        CancellationToken ct = default)
+    {
+        var before = await PausesSlaOnHoldAsync(orgId, ct);
+        await factory.ExecuteAsync("""
+            INSERT INTO maintenance_settings (org_id, pause_sla_on_hold, updated_by) VALUES (@OrgId, @Pause, @UserId)
+            ON DUPLICATE KEY UPDATE pause_sla_on_hold = VALUES(pause_sla_on_hold), updated_by = VALUES(updated_by)
+            """, new { OrgId = orgId, Pause = request.PauseSlaOnHold, UserId = userId }, ct);
+        if (before != request.PauseSlaOnHold)
+            await audit.WriteAsync(orgId, userId, "maintenance", "updated", "maintenance_settings", null,
+                request.PauseSlaOnHold ? "The SLA clock now pauses while work is on hold" : "The SLA clock now keeps running while work is on hold", ct: ct);
+        return await SettingsAsync(orgId, ct);
+    }
+
+    /// <summary>"45 min", "3 h 10 min", "2 days 4 h".</summary>
+    public static string HeldText(int minutes)
+    {
+        if (minutes < 60) return $"{minutes} min";
+        if (minutes < 24 * 60) return minutes % 60 == 0 ? $"{minutes / 60} h" : $"{minutes / 60} h {minutes % 60} min";
+        var days = minutes / (24 * 60);
+        var hours = minutes % (24 * 60) / 60;
+        return hours == 0 ? $"{days} day{(days == 1 ? "" : "s")}" : $"{days} day{(days == 1 ? "" : "s")} {hours} h";
+    }
 
     public async Task<IReadOnlyList<SlaPolicy>> SlaPoliciesAsync(Guid orgId, CancellationToken ct = default) =>
         (await slaPolicies.ListAsync(orgId, new ListQuery { PageSize = 50 }, ct: ct)).Items

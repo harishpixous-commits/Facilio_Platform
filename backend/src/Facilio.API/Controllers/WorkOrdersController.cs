@@ -198,6 +198,23 @@ public sealed class WorkOrdersController(WorkOrderService workOrders, InventoryS
         return ApiResult.From(await workOrders.UpdateTeamAsync(orgId, id, request, userId, ct));
     }
 
+    /// <summary>Organisation maintenance settings (V056): pause the SLA clock while on hold.</summary>
+    [RequirePermission(Permissions.SettingsCmmsView)]
+    [HttpGet("cmms/settings")]
+    public async Task<IActionResult> Settings(CancellationToken ct)
+    {
+        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
+        return Ok(await workOrders.SettingsAsync(orgId, ct));
+    }
+
+    [RequirePermission(Permissions.SettingsCmmsEdit)]
+    [HttpPut("cmms/settings")]
+    public async Task<IActionResult> SaveSettings([FromBody] MaintenanceSettingsDto request, CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        return Ok(await workOrders.SaveSettingsAsync(orgId, request, userId, ct));
+    }
+
     [RequirePermission(Permissions.SettingsCmmsView)]
     [HttpGet("cmms/sla-policies")]
     public async Task<IActionResult> SlaPolicies(CancellationToken ct)

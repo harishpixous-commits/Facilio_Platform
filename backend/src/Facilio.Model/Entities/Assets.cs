@@ -155,6 +155,10 @@ public sealed class MaintenanceTask : Entity
     public DateTime? ResponseDueAt { get; set; }
     public DateTime? RespondedAt { get; set; }
     public string? OnHoldReason { get; set; }
+    /// <summary>When the SLA pause began; set on hold only while the organisation pauses SLA on hold (V056).</summary>
+    public DateTime? OnHoldSince { get; set; }
+    /// <summary>Total minutes the SLA was paused; the resolve-by time has already been moved by this much.</summary>
+    public int HeldMinutes { get; set; }
     public string? Description { get; set; }
 }
 
