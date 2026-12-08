@@ -42,13 +42,14 @@ Everything on these screens comes from MySQL through the API. There is no sample
 | `POST/PUT/DELETE /api/v1/work-orders/{id}/checklist[/{itemId}]` | maintenance.edit |
 | `POST /api/v1/work-orders/{id}/labour`, `POST …/labour/{entryId}/stop` | maintenance.edit |
 | `GET/POST/PUT /api/v1/cmms/teams`, `/api/v1/cmms/sla-policies` | settings_cmms.view / .edit |
+| `GET/PUT /api/v1/cmms/settings` (pause the SLA clock on hold, V056) | settings_cmms.view / .edit |
 
 ## Screens
 
 - `/app/maintenance`: live KPIs (clicking one filters the list), "Needs attention", filters kept in the URL, search, sorting, paging. It refreshes every 30 seconds while the tab is visible.
 - `/app/maintenance/create`: the form. Assets are filtered by the chosen building; `?asset=<id>` pre-fills the asset.
 - `/app/maintenance/:id`: actions allowed by the status flow, checklist, labour timer and manual time, activity and comments, plus SLA, cost and requester panels.
-- `/app/settings/maintenance`: SLA policies and teams.
+- `/app/settings/maintenance`: SLA policies, the SLA-clock-on-hold switch (V056) and teams.
 - Console sign-in is real: `POST /auth/login`. The 15-minute access token is refreshed once on a 401, and `/app` requires a session. Demo personas are real users (see bug B-002).
 
 ## How it was tested here
@@ -440,3 +441,7 @@ The hourly `inspections.recurring` job works in each organisation's own day. For
 ## Compile check without NuGet
 
 `backend/tools/compile-check` type-checks every C# file under `backend/src` in one assembly, with small stand-ins for Dapper, MySqlConnector, Argon2, JWT and OpenAPI (`Stubs.cs`). Use it in a workspace that cannot download packages: `dotnet build backend/tools/compile-check/compile-check.csproj`. It is not part of the solution and never deployed.
+
+## SLA clock on hold (V056)
+
+Owner question 7, default on, switched in Settings › Maintenance setup (`maintenance_settings.pause_sla_on_hold`). Putting a work order with an SLA on hold while the setting is on stores `on_hold_since`. While it is set, the work order's SLA state is `paused` and it does not count as late on its SLA anywhere (Maintenance list and its overdue filter, KPIs, dashboard, maintenance reports: every "overdue" definition has `AND on_hold_since IS NULL` on the SLA part; a passed due date still counts). Resuming moves `sla_due_at` later by the minutes on hold, adds them to `held_minutes`, clears `on_hold_since` and says so in the timeline; cancelling clears it too. Work already on hold keeps the rule it was put on hold under. The SLA watch job never chased on-hold work, so its alerts follow the moved target. The respond-by target is unaffected: putting work on hold counts as the response.

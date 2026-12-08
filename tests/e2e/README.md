@@ -57,6 +57,7 @@ npm run test:e2e:reset
 | `tests/business-jobs.spec.ts` | Nightly status (renewal alert, lease expiry, overdue invoices), alerts only to people who may open the module, payment reminders once, follow-up escalation once |
 | `tests/organisation.spec.ts` | Module switches for every role, Owner-only changes, custom number formats and reset, branding contrast rule |
 | `tests/recurring-inspections.spec.ts` | Weekly template creates today's inspection once for its inspector, next date moves on, inactive stops; schedule validation |
+| `tests/sla-pause.spec.ts` | On hold the SLA pauses and is not overdue; resume moves resolve-by later by the time on hold; setting off keeps the clock running; only Owner and Admin change it |
 | `tests/exports.spec.ts` | Queued Excel export built, announced and downloadable; payments report and PDF; exports private to their owner; bad requests; billing switched off stops the payments export |
 
 Tests create their own records with a unique suffix, so they can be re-run
