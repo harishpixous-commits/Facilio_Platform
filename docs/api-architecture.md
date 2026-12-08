@@ -57,7 +57,7 @@ approvals its `.approve` key.
 | GET/POST | `/invoices`, `/invoices/{id}`, `/send`, `/cancel`, `/generate` | Billing |
 | GET/POST | `/payments`, `/payments/summary`, `/payments/{id}/receipt`, `/refund` | Collections |
 | GET/POST | `/assets`, `/vendors`, `/maintenance/*` | Assets and maintenance |
-| GET/POST | `/reports/{type}`, `/reports/{type}/export`, `/reports/exports`, `/reports/saved` | Reports |
+| GET/POST | `/reports/{type}`, `/reports/{type}/export`, `/reports/exports`, `/reports/exports/{id}`, `/reports/saved` | Reports. Types: rooms, buildings, companies, leads, payments, quotations; filters `status` and `building_id` (building only for rooms and buildings). Each report also needs its module's view permission. `/export?format=csv\|xlsx\|pdf` is built while you wait up to 20,000 rows (PDF 10,000), otherwise 413; `POST /reports/exports` queues it (202) for the export builder; `GET /reports/exports[/{id}]` lists or reads your own exports, with a signed download link for 7 days |
 | GET/POST | `/notifications`, `/read`, `/read-all`, `/settings` | Notification inbox |
 | GET | `/audit` | Audit log |
 | GET/POST | `/approvals`, `/approvals/{id}/decide` | Approval queue |
@@ -102,6 +102,7 @@ All jobs run inside the API process (`JobRunnerService`). They are listed and ca
 | `billing.reminders` | hourly | Up to four notices per unpaid invoice: before the due date (`remind_before_days`), then 1, 7 and 14 days late. Each is emailed to the tenant's contacts and logged in `payment_reminders`, which allows each notice once (V052) |
 | `quotations.escalate` | hourly | A follow-up still open 5 days after its due date is escalated once to the owner, and the sales team is told (SRS QTN-09) (V052) |
 | `archive.purge` | Sundays 02:30 | Permanently removes records deleted more than 90 days ago. Records still referenced by other data are kept (V052) |
+| `reports.exports` | every minute, and at once when an export is asked for | Export builder: builds queued exports (CSV, Excel, PDF), stores the file, tells the person; fails builds stuck over 30 minutes; removes files after 7 days (V054) |
 
 Organisation-wide alerts (`NotifyOrganisationAsync`) reach only people who may open the module concerned (B-044).
 

@@ -52,6 +52,11 @@ npm run test:e2e:reset
 | `tests/portal.spec.ts` | Tenant request, status follows the work order, status check with contact, honeypot blocks bots |
 | `tests/dashboard.spec.ts` | Each role sees only its own cards, technician sees no money, overdue card matches Maintenance |
 | `tests/notifications.spec.ts` | Unread badge, mark read, channel preferences per role, building picker for a viewer |
+| `tests/maintenance-reports.spec.ts` | Figures for one category, week/month grouping and bad periods, CSV exports, technician and viewer scope, email subscription, the reports page |
+| `tests/workplace.spec.ts` | Visitors: register, check in/out, validation, cancel reason, public pass, accountant and technician scope. Booking: clash, capacity, opening hours, length, two people booking at once, cancel rules, rooms |
+| `tests/business-jobs.spec.ts` | Nightly status (renewal alert, lease expiry, overdue invoices), alerts only to people who may open the module, payment reminders once, follow-up escalation once |
+| `tests/organisation.spec.ts` | Module switches for every role, Owner-only changes, custom number formats and reset, branding contrast rule |
+| `tests/exports.spec.ts` | Queued Excel export built, announced and downloadable; payments report and PDF; exports private to their owner; bad requests; billing switched off stops the payments export |
 
 Tests create their own records with a unique suffix, so they can be re-run
 without a reset. A reset is still the cleanest starting point.
