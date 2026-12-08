@@ -102,6 +102,7 @@ All jobs run inside the API process (`JobRunnerService`). They are listed and ca
 | `billing.reminders` | hourly | Up to four notices per unpaid invoice: before the due date (`remind_before_days`), then 1, 7 and 14 days late. Each is emailed to the tenant's contacts and logged in `payment_reminders`, which allows each notice once (V052) |
 | `quotations.escalate` | hourly | A follow-up still open 5 days after its due date is escalated once to the owner, and the sales team is told (SRS QTN-09) (V052) |
 | `archive.purge` | Sundays 02:30 | Permanently removes records deleted more than 90 days ago. Records still referenced by other data are kept (V052) |
+| `inspections.recurring` | hourly | Creates the inspection each repeating template owes for the organisation's day (lead days before it is due), for the default inspector, who is told. Never twice for one occurrence; occurrences missed by more than one period are skipped (V055) |
 | `reports.exports` | every minute, and at once when an export is asked for | Export builder: builds queued exports (CSV, Excel, PDF), stores the file, tells the person; fails builds stuck over 30 minutes; removes files after 7 days (V054) |
 
 Organisation-wide alerts (`NotifyOrganisationAsync`) reach only people who may open the module concerned (B-044).

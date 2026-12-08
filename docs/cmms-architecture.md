@@ -422,3 +422,21 @@ The Settings › Organisation page (`/app/settings/organisation`, `OrgAdminServi
   - a too-light colour refused, a logo uploaded, and the brand shown on the sidebar and the pass;
   - the Facility Manager and Technician cannot open the page.
 
+
+## Export builder (V054)
+
+Large report exports are queued instead of built while the person waits. `POST /reports/exports` stores the request (report type, format, filters) in `export_jobs` and asks the runner for an immediate run of `reports.exports`. The job claims each queued row (`UPDATE … WHERE status = 'queued'`, so two servers never build the same one), re-checks that the person may still read that module, builds the file, stores it through `FileService.SaveGeneratedAsync`, and sends an in-app notice that opens Insights › Exports. Files are kept 7 days and then removed; a build stuck over 30 minutes is marked failed.
+
+- Formats: CSV (UTF-8 with BOM, formula-injection guard), Excel (`XlsxExport`: a real Office Open XML package with a frozen bold header and numeric cells) and PDF (`PdfTableExport`: A4 landscape table, header on every page, Indian grouping). Both writers are in `Facilio.Utils/Formatting/TableFiles.cs` and need no package.
+- Limits: 20,000 rows while you wait (`GET /reports/{type}/export`, 413 above that), 500,000 queued, 10,000 for PDF. At most 5 exports waiting per person.
+- Each report needs its module's view permission as well as `reports.*` (rooms → spaces, payments → payments, …), so a custom role or a module switched off in Settings › Organisation also stops its export.
+
+## Recurring inspections (V055)
+
+An inspection template can repeat: every n days, weeks, months or years from a first date, due at a local time (default 09:00), until an optional last date, assigned to a default inspector, and created a number of days before it is due (shorter than one period). The schedule maths is the preventive plans' (`PreventivePlanService.OnOrAfter / NextAfter`, no month-end drift).
+
+The hourly `inspections.recurring` job works in each organisation's own day. For every active repeating template whose `next_due` minus the lead days has arrived, it creates the inspection through the normal create path (template items copied, inspector told) with `occurrence_date` set. The unique key `(template_id, occurrence_date)` makes a second run harmless. If the server was off for longer than one period, only the latest occurrence is created and the older ones are counted as skipped. A default inspector who has left is dropped for that occurrence rather than stalling the schedule. Making a template inactive clears `next_due`; switching the schedule off returns it to "by hand".
+
+## Compile check without NuGet
+
+`backend/tools/compile-check` type-checks every C# file under `backend/src` in one assembly, with small stand-ins for Dapper, MySqlConnector, Argon2, JWT and OpenAPI (`Stubs.cs`). Use it in a workspace that cannot download packages: `dotnet build backend/tools/compile-check/compile-check.csproj`. It is not part of the solution and never deployed.

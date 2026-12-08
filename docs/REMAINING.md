@@ -46,7 +46,7 @@ These screens still show the Phase 1 sample data. The API for each one is alread
 - [x] **K — Maintenance reports and exports:** done (V050, `/app/maintenance/reports`).
 - [x] **L — Admin panel (Claude's part):** modules on or off, numbering formats and branding are done (V053, Settings › Organisation). Users, the roles editor and the audit viewer are Settings pages in Step 1 (Codebuff). Teams are already in Settings › Maintenance setup.
 - [ ] Vendor portal and quotes (RFQ). See question 13.
-- [ ] Recurring inspections. See question 14.
+- [x] Recurring inspections (V055): templates repeat every n days, weeks, months or years, with a due time, a default inspector, a lead time and an end date; job `inspections.recurring`. Question 14 default.
 - [ ] Offline mode for My work. See question 16.
 
 ### 2b. Background jobs from doc 06
