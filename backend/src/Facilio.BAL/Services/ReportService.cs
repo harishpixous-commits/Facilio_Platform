@@ -213,9 +213,9 @@ public sealed class StartupSeeder(
         const string prefs = """
             INSERT IGNORE INTO notification_preferences (id, org_id, user_id, category, email, sms, push, in_app)
             SELECT UUID(), u.org_id, u.id, c.category,
-                   c.category IN ('payments','maintenance','leads','quotations','documents','companies'),
-                   0, c.category IN ('payments','maintenance','leads','quotations','documents','companies'),
-                   c.category IN ('payments','maintenance','leads','quotations','documents','companies')
+                   c.category IN ('payments','maintenance','leads','quotations','documents','companies','operations'),
+                   0, c.category IN ('payments','maintenance','leads','quotations','documents','companies','operations'),
+                   c.category IN ('payments','maintenance','leads','quotations','documents','companies','operations')
             FROM users u
             CROSS JOIN (SELECT 'payments' AS category UNION ALL SELECT 'maintenance' UNION ALL SELECT 'leads'
                         UNION ALL SELECT 'quotations' UNION ALL SELECT 'operations' UNION ALL

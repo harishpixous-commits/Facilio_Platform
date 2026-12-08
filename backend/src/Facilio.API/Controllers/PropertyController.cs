@@ -16,7 +16,10 @@ public sealed class PropertyController(DirectoryService directory, AllocationSer
     : ControllerBase
 {
     // ── Buildings ──────────────────────────────────────────────────────
-    [RequirePermission(Permissions.BuildingsView)]
+    // The list is also the source of the top-bar building picker, so a role that
+    // may see a dashboard gets the read-only list too (question 18: Viewers).
+    // Creating or changing buildings still needs buildings.*.
+    [RequirePermission(Permissions.BuildingsView, Permissions.DashboardView)]
     [HttpGet("buildings")]
     public async Task<IActionResult> Buildings([FromQuery] int page = 1,
         [FromQuery(Name = "page_size")] int pageSize = 20, [FromQuery] string? search = null,
