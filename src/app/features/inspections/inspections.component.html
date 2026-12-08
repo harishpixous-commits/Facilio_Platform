@@ -48,7 +48,7 @@
     </div>
 
     <div class="table-card">
-      <table class="data-table">
+      <div class="table-scroll"><table class="data-table">
         <thead><tr><th>Inspection</th><th>Where</th><th>Inspector</th><th>Scheduled</th><th>Progress</th><th class="right">Pass / fail</th><th>Status</th></tr></thead>
         <tbody>
           @for (r of runs()?.Items ?? []; track r.Id) {
@@ -75,7 +75,7 @@
             </td></tr>
           }
         </tbody>
-      </table>
+      </table></div>
       <ng-container [ngTemplateOutlet]="pager" [ngTemplateOutletContext]="{ $implicit: runs() }" />
     </div>
   } @else {
@@ -83,19 +83,25 @@
       <div class="search-box"><i class="pi pi-search"></i><input type="search" placeholder="Search templates" aria-label="Search templates" [(ngModel)]="searchText" (ngModelChange)="onSearch($event)" /></div>
     </div>
     <div class="table-card">
-      <table class="data-table">
-        <thead><tr><th>Template</th><th>Category</th><th>For</th><th class="right">Items</th><th>Status</th></tr></thead>
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th>Template</th><th>Category</th><th>For</th><th>Schedule</th><th class="right">Items</th><th>Status</th></tr></thead>
         <tbody>
           @for (t of templates()?.Items ?? []; track t.Id) {
             <tr class="clickable" tabindex="0" (click)="canCreate() && editTemplate(t)" (keydown.enter)="canCreate() && editTemplate(t)">
               <td><div class="td-primary">{{ t.Name }}</div><div class="td-sub">{{ t.Description ?? '' }}</div></td>
               <td>{{ t.Category ?? '—' }}</td>
               <td>{{ t.BuildingName ?? 'Any building' }}<div class="td-sub">{{ t.AssetName ?? t.LocationText ?? '' }}</div></td>
+              <td>
+                @if (t.RepeatUnit) {
+                  {{ repeatLabel(t.RepeatUnit, t.RepeatEvery) }}
+                  <div class="td-sub">{{ t.NextDue ? 'Next ' + (t.NextDue | date: 'dd MMM yyyy') : (t.Active ? 'Schedule ended' : 'Paused while inactive') }}{{ t.DefaultInspectorName ? ' · ' + t.DefaultInspectorName : '' }}</div>
+                } @else { <span class="td-sub">By hand</span> }
+              </td>
               <td class="right">{{ t.ItemCount }}</td>
               <td><span class="pill" [class]="t.Active ? 'tone-success' : 'tone-muted'">{{ t.Active ? 'Active' : 'Inactive' }}</span></td>
             </tr>
           } @empty {
-            <tr><td colspan="5">
+            <tr><td colspan="6">
               @if (loading()) { <div class="row-skeleton"></div> }
               @else { <div class="empty-state"><i class="pi pi-list-check"></i><div class="empty-title">No templates yet</div>
                 <div class="empty-text">A template is the list of things to check, such as a monthly fire safety walk or a daily washroom check.</div>
@@ -103,7 +109,7 @@
             </td></tr>
           }
         </tbody>
-      </table>
+      </table></div>
       <ng-container [ngTemplateOutlet]="pager" [ngTemplateOutletContext]="{ $implicit: templates() }" />
     </div>
   }
@@ -208,7 +214,42 @@
           }
           <button type="button" class="btn-outline small" (click)="addItem()"><i class="pi pi-plus"></i> Add item</button>
         </div>
-        @if (t !== 'new') { <label class="check full"><input type="checkbox" name="active" [(ngModel)]="template.Active" /> Active (inactive templates cannot be used for new inspections)</label> }
+        <fieldset class="full repeat">
+          <legend><label class="check"><input type="checkbox" name="repeats" [ngModel]="repeats" (ngModelChange)="toggleRepeat($event)" /> Repeat on a schedule</label></legend>
+          @if (repeats) {
+            <div class="repeat-grid">
+              <label>Every
+                <span class="every">
+                  <input name="repeatEvery" type="number" min="1" max="365" class="input num" aria-label="How often" [class.invalid]="fields()['repeatEvery']" [(ngModel)]="template.RepeatEvery" />
+                  <select name="repeatUnit" class="input" aria-label="Period" [(ngModel)]="template.RepeatUnit">
+                    @for (u of repeatUnits; track u.key) { <option [ngValue]="u.key">{{ (template.RepeatEvery ?? 1) > 1 ? u.many : u.one }}</option> }
+                  </select>
+                </span>
+                @if (fields()['repeatEvery']) { <span class="field-error">{{ fields()['repeatEvery'] }}</span> }
+              </label>
+              <label><span class="lbl">First inspection <span class="req">*</span></span>
+                <input name="repeatStart" type="date" class="input" [class.invalid]="fields()['repeatStart']" [(ngModel)]="template.RepeatStart" />
+                @if (fields()['repeatStart']) { <span class="field-error">{{ fields()['repeatStart'] }}</span> }
+              </label>
+              <label>Due at <input name="repeatTime" type="time" class="input" [class.invalid]="fields()['repeatTime']" [(ngModel)]="template.RepeatTime" /></label>
+              <label><span class="lbl">Last date <span class="opt">(optional)</span></span>
+                <input name="repeatEnd" type="date" class="input" [class.invalid]="fields()['repeatEnd']" [(ngModel)]="template.RepeatEnd" />
+                @if (fields()['repeatEnd']) { <span class="field-error">{{ fields()['repeatEnd'] }}</span> }
+              </label>
+              <label>Inspector
+                <select name="defaultInspector" class="input" [class.invalid]="fields()['defaultInspectorId']" [(ngModel)]="template.DefaultInspectorId">
+                  <option [ngValue]="null">Whoever starts it</option>@for (u of options()?.Inspectors ?? []; track u.Id) { <option [ngValue]="u.Id">{{ u.Name }} — {{ u.Detail }}</option> }
+                </select>
+                @if (fields()['defaultInspectorId']) { <span class="field-error">{{ fields()['defaultInspectorId'] }}</span> }
+              </label>
+              <label>Create it <span class="lead"><input name="leadDays" type="number" min="0" max="60" class="input num" aria-label="Days before it is due" [class.invalid]="fields()['leadDays']" [(ngModel)]="template.LeadDays" /> days before</span>
+                @if (fields()['leadDays']) { <span class="field-error">{{ fields()['leadDays'] }}</span> }
+              </label>
+            </div>
+            <p class="hint">Each inspection is created automatically and the inspector is told. Choose a building or asset above: work orders for failed items go there.</p>
+          }
+        </fieldset>
+        @if (t !== 'new') { <label class="check full"><input type="checkbox" name="active" [(ngModel)]="template.Active" /> Active (inactive templates cannot be used for new inspections and stop repeating)</label> }
       </div>
       @if (dialogError()) { <div class="notice error"><i class="pi pi-exclamation-circle"></i> {{ dialogError() }}</div> }
       <div class="dialog-actions">

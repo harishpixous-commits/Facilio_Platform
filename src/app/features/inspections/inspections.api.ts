@@ -13,11 +13,26 @@ export interface InspectionTemplateItem { Id: string; SortOrder: number; Title: 
 export interface InspectionTemplate {
   Id: string; Name: string; Description: string | null; BuildingId: string | null; BuildingName: string | null; AssetId: string | null;
   AssetName: string | null; LocationText: string | null; Category: string | null; Active: boolean; ItemCount: number; CreatedAt: string;
+  RepeatUnit: RepeatUnit | null; RepeatEvery: number | null; RepeatStart: string | null; RepeatEnd: string | null; RepeatTime: string | null;
+  LeadDays: number; DefaultInspectorId: string | null; DefaultInspectorName: string | null; NextDue: string | null;
+}
+export type RepeatUnit = 'day' | 'week' | 'month' | 'year';
+export const REPEAT_UNITS: { key: RepeatUnit; one: string; many: string }[] = [
+  { key: 'day', one: 'day', many: 'days' }, { key: 'week', one: 'week', many: 'weeks' },
+  { key: 'month', one: 'month', many: 'months' }, { key: 'year', one: 'year', many: 'years' }
+];
+/** "Every week", "Every 2 months". */
+export function repeatLabel(unit: RepeatUnit | null, every: number | null): string {
+  const u = REPEAT_UNITS.find(x => x.key === unit);
+  if (!u) return '';
+  return !every || every === 1 ? `Every ${u.one}` : `Every ${every} ${u.many}`;
 }
 export interface InspectionTemplateItemRequest { Title: string; Required: boolean; ExpectedResult?: string | null; }
 export interface InspectionTemplateRequest {
   Name: string; Description: string | null; BuildingId: string | null; AssetId: string | null; LocationText: string | null;
   Category: string | null; Active: boolean; Items: InspectionTemplateItemRequest[];
+  RepeatUnit: RepeatUnit | null; RepeatEvery: number | null; RepeatStart: string | null; RepeatEnd: string | null; RepeatTime: string | null;
+  LeadDays: number; DefaultInspectorId: string | null;
 }
 
 export interface InspectionFinding {

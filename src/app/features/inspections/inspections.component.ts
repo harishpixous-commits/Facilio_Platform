@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -11,7 +11,7 @@ import { formatDate, formatNumber } from '../../core/format/format';
 import { Paged } from '../maintenance/work-orders.api';
 import {
   InspectionKpis, InspectionOptions, InspectionRunCreateRequest, InspectionRunListItem, InspectionTemplate, InspectionTemplateRequest,
-  InspectionsApi, STATUS_LABELS, STATUS_TONE
+  InspectionsApi, REPEAT_UNITS, STATUS_LABELS, STATUS_TONE, repeatLabel
 } from './inspections.api';
 
 type Tab = 'inspections' | 'templates';
@@ -20,7 +20,7 @@ type Tab = 'inspections' | 'templates';
 @Component({
   selector: 'app-inspections',
   standalone: true,
-  imports: [FormsModule, RouterModule, NgTemplateOutlet],
+  imports: [FormsModule, RouterModule, NgTemplateOutlet, DatePipe],
   templateUrl: './inspections.component.html',
   styleUrl: './inspections.component.scss'
 })
@@ -68,6 +68,9 @@ export class InspectionsComponent {
   // Template editor
   readonly editing = signal<InspectionTemplate | 'new' | null>(null);
   template: InspectionTemplateRequest = this.blankTemplate();
+  repeats = false;
+  readonly repeatUnits = REPEAT_UNITS;
+  readonly repeatLabel = repeatLabel;
 
   searchText = '';
   private readonly search$ = new Subject<string>();
@@ -163,19 +166,31 @@ export class InspectionsComponent {
 
   // ------------------------------------------------------ templates
   private blankTemplate(): InspectionTemplateRequest {
-    return { Name: '', Description: null, BuildingId: null, AssetId: null, LocationText: null, Category: null, Active: true, Items: [{ Title: '', Required: true }] };
+    return { Name: '', Description: null, BuildingId: null, AssetId: null, LocationText: null, Category: null, Active: true, Items: [{ Title: '', Required: true }],
+      RepeatUnit: null, RepeatEvery: null, RepeatStart: null, RepeatEnd: null, RepeatTime: null, LeadDays: 0, DefaultInspectorId: null };
   }
   editTemplate(t: InspectionTemplate | 'new'): void {
     this.dialogError.set(''); this.fields.set({});
-    if (t === 'new') { this.template = this.blankTemplate(); this.editing.set('new'); return; }
+    if (t === 'new') { this.template = this.blankTemplate(); this.repeats = false; this.editing.set('new'); return; }
     this.api.templateItems(t.Id).subscribe({
       next: items => {
         this.template = { Name: t.Name, Description: t.Description, BuildingId: t.BuildingId, AssetId: t.AssetId, LocationText: t.LocationText,
-          Category: t.Category, Active: t.Active, Items: items.map(i => ({ Title: i.Title, Required: i.Required, ExpectedResult: i.ExpectedResult })) };
+          Category: t.Category, Active: t.Active, Items: items.map(i => ({ Title: i.Title, Required: i.Required, ExpectedResult: i.ExpectedResult })),
+          RepeatUnit: t.RepeatUnit, RepeatEvery: t.RepeatEvery, RepeatStart: t.RepeatStart?.slice(0, 10) ?? null, RepeatEnd: t.RepeatEnd?.slice(0, 10) ?? null,
+          RepeatTime: t.RepeatTime, LeadDays: t.LeadDays ?? 0, DefaultInspectorId: t.DefaultInspectorId };
+        this.repeats = !!t.RepeatUnit;
         this.editing.set(t);
       },
       error: e => this.error.set(apiErrorMessage(e, 'Could not load the template.'))
     });
+  }
+  /** Turning the schedule on fills sensible defaults: weekly from today at 09:00. */
+  toggleRepeat(on: boolean): void {
+    this.repeats = on;
+    if (on && !this.template.RepeatUnit) {
+      this.template.RepeatUnit = 'week'; this.template.RepeatEvery = 1; this.template.RepeatTime = '09:00';
+      this.template.RepeatStart = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    }
   }
   addItem(): void { this.template.Items = [...this.template.Items, { Title: '', Required: true }]; }
   removeItem(i: number): void { this.template.Items = this.template.Items.filter((_, j) => j !== i); }
@@ -189,9 +204,15 @@ export class InspectionsComponent {
     if (!t) return;
     const body = { ...this.template, Name: this.template.Name.trim(), Category: this.template.Category?.trim() || null,
       Description: this.template.Description?.trim() || null, LocationText: this.template.LocationText?.trim() || null,
-      Items: this.template.Items.filter(i => i.Title.trim()).map(i => ({ ...i, Title: i.Title.trim() })) };
+      Items: this.template.Items.filter(i => i.Title.trim()).map(i => ({ ...i, Title: i.Title.trim() })),
+      ...(this.repeats
+        ? { RepeatUnit: this.template.RepeatUnit ?? 'week', RepeatEvery: Number(this.template.RepeatEvery) || 1, RepeatStart: this.template.RepeatStart || null,
+            RepeatEnd: this.template.RepeatEnd || null, RepeatTime: this.template.RepeatTime || null, LeadDays: Number(this.template.LeadDays) || 0 }
+        : { RepeatUnit: null, RepeatEvery: null, RepeatStart: null, RepeatEnd: null, RepeatTime: null, LeadDays: 0, DefaultInspectorId: null }) };
     if (!body.Name) { this.fields.set({ name: 'Enter a name.' }); this.dialogError.set('Enter a name.'); return; }
     if (!body.Items.length) { this.dialogError.set('Add at least one item to check.'); return; }
+    if (this.repeats && !body.RepeatStart) { this.fields.set({ repeatStart: 'Choose the first date.' }); this.dialogError.set('Choose the date of the first inspection.'); return; }
+    if (this.repeats && !body.BuildingId && !body.AssetId) { this.fields.set({ buildingId: 'Choose the building.' }); this.dialogError.set('A repeating inspection needs a building or an asset.'); return; }
     this.saving.set(true); this.dialogError.set('');
     this.api.saveTemplate(body, t === 'new' ? undefined : t.Id).subscribe({
       next: saved => {
