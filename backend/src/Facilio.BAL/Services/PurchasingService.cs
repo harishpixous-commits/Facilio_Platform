@@ -1,3 +1,5 @@
+using Facilio.Utils.Formatting;
+using Facilio.Utils.Mail;
 using System.Text;
 using Dapper;
 using Facilio.DAL;
@@ -18,7 +20,10 @@ public sealed class PurchasingService(
     NotificationService notifications,
     FileService files,
     AuditService audit,
-    MySqlConnectionFactory factory)
+    MySqlConnectionFactory factory,
+    IEmailSender mail,
+    MailOptions mailOptions,
+    OrgAdminService admin)
 {
     // ---------------------------------------------------- purchase requests
 
@@ -254,9 +259,11 @@ public sealed class PurchasingService(
             "partially_received" => ["receive"],
             _ => []
         };
+        var blocked = po.Status == "draft" ? EmailBlocked(po) : null;
         return ServiceResult<PoDetail>.Success(new PoDetail
         {
             Order = po, Lines = lines.ToList(), Receipts = receipts.ToList(), Actions = actions,
+            CanEmail = po.Status == "draft" && blocked is null, EmailBlockedReason = blocked,
             OrgName = await factory.ScalarAsync<string>("SELECT name FROM organizations WHERE id = @Id", new { Id = orgId }, ct),
             StoreAddress = await factory.ScalarAsync<string>("""
                 SELECT CONCAT_WS(', ', s.name, s.location, b.name, b.city) FROM stores s LEFT JOIN buildings b ON b.id = s.building_id WHERE s.id = @Id
@@ -321,16 +328,80 @@ public sealed class PurchasingService(
     }
 
     /// <summary>Marks the order as sent to the vendor (the printable order goes from the browser).</summary>
-    public async Task<ServiceResult<PoDetail>> SendOrderAsync(Guid orgId, Guid id, Guid userId, CancellationToken ct = default)
+    /// <summary>
+    /// Marks a draft order as sent. With <paramref name="email"/> the order is first
+    /// emailed to the vendor; if the email cannot be sent the order stays a draft.
+    /// </summary>
+    public async Task<ServiceResult<PoDetail>> SendOrderAsync(Guid orgId, Guid id, Guid userId, bool email = false, CancellationToken ct = default)
     {
+        string? emailedTo = null;
+        if (email)
+        {
+            var current = await GetOrderAsync(orgId, id, ct);
+            if (!current.Ok) return current;
+            var d = current.Value!;
+            if (d.Order.Status != "draft" || d.Lines.Count == 0)
+                return ServiceResult<PoDetail>.Fail("state", "Only draft orders with at least one line can be sent.", 409);
+            if (EmailBlocked(d.Order) is { } reason) return ServiceResult<PoDetail>.Fail("email_unavailable", reason, 409);
+            try
+            {
+                var brand = await admin.EmailBrandAsync(orgId, ct);
+                await mail.SendAsync(d.Order.VendorEmail!, $"Purchase order {d.Order.PoNo} from {d.OrgName}",
+                    OrgAdminService.Frame(brand, OrderEmailHtml(d)), ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                return ServiceResult<PoDetail>.Fail("email_failed",
+                    "The email could not be sent, so the order is still a draft. Check the mail settings and try again.", 502);
+            }
+            emailedTo = d.Order.VendorEmail;
+        }
+
         var changed = await factory.ExecuteAsync("""
             UPDATE purchase_orders SET status = 'sent', order_date = COALESCE(order_date, UTC_DATE()), sent_at = UTC_TIMESTAMP(6)
             WHERE id = @Id AND org_id = @OrgId AND status = 'draft' AND EXISTS (SELECT 1 FROM purchase_order_lines l WHERE l.po_id = @Id)
             """, new { Id = id, OrgId = orgId }, ct);
         if (changed == 0) return ServiceResult<PoDetail>.Fail("state", "Only draft orders with at least one line can be sent.", 409);
-        await audit.WriteAsync(orgId, userId, "inventory", "updated", "purchase_orders", id, "Purchase order sent", ct: ct);
+        await audit.WriteAsync(orgId, userId, "inventory", "updated", "purchase_orders", id,
+            emailedTo is null ? "Purchase order sent" : $"Purchase order emailed to {emailedTo}", ct: ct);
         return await GetOrderAsync(orgId, id, ct);
     }
+
+    /// <summary>
+    /// The purchase order as an email for the vendor (owner question 12): order
+    /// number, delivery store, expected date, lines and totals. Every value is
+    /// HTML-encoded; the organisation's branding frames it.
+    /// </summary>
+    public static string OrderEmailHtml(PoDetail d)
+    {
+        static string H(string? s) => System.Net.WebUtility.HtmlEncode(s ?? string.Empty);
+        static string Money(decimal v) => H(Formatters.MoneyWithPaise(v));
+        var o = d.Order;
+        var sb = new System.Text.StringBuilder();
+        sb.Append($"<p>Dear {H(o.VendorName)},</p><p>Please supply the items below against purchase order <strong>{H(o.PoNo)}</strong>.</p>");
+        sb.Append("<table cellpadding=\"6\" cellspacing=\"0\" style=\"border-collapse:collapse;font-size:13px\">");
+        sb.Append($"<tr><td style=\"color:#6b7280\">Order date</td><td>{H(Formatters.Date(o.OrderDate ?? DateTime.UtcNow))}</td></tr>");
+        if (o.ExpectedDate is { } expected) sb.Append($"<tr><td style=\"color:#6b7280\">Needed by</td><td>{H(Formatters.Date(expected))}</td></tr>");
+        sb.Append($"<tr><td style=\"color:#6b7280\">Deliver to</td><td>{H(d.StoreAddress)}</td></tr></table>");
+        sb.Append("<table cellpadding=\"8\" cellspacing=\"0\" style=\"border-collapse:collapse;width:100%;margin-top:14px;font-size:13px\">");
+        sb.Append("<tr style=\"background:#f3f4f6;text-align:left\"><th>Item</th><th style=\"text-align:right\">Quantity</th><th style=\"text-align:right\">Rate</th><th style=\"text-align:right\">Amount</th></tr>");
+        foreach (var l in d.Lines)
+            sb.Append($"<tr style=\"border-bottom:1px solid #e5e7eb\"><td>{H(l.Description)}{(string.IsNullOrEmpty(l.Sku) ? "" : $"<br><span style=\"color:#6b7280\">{H(l.Sku)}</span>")}</td>")
+              .Append($"<td style=\"text-align:right\">{H(Formatters.Number(l.Quantity))} {H(l.Unit)}</td><td style=\"text-align:right\">{Money(l.UnitCost)}</td>")
+              .Append($"<td style=\"text-align:right\">{Money(l.Quantity * l.UnitCost)}</td></tr>");
+        sb.Append($"<tr><td colspan=\"3\" style=\"text-align:right\">Subtotal</td><td style=\"text-align:right\">{Money(o.Subtotal)}</td></tr>");
+        sb.Append($"<tr><td colspan=\"3\" style=\"text-align:right\">GST {H(o.TaxPercent.ToString("0.##"))}%</td><td style=\"text-align:right\">{Money(o.TaxAmount)}</td></tr>");
+        sb.Append($"<tr><td colspan=\"3\" style=\"text-align:right\"><strong>Total</strong></td><td style=\"text-align:right\"><strong>{Money(o.Total)}</strong></td></tr></table>");
+        if (!string.IsNullOrWhiteSpace(o.Notes)) sb.Append($"<p><strong>Notes:</strong> {H(o.Notes)}</p>");
+        sb.Append($"<p>Please quote {H(o.PoNo)} on your delivery note and invoice.</p><p>Regards,<br>{H(d.OrgName)}</p>");
+        return sb.ToString();
+    }
+
+    /// <summary>Why the order cannot be emailed, or null when it can.</summary>
+    private string? EmailBlocked(PoListItem o) =>
+        !mailOptions.Enabled ? "Outgoing mail is not set up, so orders cannot be emailed yet. Print it or save it as PDF instead."
+        : string.IsNullOrWhiteSpace(o.VendorEmail) ? $"{o.VendorName} has no email address. Add one in Vendors first."
+        : null;
 
     public async Task<ServiceResult<PoDetail>> CancelOrderAsync(Guid orgId, Guid id, Guid userId, CancellationToken ct = default)
     {

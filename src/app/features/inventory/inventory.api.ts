@@ -55,7 +55,11 @@ export interface PoListItem {
   Total: number; Notes: string | null; LineCount: number; Late: boolean; CreatedAt: string;
 }
 export interface Receipt { Id: string; ReceiptNo: string; ReceivedAt: string; ReceivedByName: string | null; Note: string | null; InvoiceFileId: string | null; InvoiceUrl: string | null; LineCount: number; }
-export interface PoDetail { Order: PoListItem; Lines: PurchaseLine[]; Receipts: Receipt[]; Actions: string[]; OrgName: string | null; StoreAddress: string | null; }
+export interface PoDetail {
+  Order: PoListItem; Lines: PurchaseLine[]; Receipts: Receipt[]; Actions: string[]; OrgName: string | null; StoreAddress: string | null;
+  /** A draft can be emailed to the vendor (mail set up, vendor has an email); otherwise why not. */
+  CanEmail: boolean; EmailBlockedReason: string | null;
+}
 export interface PoBody { VendorId: string; StoreId: string; ExpectedDate: string | null; TaxPercent: number; Notes: string | null; Lines: PurchaseLineBody[]; }
 
 export interface ItemFilters { page?: number; pageSize?: number; search?: string; category?: string; storeId?: string; stock?: string; active?: string; sort?: string; }
@@ -124,6 +128,8 @@ export class InventoryApi {
     return id ? this.http.put<PoDetail>(`${this.url}/purchase-orders/${id}`, body) : this.http.post<PoDetail>(`${this.url}/purchase-orders`, body);
   }
   orderStep(id: string, step: 'send' | 'cancel'): Observable<PoDetail> { return this.http.post<PoDetail>(`${this.url}/purchase-orders/${id}/${step}`, {}); }
+  /** Emails the draft order to the vendor, then marks it sent (owner question 12). */
+  emailOrder(id: string): Observable<PoDetail> { return this.http.post<PoDetail>(`${this.url}/purchase-orders/${id}/send`, { Email: true }); }
   receive(id: string, body: { Lines: { PoLineId: string; Quantity: number }[]; Note: string | null; InvoiceFileId: string | null }): Observable<PoDetail> {
     return this.http.post<PoDetail>(`${this.url}/purchase-orders/${id}/receive`, body);
   }

@@ -336,6 +336,16 @@ public sealed class PoDetail
     public IReadOnlyList<string> Actions { get; set; } = [];
     public string? OrgName { get; set; }
     public string? StoreAddress { get; set; }
+    /// <summary>A draft order can be emailed to the vendor (mail is set up and the vendor has an email).</summary>
+    public bool CanEmail { get; set; }
+    /// <summary>Why it cannot be emailed, for the button's hint.</summary>
+    public string? EmailBlockedReason { get; set; }
+}
+
+public sealed class PoSendRequest
+{
+    /// <summary>Email the order to the vendor before marking it sent (owner question 12).</summary>
+    public bool Email { get; set; }
 }
 
 public sealed class ReceiveLineRequest

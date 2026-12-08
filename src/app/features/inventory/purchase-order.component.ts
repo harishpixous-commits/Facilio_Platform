@@ -62,11 +62,19 @@ import { PurchaseLinesComponent, blankLine } from './purchase-lines.component';
             @if (has('cancel') && canEdit()) { <button type="button" class="btn-text-danger" [disabled]="busy()" (click)="step('cancel')">Cancel order</button> }
             <button type="button" class="btn-outline" (click)="print()"><i class="pi pi-print"></i> Print / PDF</button>
             @if (has('edit') && canEdit()) { <a class="btn-outline" [routerLink]="[]" [queryParams]="{ edit: 1 }"><i class="pi pi-pencil"></i> Edit</a> }
-            @if (has('send') && canEdit()) { <button type="button" class="btn-primary" [disabled]="busy()" (click)="step('send')"><i class="pi pi-send"></i> Mark as sent</button> }
+            @if (has('send') && canEdit()) {
+              <button type="button" class="btn-outline" [disabled]="busy()" (click)="step('send')"><i class="pi pi-check"></i> Mark as sent</button>
+              <button type="button" class="btn-primary" [disabled]="busy() || !d.CanEmail" [attr.title]="d.EmailBlockedReason" (click)="emailVendor()"><i class="pi pi-send"></i> Email to vendor</button>
+            }
             @if (has('receive') && canEdit()) { <button type="button" class="btn-primary" [disabled]="busy()" (click)="openReceive()"><i class="pi pi-download"></i> Receive goods</button> }
           </div>
         </div>
-        @if (d.Order.Status === 'draft') { <div class="notice info no-print"><i class="pi pi-info-circle"></i> Print or save it as PDF and send it to {{ d.Order.VendorEmail ?? 'the vendor' }}, then mark it as sent. Goods can be received once it is sent.</div> }
+        @if (d.Order.Status === 'draft') {
+          <div class="notice info no-print"><i class="pi pi-info-circle"></i>
+            @if (d.CanEmail) { Email it to {{ d.Order.VendorEmail }} from here, or print it and mark it as sent. Goods can be received once it is sent. }
+            @else { {{ d.EmailBlockedReason }} Then mark it as sent; goods can be received once it is sent. }
+          </div>
+        }
 
         <article class="card document">
           <header class="doc-head">
@@ -252,6 +260,11 @@ export class PurchaseOrderComponent {
       },
       error: e => { this.busy.set(false); this.error.set(apiErrorMessage(e, 'Could not save the order.')); }
     });
+  }
+
+  emailVendor(): void {
+    const d = this.d(); if (!d) return;
+    this.run(this.api.emailOrder(d.Order.Id), `Emailed to ${d.Order.VendorEmail} and marked as sent. Receive the goods here when they arrive.`);
   }
 
   step(step: 'send' | 'cancel'): void {

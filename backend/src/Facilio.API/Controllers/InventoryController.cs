@@ -256,10 +256,12 @@ public sealed class InventoryController(InventoryService inventory, PurchasingSe
 
     [RequirePermission(Permissions.InventoryEdit)]
     [HttpPost("purchase-orders/{id:guid}/send")]
-    public async Task<IActionResult> SendOrder(Guid id, CancellationToken ct)
+    public async Task<IActionResult> SendOrder(Guid id,
+        [FromBody(EmptyBodyBehavior = Microsoft.AspNetCore.Mvc.ModelBinding.EmptyBodyBehavior.Allow)] PoSendRequest? request,
+        CancellationToken ct)
     {
         if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
-        return ApiResult.From(await purchasing.SendOrderAsync(orgId, id, userId, ct));
+        return ApiResult.From(await purchasing.SendOrderAsync(orgId, id, userId, request?.Email ?? false, ct));
     }
 
     [RequirePermission(Permissions.InventoryEdit)]
