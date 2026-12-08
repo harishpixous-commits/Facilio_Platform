@@ -42,9 +42,11 @@ export class BuildingScope {
   load(): void {
     if (this.requested) return;
     this.requested = true;
-    this.http.get<{ Buildings?: ScopeBuilding[] }>(`${this.base}/work-orders/options`).subscribe({
-      next: options => {
-        const buildings = options?.Buildings ?? [];
+    // /buildings answers for anyone who may see buildings or a dashboard, so Viewers
+    // get the picker too (B-041); work order options would refuse them.
+    this.http.get<{ Items?: { Id: string; Name: string }[] }>(`${this.base}/buildings`, { params: { page_size: 50 } }).subscribe({
+      next: page => {
+        const buildings: ScopeBuilding[] = (page?.Items ?? []).map(b => ({ Id: b.Id, Name: b.Name }));
         this.buildings.set(buildings);
         this.available.set(buildings.length > 0);
         // A stored building that no longer exists (archived) falls back to all.
