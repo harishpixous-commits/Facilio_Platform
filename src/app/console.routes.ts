@@ -121,6 +121,7 @@ export const CONSOLE_ROUTES: Routes = [
           { path: 'maintenance/plans/new', data: { permission: 'maintenance.create' }, loadComponent: () => import('./features/maintenance/plans/pm-plan-edit.component').then(m => m.PmPlanEditComponent) },
           { path: 'maintenance/plans/:id', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/maintenance/plans/pm-plan-edit.component').then(m => m.PmPlanEditComponent) },
           { path: 'maintenance/:id', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/maintenance/maintenance-detail/maintenance-detail.component').then(m => m.MaintenanceDetailComponent) },
+          { path: 'my-work', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/my-work/my-work.component').then(m => m.MyWorkComponent) },
           { path: 'inspections', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/inspections/inspections.component').then(m => m.InspectionsComponent) },
           { path: 'inspections/:id', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/inspections/inspection-detail.component').then(m => m.InspectionDetailComponent) },
           { path: 'service-requests', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/service-portal/service-requests.component').then(m => m.ServiceRequestsComponent) },

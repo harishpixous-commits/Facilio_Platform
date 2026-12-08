@@ -100,7 +100,9 @@ export class LoginComponent implements OnInit, OnDestroy {
         else this.demo.endSession();
         this.isLoading.set(false);
         const next = this.route.snapshot.queryParamMap.get('next');
-        void this.router.navigateByUrl(next && next.startsWith('/app') ? next : '/app');
+        // Technicians start on their own work list, everyone else on the dashboard.
+        const home = profile.Roles.some(role => role.toLowerCase() === 'technician') ? '/app/my-work' : '/app';
+        void this.router.navigateByUrl(next && next.startsWith('/app') ? next : home);
       },
       error: error => {
         this.isLoading.set(false);

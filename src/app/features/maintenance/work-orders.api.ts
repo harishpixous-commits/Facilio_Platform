@@ -137,6 +137,8 @@ export interface WorkOrderFilters {
   buildingId?: string;
   assignedTo?: string;
   teamId?: string;
+  /** Only work given to me or my team. */
+  mine?: boolean;
   due?: string;
   search?: string;
   sort?: string;

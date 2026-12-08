@@ -18,6 +18,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Overview',
     items: [
       { label: 'Dashboard', icon: 'pi pi-th-large', route: '/app', permission: 'dashboard.view' },
+      { label: 'My work', icon: 'pi pi-briefcase', route: '/app/my-work', permission: 'maintenance.view' },
       { label: 'Business Hub', icon: 'pi pi-chart-line', route: '/app/business-hub', permission: ['leads.view', 'reports.view'] },
     ]
   },
