@@ -83,6 +83,28 @@ payment received (debit cash/bank, credit rent receivable), refund (debit rent
 receivable, credit cash/bank). The carried-forward previous due is excluded so it is
 never counted twice.
 
+## Background jobs (V016 onwards)
+
+All jobs run inside the API process (`JobRunnerService`). They are listed and can be run, paused and rescheduled in Settings › Background jobs. Each one is safe to run twice.
+
+| Job | When | What it does |
+|-----|------|--------------|
+| `maintenance.overdue` | 01:00 | Work orders past their due date become overdue |
+| `maintenance.pm` | 02:00 | Preventive plans create their work orders ahead of the due date |
+| `maintenance.sla` | every 15 min | Warns before SLAs are breached and records breaches |
+| `assets.expiry` | 03:00 | Warranty, AMC and certificate expiry alerts |
+| `inventory.reorder` | 04:00 | Drafts purchase requests for items at their reorder level |
+| `notifications.digest` | 08:00 | Daily and weekly digest of unread alerts |
+| `maintenance.report` | 07:00 | Weekly (Mondays) and monthly (the 1st) maintenance report emails (V050) |
+| `visitors.close_day` | 23:30 | Visitors who never arrived become no-shows; hosts of guests still signed in after their end time are told (V051) |
+| `billing.nightly` | 01:00 | Invoices past their due date go overdue; renewal alert once, 90 days before a lease ends (the lease becomes "expiring"); ended leases expire; spaces get `vacant_since` (V052) |
+| `billing.generate` | 05:00 | On each building's billing day (`billing_settings.billing_day`, default the 1st), draft invoices for the current month, using the building's GST and due days; never twice for a lease and month (V052) |
+| `billing.reminders` | hourly | Up to four notices per unpaid invoice: before the due date (`remind_before_days`), then 1, 7 and 14 days late. Each is emailed to the tenant's contacts and logged in `payment_reminders`, which allows each notice once (V052) |
+| `quotations.escalate` | hourly | A follow-up still open 5 days after its due date is escalated once to the owner, and the sales team is told (SRS QTN-09) (V052) |
+| `archive.purge` | Sundays 02:30 | Permanently removes records deleted more than 90 days ago. Records still referenced by other data are kept (V052) |
+
+Organisation-wide alerts (`NotifyOrganisationAsync`) reach only people who may open the module concerned (B-044).
+
 ## Running
 
 ```bash

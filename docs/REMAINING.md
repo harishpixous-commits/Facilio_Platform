@@ -49,6 +49,13 @@ These screens still show the Phase 1 sample data. The API for each one is alread
 - [ ] Recurring inspections. See question 14.
 - [ ] Offline mode for My work. See question 16.
 
+### 2b. Background jobs from doc 06
+
+- [x] Nightly status, monthly bills, payment reminders, follow-up escalation and archive purge (V052). Done by Claude.
+- [ ] Export builder for very large exports (doc 06 "on demand"). Today exports are built while the person waits, capped at 20,000 rows.
+- [ ] Insight builder (every 6 hours). Needs the AI provider (Phase 3).
+- [ ] Late fee on overdue invoices (BIL-09). See question 23.
+
 ### 3. AI features (Phase 3)
 
 - [ ] Lead extraction from business cards, PDFs and images.
