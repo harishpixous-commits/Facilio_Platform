@@ -77,6 +77,7 @@ builder.Services.AddScoped<VendorService>();
 builder.Services.AddScoped<MaintenanceReportService>();
 builder.Services.AddScoped<VisitorService>();
 builder.Services.AddScoped<BookingService>();
+builder.Services.AddScoped<OrgAdminService>();
 builder.Services.AddScoped<ServicePortalService>();
 builder.Services.AddScoped<InventoryService>();
 builder.Services.AddScoped<PurchasingService>();
