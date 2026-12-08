@@ -1,0 +1,205 @@
+<div class="page no-print">
+  <div class="page-header">
+    <div>
+      <h1>Visitors</h1>
+      <p class="page-subtitle">Expected guests, who is on site, and the visitor log{{ scope.selectedName() ? ' · ' + scope.selectedName() : '' }}</p>
+    </div>
+    <div class="header-actions">
+      @if (canExport()) { <button type="button" class="btn-outline" (click)="exportCsv()"><i class="pi pi-download"></i> Export</button> }
+      @if (canDesk()) { <button type="button" class="btn-outline" (click)="open('walkin')"><i class="pi pi-sign-in"></i> Walk-in</button> }
+      @if (canRegister()) { <button type="button" class="btn-primary" (click)="open('register')"><i class="pi pi-user-plus"></i> Register a visitor</button> }
+    </div>
+  </div>
+
+  @if (error()) { <div class="notice error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
+  @if (notice()) { <div class="notice success" role="status"><i class="pi pi-check-circle"></i> {{ notice() }}</div> }
+
+  <div class="kpi-row">
+    @for (k of kpiCards(); track k.label) {
+      <button type="button" class="kpi-card" (click)="setView(k.view)">
+        <span class="kpi-label">{{ k.label }}</span>
+        <span [class]="'kpi-value kv-' + k.tone">{{ k.value }}</span>
+        <span class="kpi-sub">{{ k.sub }}</span>
+      </button>
+    } @empty {
+      @for (i of [1, 2, 3, 4]; track i) { <div class="kpi-card skeleton"></div> }
+    }
+  </div>
+
+  <div class="table-card">
+    <nav class="sub-tabs" aria-label="Visitor lists">
+      @for (v of views; track v.key) {
+        <button type="button" class="sub-tab" [class.active]="view() === v.key" [attr.aria-current]="view() === v.key ? 'page' : null" (click)="setView(v.key)">{{ v.label }}</button>
+      }
+    </nav>
+    <form class="filter-bar inner" role="search" (ngSubmit)="load()">
+      <div class="search-box"><i class="pi pi-search"></i>
+        <input type="search" name="search" placeholder="Name, company, phone, pass or vehicle" aria-label="Search visitors" [(ngModel)]="search" (search)="load()" />
+      </div>
+      @if (view() === 'history') {
+        <select class="filter-select" name="status" aria-label="Status" [(ngModel)]="status" (ngModelChange)="load()">
+          <option value="">All statuses</option>
+          <option value="checked_out">Checked out</option>
+          <option value="checked_in">On site</option>
+          <option value="expected">Expected</option>
+          <option value="no_show">No-show</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <label class="date-field">From <input type="date" class="input" name="from" aria-label="From date" [(ngModel)]="from" (change)="load()" /></label>
+        <label class="date-field">To <input type="date" class="input" name="to" aria-label="To date" [(ngModel)]="to" (change)="load()" /></label>
+      }
+      <button type="submit" class="btn-outline">Search</button>
+    </form>
+
+    @if (loading() && !rows().length) {
+      <div class="pad"><div class="row-skeleton"></div><div class="row-skeleton"></div><div class="row-skeleton"></div></div>
+    } @else if (!rows().length) {
+      <div class="empty-state">
+        <i class="pi pi-id-card"></i>
+        <div class="empty-title">{{ view() === 'onsite' ? 'Nobody is on site' : view() === 'upcoming' ? 'No visits booked ahead' : view() === 'history' ? 'No visits match' : 'No visitors expected today' }}</div>
+        <div class="empty-text">{{ canRegister() ? 'Register a visitor so reception knows who is coming.' : 'Visitors registered for you appear here.' }}</div>
+        @if (canRegister() && view() !== 'history') { <button type="button" class="btn-primary" (click)="open('register')">Register a visitor</button> }
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr>
+            <th scope="col">Visitor</th><th scope="col">Visiting</th><th scope="col">Expected</th><th scope="col">Status</th>
+            <th scope="col">In / out</th><th scope="col" class="actions-col"><span class="sr-only">Actions</span></th>
+          </tr></thead>
+          <tbody>
+            @for (v of rows(); track v.Id) {
+              <tr>
+                <td>
+                  <div class="strong">{{ v.FullName }}</div>
+                  <div class="muted">{{ v.CompanyName ? v.CompanyName + ' · ' : '' }}{{ purposeLabel(v.Purpose) }} · {{ v.VisitorNo }}</div>
+                </td>
+                <td><div>{{ v.HostLabel || '—' }}</div><div class="muted">{{ v.BuildingName }}</div></td>
+                <td>{{ timeOf(v.ExpectedAt) }}@if (v.ExpectedUntil) { <span class="muted"> – {{ timeOf(v.ExpectedUntil) }}</span> }</td>
+                <td>
+                  <span class="pill" [class]="'pill tone-' + statusTone[v.Status]">{{ statusLabel[v.Status] }}</span>
+                  @if (v.Overstaying) { <span class="pill tone-error">Overstaying</span> }
+                  @if (v.Late) { <span class="pill tone-warning">Late</span> }
+                </td>
+                <td class="muted">{{ v.CheckedInAt ? timeOf(v.CheckedInAt) : '—' }}{{ v.CheckedOutAt ? ' → ' + timeOf(v.CheckedOutAt) : '' }}</td>
+                <td class="actions-cell"><div class="row-actions">
+                  @for (a of v.Actions; track a) {
+                    @if (a === 'check_in' && canDesk()) { <button type="button" class="btn-primary sm" [disabled]="busy() === v.Id" (click)="act(v, a)">Check in</button> }
+                    @if (a === 'check_out' && canDesk()) { <button type="button" class="btn-outline sm" [disabled]="busy() === v.Id" (click)="act(v, a)">Check out</button> }
+                    @if (a === 'cancel') { <button type="button" class="btn-link sm" [disabled]="busy() === v.Id" (click)="act(v, a)">Cancel</button> }
+                  }
+                  @if (v.Status === 'checked_in' || v.Status === 'expected') { <button type="button" class="btn-link sm" (click)="openBadge(v)" [attr.aria-label]="'Badge for ' + v.FullName"><i class="pi pi-qrcode"></i> Badge</button> }
+                </div></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (total() > rows().length) { <p class="table-note">Showing the first {{ rows().length }} of {{ total() }}. Narrow the search to see the rest.</p> }
+    }
+  </div>
+</div>
+
+@if (dialog(); as kind) {
+  <div class="dialog-backdrop no-print" (click)="dialog.set(null); error.set('')"></div>
+  <div class="dialog wide no-print" role="dialog" aria-modal="true" aria-labelledby="visitor-dialog-title">
+    <h3 id="visitor-dialog-title">{{ kind === 'walkin' ? 'Walk-in visitor' : 'Register a visitor' }}</h3>
+    <p class="muted">{{ kind === 'walkin' ? 'They are here now: register and check them in at once.' : 'Reception will expect them and you will be told when they arrive.' }}</p>
+    <form (ngSubmit)="save()" class="form-grid">
+      <label>Name <span class="req">*</span>
+        <input class="input" name="fullName" autocomplete="off" [(ngModel)]="draft.FullName" [class.invalid]="err('FullName')" />
+        @if (err('FullName')) { <span class="field-error">{{ err('FullName') }}</span> }</label>
+      <label>Company <input class="input" name="company" [(ngModel)]="draft.CompanyName" /></label>
+      <label>Phone <input class="input" name="phone" type="tel" [(ngModel)]="draft.Phone" [class.invalid]="err('Phone')" />
+        @if (err('Phone')) { <span class="field-error">{{ err('Phone') }}</span> }</label>
+      <label>Email <input class="input" name="email" type="email" [(ngModel)]="draft.Email" [class.invalid]="err('Email')" />
+        @if (err('Email')) { <span class="field-error">{{ err('Email') }}</span> }</label>
+      <label>Purpose
+        <select class="input" name="purpose" [(ngModel)]="draft.Purpose">@for (p of purposes; track p.key) { <option [value]="p.key">{{ p.label }}</option> }</select></label>
+      <label>Building <span class="req">*</span>
+        <select class="input" name="building" [(ngModel)]="draft.BuildingId" [class.invalid]="err('BuildingId')">
+          <option value="">Choose…</option>
+          @for (b of options()?.Buildings ?? []; track b.Id) { <option [value]="b.Id">{{ b.Name }}</option> }
+        </select>
+        @if (err('BuildingId')) { <span class="field-error">{{ err('BuildingId') }}</span> }</label>
+      <fieldset class="span-2 host">
+        <legend>Visiting <span class="req">*</span></legend>
+        <div class="seg" role="radiogroup" aria-label="Who they are visiting">
+          <label><input type="radio" name="hostKind" value="person" [(ngModel)]="draft.HostKind" /> A person here</label>
+          <label><input type="radio" name="hostKind" value="company" [(ngModel)]="draft.HostKind" /> A tenant company</label>
+          <label><input type="radio" name="hostKind" value="other" [(ngModel)]="draft.HostKind" /> Someone else</label>
+        </div>
+        @switch (draft.HostKind) {
+          @case ('person') {
+            <select class="input" name="hostUser" aria-label="Host" [(ngModel)]="draft.HostUserId" [class.invalid]="err('HostUserId')">
+              <option value="">Choose…</option>
+              @for (h of options()?.Hosts ?? []; track h.Id) { <option [value]="h.Id">{{ h.Name }}</option> }
+            </select>
+          }
+          @case ('company') {
+            <select class="input" name="hostCompany" aria-label="Tenant company" [(ngModel)]="draft.HostCustomerId">
+              <option value="">Choose…</option>
+              @for (c of options()?.Companies ?? []; track c.Id) { <option [value]="c.Id">{{ c.Name }}</option> }
+            </select>
+          }
+          @default { <input class="input" name="hostName" aria-label="Host name" placeholder="Name of the person they are visiting" [(ngModel)]="draft.HostName" /> }
+        }
+        @if (err('HostUserId')) { <span class="field-error">{{ err('HostUserId') }}</span> }
+      </fieldset>
+      @if (kind === 'register') {
+        <label>Arrives <span class="req">*</span><input class="input" type="datetime-local" name="expectedAt" [(ngModel)]="draft.ExpectedAt" [class.invalid]="err('ExpectedAt')" />
+          @if (err('ExpectedAt')) { <span class="field-error">{{ err('ExpectedAt') }}</span> }</label>
+      }
+      <label>Leaves by <input class="input" type="datetime-local" name="expectedUntil" [(ngModel)]="draft.ExpectedUntil" [class.invalid]="err('ExpectedUntil')" />
+        @if (err('ExpectedUntil')) { <span class="field-error">{{ err('ExpectedUntil') }}</span> }</label>
+      <label>Vehicle number <input class="input" name="vehicle" [(ngModel)]="draft.VehicleNo" /></label>
+      <label class="span-2">Notes for reception <textarea class="input" name="notes" rows="2" [(ngModel)]="draft.Notes"></textarea></label>
+      @if (kind === 'register') {
+        <label class="check span-2"><input type="checkbox" name="sendPass" [(ngModel)]="draft.SendPass" /> Email the visitor their pass (needs their email)</label>
+      }
+      <div class="dialog-actions span-2">
+        <button type="button" class="btn-outline" (click)="dialog.set(null); error.set('')">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Saving…' : kind === 'walkin' ? 'Check in' : 'Register' }}</button>
+      </div>
+    </form>
+  </div>
+}
+
+@if (cancelling(); as v) {
+  <div class="dialog-backdrop no-print" (click)="cancelling.set(null)"></div>
+  <div class="dialog no-print" role="dialog" aria-modal="true" aria-labelledby="cancel-title">
+    <h3 id="cancel-title">Cancel {{ v.FullName }}'s visit</h3>
+    <label>Reason <textarea class="input" rows="2" name="reason" [(ngModel)]="cancelReason" placeholder="For example: meeting moved to next week"></textarea></label>
+    <div class="dialog-actions">
+      <button type="button" class="btn-outline" (click)="cancelling.set(null)">Keep the visit</button>
+      <button type="button" class="btn-primary danger" [disabled]="!cancelReason.trim() || busy() === v.Id" (click)="confirmCancel()">Cancel visit</button>
+    </div>
+  </div>
+}
+
+@if (badge(); as v) {
+  <div class="dialog-backdrop no-print" (click)="badge.set(null)"></div>
+  <div class="dialog no-print" role="dialog" aria-modal="true" aria-labelledby="badge-title">
+    <h3 id="badge-title">Visitor badge</h3>
+    <div class="badge-card">
+      <div class="badge-head">VISITOR</div>
+      <div class="badge-name">{{ v.FullName }}</div>
+      @if (v.CompanyName) { <div class="badge-company">{{ v.CompanyName }}</div> }
+      @if (badgeQr()) { <img [src]="badgeQr()" alt="QR code for this visit" width="160" height="160" /> }
+      <div class="badge-meta">Visiting {{ v.HostLabel || '—' }}<br />{{ v.BuildingName }} · {{ fmtDate(v.ExpectedAt) }}<br />{{ v.VisitorNo }}</div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn-outline" (click)="badge.set(null)">Close</button>
+      <button type="button" class="btn-primary" (click)="printBadge()"><i class="pi pi-print"></i> Print badge</button>
+    </div>
+  </div>
+  <section class="print-only badge-print" aria-hidden="true">
+    <div class="badge-card print">
+      <div class="badge-head">VISITOR</div>
+      <div class="badge-name">{{ v.FullName }}</div>
+      @if (v.CompanyName) { <div class="badge-company">{{ v.CompanyName }}</div> }
+      @if (badgeQr()) { <img [src]="badgeQr()" alt="" width="200" height="200" /> }
+      <div class="badge-meta">Visiting {{ v.HostLabel || '—' }}<br />{{ v.BuildingName }} · {{ fmtDate(v.ExpectedAt) }}<br />{{ v.VisitorNo }}</div>
+    </div>
+  </section>
+}

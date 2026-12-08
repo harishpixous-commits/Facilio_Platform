@@ -1,0 +1,57 @@
+@use "scss/console" as c;
+@use "scss/tokens" as t;
+@use "scss/mixins" as m;
+@include c.blocks;
+
+.page { display: flex; flex-direction: column; gap: 16px; }
+.kpi-value small { font-size: 14px; font-weight: 500; color: t.$color-text-muted; }
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 12px 16px; border-bottom: 1px solid t.$color-border; }
+.day-nav { display: flex; gap: 6px; align-items: center; .input { padding: 7px 10px; } }
+.btn-outline.icon { padding: 8px 10px; }
+.legend { display: flex; gap: 14px; margin-left: auto; font-size: 12.5px; color: t.$color-text-body; span { display: inline-flex; align-items: center; gap: 6px; } }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block;
+  &.mine { background: t.$color-primary; } &.other { background: #b6d5f8; } &.closed { background: repeating-linear-gradient(45deg, #f3f4f6, #f3f4f6 3px, #e5e7eb 3px, #e5e7eb 6px); } }
+.pad { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+
+.grid-scroll { overflow-x: auto; }
+.day-grid { min-width: 760px; display: block; }
+.grid-row { display: grid; grid-template-columns: 200px 1fr; border-bottom: 1px solid t.$color-border; min-height: 56px;
+  &.head { min-height: 32px; background: t.$color-page-bg; .cell-name { font-size: 12px; font-weight: 600; color: t.$color-text-muted; text-transform: uppercase; letter-spacing: .04em; } } }
+.cell-name { padding: 8px 12px; border-right: 1px solid t.$color-border; display: flex; flex-direction: column; justify-content: center; }
+.strong { font-weight: 600; color: t.$color-text-strong; font-size: 13.5px; }
+.muted { color: t.$color-text-muted; font-size: 12px; }
+.track { position: relative; overflow: hidden;
+  &.bookable { cursor: copy; &:hover { background: rgba(14, 58, 171, .03); } }
+  &.hours { overflow: visible; } }
+.hour { position: absolute; top: 8px; font-size: 11px; color: t.$color-text-muted; transform: translateX(4px); }
+.tick { position: absolute; top: 0; bottom: 0; border-left: 1px dashed t.$color-border; }
+.closed { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(45deg, #f3f4f6, #f3f4f6 4px, #e9eaee 4px, #e9eaee 8px); pointer-events: none; }
+.now { position: absolute; top: 0; bottom: 0; width: 2px; background: t.$color-error; z-index: 2; pointer-events: none; }
+.block { position: absolute; top: 6px; bottom: 6px; border-radius: 6px; border: none; padding: 4px 8px; text-align: left; overflow: hidden; cursor: pointer;
+  background: #b6d5f8; color: #0f2a63; font: inherit; display: flex; flex-direction: column; gap: 1px; z-index: 1;
+  box-shadow: 0 0 0 2px t.$color-surface;
+  &.mine { background: t.$color-primary; color: #fff; }
+  &:focus-visible { outline: 2px solid t.$color-text-strong; outline-offset: 1px; } }
+.block-title { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.block-time { font-size: 11px; opacity: .85; white-space: nowrap; }
+.table-note { font-size: 12px; color: t.$color-text-muted; margin: 0; padding: 10px 16px; border-top: 1px solid t.$color-border; }
+
+.card-title { padding: 14px 16px 6px; h2 { font-size: 15px; margin: 0; font-weight: 600; color: t.$color-text-strong; } }
+.table-scroll { overflow-x: auto; }
+.data-table { min-width: 640px; .right { text-align: right; } tr.cancelled td { color: t.$color-text-muted; } }
+.empty-state.small { padding: 24px 16px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.btn-link { display: inline-flex; align-items: center; gap: 4px; background: none; border: none; padding: 6px 4px; font: inherit; font-size: 13px;
+  font-weight: 600; color: t.$color-primary; cursor: pointer; &:hover:not(:disabled) { text-decoration: underline; } }
+.btn-primary.danger { background: t.$color-error; }
+
+.dialog.wide { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px;
+  > label { display: block; font-size: 13px; font-weight: 600; .input { width: 100%; margin-top: 6px; } }
+  .span-2 { grid-column: 1 / -1; }
+  @include m.mobile { grid-template-columns: 1fr; } }
+.hint { display: block; font-size: 12px; color: t.$color-text-muted; font-weight: 400; margin-top: 4px; }
+.field-error { display: block; font-size: 12px; color: t.$color-error; margin-top: 4px; font-weight: 400; }
+.req { color: t.$color-error; }
+.facts { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; margin: 8px 0 12px; font-size: 13.5px;
+  dt { color: t.$color-text-muted; } dd { margin: 0; color: t.$color-text-strong; } }

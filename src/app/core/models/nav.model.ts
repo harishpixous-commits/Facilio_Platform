@@ -49,6 +49,13 @@ export const NAV_GROUPS: NavGroup[] = [
     ]
   },
   {
+    label: 'Workplace',
+    items: [
+      { label: 'Visitors', icon: 'pi pi-id-card', route: '/app/visitors', permission: 'visitors.view' },
+      { label: 'Room booking', icon: 'pi pi-calendar', route: '/app/bookings', permission: 'bookings.view' },
+    ]
+  },
+  {
     label: 'Finance',
     items: [
       { label: 'Quotations', icon: 'pi pi-file', route: '/app/quotations', permission: 'quotations.view' },

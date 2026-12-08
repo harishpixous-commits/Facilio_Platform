@@ -33,6 +33,7 @@ export const routes: Routes = [
   // ---- QR label scans: a public page outside the console chunk (no PrimeNG, no sign-in needed) ----
   { path: 'q/:token', loadComponent: () => import('./features/assets/public-scan.component').then(m => m.PublicScanComponent) },
   // ---- Tenant service portal: a building shares this link; no sign-in needed ----
+  { path: 'visit/:token', loadComponent: () => import('./features/workplace/visit-pass.component').then(m => m.VisitPassComponent) },
   { path: 'portal/:token', loadComponent: () => import('./features/service-portal/public-portal.component').then(m => m.PublicPortalComponent) },
 
   // ---- Console, sign-in and demo: a lazy chunk (PrimeNG and the console layouts live there) ----

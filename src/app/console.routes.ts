@@ -124,6 +124,8 @@ export const CONSOLE_ROUTES: Routes = [
           { path: 'maintenance/plans/:id', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/maintenance/plans/pm-plan-edit.component').then(m => m.PmPlanEditComponent) },
           { path: 'maintenance/:id', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/maintenance/maintenance-detail/maintenance-detail.component').then(m => m.MaintenanceDetailComponent) },
           { path: 'my-work', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/my-work/my-work.component').then(m => m.MyWorkComponent) },
+          { path: 'visitors', data: { permission: 'visitors.view' }, loadComponent: () => import('./features/workplace/visitors.component').then(m => m.VisitorsComponent) },
+          { path: 'bookings', data: { permission: 'bookings.view' }, loadComponent: () => import('./features/workplace/bookings.component').then(m => m.BookingsComponent) },
           { path: 'inspections', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/inspections/inspections.component').then(m => m.InspectionsComponent) },
           { path: 'inspections/:id', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/inspections/inspection-detail.component').then(m => m.InspectionDetailComponent) },
           { path: 'service-requests', data: { permission: 'maintenance.view' }, loadComponent: () => import('./features/service-portal/service-requests.component').then(m => m.ServiceRequestsComponent) },

@@ -42,7 +42,9 @@ const LINKS: Record<string, string> = {
   space_allocations: '/app/spaces',
   tenant_requests: '/app/service-requests',
   purchase_orders: '/app/inventory',
-  purchase_requests: '/app/inventory'
+  purchase_requests: '/app/inventory',
+  visitors: '/app/visitors',
+  bookings: '/app/bookings'
 };
 
 @Component({

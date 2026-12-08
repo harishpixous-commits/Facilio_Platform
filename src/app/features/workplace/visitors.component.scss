@@ -1,0 +1,50 @@
+@use "scss/console" as c;
+@use "scss/tokens" as t;
+@use "scss/mixins" as m;
+@include c.blocks;
+
+.page { display: flex; flex-direction: column; gap: 16px; }
+.kpi-row { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.kv-error { color: t.$color-error; } .kv-warning { color: t.$color-warning; } .kv-success { color: t.$color-success; } .kv-info { color: t.$color-primary; }
+.filter-bar.inner { padding: 12px 16px; border-bottom: 1px solid t.$color-border; }
+.sub-tabs { padding: 0 12px; }
+.date-field { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: t.$color-text-muted; .input { padding: 7px 10px; } }
+.pad { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.table-scroll { overflow-x: auto; }
+.data-table { min-width: 760px; td { vertical-align: top; } .pill { margin: 0 4px 4px 0; } }
+.strong { font-weight: 600; color: t.$color-text-strong; }
+.muted { color: t.$color-text-muted; font-size: 12.5px; }
+.actions-cell { text-align: right; }
+.row-actions { display: flex; gap: 6px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+.actions-col { width: 1%; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.table-note { font-size: 12px; color: t.$color-text-muted; margin: 0; padding: 10px 16px; border-top: 1px solid t.$color-border; }
+.btn-primary.sm, .btn-outline.sm { padding: 6px 12px; font-size: 12.5px; }
+.btn-link { display: inline-flex; align-items: center; gap: 4px; background: none; border: none; padding: 6px 4px; font: inherit; font-size: 13px;
+  font-weight: 600; color: t.$color-primary; cursor: pointer; &:hover:not(:disabled) { text-decoration: underline; } &:disabled { color: t.$color-text-muted; } }
+.btn-primary.danger { background: t.$color-error; }
+
+.dialog.wide { width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px;
+  > label { display: block; font-size: 13px; font-weight: 600; .input { width: 100%; margin-top: 6px; } }
+  .span-2 { grid-column: 1 / -1; }
+  @include m.mobile { grid-template-columns: 1fr; } }
+.field-error { display: block; font-size: 12px; color: t.$color-error; margin-top: 4px; font-weight: 400; }
+.req { color: t.$color-error; }
+.host { border: 1px solid t.$color-border; border-radius: t.$radius-md; padding: 10px 12px 12px; margin: 0;
+  legend { font-size: 13px; font-weight: 600; padding: 0 4px; } .input { width: 100%; margin-top: 8px; } }
+.seg { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; label { display: inline-flex; align-items: center; gap: 6px; } }
+
+.badge-card { border: 2px solid t.$color-primary; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  text-align: center; margin: 8px 0 12px; font-family: t.$font-heading;
+  img { margin: 6px 0; } }
+.badge-head { background: t.$color-primary; color: #fff; font-weight: 800; letter-spacing: .2em; padding: 4px 16px; border-radius: 6px; font-size: 13px; }
+.badge-name { font-size: 22px; font-weight: 800; color: t.$color-text-strong; }
+.badge-company { font-size: 14px; color: t.$color-text-body; }
+.badge-meta { font-size: 12.5px; color: t.$color-text-muted; line-height: 1.5; }
+.print-only { display: none; }
+@media print {
+  .no-print { display: none !important; }
+  .print-only { display: flex !important; justify-content: center; padding-top: 24px; }
+  .badge-card.print { width: 90mm; border-width: 3px; }
+}

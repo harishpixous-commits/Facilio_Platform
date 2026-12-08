@@ -1,0 +1,208 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Room and desk booking</h1>
+      <p class="page-subtitle">{{ dayLabel() }}{{ scope.selectedName() ? ' · ' + scope.selectedName() : '' }}</p>
+    </div>
+    <div class="header-actions">
+      @if (canManage()) { <button type="button" class="btn-outline" (click)="openManage()"><i class="pi pi-cog"></i> Manage rooms</button> }
+      @if (canBook()) { <button type="button" class="btn-primary" [disabled]="!day()?.Resources?.length" (click)="openBook()"><i class="pi pi-calendar-plus"></i> Book</button> }
+    </div>
+  </div>
+
+  @if (error()) { <div class="notice error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
+  @if (notice()) { <div class="notice success" role="status"><i class="pi pi-check-circle"></i> {{ notice() }}</div> }
+
+  @if (kpis(); as k) {
+    <div class="kpi-row">
+      <div class="kpi-card static"><span class="kpi-label">Bookings today</span><span class="kpi-value">{{ k.BookingsToday }}</span><span class="kpi-sub">rooms, desks and amenities</span></div>
+      <div class="kpi-card static"><span class="kpi-label">Meeting rooms free now</span><span class="kpi-value">{{ k.RoomsFreeNow }} <small>of {{ k.RoomsTotal }}</small></span><span class="kpi-sub">not in use this minute</span></div>
+      <div class="kpi-card static"><span class="kpi-label">Booked today</span><span class="kpi-value">{{ k.UtilisationToday }}%</span><span class="kpi-sub">of open hours</span></div>
+      <div class="kpi-card static"><span class="kpi-label">Your upcoming</span><span class="kpi-value">{{ k.MyUpcoming }}</span><span class="kpi-sub">bookings you made</span></div>
+    </div>
+  }
+
+  <div class="table-card">
+    <div class="toolbar">
+      <div class="day-nav" role="group" aria-label="Day">
+        <button type="button" class="btn-outline icon" aria-label="Previous day" (click)="shiftDay(-1)"><i class="pi pi-chevron-left"></i></button>
+        <button type="button" class="btn-outline" (click)="today()">Today</button>
+        <button type="button" class="btn-outline icon" aria-label="Next day" (click)="shiftDay(1)"><i class="pi pi-chevron-right"></i></button>
+        <input type="date" class="input" aria-label="Date" [value]="date()" (change)="setDate($any($event.target).value)" />
+      </div>
+      <select class="filter-select" aria-label="Type" [value]="kind()" (change)="setKind($any($event.target).value)">
+        <option value="">Rooms, desks and amenities</option>
+        <option value="meeting_room">Meeting rooms</option>
+        <option value="desk">Desks</option>
+        <option value="amenity">Amenities</option>
+      </select>
+      <div class="legend" aria-hidden="true"><span><i class="sw mine"></i> Yours</span><span><i class="sw other"></i> Booked</span><span><i class="sw closed"></i> Closed</span></div>
+    </div>
+
+    @if (loading() && !day()) {
+      <div class="pad"><div class="row-skeleton"></div><div class="row-skeleton"></div><div class="row-skeleton"></div></div>
+    } @else if (!rows().length) {
+      <div class="empty-state"><i class="pi pi-th-large"></i>
+        <div class="empty-title">No rooms or desks to book{{ scope.selectedName() ? ' in ' + scope.selectedName() : '' }}</div>
+        <div class="empty-text">{{ canManage() ? 'Add the meeting rooms and desks people can book.' : 'Ask your facility manager to add rooms and desks.' }}</div>
+        @if (canManage()) { <button type="button" class="btn-primary" (click)="openManage(); editResource()">Add a room or desk</button> }
+      </div>
+    } @else {
+      <div class="grid-scroll">
+        <div class="day-grid" role="table" [attr.aria-label]="'Bookings for ' + dayLabel()">
+          <div class="grid-row head" role="row">
+            <div class="cell-name" role="columnheader">Room or desk</div>
+            <div class="track hours" role="columnheader">
+              @for (h of span().hours; track h) { <span class="hour" [style.left.%]="((h - span().start) / span().total) * 100">{{ hourLabel(h) }}</span> }
+            </div>
+          </div>
+          @for (row of rows(); track row.r.Id) {
+            <div class="grid-row" role="row">
+              <div class="cell-name" role="rowheader">
+                <div class="strong">{{ row.r.Name }}</div>
+                <div class="muted">{{ kindLabel[row.r.Kind] }} · {{ row.r.Capacity }} {{ row.r.Capacity === 1 ? 'seat' : 'seats' }}{{ scope.selectedId() ? '' : ' · ' + row.r.BuildingName }}</div>
+              </div>
+              <div class="track" role="cell" [class.bookable]="canBook() && !isPast()" (click)="slotClick($event, row)"
+                   [attr.aria-label]="row.r.Name + ': ' + (row.blocks.length ? row.blocks.length + ' booking(s)' : 'free')">
+                @for (h of span().hours; track h) { <span class="tick" [style.left.%]="((h - span().start) / span().total) * 100"></span> }
+                @if (row.closedBefore > 0) { <span class="closed" [style.left.%]="0" [style.width.%]="row.closedBefore"></span> }
+                @if (row.closedAfter > 0) { <span class="closed" [style.right.%]="0" [style.width.%]="row.closedAfter"></span> }
+                @if (nowLine() !== null) { <span class="now" [style.left.%]="nowLine()" aria-hidden="true"></span> }
+                @for (blk of row.blocks; track blk.b.Id) {
+                  <button type="button" class="block" [class.mine]="blk.mine" [style.left.%]="blk.left" [style.width.%]="blk.width"
+                          [attr.aria-label]="blk.b.Title + ', ' + blk.label + (blk.b.BookedByName ? ', booked by ' + blk.b.BookedByName : '')"
+                          [title]="blk.b.Title + ' · ' + blk.label + ' · ' + (blk.b.BookedByName ?? '')" (click)="openBooking(blk.b, $event)">
+                    <span class="block-title">{{ blk.b.Title }}</span><span class="block-time">{{ blk.label }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+      @if (canBook() && !isPast()) { <p class="table-note">Click a free part of a row to book it. Times are shown in your local time.</p> }
+    }
+  </div>
+
+  <section class="table-card" aria-labelledby="mine-title">
+    <div class="card-title"><h2 id="mine-title">Your bookings</h2></div>
+    @if (!mine().length) {
+      <div class="empty-state small"><i class="pi pi-calendar"></i><div class="empty-title">No upcoming bookings</div></div>
+    } @else {
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">When</th><th scope="col">Room or desk</th><th scope="col">For</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+          @for (b of mine(); track b.Id) {
+            <tr [class.cancelled]="b.Status === 'cancelled'">
+              <td>{{ timeRange(b) }}</td>
+              <td>{{ b.ResourceName }}<div class="muted">{{ b.BuildingName }} · {{ b.BookingNo }}</div></td>
+              <td>{{ b.Title }}<div class="muted">{{ b.Attendees }} {{ b.Attendees === 1 ? 'person' : 'people' }}</div></td>
+              <td><span class="pill" [class]="b.Status === 'confirmed' ? 'pill tone-success' : 'pill tone-muted'">{{ b.Status === 'confirmed' ? 'Confirmed' : 'Cancelled' }}</span>
+                @if (b.CancelReason) { <div class="muted">{{ b.CancelReason }}</div> }</td>
+              <td class="right">@if (b.CanCancel) { <button type="button" class="btn-link" (click)="openBooking(b)">Cancel</button> }</td>
+            </tr>
+          }
+        </tbody>
+      </table></div>
+    }
+  </section>
+</div>
+
+@if (booking()) {
+  <div class="dialog-backdrop" (click)="booking.set(false); error.set('')"></div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="book-title">
+    <h3 id="book-title">Book a room or desk</h3>
+    <form (ngSubmit)="saveBooking()" class="form-grid">
+      <label class="span-2">Room or desk <span class="req">*</span>
+        <select class="input" name="resource" [(ngModel)]="draft.ResourceId" [class.invalid]="err('ResourceId')">
+          @for (r of day()?.Resources ?? []; track r.Id) { <option [value]="r.Id">{{ r.Name }} · {{ kindLabel[r.Kind] }} · {{ r.Capacity }} {{ r.Capacity === 1 ? 'seat' : 'seats' }}{{ scope.selectedId() ? '' : ' · ' + r.BuildingName }}</option> }
+        </select>
+        @if (resourceById(draft.ResourceId); as r) { <span class="hint">Open {{ r.OpenFrom }}–{{ r.OpenTo }}, up to {{ r.MaxHours }} hours{{ r.Amenities ? ' · ' + r.Amenities : '' }}</span> }
+      </label>
+      <label class="span-2">What is it for? <span class="req">*</span>
+        <input class="input" name="title" placeholder="Weekly sales review" [(ngModel)]="draft.Title" [class.invalid]="err('Title')" />
+        @if (err('Title')) { <span class="field-error">{{ err('Title') }}</span> }</label>
+      <label>Date <input class="input" type="date" name="date" [(ngModel)]="draft.Date" /></label>
+      <label>People <input class="input" type="number" min="1" name="attendees" [(ngModel)]="draft.Attendees" [class.invalid]="err('Attendees')" />
+        @if (err('Attendees')) { <span class="field-error">{{ err('Attendees') }}</span> }</label>
+      <label>From <input class="input" type="time" step="900" name="from" [(ngModel)]="draft.From" [class.invalid]="err('StartsAt')" /></label>
+      <label>To <input class="input" type="time" step="900" name="to" [(ngModel)]="draft.To" [class.invalid]="err('EndsAt')" /></label>
+      @if (err('StartsAt') || err('EndsAt')) { <span class="field-error span-2">{{ err('StartsAt') || err('EndsAt') }}</span> }
+      <label class="span-2">Notes <textarea class="input" rows="2" name="notes" [(ngModel)]="draft.Notes"></textarea></label>
+      <div class="dialog-actions span-2">
+        <button type="button" class="btn-outline" (click)="booking.set(false); error.set('')">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="saving() || !draft.ResourceId">{{ saving() ? 'Booking…' : 'Book' }}</button>
+      </div>
+    </form>
+  </div>
+}
+
+@if (selected(); as b) {
+  <div class="dialog-backdrop" (click)="selected.set(null)"></div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="booking-title">
+    <h3 id="booking-title">{{ b.Title }}</h3>
+    <dl class="facts">
+      <dt>When</dt><dd>{{ timeRange(b) }}</dd>
+      <dt>Where</dt><dd>{{ b.ResourceName }}, {{ b.BuildingName }}</dd>
+      <dt>Booked by</dt><dd>{{ b.BookedByName }}</dd>
+      <dt>People</dt><dd>{{ b.Attendees }}</dd>
+      <dt>Reference</dt><dd>{{ b.BookingNo }}</dd>
+      @if (b.Notes) { <dt>Notes</dt><dd>{{ b.Notes }}</dd> }
+    </dl>
+    @if (b.CanCancel && !isMine(b)) {
+      <label>Why are you cancelling it? <span class="req">*</span>
+        <textarea class="input" rows="2" name="reason" [(ngModel)]="cancelReason" placeholder="{{ b.BookedByName }} will see this"></textarea></label>
+    }
+    <div class="dialog-actions">
+      <button type="button" class="btn-outline" (click)="selected.set(null)">Close</button>
+      @if (b.CanCancel) {
+        <button type="button" class="btn-primary danger" [disabled]="cancelling() || (!isMine(b) && !cancelReason.trim())" (click)="cancel()">Cancel booking</button>
+      }
+    </div>
+  </div>
+}
+
+@if (managing()) {
+  <div class="dialog-backdrop" (click)="managing.set(false)"></div>
+  <div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="manage-title">
+    <h3 id="manage-title">Rooms and desks</h3>
+    @if (editing(); as e) {
+      <form (ngSubmit)="saveResource()" class="form-grid">
+        <label>Name <span class="req">*</span><input class="input" name="rname" [(ngModel)]="e.form.Name" [class.invalid]="rerr('Name')" />
+          @if (rerr('Name')) { <span class="field-error">{{ rerr('Name') }}</span> }</label>
+        <label>Type
+          <select class="input" name="rkind" [(ngModel)]="e.form.Kind"><option value="meeting_room">Meeting room</option><option value="desk">Desk</option><option value="amenity">Amenity</option></select></label>
+        <label>Building <span class="req">*</span>
+          <select class="input" name="rbuilding" [(ngModel)]="e.form.BuildingId" [class.invalid]="rerr('BuildingId')">
+            @for (bl of scope.buildings(); track bl.Id) { <option [value]="bl.Id">{{ bl.Name }}</option> }
+          </select></label>
+        <label>Seats <input class="input" type="number" min="1" name="rcap" [(ngModel)]="e.form.Capacity" [class.invalid]="rerr('Capacity')" /></label>
+        <label>Opens <input class="input" type="time" name="rfrom" [(ngModel)]="e.form.OpenFrom" /></label>
+        <label>Closes <input class="input" type="time" name="rto" [(ngModel)]="e.form.OpenTo" [class.invalid]="rerr('OpenTo')" />
+          @if (rerr('OpenTo')) { <span class="field-error">{{ rerr('OpenTo') }}</span> }</label>
+        <label>Longest booking (hours) <input class="input" type="number" min="0.5" step="0.5" name="rmax" [(ngModel)]="e.form.MaxHours" /></label>
+        <label>Equipment <input class="input" name="ramen" placeholder="TV screen, whiteboard" [(ngModel)]="e.form.Amenities" /></label>
+        <label class="check span-2"><input type="checkbox" name="ractive" [(ngModel)]="e.form.Active" /> Open for booking</label>
+        <div class="dialog-actions span-2">
+          <button type="button" class="btn-outline" (click)="editing.set(null)">Back</button>
+          <button type="submit" class="btn-primary">Save</button>
+        </div>
+      </form>
+    } @else {
+      <div class="table-scroll"><table class="data-table">
+        <thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Building</th><th scope="col">Seats</th><th scope="col">Hours</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Edit</span></th></tr></thead>
+        <tbody>
+          @for (r of allResources(); track r.Id) {
+            <tr><td>{{ r.Name }}</td><td>{{ kindLabel[r.Kind] }}</td><td>{{ r.BuildingName }}</td><td>{{ r.Capacity }}</td><td>{{ r.OpenFrom }}–{{ r.OpenTo }}</td>
+              <td><span class="pill" [class]="r.Active ? 'pill tone-success' : 'pill tone-muted'">{{ r.Active ? 'Open' : 'Closed' }}</span></td>
+              <td class="right"><button type="button" class="btn-link" (click)="editResource(r)">Edit</button></td></tr>
+          }
+        </tbody>
+      </table></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn-outline" (click)="managing.set(false)">Close</button>
+        <button type="button" class="btn-primary" (click)="editResource()"><i class="pi pi-plus"></i> Add a room or desk</button>
+      </div>
+    }
+  </div>
+}
