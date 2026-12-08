@@ -100,6 +100,7 @@ builder.Services.AddBackgroundJob<MonthlyBillJob>("billing.generate");
 builder.Services.AddBackgroundJob<PaymentReminderJob>("billing.reminders");
 builder.Services.AddBackgroundJob<FollowUpEscalationJob>("quotations.escalate");
 builder.Services.AddBackgroundJob<ArchivePurgeJob>("archive.purge");
+builder.Services.AddBackgroundJob<ExportBuildJob>("reports.exports");
 builder.Services.AddHostedService<JobRunnerService>();
 builder.Services.AddScoped<AiService>();
 builder.Services.AddScoped<ReportService>();

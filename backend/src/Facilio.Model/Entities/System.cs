@@ -70,5 +70,11 @@ public sealed class ExportJob : Entity
     public string ReportType { get; set; } = string.Empty;
     public string Format { get; set; } = "csv";
     public string Status { get; set; } = "queued";
+    public string? FiltersJson { get; set; }
     public Guid? FileId { get; set; }
+    public int? RowCount { get; set; }
+    public string? Error { get; set; }
+    public DateTime? StartedAt { get; set; }
+    public DateTime? FinishedAt { get; set; }
+    public DateTime? ExpiresAt { get; set; }
 }

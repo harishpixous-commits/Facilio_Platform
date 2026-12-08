@@ -19,50 +19,61 @@ public sealed class SystemController(
     AiService ai) : ControllerBase
 {
     // ── Reports and exports ──────────────────────────────────────────
-    [RequirePermission(Permissions.ReportsView)]
-    [HttpGet("reports/{type}")]
-    public async Task<IActionResult> Report(string type, [FromQuery] Guid? building_id = null,
-        CancellationToken ct = default)
+    private static Dictionary<string, string> ReportFilters(string? status, Guid? buildingId)
     {
-        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
-
         var filters = new Dictionary<string, string>();
-        if (building_id is { } id) filters["building_id"] = id.ToString();
-        return Ok(await reports.RunAsync(orgId, type, filters, ct));
+        if (!string.IsNullOrWhiteSpace(status)) filters["status"] = status;
+        if (buildingId is { } id) filters["building"] = id.ToString();
+        return filters;
     }
 
-    [RequirePermission(Permissions.ReportsExport)]
-    [HttpGet("reports/{type}/export")]
-    public async Task<IActionResult> Export(string type, [FromQuery] string format = "csv",
-        [FromQuery] Guid? building_id = null, CancellationToken ct = default)
-    {
-        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
-
-        var filters = new Dictionary<string, string>();
-        if (building_id is { } id) filters["building_id"] = id.ToString();
-
-        var bytes = await reports.ExportAsync(orgId, userId, type, format, filters, ct);
-        return format.Equals("xlsx", StringComparison.OrdinalIgnoreCase)
-            ? File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                $"{type}.xlsx")
-            : File(bytes, "text/csv", $"{type}.csv");
-    }
-
+    // Literal routes first so "exports" and "saved" are never read as a report type.
     [RequirePermission(Permissions.ReportsExport)]
     [HttpPost("reports/exports")]
     public async Task<IActionResult> StartExport([FromBody] ExportRequest request, CancellationToken ct)
     {
         if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
-        return StatusCode(201, await reports.StartExportAsync(orgId, userId, request, ct));
+        return ApiResult.From(await reports.StartExportAsync(orgId, userId, request, ct), 202);
     }
 
-    [RequirePermission(Permissions.ReportsView)]
+    /// <summary>The signed-in person's own exports, newest first.</summary>
+    [RequirePermission(Permissions.ReportsExport)]
     [HttpGet("reports/exports")]
     public async Task<IActionResult> Exports([FromQuery] int page = 1,
         [FromQuery(Name = "page_size")] int pageSize = 20, CancellationToken ct = default)
     {
-        if (!User.TryGetOrgId(out var orgId)) return MissingOrg();
-        return Ok(await reports.ListExportsAsync(orgId, CrmController.Query(page, pageSize, null), ct));
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        return Ok(await reports.ListExportsAsync(orgId, userId, CrmController.Query(page, pageSize, null), ct));
+    }
+
+    /// <summary>One export: queued, running, done (with a download link for 7 days), failed or expired.</summary>
+    [RequirePermission(Permissions.ReportsExport)]
+    [HttpGet("reports/exports/{id:guid}")]
+    public async Task<IActionResult> ExportStatus(Guid id, CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        return ApiResult.From(await reports.GetExportAsync(orgId, userId, id, ct));
+    }
+
+    [RequirePermission(Permissions.ReportsView)]
+    [HttpGet("reports/{type}")]
+    public async Task<IActionResult> Report(string type, [FromQuery] string? status = null,
+        [FromQuery] Guid? building_id = null, CancellationToken ct = default)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        return ApiResult.From(await reports.RunAsync(orgId, userId, type, ReportFilters(status, building_id), ct));
+    }
+
+    /// <summary>An export built while you wait (up to 20,000 rows; PDF up to 10,000). Larger: POST reports/exports.</summary>
+    [RequirePermission(Permissions.ReportsExport)]
+    [HttpGet("reports/{type}/export")]
+    public async Task<IActionResult> Export(string type, [FromQuery] string format = "csv", [FromQuery] string? status = null,
+        [FromQuery] Guid? building_id = null, CancellationToken ct = default)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        var result = await reports.ExportAsync(orgId, userId, type, format, ReportFilters(status, building_id), ct);
+        if (!result.Ok) return ApiResult.From(result);
+        return File(result.Value!.Content, result.Value.ContentType, result.Value.FileName);
     }
 
     [RequirePermission(Permissions.ReportsView)]

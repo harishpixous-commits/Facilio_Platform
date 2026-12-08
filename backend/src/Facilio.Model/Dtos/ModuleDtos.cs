@@ -260,6 +260,13 @@ public sealed class ExportRequest
     public Dictionary<string, string>? Filters { get; set; }
 }
 
+/// <summary>One export as the person who asked for it sees it (V054).</summary>
+public sealed record ExportJobView(Guid Id, string ReportType, string Format, string Status, int? RowCount,
+    string? Error, DateTime CreatedAt, DateTime? FinishedAt, DateTime? ExpiresAt, string? FileName, string? DownloadUrl);
+
+/// <summary>A finished export file, returned directly by the small (instant) exports.</summary>
+public sealed record ExportFile(byte[] Content, string ContentType, string FileName);
+
 public sealed class RolePermissionsRequest
 {
     public List<RolePermissionEntry> Permissions { get; set; } = [];

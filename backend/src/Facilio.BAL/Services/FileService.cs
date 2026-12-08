@@ -120,6 +120,43 @@ public sealed class FileService(CrudRepository<StoredFile> files, MySqlConnectio
         };
     }
 
+    /// <summary>
+    /// Stores a file the system built itself (an export), so the upload size cap
+    /// and type sniffing do not apply. Same layout and metadata as an upload.
+    /// </summary>
+    public async Task<FileUpload> SaveGeneratedAsync(Guid orgId, Guid? userId, byte[] content, string filename,
+        CancellationToken ct = default)
+    {
+        var name = Path.GetFileName(filename).Trim();
+        var ext = Path.GetExtension(name);
+        if (!Types.TryGetValue(ext, out var mime)) throw new ArgumentException($"Unsupported file type {ext}.", nameof(filename));
+
+        var id = Guid.NewGuid();
+        var now = DateTime.UtcNow;
+        var key = $"{orgId:N}/{now:yyyy}/{now:MM}/{id:N}{ext.ToLowerInvariant()}";
+        var path = Path.Combine(RootPath, key.Replace('/', Path.DirectorySeparatorChar));
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        await File.WriteAllBytesAsync(path, content, ct);
+
+        await files.InsertAsync(new StoredFile
+        {
+            Id = id, OrgId = orgId, CreatedBy = userId, StorageKey = key, Filename = name, MimeType = mime,
+            SizeBytes = content.LongLength, Checksum = Convert.ToHexString(SHA256.HashData(content)).ToLowerInvariant(),
+            VirusScan = "clean"
+        }, ct);
+        return new FileUpload(id, name, mime, content.LongLength, SignedUrl(orgId, id));
+    }
+
+    /// <summary>Removes a stored file from disk and its row (links to it are set to NULL by the foreign keys).</summary>
+    public async Task DeleteAsync(Guid orgId, Guid id, CancellationToken ct = default)
+    {
+        var record = await files.GetAsync(orgId, id, ct);
+        if (record is null) return;
+        var path = Path.GetFullPath(Path.Combine(RootPath, record.StorageKey.Replace('/', Path.DirectorySeparatorChar)));
+        if (path.StartsWith(Path.GetFullPath(RootPath), StringComparison.Ordinal) && File.Exists(path)) File.Delete(path);
+        await factory.ExecuteAsync("DELETE FROM files WHERE org_id = @OrgId AND id = @Id", new { OrgId = orgId, Id = id }, ct);
+    }
+
     /// <summary>Opens a stored file for download; null when it does not exist.</summary>
     public async Task<(StoredFile File, Stream Content)?> OpenAsync(Guid orgId, Guid id, CancellationToken ct = default)
     {
