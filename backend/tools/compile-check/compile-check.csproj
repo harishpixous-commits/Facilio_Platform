@@ -1,0 +1,21 @@
+<!--
+  Type-checks the whole backend in a workspace that cannot download NuGet packages.
+  Compiles every .cs file under backend/src into one assembly, with Stubs.cs standing in
+  for Dapper, MySqlConnector, Argon2, JWT and OpenAPI (ASP.NET itself ships with the SDK).
+  Not part of Facilio.slnx and never deployed; the real build is `dotnet build backend/Facilio.slnx`.
+
+  dotnet build backend/tools/compile-check/compile-check.csproj
+-->
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RootNamespace>CompileCheck</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/**/*.cs" Exclude="../../src/**/obj/**;../../src/**/bin/**" />
+    <Compile Include="Stubs.cs" />
+  </ItemGroup>
+</Project>
