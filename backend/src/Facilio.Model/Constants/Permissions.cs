@@ -59,6 +59,7 @@ public static class Permissions
     public const string MaintenanceEdit = "maintenance.edit";
     public const string MaintenanceApprove = "maintenance.approve";
     public const string MaintenanceDelete = "maintenance.delete";
+    public const string MaintenanceExport = "maintenance.export";
 
     public const string QuotationsView = "quotations.view";
     public const string QuotationsCreate = "quotations.create";
