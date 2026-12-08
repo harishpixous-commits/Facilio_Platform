@@ -30,3 +30,7 @@ Where a question above is still open, the product builds the agreed default unti
 - **Q6 — Background jobs page:** currently Owner and Admin of the organisation (default). A platform-admin flag for multi-tenant hosting is not built yet.
 
 Not started: Q1 (PrimeNG key), Q2 (hash-only demo passwords), Q4 (AI and channel accounts), Q7 (pause SLA on hold), Q9–Q12 (inventory tab, limits, GST, PO email), Q13–Q16 (vendor portal, recurring inspections, iPhone scanning, offline). Each will be built with its default when its step is reached.
+19. **Visitors and booking were not in the documents.** They were built from the website's "Connected People" product: pre-registered and walk-in visitors, a badge with a QR code, check-in and check-out, the host being told, and room and desk booking. Should visitors also sign an NDA, have a photo taken, or show ID at check-in?
+20. **Tenant self-service.** Tenant companies cannot yet register their own visitors or book shared rooms themselves. Today staff do it for them. Should tenants get a log-in or a portal page for this, and should shared rooms be charged to the tenant's bill?
+21. **Booking limits.** The defaults are: up to 90 days ahead, a maximum length per room (4 hours for meeting rooms, 8 for the board room, 10 for desks), and no approval step. Do any rooms need approval or a per-person weekly limit?
+

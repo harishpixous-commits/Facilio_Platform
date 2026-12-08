@@ -335,3 +335,48 @@ Orders outside the scope answer 404. The sidebar, Settings cards and console rou
   - `tests/e2e/maintenance-reports.spec.ts` (7 tests, in the committed suite).
   - Stand-in Chrome run `e2e_k` with hand-worked figures: time to repair 17.5 h, SLA 50% of 2, preventive 1 of 2, cost ₹2,800, parts 1 pcs ₹150. It also covered the technician, the Viewer and phone width.
 
+## Milestone J: visitors and room booking (V051)
+
+This module is not in the specification documents; it delivers the website's "Connected People" claims. The open choices are questions 19 to 21.
+
+### Visitors (`/app/visitors`, `VisitorService`)
+
+- **Registering a guest:**
+  - A host or the front desk registers a guest: name, company, phone, email, purpose, building, host (a person, a tenant company or a typed name), arrival and leaving time, vehicle, and notes.
+  - The host is told the guest is expected.
+  - "Email the visitor their pass" sends the pass when outgoing mail is set up.
+- **Walk-in:** registers and checks in at once.
+- **Check-in and check-out** (visitors.edit):
+  - Check-in tells the host the guest has arrived, and opens a printable badge with a QR code.
+  - The status flow is expected → on site → checked out. A visit can also be cancelled (a reason is needed) or become a no-show; a no-show can still be checked in if they arrive late.
+  - Changes are guarded, so two desks cannot both check the same guest in.
+- **Lists:** Today (including anyone still on site from earlier), On site, Upcoming and History (with dates and status). There is a search, CSV export (visitors.export), and figures for expected, on site, checked out, overstaying and no-shows.
+- **Pass page** (`/visit/{token}`, public, rate-limited): shows the pass without phone or email. Front-desk staff who are signed in and scan it get Check in or Check out buttons.
+- **Job** `visitors.close_day` (23:30, in each organisation's time zone): guests expected on an earlier day who never arrived become no-shows, and hosts of guests still signed in after their end time are told.
+- **Who sees what:** Owner, Admin and Facility Manager see all visitors. The Accountant has the "own" scope (guests they host or registered) and cannot check anyone in. The Viewer can look only. The Technician has no access.
+
+### Room booking (`/app/bookings`, `BookingService`)
+
+- **Resources:** meeting rooms, desks and amenities. Each has a building, number of seats, equipment, opening hours and a maximum booking length. Seven per building are seeded for the demo.
+- **Day grid:**
+  - One row per room or desk, one column per hour. Closed hours are hatched, and a red line shows the current time.
+  - Your bookings are dark, other people's are light.
+  - Click a free slot to book it. Booking follows the top bar building picker.
+- **Booking rules:**
+  - A booking must fit inside the opening hours on one day, be no longer than the maximum, fit the seats, start no earlier than now and at most 90 days ahead, and not overlap another confirmed booking.
+  - The overlap check runs inside a transaction that locks the room row (`SELECT … FOR UPDATE`), so simultaneous requests cannot both win. A test sends four at once and exactly one succeeds.
+  - Back-to-back bookings are allowed.
+- **Cancelling:** you cancel your own bookings. bookings.edit may cancel anyone's, with a reason that the person who booked is told.
+- **Managing rooms:** bookings.edit adds and edits rooms and desks, and can close them for booking. Names are unique per building.
+- **Figures:** bookings today, meeting rooms free now, share of open hours booked today, and your upcoming bookings.
+- **Who can do what:** everyone except the Viewer books (Owner, Admin, Facility Manager, Accountant, Technician). The Viewer can look only. Owner, Admin and Facility Manager manage rooms.
+
+### Tested
+
+- `tests/e2e/workplace.spec.ts` (9 tests).
+- Stand-in Chrome run `e2e_j`, covering the Facility Manager, Accountant and Technician:
+  - visitors: register with validation, walk-in and badge, check in and out, cancel with a reason, the public pass, own scope, CSV export;
+  - booking: book by clicking the grid; refusal of clashes, too many people, out-of-hours and too-long bookings; cancel with a reason (the booker is told); manage rooms;
+  - phone width.
+- The day-close job SQL was run on MySQL.
+
