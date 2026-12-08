@@ -230,12 +230,30 @@ public sealed class NotificationService(
 /// </summary>
 public sealed class NumberingService(MySqlConnectionFactory factory)
 {
+    private sealed class NumberFormat
+    {
+        public string Prefix { get; set; } = string.Empty;
+        public int Pad { get; set; }
+        public bool Yearly { get; set; }
+    }
+
     public async Task<string> NextAsync(Guid orgId, string table, string column, string prefix, int pad,
         bool yearly, CancellationToken ct = default)
     {
         if (!table.All(c => char.IsLetterOrDigit(c) || c == '_') ||
             !column.All(c => char.IsLetterOrDigit(c) || c == '_'))
             throw new ArgumentException("Unsafe identifier");
+
+        // The organisation's own format, set in Settings › Organisation (V053), wins over the default.
+        var format = await factory.QuerySingleAsync<NumberFormat>(
+            "SELECT prefix AS Prefix, pad AS Pad, yearly AS Yearly FROM numbering_formats WHERE org_id = @OrgId AND doc_type = @DocType",
+            new { OrgId = orgId, DocType = $"{table}.{column}" }, ct);
+        if (format is not null)
+        {
+            prefix = format.Prefix;
+            pad = format.Pad;
+            yearly = format.Yearly;
+        }
 
         var year = yearly ? DateTime.UtcNow.Year.ToString() : null;
         var scopeKey = yearly ? $"{table}:{column}:{prefix}:{year}" : $"{table}:{column}:{prefix}";
