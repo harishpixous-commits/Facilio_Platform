@@ -94,7 +94,7 @@ All jobs run inside the API process (`JobRunnerService`). They are listed and ca
 | `maintenance.sla` | every 15 min | Warns before SLAs are breached and records breaches |
 | `assets.expiry` | 03:00 | Warranty, AMC and certificate expiry alerts |
 | `inventory.reorder` | 04:00 | Drafts purchase requests for items at their reorder level |
-| `notifications.digest` | 08:00 | Daily and weekly digest of unread alerts |
+| `notifications.digest` | 08:00 | Daily and weekly digest of unread alerts, in the app and as one summary email (V057) |
 | `maintenance.report` | 07:00 | Weekly (Mondays) and monthly (the 1st) maintenance report emails (V050) |
 | `visitors.close_day` | 23:30 | Visitors who never arrived become no-shows; hosts of guests still signed in after their end time are told (V051) |
 | `billing.nightly` | 01:00 | Invoices past their due date go overdue; renewal alert once, 90 days before a lease ends (the lease becomes "expiring"); ended leases expire; spaces get `vacant_since` (V052) |
@@ -102,6 +102,7 @@ All jobs run inside the API process (`JobRunnerService`). They are listed and ca
 | `billing.reminders` | hourly | Up to four notices per unpaid invoice: before the due date (`remind_before_days`), then 1, 7 and 14 days late. Each is emailed to the tenant's contacts and logged in `payment_reminders`, which allows each notice once (V052) |
 | `quotations.escalate` | hourly | A follow-up still open 5 days after its due date is escalated once to the owner, and the sales team is told (SRS QTN-09) (V052) |
 | `archive.purge` | Sundays 02:30 | Permanently removes records deleted more than 90 days ago. Records still referenced by other data are kept (V052) |
+| `notifications.email` | every minute | Emails new alerts to people on real-time with email ticked for the category; alerts for people on a digest are held for it; skipped when mail is not set up, email is off, or the alert is over a day old (V057) |
 | `inspections.recurring` | hourly | Creates the inspection each repeating template owes for the organisation's day (lead days before it is due), for the default inspector, who is told. Never twice for one occurrence; occurrences missed by more than one period are skipped (V055) |
 | `reports.exports` | every minute, and at once when an export is asked for | Export builder: builds queued exports (CSV, Excel, PDF), stores the file, tells the person; fails builds stuck over 30 minutes; removes files after 7 days (V054) |
 

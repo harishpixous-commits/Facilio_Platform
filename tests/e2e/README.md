@@ -58,6 +58,7 @@ npm run test:e2e:reset
 | `tests/organisation.spec.ts` | Module switches for every role, Owner-only changes, custom number formats and reset, branding contrast rule |
 | `tests/recurring-inspections.spec.ts` | Weekly template creates today's inspection once for its inspector, next date moves on, inactive stops; schedule validation |
 | `tests/sla-pause.spec.ts` | On hold the SLA pauses and is not overdue; resume moves resolve-by later by the time on hold; setting off keeps the clock running; only Owner and Admin change it |
+| `tests/cmms-defaults.spec.ts` | Parts used on an asset net of returns (Q9); a purchase order cannot be emailed while mail is not set up, and still can be marked sent (Q12); new alerts queued for email and skipped without mail (Q17) |
 | `tests/exports.spec.ts` | Queued Excel export built, announced and downloadable; payments report and PDF; exports private to their owner; bad requests; billing switched off stops the payments export |
 
 Tests create their own records with a unique suffix, so they can be re-run
