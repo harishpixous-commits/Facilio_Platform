@@ -312,3 +312,26 @@ Orders outside the scope answer 404. The sidebar, Settings cards and console rou
   - New SQL was run on MySQL with V001–V024.
   - The Chrome suite `e2e_n` signed in as Owner, Technician and Facility Manager. It checked the dashboard cards, links and the match with the Maintenance count, then the technician's limited view, saving channels and digest, notification links and the badge, and building scope.
 
+## Milestone K: maintenance reports (V050)
+
+- **Screen:** `/app/maintenance/reports`. It is also a Reports tab on the Maintenance and Preventive plans pages, and a sidebar entry for people with reports.view or maintenance.export.
+- **Filters:** period (presets or custom, at most 366 days), building (follows the top bar), category and priority. The filters are kept in the URL, so a report can be bookmarked or shared.
+- **Figures** (`MaintenanceReportService`), all read live:
+  - **Raised:** work orders raised in the period. **Finished:** completed or verified in the period. **Open now** and **overdue now** use the same overdue rule as the Maintenance page.
+  - **Mean time to repair:** raised to finished. **First response:** raised to the first response, plus whether it met the response target.
+  - **SLA compliance:** work finished by its SLA due time, out of finished work that had an SLA.
+  - **Preventive compliance:** preventive work due in the period that was finished by the end of its due day.
+  - **Cost:** labour, parts and other. Other is `actual_cost` beyond labour plus parts. Also labour hours and the average rating.
+  - **Trend:** raised and finished per day (up to 31 days), per week (up to 120 days) or per month. Every bucket is listed, and the chart has a table view.
+  - **Breakdowns:** by category, building, the 15 costliest assets, vendors, technician workload, and parts used (issued minus returned, valued at the movement's cost).
+- **Who sees what:**
+  - People with reports.view (Owner, Admin, Facility Manager, Accountant, Viewer) see all work.
+  - Anyone else with maintenance.view sees their own scope; a technician sees "your work only".
+  - Exports need reports.export or maintenance.export.
+- **Export:** CSV for each section, plus a work order list with an SLA met/missed column.
+- **Email:** "Email me this report" saves a weekly (Mondays, last week) or monthly (the 1st, last month) subscription. The `maintenance.report` job (07:00) sends it, using the subscriber's own scope. `last_sent_on` stops a repeat on the same day. Without SMTP settings, the email is only written to the server log, and the dialog says so.
+- **Dates:** report dates are the organisation's calendar days, converted once to UTC bounds so the new indexes `ix_tasks_org_created` and `ix_tasks_org_completed` are used.
+- **Tested:**
+  - `tests/e2e/maintenance-reports.spec.ts` (7 tests, in the committed suite).
+  - Stand-in Chrome run `e2e_k` with hand-worked figures: time to repair 17.5 h, SLA 50% of 2, preventive 1 of 2, cost ₹2,800, parts 1 pcs ₹150. It also covered the technician, the Viewer and phone width.
+

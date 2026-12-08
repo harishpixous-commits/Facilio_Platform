@@ -43,7 +43,7 @@ These screens still show the Phase 1 sample data. The API for each one is alread
 ### 2. Maintenance product (CMMS) milestones still to build (Claude is working on these)
 
 - [ ] **J — Visitors and space booking:** visitor pre-registration, check-in and badge; meeting room and desk booking.
-- [ ] **K — Maintenance reports and exports:** MTTR, SLA compliance, cost by asset, building and vendor, PM compliance, scheduled email reports.
+- [x] **K — Maintenance reports and exports:** done (V050, `/app/maintenance/reports`).
 - [ ] **L — Admin panel:** module on/off per organisation, users and teams, roles and permission editor, numbering settings, branding, audit viewer.
 - [ ] Vendor portal and quotes (RFQ). See question 13.
 - [ ] Recurring inspections. See question 14.
