@@ -1,5 +1,16 @@
-import { ChangeDetectionStrategy, Component, HostListener, ViewEncapsulation, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  HostListener,
+  ViewEncapsulation,
+  inject,
+  signal
+} from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
+import { SiteMotion, startSiteMotion } from './site-v3-motion';
 
 /**
  * The new public website shell (v3): its own header, footer and design system.
@@ -14,12 +25,13 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   styleUrl: './site-v3.scss',
   template: `
     <div class="v3">
+      <div class="v3-progress" aria-hidden="true"><span></span></div>
+
       <header class="v3-nav" [class.is-solid]="scrolled()" [class.menu-open]="menu()">
         <div class="v3-nav-inner">
           <a class="v3-brand" routerLink="/" aria-label="Facilio home">
             <span class="v3-brand-mark" aria-hidden="true"></span>
             <span class="v3-brand-word">facilio</span>
-            <span class="v3-brand-tag">v3</span>
           </a>
 
           <nav class="v3-links" aria-label="Main">
@@ -106,8 +118,34 @@ export class SiteV3ShellComponent {
   readonly scrolled = signal(false);
   readonly menu = signal(false);
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private motion: SiteMotion | null = null;
+
+  constructor() {
+    const router = inject(Router);
+    const destroyRef = inject(DestroyRef);
+
+    this.mountMotion();
+    router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => this.mountMotion());
+    destroyRef.onDestroy(() => {
+      this.motion?.destroy();
+      this.motion = null;
+    });
+  }
+
   @HostListener('window:scroll')
   onScroll(): void {
     this.scrolled.set(window.scrollY > 12);
+  }
+
+  /** Start motion after the routed view has painted. */
+  private mountMotion(): void {
+    this.motion?.destroy();
+    this.motion = null;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        this.motion = startSiteMotion(this.host.nativeElement);
+      });
+    });
   }
 }

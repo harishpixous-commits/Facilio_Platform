@@ -1,0 +1,142 @@
+/**
+ * Scroll motion for the new public website: reveal, parallax, progress and counters.
+ *
+ * All work is plain DOM work inside the shell, so the OnPush page views never
+ * need change detection for an animation. Reduced motion is respected.
+ */
+
+export interface SiteMotion {
+  destroy(): void;
+}
+
+const REVEAL_SELECTOR = [
+  '.v3-hero-copy > *',
+  '.v3-hero-art',
+  '.v3-stats > div',
+  '.v3-page-head > *',
+  '.v3-section-head',
+  '.v3-eyebrow',
+  '.v3-card',
+  '.v3-role',
+  '.v3-solution',
+  '.v3-plan',
+  '.v3-case',
+  '.v3-principle',
+  '.v3-steps > li',
+  '.v3-chain > li',
+  '.v3-split > *',
+  '.v3-list > li',
+  '.v3-quote',
+  '.v3-cta > *',
+  '.v3-art-frame',
+  '.v3-band-art',
+  '.v3-about > *',
+  '.v3-aside-card',
+  '.v3-form > *'
+].join(',');
+
+const IMAGE_SELECTOR = '.v3-art-frame, .v3-band-art, .v3-solution, .v3-case, .v3-aside-card';
+
+const STEP_DELAY = 70;
+const MAX_STEPS = 6;
+
+export function startSiteMotion(root: HTMLElement): SiteMotion {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const targets = Array.from(root.querySelectorAll<HTMLElement>(REVEAL_SELECTOR));
+  const counters = Array.from(root.querySelectorAll<HTMLElement>('[data-v3-count]'));
+  const parallax = Array.from(root.querySelectorAll<HTMLElement>('[data-v3-parallax]'));
+  const bar = root.querySelector<HTMLElement>('.v3-progress span');
+
+  const runCounter = (el: HTMLElement): void => {
+    const target = Number.parseFloat(el.dataset['v3Count'] ?? '');
+    if (!Number.isFinite(target)) return;
+    const suffix = el.dataset['v3Suffix'] ?? '';
+    if (reduce) {
+      el.textContent = `${target}${suffix}`;
+      return;
+    }
+    const start = performance.now();
+    const duration = 1100;
+    const tick = (now: number): void => {
+      const ratio = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - ratio, 3);
+      el.textContent = `${Math.round(target * eased)}${suffix}`;
+      if (ratio < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  for (const el of targets) {
+    el.classList.add('v3-anim');
+    if (el.matches(IMAGE_SELECTOR)) el.classList.add('v3-anim-img');
+    const parent = el.parentElement;
+    if (parent) {
+      const peers = Array.from(parent.children).filter((child) => child.matches(REVEAL_SELECTOR));
+      const order = peers.indexOf(el);
+      if (order > 0) {
+        el.style.setProperty('--v3-delay', `${Math.min(order, MAX_STEPS) * STEP_DELAY}ms`);
+      }
+    }
+  }
+
+  const observer =
+    !reduce && typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const el = entry.target as HTMLElement;
+              el.classList.add('is-in');
+              if (el.dataset['v3Count'] !== undefined) runCounter(el);
+              observer?.unobserve(el);
+            }
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }
+        )
+      : null;
+
+  if (observer) {
+    for (const el of targets) observer.observe(el);
+    for (const el of counters) observer.observe(el);
+  } else {
+    for (const el of targets) el.classList.add('is-in');
+    for (const el of counters) runCounter(el);
+  }
+
+  let frame = 0;
+
+  const update = (): void => {
+    frame = 0;
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    if (bar) {
+      const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    }
+    if (reduce || !parallax.length) return;
+    const vh = window.innerHeight;
+    for (const el of parallax) {
+      const rect = el.getBoundingClientRect();
+      if (rect.bottom < -160 || rect.top > vh + 160) continue;
+      const speed = Number.parseFloat(el.dataset['v3Parallax'] ?? '') || 0.06;
+      const offset = (rect.top + rect.height / 2 - vh / 2) * -speed;
+      el.style.setProperty('--v3-py', `${offset.toFixed(1)}px`);
+    }
+  };
+
+  const onScroll = (): void => {
+    if (!frame) frame = requestAnimationFrame(update);
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
+
+  return {
+    destroy(): void {
+      observer?.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    }
+  };
+}

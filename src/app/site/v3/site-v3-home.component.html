@@ -23,21 +23,22 @@
     <div class="v3-art-glow" aria-hidden="true"></div>
     <div class="v3-art-frame">
       <img src="/site-assets/v3/hero-tower.webp" width="1600" height="900"
+           data-v3-parallax="0.05"
            alt="A glass office tower lit from inside at dusk" fetchpriority="high" />
     </div>
     <div class="v3-float v3-float-b">
       <span class="v3-float-label">Occupancy</span>
-      <strong>94%</strong>
+      <strong data-v3-count="94" data-v3-suffix="%">94%</strong>
       <div class="v3-meter"><span style="width: 94%"></span></div>
     </div>
   </div>
 </section>
 
 <section class="v3-stats" aria-label="Platform facts">
-  <div><strong>8</strong><span>connected modules</span></div>
-  <div><strong>6</strong><span>built-in roles</span></div>
-  <div><strong>150</strong><span>permission keys</span></div>
-  <div><strong>1</strong><span>console for the whole portfolio</span></div>
+  <div><strong data-v3-count="8">8</strong><span>connected modules</span></div>
+  <div><strong data-v3-count="6">6</strong><span>built-in roles</span></div>
+  <div><strong data-v3-count="150">150</strong><span>permission keys</span></div>
+  <div><strong data-v3-count="1">1</strong><span>console for the whole portfolio</span></div>
 </section>
 
 <section class="v3-section" id="modules">
@@ -55,6 +56,27 @@
         <p>{{ m.text }}</p>
       </article>
     }
+  </div>
+</section>
+
+<section class="v3-wash" id="clarity">
+  <div class="v3-wash-inner">
+    <div class="v3-section-head">
+      <span class="v3-eyebrow"><span class="v3-dot"></span> Full clarity</span>
+      <h2>One fault. One record. Four views of the truth.</h2>
+      <p>Every action adds to the same building record. Nobody re-types it, and each role sees the view its permissions allow.</p>
+    </div>
+
+    <ol class="v3-chain">
+      @for (link of chain; track link.step) {
+        <li>
+          <span class="v3-chain-n">{{ link.step }}</span>
+          <h3>{{ link.title }}</h3>
+          <p>{{ link.text }}</p>
+          <span class="v3-chain-role">{{ link.role }}</span>
+        </li>
+      }
+    </ol>
   </div>
 </section>
 
@@ -96,8 +118,9 @@
       </ol>
     </div>
     <div class="v3-band-art">
-      <img src="/site-assets/v3/phone-work-order.webp" width="1200" height="1500" loading="lazy"
-           alt="Hands holding a phone with a work order checklist in a plant room" />
+                <img src="/site-assets/v3/phone-work-order.webp" width="1200" height="1500" loading="lazy"
+               data-v3-parallax="0.04"
+               alt="Hands holding a phone with a work order checklist in a plant room" />
     </div>
   </div>
 </section>
