@@ -519,6 +519,79 @@
   .v3 .v3-anim-img img[data-v3-parallax] { translate: 0 var(--v3-py, 0px); }
 }
 
+/* ---------------------------------------------------------------- full-screen film */
+
+.v3-film {
+  position: relative;
+  height: 320vh;
+  background: #071019;
+}
+.v3-film-stage {
+  position: sticky; top: 0;
+  height: 100vh; height: 100svh;
+  overflow: hidden;
+  display: flex; align-items: flex-end;
+}
+.v3-film-stage video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+.v3-film-scrim {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(7, 16, 25, 0.62) 0%,
+    rgba(7, 16, 25, 0.1) 30%,
+    rgba(7, 16, 25, 0.66) 78%,
+    #071019 100%
+  );
+}
+.v3-film-copy {
+  position: relative; z-index: 2;
+  width: min(720px, calc(100% - 48px));
+  margin: 0 auto;
+  padding-bottom: 12vh;
+  color: #fff;
+  opacity: min(1, max(0, calc(var(--v3-film-p, 0) * 3 - 0.15)));
+}
+.v3-film-copy h2 {
+  font-size: clamp(2rem, 4.6vw, 3.4rem);
+  line-height: 1.05; letter-spacing: -0.03em;
+  margin: 16px 0 16px;
+  color: #fff;
+}
+.v3-film-copy p {
+  margin: 0;
+  max-width: 560px;
+  color: rgba(236, 243, 255, 0.82);
+  font-size: clamp(1rem, 1.25vw, 1.12rem);
+  line-height: 1.65;
+}
+.v3-film-meter {
+  margin-top: 30px;
+  width: min(320px, 100%);
+  height: 2px;
+  background: rgba(255, 255, 255, 0.24);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.v3-film-meter span {
+  display: block; height: 100%;
+  transform: scaleX(0); transform-origin: 0 50%;
+  background: linear-gradient(90deg, #fff, var(--cyan));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-film { height: auto; }
+  .v3-film-stage { position: relative; height: auto; aspect-ratio: 16 / 9; }
+  .v3-film-copy { padding-bottom: 24px; opacity: 1; }
+  .v3-film-copy h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); }
+  .v3-film-copy p { display: none; }
+  .v3-film-meter { display: none; }
+}
+
 /* ---------------------------------------------------------------- responsive */
 
 @media (max-width: 1080px) {
@@ -547,6 +620,8 @@
   .v3-roles, .v3-solutions, .v3-principles, .v3-chain { grid-template-columns: 1fr; }
   .v3-quote { grid-template-columns: 1fr; gap: 20px; }
   .v3-quote::before { width: 64px; height: 64px; }
+  .v3-film { height: 260vh; }
+  .v3-film-copy { padding-bottom: 16vh; }
 }
 
 @media (max-width: 620px) {

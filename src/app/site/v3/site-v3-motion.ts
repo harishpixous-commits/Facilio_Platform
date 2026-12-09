@@ -47,6 +47,24 @@ export function startSiteMotion(root: HTMLElement): SiteMotion {
   const parallax = Array.from(root.querySelectorAll<HTMLElement>('[data-v3-parallax]'));
   const bar = root.querySelector<HTMLElement>('.v3-progress span');
 
+  /** A full-screen film that plays as the page scrolls through it. */
+  interface Film {
+    el: HTMLElement;
+    video: HTMLVideoElement | null;
+    meter: HTMLElement | null;
+    target: number;
+  }
+  const films: Film[] = Array.from(root.querySelectorAll<HTMLElement>('[data-v3-film]')).map((el) => ({
+    el,
+    video: el.querySelector<HTMLVideoElement>('video'),
+    meter: el.querySelector<HTMLElement>('.v3-film-meter span'),
+    target: 0
+  }));
+
+  if (reduce) {
+    for (const film of films) void film.video?.play().catch(() => undefined);
+  }
+
   const runCounter = (el: HTMLElement): void => {
     const target = Number.parseFloat(el.dataset['v3Count'] ?? '');
     if (!Number.isFinite(target)) return;
@@ -104,6 +122,42 @@ export function startSiteMotion(root: HTMLElement): SiteMotion {
   }
 
   let frame = 0;
+  let filmFrame = 0;
+
+  /** Ease the play head toward the scroll position, like a real scrub. */
+  const stepFilm = (): void => {
+    filmFrame = 0;
+    let again = false;
+    for (const film of films) {
+      const video = film.video;
+      if (!video || video.readyState < 1 || !video.duration) continue;
+      if (video.seeking) {
+        again = true;
+        continue;
+      }
+      const diff = film.target - video.currentTime;
+      if (Math.abs(diff) < 0.02) continue;
+      video.currentTime = Math.max(0, video.currentTime + diff * 0.3);
+      again = true;
+    }
+    if (again) filmFrame = requestAnimationFrame(stepFilm);
+  };
+
+  const updateFilms = (): void => {
+    if (reduce || !films.length) return;
+    let near = false;
+    for (const film of films) {
+      const rect = film.el.getBoundingClientRect();
+      const total = Math.max(1, film.el.offsetHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, -rect.top / total));
+      film.el.style.setProperty('--v3-film-p', progress.toFixed(4));
+      if (film.meter) film.meter.style.transform = `scaleX(${progress.toFixed(4)})`;
+      const video = film.video;
+      if (video && video.duration) film.target = progress * Math.max(0, video.duration - 0.05);
+      if (rect.bottom > -200 && rect.top < window.innerHeight + 200) near = true;
+    }
+    if (near && !filmFrame) filmFrame = requestAnimationFrame(stepFilm);
+  };
 
   const update = (): void => {
     frame = 0;
@@ -112,6 +166,7 @@ export function startSiteMotion(root: HTMLElement): SiteMotion {
       const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
       bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
     }
+    updateFilms();
     if (reduce || !parallax.length) return;
     const vh = window.innerHeight;
     for (const el of parallax) {
@@ -137,6 +192,8 @@ export function startSiteMotion(root: HTMLElement): SiteMotion {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       if (frame) cancelAnimationFrame(frame);
+      if (filmFrame) cancelAnimationFrame(filmFrame);
+      for (const film of films) film.video?.pause();
     }
   };
 }
