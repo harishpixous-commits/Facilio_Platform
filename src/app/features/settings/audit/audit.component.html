@@ -7,59 +7,71 @@
     </div>
   </div>
 
-  <div class="table-card">
-    <table class="data-table">
-      <thead><tr>
-        <th>Timestamp</th>
-        <th>User</th>
-        <th>Action</th>
-        <th>Module</th>
-        <th>Details</th>
-      </tr></thead>
-      <tbody>
-        <tr>
-          <td>2 Dec 2026, 10:14 AM</td>
-          <td>John Doe</td>
-          <td>Created</td>
-          <td>Quotation</td>
-          <td>QTN-0043 for Greenfield Corp</td>
-        </tr>
-        <tr>
-          <td>2 Dec 2026, 09:45 AM</td>
-          <td>Priya Sharma</td>
-          <td>Updated</td>
-          <td>Company</td>
-          <td>Changed status of Nexus Technologies to Active</td>
-        </tr>
-        <tr>
-          <td>1 Dec 2026, 04:30 PM</td>
-          <td>Rahul Mehta</td>
-          <td>Completed</td>
-          <td>Maintenance</td>
-          <td>MNT-093 Water Pump service</td>
-        </tr>
-        <tr>
-          <td>1 Dec 2026, 02:15 PM</td>
-          <td>System</td>
-          <td>Generated</td>
-          <td>Billing</td>
-          <td>Monthly bills for December 2026</td>
-        </tr>
-        <tr>
-          <td>1 Dec 2026, 11:00 AM</td>
-          <td>Anita Roy</td>
-          <td>Recorded</td>
-          <td>Payment</td>
-          <td>₹2,45,000 from TechPark Solutions</td>
-        </tr>
-        <tr>
-          <td>30 Nov 2026, 03:45 PM</td>
-          <td>John Doe</td>
-          <td>Approved</td>
-          <td>Maintenance</td>
-          <td>MNT-090 Generator repair — ₹65,000</td>
-        </tr>
-      </tbody>
-    </table>
+  @if (error()) {
+    <div class="notice notice-error">
+      <i class="pi pi-exclamation-triangle"></i> {{ error() }}
+      <button class="btn-primary-sm" (click)="reload()">Retry</button>
+    </div>
+  }
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <select class="filter-select" [value]="moduleFilter()" (change)="filterModule($any($event.target).value)">
+      <option value="">All modules</option>
+      <option value="auth">Auth</option>
+      <option value="billing">Billing</option>
+      <option value="company">Company</option>
+      <option value="maintenance">Maintenance</option>
+      <option value="quotation">Quotation</option>
+      <option value="payment">Payment</option>
+    </select>
   </div>
+
+  @if (loading() && !data()) {
+    <div class="table-card">
+      <div class="skeleton-rows">
+        @for (i of [1,2,3,4,5,6]; track i) {
+          <div class="skeleton-row"></div>
+        }
+      </div>
+    </div>
+  } @else if (data(); as d) {
+    @if (d.Items.length === 0) {
+      <div class="table-card">
+        <div class="empty-cell">No audit entries found</div>
+      </div>
+    } @else {
+      <div class="table-card">
+        <table class="data-table">
+          <thead><tr>
+            <th>Timestamp</th>
+            <th>User</th>
+            <th>Action</th>
+            <th>Module</th>
+            <th>Details</th>
+          </tr></thead>
+          <tbody>
+            @for (e of d.Items; track e.Id) {
+              <tr>
+                <td class="td-muted">{{ fmtDate(e.CreatedAt) }}</td>
+                <td>{{ e.UserName || '-' }}</td>
+                <td>{{ titleCase(e.Action) }}</td>
+                <td>{{ titleCase(e.Module) }}</td>
+                <td>{{ e.Detail || '-' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid #e5e7eb">
+          <span style="font-size:13px;color:#6b7280">{{ fmtNumber(d.Total) }} entries</span>
+          @if (d.Pages > 1) {
+            <div style="display:flex;gap:4px">
+              <button class="btn-secondary-sm" [disabled]="page() <= 1" (click)="setPage(page() - 1)">&laquo;</button>
+              <span style="padding:6px 12px;font-size:13px">{{ page() }} / {{ d.Pages }}</span>
+              <button class="btn-secondary-sm" [disabled]="page() >= d.Pages" (click)="setPage(page() + 1)">&raquo;</button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  }
 </div>

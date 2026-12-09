@@ -6,54 +6,136 @@
         <i class="pi" [class.pi-th-large]="viewMode()==='list'" [class.pi-list]="viewMode()==='layout'"></i> {{ viewMode()==='list' ? 'Layout' : 'List' }}
       </button>
       <button class="btn-outline" routerLink="/parking/allocate"><i class="pi pi-plus"></i> Allocate Parking</button>
-      <button class="btn-sm" title="Summarize"><i class="pi pi-sparkles"></i></button>
     </div>
   </div>
 
-  <div class="kpi-row">
-    @for (c of kpiCards; track c.label) {
-      <div class="kpi-card">
-        <div class="kpi-icon" [style.background]="c.iconBg"><i class="pi" [class]="c.icon" [style.color]="c.iconColor"></i></div>
-        <div class="kpi-label">{{ c.label }}</div>
-        <div class="kpi-value">{{ c.value }}</div>
-        @if (c.sub) { <div class="kpi-sub">{{ c.sub }}</div> }
-      </div>
+  @if (error()) {
+    <div class="notice notice-error">
+      <i class="pi pi-exclamation-triangle"></i> {{ error() }}
+      <button class="action-btn" (click)="reload()">Retry</button>
+    </div>
+  }
+
+  <!-- KPI Cards -->
+  @if (loading() && !kpis()) {
+    <div class="kpi-row">
+      @for (i of [1,2,3,4,5,6]; track i) {
+        <div class="kpi-card skeleton-card">
+          <div class="skeleton-block" style="width:36px;height:36px;border-radius:8px"></div>
+          <div class="skeleton-block" style="width:60%;height:12px"></div>
+          <div class="skeleton-block" style="width:40%;height:20px"></div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="kpi-row">
+      @for (c of kpiCards(); track c.label) {
+        <div class="kpi-card">
+          <div class="kpi-icon" [style.background]="c.iconBg"><i class="pi" [class]="c.icon" [style.color]="c.iconColor"></i></div>
+          <div class="kpi-label">{{ c.label }}</div>
+          <div class="kpi-value">{{ c.value }}</div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Zone chips -->
+  @if (zones().length > 0) {
+    <div class="chip-row">
+      <span class="chip" [class.active]="!zoneFilter()" (click)="filterZone('')">All zones</span>
+      @for (z of zones(); track z.Id) {
+        <span class="chip" [class.active]="zoneFilter() === z.Id" (click)="filterZone(zoneFilter() === z.Id ? '' : z.Id)">
+          {{ z.ZoneCode }}{{ z.LevelLabel ? ' (' + z.LevelLabel + ')' : '' }}
+        </span>
+      }
+    </div>
+  }
+
+  <!-- Filters -->
+  <div class="filter-bar">
+    <select class="filter-select" [value]="zoneFilter()" (change)="filterZone($any($event.target).value)">
+      <option value="">All zones</option>
+      @for (z of zones(); track z.Id) {
+        <option [value]="z.Id">{{ z.ZoneCode }}</option>
+      }
+    </select>
+    <select class="filter-select" [value]="statusFilter()" (change)="filterStatus($any($event.target).value)">
+      <option value="">All statuses</option>
+      <option value="available">Available</option>
+      <option value="occupied">Occupied</option>
+      <option value="reserved">Reserved</option>
+      <option value="maintenance">Maintenance</option>
+      <option value="blocked">Blocked</option>
+    </select>
+    @if (zoneFilter() || statusFilter()) {
+      <button class="filter-clear" (click)="zoneFilter.set(''); statusFilter.set(''); reload()">Clear filters</button>
     }
   </div>
 
-  <div class="chip-row">
-    <span class="chip active">All levels</span>
-    <span class="chip">Ground</span><span class="chip">B1</span><span class="chip">B2</span>
-  </div>
-
-  <div class="filter-bar">
-    <select class="filter-select"><option>All levels</option><option>Ground</option><option>B1</option><option>B2</option></select>
-    <select class="filter-select"><option>All statuses</option><option>Available</option><option>Occupied</option><option>Reserved</option><option>Maintenance</option><option>Blocked</option></select>
-    <select class="filter-select"><option>All vehicle types</option><option>2 Wheeler</option><option>4 Wheeler</option><option>4 Wheeler EV</option><option>4 Wheeler VIP</option></select>
-    <select class="filter-select"><option>Payment: All</option><option>Pending</option><option>Paid</option></select>
-    <select class="filter-select"><option>All</option><option>EV only</option><option>Regular only</option></select>
-    <button class="filter-clear">Clear filters</button>
-    <button class="btn-export"><i class="pi pi-download"></i> Export</button>
-  </div>
-
-  @if (viewMode()==='list') {
-    <div class="table-card">
-      <table class="data-table">
-        <thead><tr><th>Zone ID</th><th>Level</th><th>Vehicle Type</th><th>Slot No</th><th>Status</th><th>Allocated To</th><th>Allocated Date</th><th>Pricing</th><th>Action</th></tr></thead>
-        <tbody>
-          @for (r of slots; track r.zoneId) {
-            <tr>
-              <td class="td-primary">{{ r.zoneId }}</td><td>{{ r.level }}</td><td>{{ r.vehicleType }}</td><td>{{ r.slotNo }}</td>
-              <td><span class="status-pill" [class]="getStatusClass(r.status)">{{ r.status | titlecase }}</span></td>
-              <td>{{ r.allocatedTo }}</td><td class="td-muted">{{ r.allocatedDate }}</td><td class="td-mono">{{ r.pricing }}</td>
-              <td><button class="action-btn">{{ r.action }}</button></td>
-            </tr>
+  @if (viewMode() === 'list') {
+    @if (loading() && !slots()) {
+      <div class="table-card">
+        <div class="skeleton-rows">
+          @for (i of [1,2,3,4,5,6]; track i) {
+            <div class="skeleton-row"></div>
           }
-        </tbody>
-      </table>
-      <div class="table-footer"><span class="table-count">Showing {{ slots.length }} slots</span></div>
-    </div>
+        </div>
+      </div>
+    } @else if (slots(); as data) {
+      @if (data.Items.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon"><i class="pi pi-car"></i></div>
+          <div class="empty-title">No parking slots</div>
+          <div class="empty-text">No parking slots match your current filters.</div>
+        </div>
+      } @else {
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Zone</th>
+                <th>Slot No</th>
+                <th>Vehicle Type</th>
+                <th>Status</th>
+                <th>Allocated To</th>
+                <th>Vehicle No</th>
+                <th>Rate / hr</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of data.Items; track r.Id) {
+                <tr class="clickable">
+                  <td class="td-primary">{{ r.ZoneCode || '-' }}</td>
+                  <td>{{ r.SlotNo }}</td>
+                  <td>{{ r.VehicleType }}@if (r.IsEv) { <span class="ev-tag">EV</span> }@if (r.IsVip) { <span class="vip-tag">VIP</span> }</td>
+                  <td><span class="status-pill" [class]="getStatusClass(r.Status)">{{ titleCase(r.Status) }}</span></td>
+                  <td>{{ r.AllocatedTo || '-' }}</td>
+                  <td class="td-muted">{{ r.VehicleNo || '-' }}</td>
+                  <td class="td-mono">{{ fmtInr(r.HourlyRate) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <div class="table-footer">
+            <span class="table-count">Showing {{ data.Items.length }} of {{ fmtNumber(data.Total) }} slots</span>
+            @if (data.Pages > 1) {
+              <div class="pagination">
+                <button class="page-btn" [disabled]="page() <= 1" (click)="setPage(page() - 1)">&laquo;</button>
+                @for (pg of [].constructor(data.Pages); track $index) {
+                  <button class="page-btn" [class.active]="page() === $index + 1" (click)="setPage($index + 1)">{{ $index + 1 }}</button>
+                }
+                <button class="page-btn" [disabled]="page() >= data.Pages" (click)="setPage(page() + 1)">&raquo;</button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    }
   } @else {
-    <div class="empty-state"><div class="empty-icon"><i class="pi pi-th-large"></i></div><div class="empty-title">Parking Layout</div><div class="empty-text">Interactive parking lot layout coloured by slot status.</div></div>
+    <div class="empty-state">
+      <div class="empty-icon"><i class="pi pi-th-large"></i></div>
+      <div class="empty-title">Parking Layout</div>
+      <div class="empty-text">Interactive parking lot layout coloured by slot status.</div>
+    </div>
   }
 </div>

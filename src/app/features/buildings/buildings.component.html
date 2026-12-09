@@ -1,138 +1,228 @@
 <div class="buildings-page">
-  <div class="page-header">
-    <div>
-      <h1>Buildings</h1>
-      <p class="page-subtitle">Building overview, floors, rooms, staff, devices and documents</p>
+  <!-- Building list view -->
+  @if (!selectedBuilding()) {
+    <div class="page-header">
+      <div>
+        <h1>Buildings</h1>
+        <p class="page-subtitle">Manage buildings, floors and spaces across your properties</p>
+      </div>
+      <div class="page-actions">
+        @if (canCreate()) {
+          <button class="btn-primary" (click)="null"><i class="pi pi-plus"></i> Add Building</button>
+        }
+        <button class="action-btn" (click)="exportCsv()" aria-label="Export CSV"><i class="pi pi-download"></i> Export</button>
+      </div>
     </div>
-  </div>
 
-  <!-- Summary Cards -->
-  <div class="kpi-row">
-    @for (card of summaryCards; track card.label) {
-      <div class="kpi-card">
-        <div class="kpi-icon" [style.background]="card.iconBg">
-          <i class="pi" [class]="card.icon" [style.color]="card.iconColor"></i>
-        </div>
-        <div class="kpi-label">{{ card.label }}</div>
-        <div class="kpi-value">{{ card.value }}</div>
-      </div>
-    }
-  </div>
-
-  <!-- Tabs -->
-  <div class="tabs-bar">
-    @for (tab of ['overview','floors','rooms','staff','devices','maintenance','documents','utilities']; track tab) {
-      <button class="tab-btn" [class.active]="activeTab() === tab" (click)="activeTab.set($any(tab))">
-        {{ tab | titlecase }}
-      </button>
-    }
-  </div>
-
-  <!-- Action Required -->
-  @if (activeTab() === 'overview') {
-    <div class="section-block">
-      <div class="section-block-header">
-        <h3><i class="pi pi-exclamation-circle"></i> Action required</h3>
-        <span class="count-badge">{{ actions.length }}</span>
-      </div>
-      @for (item of actions; track item.text) {
-        <div class="action-row">
-          <div class="action-icon" [class]="item.iconClass">
-            <i class="pi" [class]="item.icon"></i>
+    <!-- KPI Cards -->
+    @if (summaryCards().length) {
+      <div class="kpi-row">
+        @for (card of summaryCards(); track card.label) {
+          <div class="kpi-card">
+            <div class="kpi-icon" [style.background]="card.iconBg">
+              <i class="pi" [class]="card.icon" [style.color]="card.iconColor"></i>
+            </div>
+            <div class="kpi-label">{{ card.label }}</div>
+            <div class="kpi-value">{{ card.value }}</div>
           </div>
-          <span class="action-text">{{ item.text }}</span>
-          <button class="action-btn">{{ item.action }}</button>
+        }
+      </div>
+    }
+
+    <!-- Search & Filters -->
+    <div class="filter-bar">
+      <input class="filter-input" type="text" placeholder="Search buildings..." [value]="searchText" (input)="search($any($event.target).value)" aria-label="Search buildings" />
+      <select class="filter-select" [value]="statusFilter()" (change)="statusFilter.set($any($event.target).value); reload()" aria-label="Filter by status">
+        <option value="">All statuses</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+
+    <!-- Loading -->
+    @if (loading()) {
+      <div class="table-card">
+        <div class="skeleton-rows">
+          @for (i of [1,2,3,4,5]; track i) { <div class="skeleton-row"></div> }
         </div>
+      </div>
+    }
+
+    <!-- Error -->
+    @if (error()) {
+      <div class="notice notice-error"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div>
+    }
+
+    <!-- Buildings Table -->
+    @if (!loading() && !error() && buildings()) {
+      @if (buildings()!.Items.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon"><i class="pi pi-building"></i></div>
+          <div class="empty-title">No buildings yet</div>
+          <div class="empty-text">Add your first building to start managing spaces, leases and operations.</div>
+          @if (canCreate()) {
+            <button class="btn-primary"><i class="pi pi-plus"></i> Add Building</button>
+          }
+        </div>
+      } @else {
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Building</th>
+                <th>Floors</th>
+                <th>Occupied</th>
+                <th>Available</th>
+                <th>Maintenance</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (b of buildings()!.Items; track b.Id) {
+                <tr class="clickable" (click)="selectBuilding(b)">
+                  <td class="td-primary">
+                    {{ b.Name }}
+                    @if (b.Code) { <span class="td-muted"> · {{ b.Code }}</span> }
+                  </td>
+                  <td>{{ b.TotalFloors }}</td>
+                  <td>{{ b.OccupiedSpaces }}</td>
+                  <td>{{ b.AvailableSpaces }}</td>
+                  <td>
+                    @if (b.MaintenanceOpen > 0) {
+                      <span class="count-warning">{{ b.MaintenanceOpen }}</span>
+                    } @else {
+                      <span class="td-muted">0</span>
+                    }
+                  </td>
+                  <td><span class="status-pill" [class]="getStatusClass(b.Status)">{{ titleCase(b.Status) }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (buildings()!.Pages > 1) {
+          <div class="pagination">
+            <button [disabled]="page() <= 1" (click)="setPage(page() - 1)">Previous</button>
+            <span>Page {{ page() }} of {{ buildings()!.Pages }}</span>
+            <button [disabled]="page() >= buildings()!.Pages" (click)="setPage(page() + 1)">Next</button>
+          </div>
+        }
+      }
+    }
+  }
+
+  <!-- Building detail view -->
+  @if (selectedBuilding(); as building) {
+    <div class="page-header">
+      <div>
+        <button class="back-btn" (click)="backToList()"><i class="pi pi-arrow-left"></i> Buildings</button>
+        <h1>{{ building.Name }}</h1>
+        @if (building.Code) { <p class="page-subtitle">{{ building.Code }}</p> }
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-bar">
+      @for (tab of ['overview', 'rooms', 'documents']; track tab) {
+        <button class="tab-btn" [class.active]="activeTab() === tab" (click)="activeTab.set($any(tab))">
+          {{ titleCase(tab) }}
+        </button>
       }
     </div>
-  }
 
-  <!-- Floors Tab -->
-  @if (activeTab() === 'overview' || activeTab() === 'floors') {
-    <div class="table-card">
-      <div class="table-card-header">
-        <h3>Floors</h3>
+    <!-- Overview Tab -->
+    @if (activeTab() === 'overview') {
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-label">Floors</div>
+          <div class="kpi-value">{{ building.TotalFloors }}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Occupied / Available</div>
+          <div class="kpi-value">{{ building.OccupiedSpaces }} / {{ building.AvailableSpaces }}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Maintenance Open</div>
+          <div class="kpi-value">{{ building.MaintenanceOpen }}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Status</div>
+          <div class="kpi-value"><span class="status-pill" [class]="getStatusClass(building.Status)">{{ titleCase(building.Status) }}</span></div>
+        </div>
       </div>
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Floor</th>
-            <th>Rooms</th>
-            <th>Occupied</th>
-            <th>Available</th>
-            <th>Staff</th>
-            <th>Maintenance</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (floor of floors; track floor.name) {
-            <tr>
-              <td class="td-primary">{{ floor.name }}</td>
-              <td>{{ floor.rooms }}</td>
-              <td>{{ floor.occupied }}</td>
-              <td>{{ floor.available }}</td>
-              <td>{{ floor.staff }}</td>
-              <td>
-                @if (floor.maintenance > 0) {
-                  <span class="count-warning">{{ floor.maintenance }}</span>
-                } @else {
-                  <span class="td-muted">0</span>
-                }
-              </td>
-              <td><span class="status-pill" [class]="getStatusClass(floor.status)">{{ floor.status | titlecase }}</span></td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  }
+    }
 
-  <!-- Rooms Tab -->
-  @if (activeTab() === 'rooms') {
-    <div class="filter-bar">
-      <select class="filter-select"><option>All floors</option></select>
-      <select class="filter-select"><option>All statuses</option><option>Occupied</option><option>Available</option><option>Reserved</option><option>Maintenance</option></select>
-      <select class="filter-select"><option>All types</option><option>Office</option><option>Retail</option><option>Warehouse</option></select>
-    </div>
-    <div class="table-card">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Room</th>
-            <th>Floor</th>
-            <th>Type</th>
-            <th>Area</th>
-            <th>Occupant</th>
-            <th>Rent</th>
-            <th>Lease End</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (room of rooms; track room.room) {
-            <tr>
-              <td class="td-primary">{{ room.room }}</td>
-              <td>{{ room.floor }}</td>
-              <td>{{ room.type }}</td>
-              <td class="td-mono">{{ room.area }}</td>
-              <td>{{ room.occupant }}</td>
-              <td class="td-mono">{{ room.rent }}</td>
-              <td class="td-muted">{{ room.leaseEnd }}</td>
-              <td><span class="status-pill" [class]="getStatusClass(room.status)">{{ room.status | titlecase }}</span></td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  }
+    <!-- Rooms Tab -->
+    @if (activeTab() === 'rooms') {
+      <div class="filter-bar">
+        <select class="filter-select" [value]="spaceStatus()" (change)="filterSpaceStatus($any($event.target).value)" aria-label="Filter by status">
+          <option value="">All statuses</option>
+          <option value="occupied">Occupied</option>
+          <option value="available">Available</option>
+          <option value="reserved">Reserved</option>
+          <option value="maintenance">Maintenance</option>
+        </select>
+      </div>
 
-  <!-- Other tabs placeholder -->
-  @if (activeTab() === 'staff' || activeTab() === 'devices' || activeTab() === 'maintenance' || activeTab() === 'documents' || activeTab() === 'utilities') {
-    <div class="empty-state">
-      <div class="empty-icon"><i class="pi pi-inbox"></i></div>
-      <div class="empty-title">{{ activeTab() | titlecase }} tab</div>
-      <div class="empty-text">This section shows {{ activeTab() }} data for the selected building.</div>
-    </div>
+      @if (loading()) {
+        <div class="table-card"><div class="skeleton-rows">@for (i of [1,2,3]; track i) { <div class="skeleton-row"></div> }</div></div>
+      } @else if (spaces() && spaces()!.Items.length > 0) {
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Space</th>
+                <th>Floor</th>
+                <th>Type</th>
+                <th>Area</th>
+                <th>Occupant</th>
+                <th>Rent</th>
+                <th>Lease End</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (space of spaces()!.Items; track space.Id) {
+                <tr>
+                  <td class="td-primary">{{ space.Code }}</td>
+                  <td>{{ space.FloorLabel || '—' }}</td>
+                  <td>{{ space.SpaceType || '—' }}</td>
+                  <td class="td-mono">{{ fmtNumber(space.AreaSqft) }} sq.ft</td>
+                  <td>{{ space.CurrentCustomerName || '—' }}</td>
+                  <td class="td-mono">{{ fmtInr(space.BaseRent) }}</td>
+                  <td class="td-muted">{{ fmtDate(space.LeaseEndDate) }}</td>
+                  <td><span class="status-pill" [class]="getStatusClass(space.Status)">{{ titleCase(space.Status) }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (spaces()!.Pages > 1) {
+          <div class="pagination">
+            <button [disabled]="spacePage() <= 1" (click)="setSpacePage(spacePage() - 1)">Previous</button>
+            <span>Page {{ spacePage() }} of {{ spaces()!.Pages }}</span>
+            <button [disabled]="spacePage() >= spaces()!.Pages" (click)="setSpacePage(spacePage() + 1)">Next</button>
+          </div>
+        }
+      } @else {
+        <div class="empty-state">
+          <div class="empty-icon"><i class="pi pi-th-large"></i></div>
+          <div class="empty-title">No spaces in this building</div>
+          <div class="empty-text">Add spaces to this building to start managing allocations and leases.</div>
+        </div>
+      }
+    }
+
+    <!-- Documents Tab -->
+    @if (activeTab() === 'documents') {
+      <div class="empty-state">
+        <div class="empty-icon"><i class="pi pi-file"></i></div>
+        <div class="empty-title">Documents</div>
+        <div class="empty-text">Building documents, certificates and compliance files will appear here.</div>
+      </div>
+    }
   }
 </div>

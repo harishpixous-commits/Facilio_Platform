@@ -1,46 +1,85 @@
-import { Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, DestroyRef, computed, inject, signal, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, of, Subject, switchMap, forkJoin } from 'rxjs';
+import { apiErrorMessage } from '../../core/api/api.config';
+import { formatNumber, formatInr, formatDate, relativeTime, titleCase } from '../../core/format/format';
+import {
+  QuotationsApi, QuotationListItem, QuotationSummary, Paged,
+  QTN_STATUSES, QTN_STATUS_LABELS, QTN_STATUS_TONE
+} from './quotations.api';
 
 @Component({
   selector: 'app-quotations',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [RouterModule, FormsModule],
   templateUrl: './quotations.component.html',
   styleUrl: './quotations.component.scss'
 })
-export class QuotationsComponent {
-  stageFilter = signal('all');
+export class QuotationsComponent implements OnInit {
+  private readonly api = inject(QuotationsApi);
+  private readonly destroyRef = inject(DestroyRef);
 
-  kpiCards = [
-    { label: 'Total Quotations', value: '42', icon: 'pi-file', iconBg: '#eff6ff', iconColor: '#0e3aab' },
-    { label: 'Total Value', value: '₹1,24,00,000', icon: 'pi-indian-rupee', iconBg: '#ecfdf5', iconColor: '#15803d' },
-    { label: 'Negotiations', value: '6', icon: 'pi-comments', iconBg: '#fff8e8', iconColor: '#a27d17' },
-    { label: 'Ready for Customer', value: '4', icon: 'pi-send', iconBg: '#f0f4fb', iconColor: '#3a56bd' },
-    { label: 'Customer Asked', value: '3', icon: 'pi-question-circle', iconBg: '#fff8e8', iconColor: '#a27d17' },
-    { label: 'Follow-up Due', value: '5', icon: 'pi-clock', iconBg: '#fef2f2', iconColor: '#dc2626' },
-    { label: 'Conversion', value: '36%', icon: 'pi-chart-pie', iconBg: '#ecfdf5', iconColor: '#15803d' },
-  ];
+  readonly statuses = QTN_STATUSES;
+  readonly statusLabels = QTN_STATUS_LABELS;
+  readonly statusTone = QTN_STATUS_TONE;
+  readonly fmtNumber = formatNumber;
+  readonly fmtInr = formatInr;
+  readonly fmtDate = formatDate;
+  readonly relative = relativeTime;
+  readonly titleCase = titleCase;
 
-  pipelineStages = [
-    { label: 'Requested', count: 8, value: '₹22L' },
-    { label: 'Draft', count: 5, value: '₹14L' },
-    { label: 'Sent', count: 7, value: '₹28L' },
-    { label: 'Viewed', count: 4, value: '₹18L' },
-    { label: 'Negotiation', count: 6, value: '₹24L' },
-    { label: 'Ready', count: 4, value: '₹16L' },
-    { label: 'Accepted', count: 15, value: '₹85L' },
-    { label: 'Rejected', count: 2, value: '₹4L' },
-    { label: 'Expired', count: 1, value: '₹2L' },
-  ];
+  loading = signal(true);
+  error = signal('');
+  summary = signal<QuotationSummary | null>(null);
+  data = signal<Paged<QuotationListItem> | null>(null);
+  page = signal(1);
+  statusFilter = signal('');
+  searchText = '';
 
-  quotations = [
-    { customer: 'Greenfield Corp', requirement: '2,500 sq.ft Office', stage: 'Sent', stageClass: 'st-info', value: '₹1,25,000/mo', owner: 'Priya S.', lastActivity: 'Today', action: 'Follow up' },
-    { customer: 'Nexus Technologies', requirement: '1,800 sq.ft Retail', stage: 'Negotiation', stageClass: 'st-warning', value: '₹95,000/mo', owner: 'Rahul M.', lastActivity: 'Yesterday', action: 'Review' },
-    { customer: 'TechPark Solutions', requirement: '5,000 sq.ft Office', stage: 'Accepted', stageClass: 'st-success', value: '₹2,50,000/mo', owner: 'Priya S.', lastActivity: '2 days ago', action: 'Allocate' },
-    { customer: 'CloudNine Retail', requirement: '900 sq.ft Retail', stage: 'Draft', stageClass: 'st-muted', value: '₹48,000/mo', owner: 'Rahul M.', lastActivity: 'Today', action: 'Send quotation' },
-    { customer: 'DataSync Ltd', requirement: '1,200 sq.ft Office', stage: 'Requested', stageClass: 'st-info', value: '₹62,000/mo', owner: 'Unassigned', lastActivity: '3 days ago', action: 'Review' },
-    { customer: 'Meridian Interiors', requirement: '1,500 sq.ft Retail', stage: 'Viewed', stageClass: 'st-info', value: '₹78,000/mo', owner: 'Priya S.', lastActivity: '1 day ago', action: 'Remind sales' },
-    { customer: 'BrightLine Studios', requirement: '3,200 sq.ft Warehouse', stage: 'Expired', stageClass: 'st-muted', value: '₹1,60,000/mo', owner: 'Rahul M.', lastActivity: '30 days ago', action: 'Escalate' },
-  ];
+  private readonly reload$ = new Subject<void>();
+
+  readonly kpiCards = computed(() => {
+    const s = this.summary();
+    if (!s) return [];
+    return [
+      { label: 'Total Quotations', value: formatNumber(s.TotalQuotations), icon: 'pi-file', iconBg: '#eff6ff', iconColor: '#0e3aab' },
+      { label: 'Total Value', value: formatInr(s.TotalValue), icon: 'pi-indian-rupee', iconBg: '#ecfdf5', iconColor: '#15803d' },
+      { label: 'Draft', value: formatNumber(s.Draft), icon: 'pi-file-edit', iconBg: '#f3f4f6', iconColor: '#6b7280' },
+      { label: 'Sent', value: formatNumber(s.Sent), icon: 'pi-send', iconBg: '#eff6ff', iconColor: '#0e3aab' },
+      { label: 'Accepted', value: formatNumber(s.Accepted), icon: 'pi-check-circle', iconBg: '#ecfdf5', iconColor: '#15803d' },
+      { label: 'Accepted Value', value: formatInr(s.AcceptedValue), icon: 'pi-chart-pie', iconBg: '#ecfdf5', iconColor: '#15803d' },
+    ];
+  });
+
+  ngOnInit() {
+    this.reload$.pipe(
+      switchMap(() => {
+        this.loading.set(true);
+        this.error.set('');
+        return forkJoin({
+          summary: this.api.summary().pipe(catchError(() => of(null))),
+          list: this.api.list({
+            page: this.page(), pageSize: 20,
+            search: this.searchText || undefined,
+            status: this.statusFilter() || undefined,
+          }).pipe(catchError(() => of(null))),
+        }).pipe(catchError(err => { this.error.set(apiErrorMessage(err)); return of(null); }));
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(result => {
+      this.loading.set(false);
+      if (result) {
+        if (result.summary) this.summary.set(result.summary);
+        if (result.list) this.data.set(result.list);
+      }
+    });
+    this.reload();
+  }
+
+  reload() { this.reload$.next(); }
+  search(text: string) { this.searchText = text; this.page.set(1); this.reload(); }
+  setPage(p: number) { this.page.set(p); this.reload(); }
+  filterStatus(s: string) { this.statusFilter.set(s); this.page.set(1); this.reload(); }
 }

@@ -4,53 +4,101 @@
     <div class="page-actions"><button class="btn-primary-sm"><i class="pi pi-plus"></i> New Company</button></div>
   </div>
 
-  <div class="kpi-row">
-    @for (c of kpiCards; track c.label) {
-      <div class="kpi-card">
-        <div class="kpi-icon" [style.background]="c.iconBg"><i class="pi" [class]="c.icon" [style.color]="c.iconColor"></i></div>
-        <div class="kpi-label">{{ c.label }}</div>
-        <div class="kpi-value">{{ c.value }}</div>
-        @if (c.sub) { <div class="kpi-sub">{{ c.sub }}</div> }
-      </div>
-    }
-  </div>
+  @if (error()) {
+    <div class="notice notice-error">
+      <i class="pi pi-exclamation-triangle"></i> {{ error() }}
+      <button class="att-btn" (click)="reload()">Retry</button>
+    </div>
+  }
 
-  <div class="section-block">
-    <div class="section-block-header"><h3><i class="pi pi-exclamation-circle"></i> Tenant attention required</h3><span class="count-badge">{{ attentionItems.length }}</span></div>
-    @for (item of attentionItems; track item.text) {
-      <div class="att-row">
-        <div class="att-icon" [class]="item.cls"><i class="pi" [class]="item.icon"></i></div>
-        <span class="att-text">{{ item.text }}</span>
-        <button class="att-btn">{{ item.action }}</button>
-      </div>
-    }
-  </div>
+  <!-- KPI Cards -->
+  @if (loading() && !data()) {
+    <div class="kpi-row">
+      @for (i of [1,2]; track i) {
+        <div class="kpi-card skeleton-card">
+          <div class="skeleton-block" style="width:36px;height:36px;border-radius:8px"></div>
+          <div class="skeleton-block" style="width:60%;height:12px"></div>
+          <div class="skeleton-block" style="width:40%;height:22px"></div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="kpi-row">
+      @for (c of kpiCards(); track c.label) {
+        <div class="kpi-card">
+          <div class="kpi-icon" [style.background]="c.iconBg"><i class="pi" [class]="c.icon" [style.color]="c.iconColor"></i></div>
+          <div class="kpi-label">{{ c.label }}</div>
+          <div class="kpi-value">{{ c.value }}</div>
+        </div>
+      }
+    </div>
+  }
 
+  <!-- Filters -->
   <div class="filter-bar">
-    <select class="filter-select"><option>All industries</option><option>IT Services</option><option>Retail</option><option>Manufacturing</option><option>Media</option></select>
-    <select class="filter-select"><option>Payment: All</option><option>On time</option><option>Overdue</option><option>Pending</option></select>
-    <select class="filter-select"><option>Renewal: All</option><option>30 days</option><option>90 days</option><option>Later</option></select>
-    <select class="filter-select"><option>All statuses</option><option>Active</option><option>Prospect</option><option>Inactive</option></select>
-    <button class="filter-clear">Clear filters</button>
+    <input class="filter-select" type="text" placeholder="Search companies..." [value]="searchText" (keyup.enter)="search($any($event.target).value)" />
+    @if (searchText) {
+      <button class="filter-clear" (click)="searchText = ''; reload()">Clear</button>
+    }
   </div>
 
-  <div class="table-card">
-    <table class="data-table">
-      <thead><tr><th>Company</th><th>Industry</th><th>Space</th><th>Location</th><th>Employees</th><th>Open Requests</th><th>Payment</th><th>Renewal</th><th>Status</th><th>Action</th></tr></thead>
-      <tbody>
-        @for (c of companies; track c.number) {
-          <tr>
-            <td class="td-primary"><a [routerLink]="['/companies', c.number]">{{ c.name }}</a><br><span class="td-sub">{{ c.number }}</span></td>
-            <td>{{ c.industry }}</td><td class="td-mono">{{ c.space }}</td><td>{{ c.location }}</td><td>{{ c.employees }}</td>
-            <td>@if (c.openRequests > 0) { <span class="count-warn">{{ c.openRequests }}</span> } @else { <span class="td-muted">0</span> }</td>
-            <td><span class="status-pill" [class]="getPaymentClass(c.payment)">{{ c.payment }}</span></td>
-            <td class="td-muted">{{ c.renewal }}</td>
-            <td><span class="status-pill" [class]="getStatusClass(c.status)">{{ c.status | titlecase }}</span></td>
-            <td><button class="action-btn">View</button></td>
-          </tr>
+  <!-- Table -->
+  @if (loading() && !data()) {
+    <div class="table-card">
+      <div class="skeleton-rows">
+        @for (i of [1,2,3,4,5,6]; track i) {
+          <div class="skeleton-row"></div>
         }
-      </tbody>
-    </table>
-    <div class="table-footer"><span class="table-count">Showing {{ companies.length }} companies</span></div>
-  </div>
+      </div>
+    </div>
+  } @else if (data(); as d) {
+    @if (d.Items.length === 0) {
+      <div class="empty-state">
+        <i class="pi pi-users" style="font-size:32px;color:#9ca3af"></i>
+        <p>No companies found</p>
+      </div>
+    } @else {
+      <div class="table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Industry</th>
+              <th>Employees</th>
+              <th>Payment</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of d.Items; track c.Id) {
+              <tr class="clickable">
+                <td class="td-primary">
+                  <a [routerLink]="['/companies', c.Id]">{{ c.Name }}</a>
+                  <br><span class="td-sub">{{ c.CustomerNo }}</span>
+                </td>
+                <td>{{ c.Industry || '-' }}</td>
+                <td>{{ c.Employees ?? '-' }}</td>
+                <td><span class="status-pill" [class]="getPaymentClass(c.PaymentStanding)">{{ titleCase(c.PaymentStanding) }}</span></td>
+                <td><span class="status-pill" [class]="getStatusClass(c.Status)">{{ titleCase(c.Status) }}</span></td>
+                <td><a class="action-btn" [routerLink]="['/companies', c.Id]">View</a></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div class="table-footer">
+          <span class="table-count">Showing {{ d.Items.length }} of {{ fmtNumber(d.Total) }} companies</span>
+          @if (d.Pages > 1) {
+            <div class="pagination">
+              <button class="page-btn" [disabled]="page() <= 1" (click)="setPage(page() - 1)">&laquo;</button>
+              @for (pg of [].constructor(d.Pages); track $index) {
+                <button class="page-btn" [class.active]="page() === $index + 1" (click)="setPage($index + 1)">{{ $index + 1 }}</button>
+              }
+              <button class="page-btn" [disabled]="page() >= d.Pages" (click)="setPage(page() + 1)">&raquo;</button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  }
 </div>

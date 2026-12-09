@@ -7,11 +7,46 @@
     </div>
   </div>
 
-  <div class="upload-area">
-    <div class="upload-zone">
-      <i class="pi pi-upload"></i>
-      <p>Drag and drop a CSV or Excel file, or click to browse</p>
-      <button class="btn-outline">Choose file</button>
+  @if (error()) {
+    <div class="notice notice-error">
+      <i class="pi pi-exclamation-triangle"></i> {{ error() }}
+      <button class="btn-primary-sm" (click)="reload()">Retry</button>
     </div>
-  </div>
+  }
+
+  @if (loading() && roles().length === 0) {
+    <div class="table-card">
+      <div class="skeleton-rows">
+        @for (i of [1,2,3,4,5,6]; track i) {
+          <div class="skeleton-row"></div>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="table-card">
+      <table class="data-table">
+        <thead><tr>
+          <th>Role</th>
+          <th>Description</th>
+          <th>Users</th>
+          <th>Permissions</th>
+          <th>System</th>
+        </tr></thead>
+        <tbody>
+          @for (r of roles(); track r.Id) {
+            <tr>
+              <td class="td-primary">{{ r.Name }}</td>
+              <td>{{ r.Description || '-' }}</td>
+              <td>{{ fmtNumber(r.UserCount) }}</td>
+              <td>{{ r.Permissions.length }} keys</td>
+              <td>@if (r.IsSystem) { <span class="status-pill st-active">System</span> }</td>
+            </tr>
+          }
+          @if (roles().length === 0) {
+            <tr><td colspan="5" class="empty-cell">No roles found</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
 </div>

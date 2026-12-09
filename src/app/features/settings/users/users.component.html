@@ -7,59 +7,44 @@
     </div>
   </div>
 
-  <div class="table-card">
-    <table class="data-table">
-      <thead><tr>
-        <th>User (name, email)</th>
-        <th>Role</th>
-        <th>Status</th>
-        <th>Last Active</th>
-        <th>Actions</th>
-      </tr></thead>
-      <tbody>
-        <tr>
-          <td><div class="td-primary">John Doe</div><div class="td-sub">john@pixous.com</div></td>
-          <td>Owner</td>
-          <td><span class="status-pill st-active">Active</span></td>
-          <td>Now</td>
-          <td>—</td>
-        </tr>
-        <tr>
-          <td><div class="td-primary">Priya Sharma</div><div class="td-sub">priya@pixous.com</div></td>
-          <td>Admin</td>
-          <td><span class="status-pill st-active">Active</span></td>
-          <td>2 hr ago</td>
-          <td>Change role</td>
-        </tr>
-        <tr>
-          <td><div class="td-primary">Rahul Mehta</div><div class="td-sub">rahul@pixous.com</div></td>
-          <td>Facility Manager</td>
-          <td><span class="status-pill st-active">Active</span></td>
-          <td>1 day ago</td>
-          <td>Change role</td>
-        </tr>
-        <tr>
-          <td><div class="td-primary">Anita Roy</div><div class="td-sub">anita@pixous.com</div></td>
-          <td>Accountant</td>
-          <td><span class="status-pill st-active">Active</span></td>
-          <td>3 hr ago</td>
-          <td>Change role</td>
-        </tr>
-        <tr>
-          <td><div class="td-primary">Suresh Kumar</div><div class="td-sub">suresh@pixous.com</div></td>
-          <td>Technician</td>
-          <td><span class="status-pill st-active">Active</span></td>
-          <td>30 min ago</td>
-          <td>Change role</td>
-        </tr>
-        <tr>
-          <td><div class="td-primary">Guest Viewer</div><div class="td-sub">viewer@test.com</div></td>
-          <td>Viewer</td>
-          <td><span class="status-pill st-invited">Invited</span></td>
-          <td>—</td>
-          <td>Resend invite</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  @if (error()) {
+    <div class="notice notice-error">
+      <i class="pi pi-exclamation-triangle"></i> {{ error() }}
+      <button class="btn-primary-sm" (click)="reload()">Retry</button>
+    </div>
+  }
+
+  @if (loading() && users().length === 0) {
+    <div class="table-card">
+      <div class="skeleton-rows">
+        @for (i of [1,2,3,4,5]; track i) {
+          <div class="skeleton-row"></div>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="table-card">
+      <table class="data-table">
+        <thead><tr>
+          <th>User</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Last Active</th>
+        </tr></thead>
+        <tbody>
+          @for (u of users(); track u.Id) {
+            <tr>
+              <td><div class="td-primary">{{ u.FullName }}</div><div class="td-sub">{{ u.Email }}</div></td>
+              <td>{{ u.Roles.length ? titleCase(u.Roles[0]) : '-' }}</td>
+              <td><span class="status-pill" [class]="statusClass(u.Status)">{{ titleCase(u.Status) }}</span></td>
+              <td class="td-muted">{{ u.LastLoginAt ? relative(u.LastLoginAt) : '-' }}</td>
+            </tr>
+          }
+          @if (users().length === 0) {
+            <tr><td colspan="4" class="empty-cell">No users found</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
 </div>

@@ -1,20 +1,206 @@
 <div class="company-detail-page">
-  <div class="page-header"><div class="breadcrumb"><a routerLink="/companies">Companies</a> <i class="pi pi-angle-right"></i> TechPark Solutions</div>
-    <div class="detail-header"><div class="detail-title"><h1>TechPark Solutions</h1><span class="company-num">TEN-0001</span><span class="status-pill st-active">Active</span><span class="status-pill st-verified">Verified</span></div>
-    <div class="detail-actions"><button class="btn-outline"><i class="pi pi-bell"></i> Remind</button><button class="btn-outline"><i class="pi pi-refresh"></i> Renew</button><button class="btn-primary-sm"><i class="pi pi-file"></i> Create quotation</button><button class="btn-primary-sm"><i class="pi pi-receipt"></i> Create bill</button></div></div>
+  <div class="page-header">
+    <div class="breadcrumb"><a routerLink="/companies">Companies</a> <i class="pi pi-angle-right"></i> {{ company()?.Name || 'Loading...' }}</div>
+
+    @if (error()) {
+      <div class="notice notice-error">
+        <i class="pi pi-exclamation-triangle"></i> {{ error() }}
+        <button class="action-btn" (click)="reload()">Retry</button>
+      </div>
+    }
+
+    @if (company(); as c) {
+      <div class="detail-header">
+        <div class="detail-title">
+          <h1>{{ c.Name }}</h1>
+          <span class="company-num">{{ c.CustomerNo }}</span>
+          <span class="status-pill st-active">{{ titleCase(c.Status) }}</span>
+          @if (c.VerificationStatus === 'verified') {
+            <span class="status-pill st-verified">Verified</span>
+          }
+        </div>
+        <div class="detail-actions">
+          <button class="btn-outline"><i class="pi pi-bell"></i> Remind</button>
+          <button class="btn-outline"><i class="pi pi-refresh"></i> Renew</button>
+        </div>
+      </div>
+    }
   </div>
-  <div class="detail-tabs"><button class="tab-btn active">Overview</button><button class="tab-btn">Contacts</button><button class="tab-btn">Spaces & Parking</button><button class="tab-btn">Leases</button><button class="tab-btn">Invoices & Payments</button><button class="tab-btn">Requests</button><button class="tab-btn">Documents</button><button class="tab-btn">Activity</button></div>
-  <div class="detail-grid">
-    <div class="detail-info"><div class="info-card"><h4>Company Information</h4><div class="info-row"><span>Industry</span><span>Technology</span></div><div class="info-row"><span>Employees</span><span>45</span></div><div class="info-row"><span>Space</span><span>1,200 sq.ft (1F-101)</span></div><div class="info-row"><span>Location</span><span>Building A, 1st Floor</span></div><div class="info-row"><span>Renewal</span><span>15 Mar 2027</span></div><div class="info-row"><span>Payment Status</span><span class="text-success">Up to date</span></div></div></div>
-    <div class="detail-contacts"><div class="info-card"><h4>Primary Contact</h4><div class="contact-card"><div class="contact-avatar">RP</div><div class="contact-info"><strong>Ravi Patel</strong><span>CTO · ravi@techpark.com</span><span>+91 98765 43210</span></div></div></div></div>
+
+  <div class="detail-tabs">
+    <button class="tab-btn" [class.active]="activeTab() === 'overview'" (click)="activeTab.set('overview')">Overview</button>
+    <button class="tab-btn" [class.active]="activeTab() === 'contacts'" (click)="activeTab.set('contacts')">Contacts</button>
+    <button class="tab-btn" [class.active]="activeTab() === 'spaces'" (click)="activeTab.set('spaces')">Spaces & Parking</button>
+    <button class="tab-btn" [class.active]="activeTab() === 'leases'" (click)="activeTab.set('leases')">Leases</button>
+    <button class="tab-btn" [class.active]="activeTab() === 'invoices'" (click)="activeTab.set('invoices')">Invoices & Payments</button>
   </div>
-  <div class="detail-tables">
-    <div class="info-card"><h4>Leases</h4><table class="data-table"><thead><tr><th>Lease #</th><th>Space</th><th>Term</th><th>Rent</th><th>End Date</th><th>Status</th></tr></thead><tbody>
-      <tr><td class="td-primary">LSE-0012</td><td>1F-101</td><td>24 months</td><td class="td-mono">₹60,000/mo</td><td>15 Mar 2027</td><td><span class="status-pill st-active">Active</span></td></tr>
-    </tbody></table></div>
-    <div class="info-card"><h4>Recent Invoices</h4><table class="data-table"><thead><tr><th>Invoice</th><th>Period</th><th>Amount</th><th>Status</th></tr></thead><tbody>
-      <tr><td class="td-primary">INV-0034</td><td>Dec 2026</td><td class="td-mono">₹65,400</td><td><span class="status-pill st-paid">Paid</span></td></tr>
-      <tr><td class="td-primary">INV-0028</td><td>Nov 2026</td><td class="td-mono">₹65,400</td><td><span class="status-pill st-paid">Paid</span></td></tr>
-    </tbody></table></div>
-  </div>
+
+  @if (loading() && !company()) {
+    <div class="skeleton-rows">
+      @for (i of [1,2,3,4]; track i) {
+        <div class="skeleton-row"></div>
+      }
+    </div>
+  }
+
+  @if (company(); as c) {
+    <!-- Overview -->
+    @if (activeTab() === 'overview') {
+      <div class="detail-grid">
+        <div class="info-card">
+          <h4>Company Information</h4>
+          <div class="info-row"><span>Industry</span><span>{{ c.Industry || '-' }}</span></div>
+          <div class="info-row"><span>Employees</span><span>{{ c.Employees ?? '-' }}</span></div>
+          <div class="info-row"><span>GSTIN</span><span>{{ c.Gstin || '-' }}</span></div>
+          <div class="info-row"><span>PAN</span><span>{{ c.Pan || '-' }}</span></div>
+          <div class="info-row"><span>Reg. ID</span><span>{{ c.RegistrationId || '-' }}</span></div>
+          <div class="info-row"><span>Billing Address</span><span>{{ c.BillingAddress || '-' }}</span></div>
+          <div class="info-row"><span>Renewal Date</span><span>{{ c.RenewalDate ? fmtDate(c.RenewalDate) : '-' }}</span></div>
+          <div class="info-row"><span>Payment Standing</span><span [class.text-success]="c.PaymentStanding === 'good'">{{ titleCase(c.PaymentStanding) }}</span></div>
+        </div>
+
+        <div class="info-card">
+          <h4>Primary Contact</h4>
+          @for (ct of c.Contacts; track ct.Id) {
+            @if (ct.IsPrimary) {
+              <div class="contact-card">
+                <div class="contact-avatar">{{ initials(ct.Name) }}</div>
+                <div class="contact-info">
+                  <strong>{{ ct.Name }}</strong>
+                  <span>{{ ct.Designation || '' }}{{ ct.Designation && ct.Email ? ' · ' : '' }}{{ ct.Email || '' }}</span>
+                  @if (ct.Phone) { <span>{{ ct.Phone }}</span> }
+                </div>
+              </div>
+            }
+          }
+          @if (c.Contacts.length === 0) {
+            <p class="empty-text">No contacts on file</p>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Contacts -->
+    @if (activeTab() === 'contacts') {
+      <div class="info-card">
+        <h4>All Contacts</h4>
+        @if (c.Contacts.length === 0) {
+          <p class="empty-text">No contacts</p>
+        } @else {
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Designation</th><th>Email</th><th>Phone</th><th>Primary</th></tr></thead>
+            <tbody>
+              @for (ct of c.Contacts; track ct.Id) {
+                <tr>
+                  <td class="td-primary">{{ ct.Name }}</td>
+                  <td>{{ ct.Designation || '-' }}</td>
+                  <td>{{ ct.Email || '-' }}</td>
+                  <td>{{ ct.Phone || '-' }}</td>
+                  <td>@if (ct.IsPrimary) { <span class="status-pill st-active">Primary</span> }</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    }
+
+    <!-- Spaces & Allocations -->
+    @if (activeTab() === 'spaces') {
+      <div class="info-card">
+        <h4>Space Allocations</h4>
+        @if (c.Allocations.length === 0) {
+          <p class="empty-text">No space allocations</p>
+        } @else {
+          <table class="data-table">
+            <thead><tr><th>Space Code</th><th>Building</th><th>Status</th><th>Allocated</th></tr></thead>
+            <tbody>
+              @for (a of c.Allocations; track a.Id) {
+                <tr>
+                  <td class="td-primary">{{ a.SpaceCode }}</td>
+                  <td>{{ a.BuildingName || '-' }}</td>
+                  <td><span class="status-pill st-active">{{ titleCase(a.Status) }}</span></td>
+                  <td class="td-muted">{{ a.AllocatedAt ? fmtDate(a.AllocatedAt) : '-' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    }
+
+    <!-- Leases -->
+    @if (activeTab() === 'leases') {
+      <div class="info-card">
+        <h4>Leases</h4>
+        @if (c.Leases.length === 0) {
+          <p class="empty-text">No leases</p>
+        } @else {
+          <table class="data-table">
+            <thead><tr><th>Lease #</th><th>Status</th><th>Start</th><th>End</th><th>Rent / mo</th></tr></thead>
+            <tbody>
+              @for (l of c.Leases; track l.Id) {
+                <tr>
+                  <td class="td-primary">{{ l.LeaseNo }}</td>
+                  <td><span class="status-pill st-active">{{ titleCase(l.Status) }}</span></td>
+                  <td>{{ fmtDate(l.StartDate) }}</td>
+                  <td>{{ fmtDate(l.EndDate) }}</td>
+                  <td class="td-mono">{{ fmtInr(l.MonthlyRent) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    }
+
+    <!-- Invoices & Payments -->
+    @if (activeTab() === 'invoices') {
+      <div class="detail-tables">
+        <div class="info-card">
+          <h4>Recent Invoices</h4>
+          @if (c.Invoices.length === 0) {
+            <p class="empty-text">No invoices</p>
+          } @else {
+            <table class="data-table">
+              <thead><tr><th>Invoice</th><th>Total</th><th>Balance Due</th><th>Due Date</th><th>Status</th></tr></thead>
+              <tbody>
+                @for (inv of c.Invoices; track inv.Id) {
+                  <tr>
+                    <td class="td-primary">{{ inv.InvoiceNo }}</td>
+                    <td class="td-mono">{{ fmtInr(inv.GrandTotal) }}</td>
+                    <td class="td-mono">{{ fmtInr(inv.BalanceDue) }}</td>
+                    <td>{{ fmtDate(inv.DueDate) }}</td>
+                    <td><span class="status-pill st-paid">{{ titleCase(inv.Status) }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+
+        <div class="info-card">
+          <h4>Recent Payments</h4>
+          @if (c.Payments.length === 0) {
+            <p class="empty-text">No payments</p>
+          } @else {
+            <table class="data-table">
+              <thead><tr><th>Payment #</th><th>Amount</th><th>Method</th><th>Paid On</th><th>Status</th></tr></thead>
+              <tbody>
+                @for (pmt of c.Payments; track pmt.Id) {
+                  <tr>
+                    <td class="td-primary">{{ pmt.PaymentNo }}</td>
+                    <td class="td-mono">{{ fmtInr(pmt.Amount) }}</td>
+                    <td>{{ titleCase(pmt.Method) }}</td>
+                    <td class="td-muted">{{ pmt.PaidOn ? fmtDate(pmt.PaidOn) : '-' }}</td>
+                    <td><span class="status-pill st-paid">{{ titleCase(pmt.Status) }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      </div>
+    }
+  }
 </div>

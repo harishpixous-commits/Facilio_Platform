@@ -7,20 +7,65 @@
     </div>
   </div>
 
-  <div class="archive-tabs">
-    <button class="archive-tab active">Archived</button>
-    <button class="archive-tab">Deleted</button>
+  @if (error()) {
+    <div class="notice notice-error">
+      <i class="pi pi-exclamation-triangle"></i> {{ error() }}
+      <button class="btn-primary-sm" (click)="reload()">Retry</button>
+    </div>
+  }
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <select class="filter-select" [value]="typeFilter()" (change)="filterType($any($event.target).value)">
+      <option value="">All types</option>
+      @for (t of entityTypes; track t) {
+        <option [value]="t">{{ titleCase(t) }}</option>
+      }
+    </select>
   </div>
-  <div class="archive-grid">
-    <div class="archive-tile"><i class="pi pi-folder"></i><span>Leads</span><span class="archive-count">0</span></div>
-    <div class="archive-tile"><i class="pi pi-folder"></i><span>Companies</span><span class="archive-count">0</span></div>
-    <div class="archive-tile"><i class="pi pi-folder"></i><span>Quotations</span><span class="archive-count">0</span></div>
-    <div class="archive-tile"><i class="pi pi-folder"></i><span>Buildings</span><span class="archive-count">0</span></div>
-    <div class="archive-tile"><i class="pi pi-folder"></i><span>Spaces</span><span class="archive-count">0</span></div>
-    <div class="archive-tile"><i class="pi pi-folder"></i><span>Parking</span><span class="archive-count">0</span></div>
-    <div class="archive-tile"><i class="pi pi-folder"></i><span>Assets</span><span class="archive-count">0</span></div>
-    <div class="archive-tile"><i class="pi pi-folder"></i><span>Maintenance</span><span class="archive-count">0</span></div>
-    <div class="archive-tile"><i class="pi pi-folder"></i><span>Billing</span><span class="archive-count">0</span></div>
-    <div class="archive-tile"><i class="pi pi-folder"></i><span>Payments</span><span class="archive-count">0</span></div>
-  </div>
+
+  @if (loading() && !data()) {
+    <div class="table-card">
+      <div class="skeleton-rows">
+        @for (i of [1,2,3,4,5]; track i) {
+          <div class="skeleton-row"></div>
+        }
+      </div>
+    </div>
+  } @else if (data(); as d) {
+    @if (d.Items.length === 0) {
+      <div class="table-card">
+        <div class="empty-cell">No archived items</div>
+      </div>
+    } @else {
+      <div class="table-card">
+        <table class="data-table">
+          <thead><tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Deleted</th>
+            <th>Deleted By</th>
+            <th>Action</th>
+          </tr></thead>
+          <tbody>
+            @for (item of d.Items; track item.Id) {
+              <tr>
+                <td class="td-primary">{{ item.Name }}</td>
+                <td>{{ titleCase(item.EntityType) }}</td>
+                <td class="td-muted">{{ fmtDate(item.DeletedAt) }}</td>
+                <td>{{ item.DeletedByName || '-' }}</td>
+                <td>
+                  @if (item.CanRestore) {
+                    <button class="btn-secondary-sm" (click)="restore(item)">Restore</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid #e5e7eb">
+          <span style="font-size:13px;color:#6b7280">{{ fmtNumber(d.Total) }} items</span>
+        </div>
+      </div>
+    }
+  }
 </div>

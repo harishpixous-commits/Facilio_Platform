@@ -9,127 +9,290 @@
       <button class="btn-outline" routerLink="/lead-upload">
         <i class="pi pi-upload"></i> Upload Leads
       </button>
-      <button class="btn-primary-sm">
+      <button class="btn-primary-sm" (click)="activeTab.set('leads')">
         <i class="pi pi-plus"></i> Add Lead
       </button>
     </div>
   </div>
 
-  <!-- KPI Cards -->
-  <div class="kpi-row">
-    @for (card of kpiCards; track card.label) {
-      <div class="kpi-card">
-        <div class="kpi-icon" [style.background]="card.iconBg">
-          <i class="pi" [class]="card.icon" [style.color]="card.iconColor"></i>
-        </div>
-        <div class="kpi-label">{{ card.label }}</div>
-        <div class="kpi-value">{{ card.value }}</div>
-      </div>
-    }
-  </div>
+  @if (error()) {
+    <div class="notice notice-error">
+      <i class="pi pi-exclamation-triangle"></i>
+      {{ error() }}
+      <button class="att-btn" (click)="reload()">Retry</button>
+    </div>
+  }
 
-  <!-- Tabs: Attention, Performance, Communication -->
+  <!-- KPI Cards -->
+  @if (loading() && !pipeline()) {
+    <div class="kpi-row">
+      @for (i of [1,2,3,4,5,6]; track i) {
+        <div class="kpi-card skeleton-card">
+          <div class="skeleton-block" style="width:36px;height:36px;border-radius:8px"></div>
+          <div class="skeleton-block" style="width:60%;height:12px"></div>
+          <div class="skeleton-block" style="width:40%;height:22px"></div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="kpi-row">
+      @for (card of kpiCards(); track card.label) {
+        <div class="kpi-card">
+          <div class="kpi-icon" [style.background]="card.iconBg">
+            <i class="pi" [class]="card.icon" [style.color]="card.iconColor"></i>
+          </div>
+          <div class="kpi-label">{{ card.label }}</div>
+          <div class="kpi-value">{{ card.value }}</div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Tabs -->
   <div class="hub-tabs">
-    <button class="hub-tab" [class.active]="activeTab() === 'attention'" (click)="activeTab.set('attention')">
-      <i class="pi pi-exclamation-circle"></i> Needs your attention
+    <button class="hub-tab" [class.active]="activeTab() === 'pipeline'" (click)="activeTab.set('pipeline')">
+      <i class="pi pi-chart-bar"></i> Pipeline
     </button>
-    <button class="hub-tab" [class.active]="activeTab() === 'performance'" (click)="activeTab.set('performance')">
-      <i class="pi pi-chart-bar"></i> Performance
+    <button class="hub-tab" [class.active]="activeTab() === 'leads'" (click)="activeTab.set('leads')">
+      <i class="pi pi-users"></i> Leads
     </button>
-    <button class="hub-tab" [class.active]="activeTab() === 'communication'" (click)="activeTab.set('communication')">
-      <i class="pi pi-comments"></i> Communication
+    <button class="hub-tab" [class.active]="activeTab() === 'followups'" (click)="activeTab.set('followups')">
+      <i class="pi pi-clock"></i> Follow-ups
     </button>
     <a class="hub-tab-link" routerLink="/reports">
       <i class="pi pi-external-link"></i> Report
     </a>
   </div>
 
-  @if (activeTab() === 'attention') {
-    <div class="attention-section">
-      @for (item of attentionItems; track item.text) {
-        <div class="att-row">
-          <div class="att-icon" [class]="item.iconClass">
-            <i class="pi" [class]="item.icon"></i>
-          </div>
-          <span class="att-text">{{ item.text }}</span>
-          <button class="att-btn">{{ item.action }}</button>
+  <!-- Pipeline Tab -->
+  @if (activeTab() === 'pipeline') {
+    @if (pipeline(); as p) {
+      <div class="pipeline-section">
+        <h3 class="section-label">Sales pipeline</h3>
+        <div class="pipeline-bar">
+          @for (stage of p.Stages; track stage.Stage) {
+            <div class="pipeline-stage"
+                 [class.active]="stageFilter() === stage.Stage"
+                 (click)="filterStage(stageFilter() === stage.Stage ? '' : stage.Stage)">
+              <span class="stage-count">{{ fmtNumber(stage.Count) }}</span>
+              <span class="stage-label">{{ stageLabels[stage.Stage] || titleCase(stage.Stage) }}</span>
+              <span class="stage-value">{{ fmtInr(stage.Value) }}</span>
+            </div>
+          }
         </div>
+      </div>
+    }
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <select class="filter-select" [value]="stageFilter()" (change)="filterStage($any($event.target).value)">
+        <option value="">All stages</option>
+        @for (s of stages; track s) {
+          <option [value]="s">{{ stageLabels[s] }}</option>
+        }
+      </select>
+      <input class="filter-select" type="text" placeholder="Search leads..." [value]="searchText" (keyup.enter)="search($any($event.target).value)" />
+      @if (stageFilter() || searchText) {
+        <button class="filter-clear" (click)="stageFilter.set(''); searchText = ''; reload()">Clear filters</button>
       }
     </div>
+
+    <!-- Leads table -->
+    @if (loading() && !leads()) {
+      <div class="table-card">
+        <div class="skeleton-rows">
+          @for (i of [1,2,3,4,5]; track i) {
+            <div class="skeleton-row"></div>
+          }
+        </div>
+      </div>
+    } @else if (leads(); as data) {
+      @if (data.Items.length === 0) {
+        <div class="table-card empty-state">
+          <i class="pi pi-inbox"></i>
+          <p>No leads found</p>
+        </div>
+      } @else {
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Contact</th>
+                <th>Requirement</th>
+                <th>Stage</th>
+                <th>Est. Value</th>
+                <th>Owner</th>
+                <th>Updated</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (lead of data.Items; track lead.Id) {
+                <tr class="clickable">
+                  <td class="td-primary">{{ lead.CompanyName }}</td>
+                  <td>{{ lead.ContactName }}</td>
+                  <td>{{ lead.Requirement || '-' }}</td>
+                  <td>
+                    <span [class]="'status-badge status-' + (stageTone[lead.Stage] || 'info')">
+                      {{ stageLabels[lead.Stage] || titleCase(lead.Stage) }}
+                    </span>
+                  </td>
+                  <td class="td-mono">{{ fmtInr(lead.EstimatedValue) }}</td>
+                  <td>{{ lead.OwnerName || '-' }}</td>
+                  <td class="td-muted">{{ lead.UpdatedAt ? relative(lead.UpdatedAt) : fmtDate(lead.CreatedAt) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <div class="table-footer">
+            <span class="table-count">Showing {{ data.Items.length }} of {{ fmtNumber(data.Total) }} leads</span>
+            @if (data.Pages > 1) {
+              <div class="pagination">
+                <button class="page-btn" [disabled]="page() <= 1" (click)="setPage(page() - 1)">&laquo;</button>
+                @for (pg of [].constructor(data.Pages); track $index) {
+                  <button class="page-btn" [class.active]="page() === $index + 1" (click)="setPage($index + 1)">{{ $index + 1 }}</button>
+                }
+                <button class="page-btn" [disabled]="page() >= data.Pages" (click)="setPage(page() + 1)">&raquo;</button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    }
   }
 
-  <!-- Pipeline Bar -->
-  <div class="pipeline-section">
-    <h3 class="section-label">Sales pipeline</h3>
-    <div class="pipeline-bar">
-      @for (stage of pipelineStages; track stage.label) {
-        <div class="pipeline-stage" [class.active]="stageFilter() === stage.label" (click)="stageFilter.set(stageFilter() === stage.label ? 'all' : stage.label)">
-          <span class="stage-count">{{ stage.count }}</span>
-          <span class="stage-label">{{ stage.label }}</span>
-          <span class="stage-value">{{ stage.value }}</span>
+  <!-- Leads Tab -->
+  @if (activeTab() === 'leads') {
+    <div class="filter-bar">
+      <select class="filter-select" [value]="stageFilter()" (change)="filterStage($any($event.target).value)">
+        <option value="">All stages</option>
+        @for (s of stages; track s) {
+          <option [value]="s">{{ stageLabels[s] }}</option>
+        }
+      </select>
+      <input class="filter-select" type="text" placeholder="Search leads..." [value]="searchText" (keyup.enter)="search($any($event.target).value)" />
+      @if (stageFilter() || searchText) {
+        <button class="filter-clear" (click)="stageFilter.set(''); searchText = ''; reload()">Clear filters</button>
+      }
+    </div>
+
+    @if (loading() && !leads()) {
+      <div class="table-card">
+        <div class="skeleton-rows">
+          @for (i of [1,2,3,4,5,6,7,8]; track i) {
+            <div class="skeleton-row"></div>
+          }
+        </div>
+      </div>
+    } @else if (leads(); as data) {
+      @if (data.Items.length === 0) {
+        <div class="table-card empty-state">
+          <i class="pi pi-inbox"></i>
+          <p>No leads match your filters</p>
+        </div>
+      } @else {
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Contact</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Requirement</th>
+                <th>Stage</th>
+                <th>Est. Value</th>
+                <th>Owner</th>
+                <th>AI Score</th>
+                <th>Next Follow-up</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (lead of data.Items; track lead.Id) {
+                <tr class="clickable">
+                  <td class="td-primary">{{ lead.CompanyName }}</td>
+                  <td>{{ lead.ContactName }}</td>
+                  <td class="td-muted">{{ lead.Email || '-' }}</td>
+                  <td class="td-muted">{{ lead.Phone || '-' }}</td>
+                  <td>{{ lead.Requirement || '-' }}</td>
+                  <td>
+                    <span [class]="'status-badge status-' + (stageTone[lead.Stage] || 'info')">
+                      {{ stageLabels[lead.Stage] || titleCase(lead.Stage) }}
+                    </span>
+                  </td>
+                  <td class="td-mono">{{ fmtInr(lead.EstimatedValue) }}</td>
+                  <td>{{ lead.OwnerName || '-' }}</td>
+                  <td class="td-mono">{{ lead.AiScore ?? '-' }}</td>
+                  <td class="td-muted">{{ lead.NextFollowUpAt ? fmtDate(lead.NextFollowUpAt) : '-' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <div class="table-footer">
+            <span class="table-count">Showing {{ data.Items.length }} of {{ fmtNumber(data.Total) }} leads</span>
+            @if (data.Pages > 1) {
+              <div class="pagination">
+                <button class="page-btn" [disabled]="page() <= 1" (click)="setPage(page() - 1)">&laquo;</button>
+                @for (pg of [].constructor(data.Pages); track $index) {
+                  <button class="page-btn" [class.active]="page() === $index + 1" (click)="setPage($index + 1)">{{ $index + 1 }}</button>
+                }
+                <button class="page-btn" [disabled]="page() >= data.Pages" (click)="setPage(page() + 1)">&raquo;</button>
+              </div>
+            }
+          </div>
         </div>
       }
-    </div>
-  </div>
+    }
+  }
 
-  <!-- Filters -->
-  <div class="filter-bar">
-    <select class="filter-select" [value]="stageFilter()" (change)="stageFilter.set($any($event.target).value)">
-      <option value="all">All stages</option>
-      @for (stage of pipelineStages; track stage.label) {
-        <option [value]="stage.label">{{ stage.label }}</option>
-      }
-    </select>
-    <select class="filter-select" [value]="ownerFilter()" (change)="ownerFilter.set($any($event.target).value)">
-      <option value="all">All owners</option>
-      <option value="Priya S.">Priya S.</option>
-      <option value="Rahul M.">Rahul M.</option>
-    </select>
-    <select class="filter-select">
-      <option>Last activity: All</option>
-      <option>Today</option>
-      <option>This week</option>
-    </select>
-    <button class="filter-clear">Clear filters</button>
-  </div>
-
-  <!-- Leads Table -->
-  <div class="table-card">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>Customer</th>
-          <th>Requirement</th>
-          <th>Stage</th>
-          <th>Value / month</th>
-          <th>Owner</th>
-          <th>Last Activity</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (lead of leads; track lead.customer) {
-          <tr>
-            <td class="td-primary">{{ lead.customer }}</td>
-            <td>{{ lead.requirement }}</td>
-            <td><span class="status-badge" [class]="lead.stageClass">{{ lead.stage }}</span></td>
-            <td class="td-mono">{{ lead.valuePerMonth }}</td>
-            <td>{{ lead.owner }}</td>
-            <td class="td-muted">{{ lead.lastActivity }}</td>
-            <td><button class="action-btn">{{ lead.action }}</button></td>
-          </tr>
-        }
-      </tbody>
-    </table>
-    <div class="table-footer">
-      <span class="table-count">Showing {{ leads.length }} of {{ leads.length }} leads</span>
-      <div class="table-pager">
-        <select class="rows-select">
-          <option>10 rows</option>
-          <option>20 rows</option>
-          <option>50 rows</option>
-        </select>
+  <!-- Follow-ups Tab -->
+  @if (activeTab() === 'followups') {
+    @if (loading() && !leads()) {
+      <div class="table-card">
+        <div class="skeleton-rows">
+          @for (i of [1,2,3,4,5]; track i) {
+            <div class="skeleton-row"></div>
+          }
+        </div>
       </div>
-    </div>
-  </div>
+    } @else if (leads(); as data) {
+      @if (data.Items.length === 0) {
+        <div class="table-card empty-state">
+          <i class="pi pi-calendar"></i>
+          <p>No upcoming follow-ups</p>
+        </div>
+      } @else {
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Contact</th>
+                <th>Stage</th>
+                <th>Next Follow-up</th>
+                <th>Owner</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (lead of data.Items; track lead.Id) {
+                @if (lead.NextFollowUpAt) {
+                  <tr class="clickable">
+                    <td class="td-primary">{{ lead.CompanyName }}</td>
+                    <td>{{ lead.ContactName }}</td>
+                    <td>
+                      <span [class]="'status-badge status-' + (stageTone[lead.Stage] || 'info')">
+                        {{ stageLabels[lead.Stage] || titleCase(lead.Stage) }}
+                      </span>
+                    </td>
+                    <td>{{ fmtDate(lead.NextFollowUpAt) }}</td>
+                    <td>{{ lead.OwnerName || '-' }}</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  }
 </div>

@@ -1,57 +1,133 @@
-import { Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Component, DestroyRef, computed, inject, signal, OnInit } from '@angular/core';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, of, Subject, switchMap, forkJoin } from 'rxjs';
+import { apiErrorMessage } from '../../core/api/api.config';
+import { SessionService } from '../../core/auth/session.service';
+import { BuildingScope } from '../../core/scope/building-scope.service';
+import { formatDate, formatInr, formatNumber, titleCase } from '../../core/format/format';
+import { BuildingsApi, BuildingListItem, SpaceListItem, Paged } from './buildings.api';
 
 @Component({
   selector: 'app-buildings',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [RouterModule, FormsModule],
   templateUrl: './buildings.component.html',
   styleUrl: './buildings.component.scss'
 })
-export class BuildingsComponent {
-  activeTab = signal<'overview' | 'floors' | 'rooms' | 'staff' | 'devices' | 'maintenance' | 'documents' | 'utilities'>('overview');
+export class BuildingsComponent implements OnInit {
+  private readonly api = inject(BuildingsApi);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly scope = inject(BuildingScope);
+  readonly session = inject(SessionService);
 
-  summaryCards = [
-    { label: 'Total Floors', value: '12', icon: 'pi-building', iconBg: '#eff6ff', iconColor: '#0e3aab' },
-    { label: 'Occupied / Available', value: '86 / 24', icon: 'pi-th-large', iconBg: '#ecfdf5', iconColor: '#15803d' },
-    { label: 'Staff Present', value: '18', icon: 'pi-users', iconBg: '#f0f4fb', iconColor: '#3a56bd' },
-    { label: 'Infrastructure', value: 'Healthy', icon: 'pi-check-circle', iconBg: '#ecfdf5', iconColor: '#15803d' },
-    { label: 'Maintenance Open', value: '5', icon: 'pi-wrench', iconBg: '#fff8e8', iconColor: '#a27d17' },
-    { label: 'Tickets', value: '3', icon: 'pi-ticket', iconBg: '#fef2f2', iconColor: '#dc2626' },
-  ];
+  readonly fmtDate = formatDate;
+  readonly fmtInr = formatInr;
+  readonly fmtNumber = formatNumber;
+  readonly titleCase = titleCase;
 
-  floors = [
-    { name: 'Ground Floor', rooms: 12, occupied: 10, available: 2, staff: 3, maintenance: 0, status: 'active' },
-    { name: '1st Floor', rooms: 14, occupied: 12, available: 2, staff: 2, maintenance: 1, status: 'active' },
-    { name: '2nd Floor', rooms: 14, occupied: 14, available: 0, staff: 2, maintenance: 0, status: 'active' },
-    { name: '3rd Floor', rooms: 12, occupied: 10, available: 2, staff: 3, maintenance: 2, status: 'active' },
-    { name: '4th Floor', rooms: 10, occupied: 8, available: 2, staff: 2, maintenance: 0, status: 'active' },
-    { name: '5th Floor', rooms: 10, occupied: 6, available: 4, staff: 1, maintenance: 1, status: 'active' },
-    { name: '6th Floor', rooms: 10, occupied: 8, available: 2, staff: 2, maintenance: 0, status: 'active' },
-    { name: '7th Floor', rooms: 8, occupied: 5, available: 3, staff: 1, maintenance: 1, status: 'renovation' },
-    { name: 'Basement', rooms: 6, occupied: 3, available: 3, staff: 1, maintenance: 0, status: 'active' },
-    { name: 'Terrace', rooms: 4, occupied: 0, available: 4, staff: 1, maintenance: 0, status: 'inactive' },
-  ];
+  activeTab = signal<'overview' | 'floors' | 'rooms' | 'documents'>('overview');
+  loading = signal(true);
+  error = signal('');
 
-  rooms = [
-    { room: '1F-101', floor: '1st Floor', type: 'Office', area: '1,200 sq.ft', occupant: 'TechPark Solutions', rent: '₹60,000', leaseEnd: '15 Mar 2027', status: 'occupied' },
-    { room: '1F-102', floor: '1st Floor', type: 'Office', area: '800 sq.ft', occupant: '—', rent: '—', leaseEnd: '—', status: 'available' },
-    { room: '2F-201', floor: '2nd Floor', type: 'Retail', area: '1,500 sq.ft', occupant: 'CloudNine Retail', rent: '₹85,000', leaseEnd: '30 Jun 2027', status: 'occupied' },
-    { room: '3F-301', floor: '3rd Floor', type: 'Warehouse', area: '2,000 sq.ft', occupant: 'DataSync Ltd', rent: '₹90,000', leaseEnd: '10 Jan 2027', status: 'occupied' },
-    { room: '4F-401', floor: '4th Floor', type: 'Office', area: '1,800 sq.ft', occupant: '—', rent: '—', leaseEnd: '—', status: 'reserved' },
-    { room: '5F-501', floor: '5th Floor', type: 'Office', area: '1,000 sq.ft', occupant: '—', rent: '—', leaseEnd: '—', status: 'maintenance' },
-    { room: 'GF-01', floor: 'Ground Floor', type: 'Retail', area: '2,500 sq.ft', occupant: 'Nexus Technologies', rent: '₹1,25,000', leaseEnd: '20 Sep 2027', status: 'occupied' },
-  ];
+  buildings = signal<Paged<BuildingListItem> | null>(null);
+  spaces = signal<Paged<SpaceListItem> | null>(null);
+  selectedBuilding = signal<BuildingListItem | null>(null);
 
-  actions = [
-    { text: 'Maintenance approval pending — Lift repair (Floor 3)', action: 'Approve', icon: 'pi-wrench', iconClass: 'att-amber' },
-    { text: 'Fire safety certificate expiring in 15 days', action: 'Upload', icon: 'pi-shield', iconClass: 'att-red' },
-    { text: 'Lease renewal due — TechPark Solutions (30 days)', action: 'Review', icon: 'pi-file', iconClass: 'att-blue' },
-  ];
+  page = signal(1);
+  searchText = '';
+  statusFilter = signal('');
+  spacePage = signal(1);
+  spaceStatus = signal('');
+
+  readonly canCreate = computed(() => this.session.can('buildings.create'));
+
+  private readonly reload$ = new Subject<void>();
+
+  readonly summaryCards = computed(() => {
+    const b = this.buildings();
+    if (!b || !b.Items.length) return [];
+    const items = b.Items;
+    const totalFloors = items.reduce((s, i) => s + (i.TotalFloors || 0), 0);
+    const occupied = items.reduce((s, i) => s + (i.OccupiedSpaces || 0), 0);
+    const available = items.reduce((s, i) => s + (i.AvailableSpaces || 0), 0);
+    const maintenance = items.reduce((s, i) => s + (i.MaintenanceOpen || 0), 0);
+    return [
+      { label: 'Total Buildings', value: formatNumber(items.length), icon: 'pi-building', iconBg: '#eff6ff', iconColor: '#0e3aab' },
+      { label: 'Total Floors', value: formatNumber(totalFloors), icon: 'pi-th-large', iconBg: '#ecfdf5', iconColor: '#15803d' },
+      { label: 'Occupied Spaces', value: formatNumber(occupied), icon: 'pi-check-circle', iconBg: '#ecfdf5', iconColor: '#15803d' },
+      { label: 'Available Spaces', value: formatNumber(available), icon: 'pi-inbox', iconBg: '#eff6ff', iconColor: '#0e3aab' },
+      { label: 'Maintenance Open', value: formatNumber(maintenance), icon: 'pi-wrench', iconBg: '#fff8e8', iconColor: '#a27d17' },
+      { label: 'Total', value: formatNumber(b.Total), icon: 'pi-chart-bar', iconBg: '#f0f4fb', iconColor: '#3a56bd' },
+    ];
+  });
+
+  ngOnInit() {
+    const id = this.route.snapshot.paramMap.get('id');
+    this.reload$.pipe(
+      switchMap(() => {
+        this.loading.set(true);
+        this.error.set('');
+        return forkJoin({
+          buildings: this.api.list({ page: this.page(), pageSize: 20, search: this.searchText || undefined }),
+          spaces: this.api.spaces({ page: this.spacePage(), pageSize: 20, buildingId: this.selectedBuilding()?.Id, status: this.spaceStatus() || undefined }),
+        }).pipe(catchError(err => { this.error.set(apiErrorMessage(err)); return of(null); }));
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(result => {
+      this.loading.set(false);
+      if (result) {
+        this.buildings.set(result.buildings);
+        this.spaces.set(result.spaces);
+        if (id && !this.selectedBuilding()) {
+          const found = result.buildings.Items.find(b => b.Id === id);
+          if (found) this.selectedBuilding.set(found);
+        }
+      }
+    });
+
+    this.scope.changes.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.reload());
+    this.reload();
+  }
+
+  reload() { this.reload$.next(); }
+
+  selectBuilding(b: BuildingListItem) {
+    this.selectedBuilding.set(b);
+    this.router.navigate(['/app/buildings', b.Id], { replaceUrl: true });
+    this.spacePage.set(1);
+    this.reload();
+  }
+
+  backToList() {
+    this.selectedBuilding.set(null);
+    this.router.navigate(['/app/buildings'], { replaceUrl: true });
+    this.reload();
+  }
+
+  search(text: string) {
+    this.searchText = text;
+    this.page.set(1);
+    this.reload();
+  }
+
+  setPage(p: number) { this.page.set(p); this.reload(); }
+  setSpacePage(p: number) { this.spacePage.set(p); this.reload(); }
+  filterSpaceStatus(status: string) { this.spaceStatus.set(status); this.spacePage.set(1); this.reload(); }
 
   getStatusClass(status: string): string {
-    const map: Record<string, string> = { occupied: 'status-success', available: 'status-available', reserved: 'status-warning', maintenance: 'status-error', active: 'status-success', inactive: 'status-muted', renovation: 'status-warning' };
+    const map: Record<string, string> = { occupied: 'status-success', available: 'status-available', active: 'status-success', inactive: 'status-muted', reserved: 'status-warning', maintenance: 'status-error', renovation: 'status-warning' };
     return map[status] || '';
+  }
+
+  exportCsv() {
+    this.api.exportCsv('buildings').subscribe(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'buildings.csv'; a.click();
+      URL.revokeObjectURL(url);
+    });
   }
 }

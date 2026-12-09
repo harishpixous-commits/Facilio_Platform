@@ -46,3 +46,8 @@
 .contact-avatar { width: 44px; height: 44px; border-radius: 50%; background: t.$color-primary; color: #fff; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; }
 .contact-info { display: flex; flex-direction: column; gap: 2px; strong { font-size: 14px; } span { font-size: 13px; color: #6b7280; } }
 .detail-tables { display: flex; flex-direction: column; gap: 16px; }
+.notice { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 8px; font-size: 13.5px; &.notice-error { background: #fef2f2; color: #dc2626; } }
+.skeleton-rows { padding: 0; }
+.skeleton-row { height: 48px; border-bottom: 1px solid #f1f1f1; background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.empty-text { font-size: 14px; color: #6b7280; }

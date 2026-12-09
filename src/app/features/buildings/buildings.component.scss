@@ -95,4 +95,31 @@
   .empty-text { font-size: 14px; color: t.$color-text-muted; max-width: 400px; }
 }
 
+.page-actions { display: flex; gap: 8px; align-items: center; }
+.btn-primary { padding: 8px 16px; border-radius: t.$radius-md; border: none; background: t.$color-primary; color: #fff;
+  font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  &:hover { background: t.$color-primary-dark; }
+}
+.filter-input { padding: 8px 12px; border-radius: t.$radius-md; border: 1px solid t.$color-border; background: t.$color-surface;
+  font-size: 13px; color: t.$color-text-body; min-width: 200px;
+  &:focus { outline: none; border-color: t.$color-primary; box-shadow: 0 0 0 2px t.$color-primary-soft; }
+}
+.back-btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; border: none; background: none;
+  font-size: 13px; color: t.$color-primary; cursor: pointer; font-weight: 500;
+  &:hover { text-decoration: underline; }
+}
+.notice { @include m.card; padding: 14px 20px; display: flex; align-items: center; gap: 10px; font-size: 13.5px;
+  &.notice-error { border-left: 3px solid t.$color-error; color: t.$color-error; }
+}
+.skeleton-rows { display: flex; flex-direction: column; gap: 8px; padding: 20px; }
+.skeleton-row { height: 44px; border-radius: t.$radius-md; background: linear-gradient(90deg, #f0f0f4 25%, #e8e8ee 50%, #f0f0f4 75%);
+  background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.pagination { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 0;
+  button { padding: 6px 14px; border-radius: t.$radius-md; border: 1px solid t.$color-border; background: t.$color-surface;
+    font-size: 13px; cursor: pointer; &:disabled { opacity: 0.5; cursor: default; } &:hover:not(:disabled) { border-color: t.$color-primary; } }
+  span { font-size: 13px; color: t.$color-text-muted; }
+}
+.clickable { cursor: pointer; }
+
 @include m.tablet { .data-table { display: block; overflow-x: auto; } }

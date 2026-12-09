@@ -2,57 +2,114 @@
   <div class="page-header">
     <div><h1>Billing</h1><p class="page-sub">Invoices, status and reminders</p></div>
     <div class="page-actions">
-      <button class="btn-outline"><i class="pi pi-download"></i> Export</button>
       <button class="btn-primary-sm" routerLink="/billing/create"><i class="pi pi-plus"></i> Create Bill</button>
     </div>
   </div>
 
-  <div class="kpi-row">
-    @for (c of kpiCards; track c.label) {
-      <div class="kpi-card">
-        <div class="kpi-icon" [style.background]="c.iconBg"><i class="pi" [class]="c.icon" [style.color]="c.iconColor"></i></div>
-        <div class="kpi-label">{{ c.label }}</div>
-        <div class="kpi-value">{{ c.value }}</div>
+  @if (error()) {
+    <div class="notice notice-error">
+      <i class="pi pi-exclamation-triangle"></i> {{ error() }}
+      <button class="action-btn" (click)="reload()">Retry</button>
+    </div>
+  }
+
+  <!-- KPI Cards -->
+  @if (loading() && !data()) {
+    <div class="kpi-row">
+      @for (i of [1]; track i) {
+        <div class="kpi-card skeleton-card">
+          <div class="skeleton-block" style="width:36px;height:36px;border-radius:8px"></div>
+          <div class="skeleton-block" style="width:60%;height:12px"></div>
+          <div class="skeleton-block" style="width:40%;height:22px"></div>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="kpi-row">
+      @for (c of kpiCards(); track c.label) {
+        <div class="kpi-card">
+          <div class="kpi-icon" [style.background]="c.iconBg"><i class="pi" [class]="c.icon" [style.color]="c.iconColor"></i></div>
+          <div class="kpi-label">{{ c.label }}</div>
+          <div class="kpi-value">{{ c.value }}</div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Filters -->
+  <div class="filter-bar">
+    <select class="filter-select" [value]="statusFilter()" (change)="filterStatus($any($event.target).value)">
+      <option value="">All statuses</option>
+      @for (s of statuses; track s) {
+        <option [value]="s">{{ statusLabels[s] }}</option>
+      }
+    </select>
+    <input class="filter-select" type="text" placeholder="Search invoices..." [value]="searchText" (keyup.enter)="search($any($event.target).value)" />
+    @if (statusFilter() || searchText) {
+      <button class="filter-clear" (click)="statusFilter.set(''); searchText = ''; reload()">Clear filters</button>
+    }
+  </div>
+
+  <!-- Table -->
+  @if (loading() && !data()) {
+    <div class="table-card">
+      <div class="skeleton-rows">
+        @for (i of [1,2,3,4,5,6]; track i) {
+          <div class="skeleton-row"></div>
+        }
+      </div>
+    </div>
+  } @else if (data(); as d) {
+    @if (d.Items.length === 0) {
+      <div class="empty-state">
+        <i class="pi pi-receipt" style="font-size:32px;color:#9ca3af"></i>
+        <p>No invoices found</p>
+      </div>
+    } @else {
+      <div class="table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Invoice #</th>
+              <th>Customer</th>
+              <th>Status</th>
+              <th>Total</th>
+              <th>Balance Due</th>
+              <th>Due Date</th>
+              <th>Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (inv of d.Items; track inv.Id) {
+              <tr class="clickable">
+                <td class="td-primary">{{ inv.InvoiceNo }}</td>
+                <td>{{ inv.CustomerName || '-' }}</td>
+                <td>
+                  <span [class]="'status-pill st-' + (statusTone[inv.Status] || 'muted')">
+                    {{ statusLabels[inv.Status] || titleCase(inv.Status) }}
+                  </span>
+                </td>
+                <td class="td-mono">{{ fmtInr(inv.GrandTotal) }}</td>
+                <td class="td-mono">{{ fmtInr(inv.BalanceDue) }}</td>
+                <td class="td-muted">{{ fmtDate(inv.DueDate) }}</td>
+                <td class="td-muted">{{ relative(inv.CreatedAt) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div class="table-footer">
+          <span class="table-count">Showing {{ d.Items.length }} of {{ fmtNumber(d.Total) }} invoices</span>
+          @if (d.Pages > 1) {
+            <div class="pagination">
+              <button class="page-btn" [disabled]="page() <= 1" (click)="setPage(page() - 1)">&laquo;</button>
+              @for (pg of [].constructor(d.Pages); track $index) {
+                <button class="page-btn" [class.active]="page() === $index + 1" (click)="setPage($index + 1)">{{ $index + 1 }}</button>
+              }
+              <button class="page-btn" [disabled]="page() >= d.Pages" (click)="setPage(page() + 1)">&raquo;</button>
+            </div>
+          }
+        </div>
       </div>
     }
-  </div>
-
-  <!-- Payment Reminders -->
-  <div class="section-block">
-    <div class="section-block-header"><h3><i class="pi pi-bell"></i> Payment reminders</h3><span class="count-badge">{{ reminders.length }}</span></div>
-    @for (r of reminders; track r.text) {
-      <div class="att-row"><div class="att-icon att-red"><i class="pi pi-exclamation-circle"></i></div><span class="att-text">{{ r.text }}</span><button class="att-btn">{{ r.action }}</button></div>
-    }
-  </div>
-
-  <!-- Status Overview -->
-  <div class="status-overview">
-    @for (s of statusOverview; track s.label) {
-      <div class="ov-item" [class]="s.cls"><span class="ov-count">{{ s.count }}</span><span class="ov-label">{{ s.label }}</span></div>
-    }
-  </div>
-
-  <div class="filter-bar">
-    <select class="filter-select"><option>All statuses</option><option>Draft</option><option>Sent</option><option>Due</option><option>Overdue</option><option>Partially Paid</option><option>Paid</option><option>Cancelled</option></select>
-    <select class="filter-select"><option>All buildings</option></select>
-    <select class="filter-select"><option>Billing period: All</option><option>Nov 2026</option><option>Oct 2026</option><option>Sep 2026</option></select>
-    <button class="filter-clear">Clear filters</button>
-  </div>
-
-  <div class="table-card">
-    <table class="data-table">
-      <thead><tr><th>Tenant</th><th>Invoice ID</th><th>Status</th><th>Amount</th><th>Billing Period</th><th>Due Date</th><th>Action</th></tr></thead>
-      <tbody>
-        @for (b of bills; track b.invoiceId) {
-          <tr>
-            <td class="td-primary">{{ b.tenant }}</td><td>{{ b.invoiceId }}</td>
-            <td><span class="status-pill" [class]="b.statusCls">{{ b.status }}</span></td>
-            <td class="td-mono">{{ b.amount }}</td><td>{{ b.billingPeriod }}</td><td class="td-muted">{{ b.dueDate }}</td>
-            <td><button class="action-btn">{{ b.action }}</button></td>
-          </tr>
-        }
-      </tbody>
-    </table>
-    <div class="table-footer"><span class="table-count">Showing {{ bills.length }} invoices</span></div>
-  </div>
+  }
 </div>

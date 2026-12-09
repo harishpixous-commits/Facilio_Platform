@@ -2,55 +2,116 @@
   <div class="page-header">
     <div><h1>Quotations</h1><p class="page-sub">Quotation pipeline and follow-ups</p></div>
     <div class="page-actions">
-      <button class="btn-outline"><i class="pi pi-download"></i> Download PDF</button>
       <button class="btn-primary-sm" routerLink="/quotations/create"><i class="pi pi-plus"></i> Create Quotation</button>
     </div>
   </div>
 
-  <div class="kpi-row">
-    @for (c of kpiCards; track c.label) {
-      <div class="kpi-card">
-        <div class="kpi-icon" [style.background]="c.iconBg"><i class="pi" [class]="c.icon" [style.color]="c.iconColor"></i></div>
-        <div class="kpi-label">{{ c.label }}</div>
-        <div class="kpi-value">{{ c.value }}</div>
-      </div>
-    }
-  </div>
+  @if (error()) {
+    <div class="notice notice-error">
+      <i class="pi pi-exclamation-triangle"></i> {{ error() }}
+      <button class="action-btn" (click)="reload()">Retry</button>
+    </div>
+  }
 
-  <div class="pipeline-section">
-    <h4 class="section-label">Quotation pipeline</h4>
-    <div class="pipeline-bar">
-      @for (s of pipelineStages; track s.label) {
-        <div class="pipeline-stage" [class.active]="stageFilter() === s.label" (click)="stageFilter.set(stageFilter()===s.label?'all':s.label)">
-          <span class="stage-count">{{ s.count }}</span>
-          <span class="stage-label">{{ s.label }}</span>
-          <span class="stage-value">{{ s.value }}</span>
+  <!-- KPI Cards -->
+  @if (loading() && !summary()) {
+    <div class="kpi-row">
+      @for (i of [1,2,3,4,5,6]; track i) {
+        <div class="kpi-card skeleton-card">
+          <div class="skeleton-block" style="width:36px;height:36px;border-radius:8px"></div>
+          <div class="skeleton-block" style="width:60%;height:12px"></div>
+          <div class="skeleton-block" style="width:40%;height:22px"></div>
         </div>
       }
     </div>
-  </div>
+  } @else {
+    <div class="kpi-row">
+      @for (c of kpiCards(); track c.label) {
+        <div class="kpi-card">
+          <div class="kpi-icon" [style.background]="c.iconBg"><i class="pi" [class]="c.icon" [style.color]="c.iconColor"></i></div>
+          <div class="kpi-label">{{ c.label }}</div>
+          <div class="kpi-value">{{ c.value }}</div>
+        </div>
+      }
+    </div>
+  }
 
+  <!-- Filters -->
   <div class="filter-bar">
-    <select class="filter-select"><option>All stages</option>@for (s of pipelineStages; track s.label) { <option>{{ s.label }}</option> }</select>
-    <select class="filter-select"><option>All owners</option><option>Priya S.</option><option>Rahul M.</option></select>
-    <select class="filter-select"><option>Last activity: All</option><option>Today</option><option>This week</option></select>
-    <button class="filter-clear">Clear filters</button>
+    <select class="filter-select" [value]="statusFilter()" (change)="filterStatus($any($event.target).value)">
+      <option value="">All statuses</option>
+      @for (s of statuses; track s) {
+        <option [value]="s">{{ statusLabels[s] }}</option>
+      }
+    </select>
+    <input class="filter-select" type="text" placeholder="Search quotations..." [value]="searchText" (keyup.enter)="search($any($event.target).value)" />
+    @if (statusFilter() || searchText) {
+      <button class="filter-clear" (click)="statusFilter.set(''); searchText = ''; reload()">Clear filters</button>
+    }
   </div>
 
-  <div class="table-card">
-    <table class="data-table">
-      <thead><tr><th>Customer</th><th>Requirement</th><th>Stage</th><th>Value</th><th>Owner</th><th>Last Activity</th><th>Action</th></tr></thead>
-      <tbody>
-        @for (q of quotations; track q.customer) {
-          <tr>
-            <td class="td-primary">{{ q.customer }}</td><td>{{ q.requirement }}</td>
-            <td><span class="status-pill" [class]="q.stageClass">{{ q.stage }}</span></td>
-            <td class="td-mono">{{ q.value }}</td><td>{{ q.owner }}</td><td class="td-muted">{{ q.lastActivity }}</td>
-            <td><button class="action-btn">{{ q.action }}</button></td>
-          </tr>
+  <!-- Table -->
+  @if (loading() && !data()) {
+    <div class="table-card">
+      <div class="skeleton-rows">
+        @for (i of [1,2,3,4,5,6]; track i) {
+          <div class="skeleton-row"></div>
         }
-      </tbody>
-    </table>
-    <div class="table-footer"><span class="table-count">Showing {{ quotations.length }} quotations</span></div>
-  </div>
+      </div>
+    </div>
+  } @else if (data(); as d) {
+    @if (d.Items.length === 0) {
+      <div class="empty-state">
+        <i class="pi pi-file" style="font-size:32px;color:#9ca3af"></i>
+        <p>No quotations found</p>
+      </div>
+    } @else {
+      <div class="table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Quote #</th>
+              <th>Customer</th>
+              <th>Space</th>
+              <th>Status</th>
+              <th>Total</th>
+              <th>Valid Until</th>
+              <th>Owner</th>
+              <th>Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (q of d.Items; track q.Id) {
+              <tr class="clickable">
+                <td class="td-primary">{{ q.QuoteNo }}</td>
+                <td>{{ q.CustomerName || '-' }}</td>
+                <td>{{ q.SpaceCode || '-' }}@if (q.BuildingName) { <span class="td-sub"> ({{ q.BuildingName }})</span> }</td>
+                <td>
+                  <span [class]="'status-pill st-' + (statusTone[q.Status] || 'muted')">
+                    {{ statusLabels[q.Status] || titleCase(q.Status) }}
+                  </span>
+                </td>
+                <td class="td-mono">{{ fmtInr(q.Total) }}</td>
+                <td class="td-muted">{{ q.ValidUntil ? fmtDate(q.ValidUntil) : '-' }}</td>
+                <td>{{ q.OwnerName || '-' }}</td>
+                <td class="td-muted">{{ relative(q.CreatedAt) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div class="table-footer">
+          <span class="table-count">Showing {{ d.Items.length }} of {{ fmtNumber(d.Total) }} quotations</span>
+          @if (d.Pages > 1) {
+            <div class="pagination">
+              <button class="page-btn" [disabled]="page() <= 1" (click)="setPage(page() - 1)">&laquo;</button>
+              @for (pg of [].constructor(d.Pages); track $index) {
+                <button class="page-btn" [class.active]="page() === $index + 1" (click)="setPage($index + 1)">{{ $index + 1 }}</button>
+              }
+              <button class="page-btn" [disabled]="page() >= d.Pages" (click)="setPage(page() + 1)">&raquo;</button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  }
 </div>
