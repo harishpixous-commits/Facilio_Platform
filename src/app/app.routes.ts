@@ -1,5 +1,6 @@
 import { Routes, UrlMatchResult, UrlSegment } from '@angular/router';
 import { SitePageComponent } from './site/page/site-page.component';
+import { SITE_V3_ROUTES } from './site/v3/site-v3.routes';
 
 /// /platform/<short> links from older pages and campaigns.
 const PLATFORM_SLUGS: Record<string, string> = {
@@ -23,6 +24,10 @@ function consoleMatcher(segments: UrlSegment[]): UrlMatchResult | null {
 }
 
 export const routes: Routes = [
+  // ---- Public website, new design (v3). These marketing paths use the new pages; every other
+  // website address still comes from the Site content CMS at the end of this list. ----
+  ...SITE_V3_ROUTES,
+
   // ---- Public website: short links. Every other website page is the CMS route at the end. ----
   { path: 'platform', pathMatch: 'full', redirectTo: 'platform-overview' },
   { path: 'platform/:slug', redirectTo: ({ params }) => `/product/${PLATFORM_SLUGS[params['slug']] ?? params['slug']}` },

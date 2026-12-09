@@ -1,0 +1,156 @@
+<section class="v3-hero">
+  <div class="v3-hero-copy">
+    <span class="v3-eyebrow"><span class="v3-dot"></span> Building operations platform</span>
+    <h1>Run every building <em>like your best</em> building.</h1>
+    <p class="v3-lede">
+      Assets, maintenance, inspections, tenants, leases and money in one console.
+      Six roles, one login, and a record of every decision — from the rooftop unit
+      to the rent roll.
+    </p>
+    <div class="v3-cta-row">
+      <a class="v3-btn v3-btn-solid" routerLink="/request-demo">Book a demo</a>
+      <a class="v3-btn v3-btn-line" routerLink="/platform">Explore the platform</a>
+    </div>
+    <ul class="v3-chips" aria-label="What you get">
+      <li>No mock screens</li>
+      <li>Six role views</li>
+      <li>Tenant self-service</li>
+      <li>Audit trail</li>
+    </ul>
+  </div>
+
+  <div class="v3-hero-art">
+    <div class="v3-art-glow" aria-hidden="true"></div>
+    <div class="v3-art-frame">
+      <img src="/site-assets/v3/hero-tower.webp" width="1600" height="900"
+           alt="A glass office tower lit from inside at dusk" fetchpriority="high" />
+    </div>
+    <div class="v3-float v3-float-b">
+      <span class="v3-float-label">Occupancy</span>
+      <strong>94%</strong>
+      <div class="v3-meter"><span style="width: 94%"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="v3-stats" aria-label="Platform facts">
+  <div><strong>8</strong><span>connected modules</span></div>
+  <div><strong>6</strong><span>built-in roles</span></div>
+  <div><strong>150</strong><span>permission keys</span></div>
+  <div><strong>1</strong><span>console for the whole portfolio</span></div>
+</section>
+
+<section class="v3-section" id="modules">
+  <div class="v3-section-head">
+    <span class="v3-eyebrow">The module map</span>
+    <h2>Every discipline, one record.</h2>
+    <p>Each module writes to the same building record. A failed inspection becomes a work order, a work order consumes stock, the stock reaches an invoice.</p>
+  </div>
+
+  <div class="v3-grid">
+    @for (m of modules; track m.title) {
+      <article class="v3-card">
+        <span class="v3-card-index">{{ $index + 1 < 10 ? '0' + ($index + 1) : $index + 1 }}</span>
+        <h3>{{ m.title }}</h3>
+        <p>{{ m.text }}</p>
+      </article>
+    }
+  </div>
+</section>
+
+<section class="v3-section v3-section-tight">
+  <div class="v3-split">
+    <div>
+      <span class="v3-eyebrow">In the field</span>
+      <h2 style="margin-top: 14px;">A technician should not have to walk back to a desk.</h2>
+      <p>My work opens the jobs assigned to a role and a building. One tap starts the clock, a checklist proves the work, photos attach as evidence, and a scan opens the asset record.</p>
+      <ul class="v3-list">
+        <li>Start, hold, resume and complete from a phone</li>
+        <li>Checklists that block completion until done</li>
+        <li>Parts and labour recorded against the job</li>
+        <li>Works offline; actions send when the signal returns</li>
+      </ul>
+    </div>
+    <div class="v3-art-frame">
+      <img src="/site-assets/v3/technician-phone.webp" width="1600" height="900" loading="lazy"
+           alt="A technician checking an equipment label with a phone in a plant room" />
+    </div>
+  </div>
+</section>
+
+<section class="v3-band">
+  <div class="v3-band-inner">
+    <div class="v3-band-copy">
+      <span class="v3-eyebrow v3-eyebrow-light">How a rollout works</span>
+      <h2>Three weeks from spreadsheet to system.</h2>
+      <ol class="v3-steps">
+        @for (s of steps; track s.n) {
+          <li>
+            <span class="v3-step-n">{{ s.n }}</span>
+            <div>
+              <h3>{{ s.title }}</h3>
+              <p>{{ s.text }}</p>
+            </div>
+          </li>
+        }
+      </ol>
+    </div>
+    <div class="v3-band-art">
+      <img src="/site-assets/v3/phone-work-order.webp" width="1200" height="1500" loading="lazy"
+           alt="Hands holding a phone with a work order checklist in a plant room" />
+    </div>
+  </div>
+</section>
+
+<section class="v3-section">
+  <div class="v3-split">
+    <div class="v3-art-frame">
+      <img src="/site-assets/v3/office-interior.webp" width="1600" height="900" loading="lazy"
+           alt="Two people talking on a bright office floor" />
+    </div>
+    <div>
+      <span class="v3-eyebrow">Tenants and money</span>
+      <h2 style="margin-top: 14px;">The lease, the invoice and the space agree.</h2>
+      <p>Companies, contacts, spaces and parking allocations sit on one customer record. Quotations follow the pipeline, the lease sets the rent, and billing runs on each building’s own cycle.</p>
+      <ul class="v3-list">
+        <li>Space availability and allocation wizard</li>
+        <li>Quotations with items, follow-ups and expiry</li>
+        <li>Invoices, payments and receipts with reminders</li>
+        <li>Double-entry ledger and trial balance</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="v3-section v3-section-tight">
+  <div class="v3-section-head">
+    <span class="v3-eyebrow">Roles, not workarounds</span>
+    <h2>Everyone sees only what they should.</h2>
+    <p>The API decides the numbers, not the screen. A technician never receives revenue. A viewer never receives an edit button. Out-of-scope records answer as if they do not exist.</p>
+  </div>
+
+  <div class="v3-roles">
+    <div class="v3-role"><h3>Owner</h3><p>Portfolio P&amp;L, leases, approvals, organisation settings.</p></div>
+    <div class="v3-role"><h3>Facility manager</h3><p>Work orders, vendors, inspections, service requests.</p></div>
+    <div class="v3-role"><h3>Accountant</h3><p>Invoices, payments, receipts, ledger and exports.</p></div>
+    <div class="v3-role"><h3>Technician</h3><p>My work, one-tap start, checklists, photos, scan.</p></div>
+    <div class="v3-role"><h3>Viewer</h3><p>Read-only buildings and dashboards for stakeholders.</p></div>
+    <div class="v3-role"><h3>Tenant</h3><p>A public portal: raise a request, follow its status.</p></div>
+  </div>
+</section>
+
+<section class="v3-quote">
+  <p>“We stopped asking which sheet was right. The building has one record now — the job, the part, the bill and the tenant all point at the same asset.”</p>
+  <span>Facilities lead, commercial portfolio · deployment in progress</span>
+</section>
+
+<section class="v3-cta">
+  <div>
+    <h2>See your own building in the console.</h2>
+    <p>Bring one building. We load it in the demo and walk your team through a full month of operations.</p>
+  </div>
+  <div class="v3-cta-actions">
+    <a class="v3-btn v3-btn-solid" routerLink="/request-demo">Book a demo</a>
+    <a class="v3-btn v3-btn-line" routerLink="/contact">Talk to us</a>
+  </div>
+</section>
