@@ -1,0 +1,934 @@
+// Facilio One — data model (Phase 1)
+// Provider is SQLite for local dev/preview; written to port cleanly to
+// PostgreSQL + PostGIS later. Portability rules applied throughout:
+//   * Money is stored as INTEGER minor units (paise) — never Float/Decimal.
+//   * "Enums" are String columns (SQLite has no enum type); allowed values are
+//     documented inline and validated at the app layer (see src/lib/enums.ts).
+//   * JSON payloads (geometry, config, snapshots) are stored as String columns
+//     containing JSON text — this connector has no Json type — and are read/written
+//     via the json() helpers in src/lib/json.ts. They map to Postgres jsonb later.
+//   * Geometry is stored as GeoJSON text now; a separate model3dRef points at a
+//     future 3D asset. Becomes real PostGIS geometry later.
+//   * operatorOrgId is denormalised onto every property-scoped record and is
+//     enforced by the repository-layer operator-org guard on every access.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// IDENTITY & ACCESS
+// ============================================================
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  phone        String?
+  passwordHash String? // scrypt; null until account activated
+  status       String    @default("active") // active | invited | disabled
+  emailVerified Boolean  @default(false)
+  isPlatform   Boolean   @default(false) // platform super admin flag
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  memberships        Membership[]
+  sessions           Session[]
+  invitationsSent    Invitation[]        @relation("InvitedBy")
+  auditLogs          AuditLog[]          @relation("ActorAudit")
+  emailVerifications EmailVerification[]
+  passwordResets     PasswordReset[]
+  mfaFactors         MfaFactor[]
+  uploadedDocuments  StoredDocument[]    @relation("UploadedBy")
+  assignedApps       Application[]       @relation("ApplicationAssignee")
+  notifications      Notification[]
+}
+
+// An Org is either the operating company (OPERATOR / PLATFORM) or a leasing
+// tenant company (TENANT). Tenant orgs carry operatorOrgId = their landlord.
+model Org {
+  id            String   @id @default(cuid())
+  kind          String // PLATFORM | OPERATOR | TENANT
+  name          String
+  legalName     String?
+  operatorOrgId String? // for TENANT orgs: the operator they belong to
+  gstNumber     String?
+  panNumber     String?
+  industryProfileId String?
+  profile       String?
+  status        String   @default("active") // active | pending | disabled
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  parentOperator Org?  @relation("OperatorTenants", fields: [operatorOrgId], references: [id])
+  tenants        Org[] @relation("OperatorTenants")
+
+  memberships   Membership[]
+  roles         Role[]
+  invitations   Invitation[]
+  properties    Property[]        @relation("OperatorProperties")
+  allocations   SpaceAllocation[] @relation("TenantAllocations")
+  applications  Application[]     @relation("TenantApplications")
+  auditLogs     AuditLog[]        @relation("OrgAudit")
+  notifications Notification[]
+
+  @@index([operatorOrgId])
+  @@index([kind])
+}
+
+model Membership {
+  id        String   @id @default(cuid())
+  userId    String
+  orgId     String
+  status    String   @default("active") // active | invited | suspended
+  createdAt DateTime @default(now())
+
+  user  User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  org   Org              @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  roles MembershipRole[]
+
+  @@unique([userId, orgId])
+  @@index([orgId])
+}
+
+model Role {
+  id       String  @id @default(cuid())
+  orgId    String? // null = system role available to all orgs
+  key      String
+  name     String
+  portal   String // OPERATOR | TENANT | FIELD | PLATFORM
+  isSystem Boolean @default(false)
+  description String?
+
+  org             Org?             @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  permissions     RolePermission[]
+  membershipRoles MembershipRole[]
+  invitations     Invitation[]
+
+  @@unique([orgId, key])
+  @@index([portal])
+}
+
+model Permission {
+  id       String @id @default(cuid())
+  resource String
+  action   String
+  label    String?
+  phase    Int    @default(1) // module phase (1 = active now)
+
+  roles RolePermission[]
+
+  @@unique([resource, action])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model MembershipRole {
+  id           String    @id @default(cuid())
+  membershipId String
+  roleId       String
+  scopeType    String    @default("ORG") // ORG | PROPERTY | BUILDING | FLOOR | ZONE
+  scopeId      String? // null when scopeType = ORG
+  expiresAt    DateTime?
+  createdAt    DateTime  @default(now())
+
+  membership Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@index([membershipId])
+  @@index([roleId])
+}
+
+model Invitation {
+  id              String    @id @default(cuid())
+  orgId           String
+  email           String
+  roleId          String
+  scopeType       String    @default("ORG")
+  scopeId         String?
+  tokenHash       String    @unique
+  status          String    @default("pending") // pending | accepted | expired | revoked
+  invitedByUserId String
+  expiresAt       DateTime
+  acceptedAt      DateTime?
+  createdAt       DateTime  @default(now())
+
+  org       Org  @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  role      Role @relation(fields: [roleId], references: [id])
+  invitedBy User @relation("InvitedBy", fields: [invitedByUserId], references: [id])
+
+  @@index([orgId])
+  @@index([email])
+}
+
+model Session {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  device     String?
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  email     String
+  ip        String?
+  success   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([email, createdAt])
+  @@index([ip, createdAt])
+}
+
+model EmailVerification {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PasswordReset {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model MfaFactor {
+  id          String    @id @default(cuid())
+  userId      String
+  type        String // totp
+  secret      String?
+  confirmedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  orgId        String?
+  operatorOrgId String?
+  actorUserId  String?
+  actorRole    String?
+  action       String
+  resourceType String
+  resourceId   String?
+  before       String?
+  after        String?
+  reason       String?
+  ip           String?
+  source       String? // web | api | system
+  createdAt    DateTime @default(now())
+
+  org   Org?  @relation("OrgAudit", fields: [orgId], references: [id])
+  actor User? @relation("ActorAudit", fields: [actorUserId], references: [id])
+
+  @@index([orgId])
+  @@index([operatorOrgId])
+  @@index([resourceType, resourceId])
+}
+
+// ============================================================
+// CONFIGURATION LAYER  (Global -> PropertyType -> Industry -> Property)
+// ============================================================
+
+model PropertyType {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  isSystem    Boolean  @default(true)
+  description String?
+  createdAt   DateTime @default(now())
+
+  properties Property[]
+}
+
+model IndustryProfile {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  isSystem    Boolean  @default(true)
+  description String?
+  createdAt   DateTime @default(now())
+
+  propertyIndustries PropertyIndustry[]
+}
+
+// A ModuleDefinition is the catalog of platform modules. Enable/disable is
+// driven by ModuleToggle rows resolved across config profiles.
+model ModuleDefinition {
+  id          String  @id @default(cuid())
+  key         String  @unique
+  name        String
+  category    String
+  phase       Int     @default(1)
+  description String?
+}
+
+model ConfigProfile {
+  id            String   @id @default(cuid())
+  level         String // GLOBAL | PROPERTY_TYPE | INDUSTRY | PROPERTY
+  refId         String? // propertyTypeId / industryProfileId / propertyId; null for GLOBAL
+  version       Int      @default(1)
+  status        String   @default("published") // draft | published | archived
+  effectiveFrom DateTime @default(now())
+  note          String?
+  createdAt     DateTime @default(now())
+
+  moduleToggles ModuleToggle[]
+  terminology   TerminologyEntry[]
+  complianceDocs ComplianceDocRequirement[]
+  customFields  CustomFieldDef[]
+  workflows     WorkflowDef[]
+  rules         RuleDefault[]
+
+  @@unique([level, refId, version])
+  @@index([level, refId])
+}
+
+model ModuleToggle {
+  id              String  @id @default(cuid())
+  configProfileId String
+  moduleKey       String
+  enabled         Boolean @default(true)
+  config          String?
+
+  configProfile ConfigProfile @relation(fields: [configProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([configProfileId, moduleKey])
+}
+
+model TerminologyEntry {
+  id              String @id @default(cuid())
+  configProfileId String
+  key             String
+  value           String
+
+  configProfile ConfigProfile @relation(fields: [configProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([configProfileId, key])
+}
+
+model ComplianceDocRequirement {
+  id              String  @id @default(cuid())
+  configProfileId String
+  docType         String
+  label           String
+  required        Boolean @default(true)
+  appliesTo       String  @default("tenant") // tenant | space | vendor
+  expiryTracked   Boolean @default(false)
+  description     String?
+  order           Int     @default(0)
+
+  configProfile ConfigProfile @relation(fields: [configProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([configProfileId, docType])
+}
+
+model CustomFieldDef {
+  id              String  @id @default(cuid())
+  configProfileId String
+  entityType      String // property | space | application | tenant ...
+  key             String
+  label           String
+  dataType        String // string | number | boolean | date | select | multiselect
+  required        Boolean @default(false)
+  options         String?
+  indexed         Boolean @default(false)
+  order           Int     @default(0)
+
+  configProfile ConfigProfile @relation(fields: [configProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([configProfileId, entityType, key])
+}
+
+model WorkflowDef {
+  id              String @id @default(cuid())
+  configProfileId String
+  key             String
+  name            String
+
+  configProfile ConfigProfile        @relation(fields: [configProfileId], references: [id], onDelete: Cascade)
+  states        WorkflowState[]
+  transitions   WorkflowTransition[]
+
+  @@unique([configProfileId, key])
+}
+
+model WorkflowState {
+  id            String  @id @default(cuid())
+  workflowDefId String
+  key           String
+  name          String
+  category      String  @default("open") // open | won | lost | done
+  order         Int     @default(0)
+  isInitial     Boolean @default(false)
+  isTerminal    Boolean @default(false)
+
+  workflowDef WorkflowDef @relation(fields: [workflowDefId], references: [id], onDelete: Cascade)
+
+  @@unique([workflowDefId, key])
+}
+
+model WorkflowTransition {
+  id              String  @id @default(cuid())
+  workflowDefId   String
+  fromKey         String
+  toKey           String
+  action          String
+  requiresApproval Boolean @default(false)
+
+  workflowDef WorkflowDef @relation(fields: [workflowDefId], references: [id], onDelete: Cascade)
+}
+
+model RuleDefault {
+  id              String @id @default(cuid())
+  configProfileId String
+  key             String
+  value           String
+  dataType        String @default("json")
+
+  configProfile ConfigProfile @relation(fields: [configProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([configProfileId, key])
+}
+
+// ============================================================
+// PROPERTY CATALOG & SPATIAL INVENTORY
+// ============================================================
+
+model Property {
+  id             String   @id @default(cuid())
+  operatorOrgId  String
+  propertyTypeId String
+  name           String
+  code           String
+  timezone       String   @default("Asia/Kolkata")
+  currency       String   @default("INR")
+  locale         String   @default("en-IN")
+  address        String?
+  geo            String?
+  branding       String?
+  status         String   @default("active") // active | draft | archived
+  description    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  operatorOrg  Org               @relation("OperatorProperties", fields: [operatorOrgId], references: [id])
+  propertyType PropertyType      @relation(fields: [propertyTypeId], references: [id])
+  industries   PropertyIndustry[]
+  buildings    Building[]
+  floors       Floor[]
+  zones        Zone[]
+  spaces       Space[]
+  rateCards    RateCard[]
+  applications Application[]
+
+  @@unique([operatorOrgId, code])
+  @@index([operatorOrgId])
+}
+
+model PropertyIndustry {
+  id                String  @id @default(cuid())
+  propertyId        String
+  industryProfileId String
+  priority          Int     @default(0)
+  isPrimary         Boolean @default(false)
+
+  property        Property        @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  industryProfile IndustryProfile @relation(fields: [industryProfileId], references: [id])
+
+  @@unique([propertyId, industryProfileId])
+}
+
+model Building {
+  id            String   @id @default(cuid())
+  operatorOrgId String
+  propertyId    String
+  name          String
+  code          String
+  floorsCount   Int      @default(0)
+  geo           String?
+  posX          Float    @default(0) // campus layout position (metres) for 3D
+  posY          Float    @default(0)
+  width         Float?
+  depth         Float?
+  visibility    String   @default("published") // internal | published
+  status        String   @default("available")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  wings    Wing[]
+  floors   Floor[]
+  zones    Zone[]
+
+  @@unique([propertyId, code])
+  @@index([operatorOrgId])
+  @@index([propertyId])
+}
+
+model Wing {
+  id            String   @id @default(cuid())
+  operatorOrgId String
+  propertyId    String
+  buildingId    String
+  name          String
+  code          String
+  createdAt     DateTime @default(now())
+
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  floors   Floor[]
+
+  @@index([buildingId])
+}
+
+model Floor {
+  id            String   @id @default(cuid())
+  operatorOrgId String
+  propertyId    String
+  buildingId    String
+  wingId        String?
+  level         Int
+  name          String
+  planGeo       String?
+  width         Float? // metres
+  depth         Float?
+  usableArea    Float?
+  visibility    String   @default("published")
+  status        String   @default("available")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  wing     Wing?    @relation(fields: [wingId], references: [id])
+  zones    Zone[]
+  spaces   Space[]
+
+  @@unique([buildingId, level])
+  @@index([operatorOrgId])
+  @@index([propertyId])
+}
+
+model Zone {
+  id            String   @id @default(cuid())
+  operatorOrgId String
+  propertyId    String
+  buildingId    String
+  floorId       String?
+  name          String
+  code          String
+  kind          String   @default("office") // office | amenity | parking | common | service
+  geo           String?
+  createdAt     DateTime @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  floor    Floor?   @relation(fields: [floorId], references: [id])
+  spaces   Space[]
+
+  @@index([operatorOrgId])
+  @@index([floorId])
+}
+
+model SpaceType {
+  id          String  @id @default(cuid())
+  key         String  @unique
+  name        String
+  category    String // whole_floor | half_floor | suite | room | desk | work_area | amenity | parking | custom
+  isSystem    Boolean @default(true)
+  description String?
+
+  spaces Space[]
+}
+
+model Space {
+  id              String   @id @default(cuid())
+  operatorOrgId   String
+  propertyId      String
+  floorId         String
+  zoneId          String?
+  spaceTypeId     String
+  parentSpaceId   String?
+  code            String
+  name            String
+  isLeaf          Boolean  @default(true)
+  chargeableArea  Float    @default(0)
+  usableArea      Float?
+  capacity        Int?
+  seats           Int?
+  amenities       String?
+  geometry        String?
+  width           Float? // metres (2D/3D layout)
+  depth           Float?
+  posX            Float    @default(0)
+  posY            Float    @default(0)
+  model3dRef      String?
+  orientation     String?
+  status          String   @default("available") // lifecycle: draft|available|blocked|under_maintenance|decommissioned|archived
+  visibility      String   @default("internal") // internal | published
+  publishedVersion Int?
+  description     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  floor      Floor    @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  zone       Zone?    @relation(fields: [zoneId], references: [id])
+  spaceType  SpaceType @relation(fields: [spaceTypeId], references: [id])
+  parent     Space?   @relation("SpaceChildren", fields: [parentSpaceId], references: [id])
+  children   Space[]  @relation("SpaceChildren")
+
+  media       SpaceMedia[]
+  holds       Hold[]
+  allocations SpaceAllocation[]
+  spaceRequests ApplicationSpaceRequest[]
+
+  @@unique([propertyId, code])
+  @@index([operatorOrgId])
+  @@index([propertyId])
+  @@index([floorId])
+  @@index([parentSpaceId])
+  @@index([status])
+  @@index([visibility])
+}
+
+model SpaceMedia {
+  id            String @id @default(cuid())
+  operatorOrgId String
+  spaceId       String
+  url           String
+  kind          String @default("photo") // photo | document | plan
+  caption       String?
+  order         Int    @default(0)
+
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@index([spaceId])
+}
+
+model Hold {
+  id             String   @id @default(cuid())
+  operatorOrgId  String
+  propertyId     String
+  spaceId        String
+  applicationId  String?
+  reservedArea   Float    @default(0)
+  status         String   @default("active") // active | released | expired | converted
+  expiresAt      DateTime
+  createdByUserId String?
+  note           String?
+  createdAt      DateTime @default(now())
+
+  space       Space        @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  application Application? @relation(fields: [applicationId], references: [id])
+
+  @@index([operatorOrgId])
+  @@index([spaceId])
+  @@index([status, expiresAt])
+}
+
+model SpaceAllocation {
+  id               String    @id @default(cuid())
+  operatorOrgId    String
+  propertyId       String
+  spaceId          String
+  tenantOrgId      String
+  applicationId    String?
+  allocatedArea    Float     @default(0)
+  allocatedCapacity Int?
+  fromDate         DateTime
+  toDate           DateTime?
+  status           String    @default("active") // active | ended | cancelled
+  rentalType       String    @default("monthly") // daily | monthly | yearly | lease
+  monthlyRentMinor Int?
+  currency         String    @default("INR")
+  note             String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  space       Space        @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  tenantOrg   Org          @relation("TenantAllocations", fields: [tenantOrgId], references: [id])
+  application Application? @relation(fields: [applicationId], references: [id])
+
+  @@index([operatorOrgId])
+  @@index([propertyId])
+  @@index([spaceId])
+  @@index([tenantOrgId])
+}
+
+// ============================================================
+// PRICING
+// ============================================================
+
+model RateCard {
+  id            String    @id @default(cuid())
+  operatorOrgId String
+  propertyId    String
+  name          String
+  scopeType     String    @default("property") // property|building|floor|zone|space_type|parking_zone|tenant_segment
+  scopeId       String?
+  currency      String    @default("INR")
+  priority      Int       @default(0)
+  version       Int       @default(1)
+  effectiveFrom DateTime  @default(now())
+  effectiveTo   DateTime?
+  isActive      Boolean   @default(false)
+  status        String    @default("draft") // draft | published | archived
+  note          String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  property Property       @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  items    RateCardItem[]
+
+  @@index([operatorOrgId])
+  @@index([propertyId])
+  @@index([scopeType, scopeId])
+}
+
+model RateCardItem {
+  id            String  @id @default(cuid())
+  operatorOrgId String
+  rateCardId    String
+  chargeType    String // rent | deposit | parking | utility | service | one_time | discount
+  unit          String // sqft | seat | unit | slot | day | month | year | fixed
+  amountMinor   Int     @default(0)
+  period        String  @default("monthly") // monthly | daily | yearly | lease | one_time
+  tiers         String?
+  minCommitment Float?
+  refundable    Boolean @default(false)
+  taxRatePct    Float   @default(0)
+  taxInclusive  Boolean @default(false)
+  escalationPct Float   @default(0)
+  label         String?
+  order         Int     @default(0)
+
+  rateCard RateCard @relation(fields: [rateCardId], references: [id], onDelete: Cascade)
+
+  @@index([rateCardId])
+}
+
+// ============================================================
+// ONBOARDING & LEASING
+// ============================================================
+
+model Application {
+  id               String    @id @default(cuid())
+  operatorOrgId    String
+  propertyId       String
+  tenantOrgId      String?
+  applicationKind  String    @default("new") // new | expansion | renewal
+  status           String    @default("draft")
+  reference        String    @unique
+  companyName      String
+  legalEntityName  String?
+  industryProfileId String?
+  headcount        Int?
+  contactName      String
+  contactEmail     String
+  contactPhone     String?
+  rentalType       String    @default("monthly")
+  termMonths       Int?
+  moveInDate       DateTime?
+  endDate          DateTime?
+  parkingNeeded    Boolean   @default(false)
+  utilitiesNeeded  Boolean   @default(false)
+  fitoutNeeded     Boolean   @default(false)
+  notes            String?
+  customFields     String?
+  estimateSnapshot String?
+  assignedToUserId String?
+  reasonCode       String?
+  submittedAt      DateTime?
+  decidedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  property     Property                  @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  tenantOrg    Org?                      @relation("TenantApplications", fields: [tenantOrgId], references: [id])
+  assignee     User?                     @relation("ApplicationAssignee", fields: [assignedToUserId], references: [id])
+  spaceRequests ApplicationSpaceRequest[]
+  documents    ApplicationDocument[]
+  appNotes     ApplicationNote[]
+  events       ApplicationEvent[]
+  holds        Hold[]
+  allocations  SpaceAllocation[]
+
+  @@index([operatorOrgId])
+  @@index([propertyId])
+  @@index([status])
+  @@index([contactEmail])
+}
+
+model ApplicationSpaceRequest {
+  id               String    @id @default(cuid())
+  operatorOrgId    String
+  applicationId    String
+  spaceId          String?
+  requestedArea    Float?
+  requestedCapacity Int?
+  fromDate         DateTime?
+  toDate           DateTime?
+  customArea       Boolean   @default(false)
+  note             String?
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  space       Space?      @relation(fields: [spaceId], references: [id])
+
+  @@index([applicationId])
+}
+
+model ApplicationDocument {
+  id               String    @id @default(cuid())
+  operatorOrgId    String
+  applicationId    String
+  storedDocumentId String
+  docType          String
+  reviewStatus     String    @default("pending") // pending | approved | rejected
+  reviewerUserId   String?
+  reviewedAt       DateTime?
+  notes            String?
+  createdAt        DateTime  @default(now())
+
+  application    Application    @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  storedDocument StoredDocument @relation(fields: [storedDocumentId], references: [id])
+
+  @@index([applicationId])
+}
+
+model ApplicationNote {
+  id            String   @id @default(cuid())
+  operatorOrgId String
+  applicationId String
+  authorUserId  String?
+  body          String
+  internal      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+}
+
+model ApplicationEvent {
+  id            String   @id @default(cuid())
+  operatorOrgId String
+  applicationId String
+  type          String
+  fromStatus    String?
+  toStatus      String?
+  actorUserId   String?
+  data          String?
+  createdAt     DateTime @default(now())
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+}
+
+// ============================================================
+// DOCUMENTS
+// ============================================================
+
+model StoredDocument {
+  id               String    @id @default(cuid())
+  operatorOrgId    String?
+  ownerType        String // application | space | property | org
+  ownerId          String?
+  storageKey       String    @unique
+  fileName         String
+  mime             String
+  sizeBytes        Int
+  checksum         String?
+  expiryDate       DateTime?
+  scanStatus       String    @default("pending") // pending | clean | infected | skipped
+  uploadedByUserId String?
+  createdAt        DateTime  @default(now())
+
+  uploadedBy          User?                 @relation("UploadedBy", fields: [uploadedByUserId], references: [id])
+  applicationDocuments ApplicationDocument[]
+
+  @@index([operatorOrgId])
+  @@index([ownerType, ownerId])
+}
+
+// ============================================================
+// CROSS-CUTTING
+// ============================================================
+
+model Notification {
+  id            String    @id @default(cuid())
+  operatorOrgId String?
+  orgId         String?
+  userId        String?
+  type          String
+  title         String
+  body          String?
+  data          String?
+  channel       String    @default("in_app")
+  readAt        DateTime?
+  createdAt     DateTime  @default(now())
+
+  org  Org?  @relation(fields: [orgId], references: [id])
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([orgId])
+}
+
+model OutboxEvent {
+  id             String    @id @default(cuid())
+  operatorOrgId  String?
+  type           String
+  payload        String
+  status         String    @default("pending") // pending | processed | failed
+  attempts       Int       @default(0)
+  idempotencyKey String?
+  availableAt    DateTime  @default(now())
+  processedAt    DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([status, availableAt])
+}
+
+model IdempotencyKey {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  scope     String
+  result    String?
+  createdAt DateTime @default(now())
+  expiresAt DateTime?
+}
