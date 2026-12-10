@@ -41,7 +41,7 @@ type Phase = 'idle' | 'typing' | 'thinking' | 'answer';
           <span class="v3-ai-badge v3-ai-badge-sm"></span>
           FM Co-Pilot
         </span>
-        <span class="v3-console-live"><i></i> Live</span>
+        <span class="v3-console-live"><i></i> Demo</span>
       </header>
 
       <div class="v3-console-thread">

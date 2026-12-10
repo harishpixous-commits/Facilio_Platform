@@ -37,7 +37,10 @@ const REVEAL_SELECTOR = [
   '.v3-ai-tab',
   '.v3-ai-stage',
   '.v3-suite-copy > *',
-  '.v3-suite-stage'
+  '.v3-suite-stage',
+  '.v3-bento-lead',
+  '.v3-stack-copy > *',
+  '.v3-stack-art'
 ].join(',');
 
 /** Looping footage only plays while it is on screen. */
@@ -54,6 +57,16 @@ export function startSiteMotion(root: HTMLElement): SiteMotion {
   const counters = Array.from(root.querySelectorAll<HTMLElement>('[data-v3-count]'));
   const parallax = Array.from(root.querySelectorAll<HTMLElement>('[data-v3-parallax]'));
   const loops = Array.from(root.querySelectorAll<HTMLVideoElement>(LOOP_SELECTOR));
+  const lit = Array.from(root.querySelectorAll<HTMLElement>('.v3-card, .v3-solution, .v3-case, .v3-plan'));
+
+  /** Move the card's soft light to the pointer. Two custom properties, no layout. */
+  const onPointer = (event: PointerEvent): void => {
+    const el = event.currentTarget as HTMLElement;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--v3-mx', `${Math.round(event.clientX - rect.left)}px`);
+    el.style.setProperty('--v3-my', `${Math.round(event.clientY - rect.top)}px`);
+  };
+  for (const el of lit) el.addEventListener('pointermove', onPointer, { passive: true });
   const bar = root.querySelector<HTMLElement>('.v3-progress span');
 
   const loopObserver =
@@ -215,6 +228,7 @@ export function startSiteMotion(root: HTMLElement): SiteMotion {
       observer?.disconnect();
       loopObserver?.disconnect();
       for (const video of loops) video.pause();
+      for (const el of lit) el.removeEventListener('pointermove', onPointer);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       if (frame) cancelAnimationFrame(frame);

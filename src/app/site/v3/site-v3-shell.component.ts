@@ -71,6 +71,7 @@ const CHAT_ANSWERS: { match: RegExp; text: string }[] = [
 
           <div class="v3-actions">
             <a class="v3-link-quiet" routerLink="/login">Sign in</a>
+            <a class="v3-btn v3-btn-line v3-btn-sm v3-nav-contact" routerLink="/contact">Contact us</a>
             <a class="v3-btn v3-btn-solid v3-btn-sm" routerLink="/request-demo">Book a demo</a>
             <button class="v3-burger" type="button" (click)="menu.set(!menu())"
                     [attr.aria-expanded]="menu()" aria-label="Menu">
@@ -132,6 +133,8 @@ const CHAT_ANSWERS: { match: RegExp; text: string }[] = [
           </div>
         </div>
 
+        <div class="v3-footer-mark" aria-hidden="true">facilio</div>
+
         <div class="v3-footer-bottom">
           <span>© {{ year }} Facilio · PIXOUS Technologies</span>
           <span class="v3-footer-note">Built, hosted and supported in India</span>
@@ -142,10 +145,21 @@ const CHAT_ANSWERS: { match: RegExp; text: string }[] = [
         @if (chatOpen()) {
           <section class="v3-chat-panel" aria-label="Ask Facilio AI">
             <header class="v3-chat-head">
-              <span class="v3-orb" aria-hidden="true"></span>
+              <span class="v3-orb" aria-hidden="true">
+                <span class="v3-orb-fluid">
+                  <span class="v3-orb-blob v3-orb-a"></span>
+                  <span class="v3-orb-blob v3-orb-b"></span>
+                  <span class="v3-orb-blob v3-orb-c"></span>
+                  <span class="v3-orb-blob v3-orb-d"></span>
+                  <span class="v3-orb-blob v3-orb-e"></span>
+                </span>
+                <svg class="v3-orb-star" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M8 0C8.7 5.1 10.9 7.3 16 8C10.9 8.7 8.7 10.9 8 16C7.3 10.9 5.1 8.7 0 8C5.1 7.3 7.3 5.1 8 0Z" fill="#fff" />
+                </svg>
+              </span>
               <div>
                 <strong>Facilio AI</strong>
-                <span>Ask about the platform</span>
+                <span>Demo assistant · answers from this site</span>
               </div>
               <button class="v3-chat-close" type="button" (click)="chatOpen.set(false)" aria-label="Close">×</button>
             </header>
@@ -162,6 +176,8 @@ const CHAT_ANSWERS: { match: RegExp; text: string }[] = [
               </div>
             </div>
 
+            <p class="v3-chat-note">Demo only. The answers come from this site's pages, not from your buildings.</p>
+
             <form class="v3-chat-form" (submit)="send($event)">
               <input name="question" [value]="draft()" (input)="draft.set($any($event.target).value)"
                      placeholder="Ask about assets, billing, roles…" aria-label="Your question" autocomplete="off" />
@@ -172,7 +188,18 @@ const CHAT_ANSWERS: { match: RegExp; text: string }[] = [
 
         <button class="v3-chat-btn" type="button" (click)="chatOpen.set(!chatOpen())"
                 [attr.aria-expanded]="chatOpen()" aria-label="Ask Facilio AI">
-          <span class="v3-orb" aria-hidden="true"></span>
+          <span class="v3-orb" aria-hidden="true">
+            <span class="v3-orb-fluid">
+              <span class="v3-orb-blob v3-orb-a"></span>
+              <span class="v3-orb-blob v3-orb-b"></span>
+              <span class="v3-orb-blob v3-orb-c"></span>
+              <span class="v3-orb-blob v3-orb-d"></span>
+              <span class="v3-orb-blob v3-orb-e"></span>
+            </span>
+            <svg class="v3-orb-star" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 0C8.7 5.1 10.9 7.3 16 8C10.9 8.7 8.7 10.9 8 16C7.3 10.9 5.1 8.7 0 8C5.1 7.3 7.3 5.1 8 0Z" fill="#fff" />
+            </svg>
+          </span>
           Ask Facilio AI
         </button>
       </div>
