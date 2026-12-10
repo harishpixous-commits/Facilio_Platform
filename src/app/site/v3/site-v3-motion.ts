@@ -32,12 +32,20 @@ const REVEAL_SELECTOR = [
   '.v3-band-art',
   '.v3-about > *',
   '.v3-aside-card',
-  '.v3-form > *'
+  '.v3-form > *',
+  '.v3-ai-head > *',
+  '.v3-ai-tab',
+  '.v3-ai-stage',
+  '.v3-suite-copy > *',
+  '.v3-suite-stage'
 ].join(',');
+
+/** Looping footage only plays while it is on screen. */
+const LOOP_SELECTOR = '.v3-ai-stage video';
 
 const IMAGE_SELECTOR = '.v3-art-frame, .v3-band-art, .v3-solution, .v3-case, .v3-aside-card';
 
-const STEP_DELAY = 70;
+const STEP_DELAY = 60;
 const MAX_STEPS = 6;
 
 export function startSiteMotion(root: HTMLElement): SiteMotion {
@@ -45,7 +53,23 @@ export function startSiteMotion(root: HTMLElement): SiteMotion {
   const targets = Array.from(root.querySelectorAll<HTMLElement>(REVEAL_SELECTOR));
   const counters = Array.from(root.querySelectorAll<HTMLElement>('[data-v3-count]'));
   const parallax = Array.from(root.querySelectorAll<HTMLElement>('[data-v3-parallax]'));
+  const loops = Array.from(root.querySelectorAll<HTMLVideoElement>(LOOP_SELECTOR));
   const bar = root.querySelector<HTMLElement>('.v3-progress span');
+
+  const loopObserver =
+    typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              const video = entry.target as HTMLVideoElement;
+              if (entry.isIntersecting) void video.play().catch(() => undefined);
+              else video.pause();
+            }
+          },
+          { threshold: 0.08 }
+        )
+      : null;
+  for (const video of loops) loopObserver?.observe(video);
 
   /** A full-screen film that plays as the page scrolls through it. */
   interface Film {
@@ -189,6 +213,8 @@ export function startSiteMotion(root: HTMLElement): SiteMotion {
   return {
     destroy(): void {
       observer?.disconnect();
+      loopObserver?.disconnect();
+      for (const video of loops) video.pause();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       if (frame) cancelAnimationFrame(frame);

@@ -52,6 +52,42 @@
   <div><strong data-v3-count="1">1</strong><span>console for the whole portfolio</span></div>
 </section>
 
+<section class="v3-ai" id="ai">
+  <div class="v3-ai-head">
+    <div>
+      <span class="v3-eyebrow"><span class="v3-dot"></span> Facilio AI</span>
+      <h2>Agents that keep operations moving.</h2>
+    </div>
+    <p>From the first service request to the approved invoice, the agents take the handoffs and the follow-ups. Your team keeps the judgement.</p>
+  </div>
+
+  <div class="v3-ai-grid">
+    <div class="v3-ai-tabs" role="tablist" aria-label="Facilio AI agents">
+      @for (a of agents; track a.name; let i = $index) {
+        <button class="v3-ai-tab" type="button" role="tab"
+                [class.is-on]="activeAgent() === i"
+                [attr.aria-selected]="activeAgent() === i"
+                (click)="activeAgent.set(i)">
+          <strong>{{ a.name }}</strong>
+          <span>{{ a.role }}</span>
+        </button>
+      }
+    </div>
+
+    @let agent = currentAgent();
+    <div class="v3-ai-stage">
+      <video muted loop autoplay playsinline preload="metadata"
+             [src]="agent.video" [poster]="agent.poster"
+             aria-hidden="true" tabindex="-1"></video>
+      <div class="v3-ai-card">
+        <span class="v3-ai-tagline"><span class="v3-ai-badge"></span> {{ agent.name }} agent</span>
+        <h3>{{ agent.title }}</h3>
+        <p>{{ agent.text }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="v3-section" id="modules">
   <div class="v3-section-head">
     <span class="v3-eyebrow">The module map</span>
@@ -176,6 +212,31 @@
 <section class="v3-quote">
   <p>“We stopped asking which sheet was right. The building has one record now — the job, the part, the bill and the tenant all point at the same asset.”</p>
   <span>Facilities lead, commercial portfolio · deployment in progress</span>
+</section>
+
+<section class="v3-suite">
+  <div class="v3-suite-inner">
+    <div class="v3-suite-copy">
+      <span class="v3-eyebrow v3-eyebrow-light">The AI suite</span>
+      <h2>Built into the console, not bolted on.</h2>
+      <p>FM Co-Pilot and OPS Vision work on the same records your team works on. No export, no second copy of the truth, and every answer names the building it came from.</p>
+      <ul class="v3-list v3-list-light">
+        <li>Ask in plain words; the answer cites the record</li>
+        <li>Runs on the permissions of the person who asks</li>
+        <li>Leaves an audit entry for every action it takes</li>
+      </ul>
+      <a class="v3-btn v3-btn-ghost" routerLink="/platform">See the platform</a>
+    </div>
+
+    <div class="v3-suite-stage">
+      <span class="v3-suite-glow" aria-hidden="true"></span>
+      <site-v3-ai-console />
+      <p class="v3-suite-note">
+        <span class="v3-ai-badge v3-ai-badge-sm"></span>
+        OPS Vision reads the same records for the charts.
+      </p>
+    </div>
+  </div>
 </section>
 
 <section class="v3-cta">
