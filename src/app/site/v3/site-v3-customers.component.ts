@@ -15,6 +15,15 @@ import { RouterLink } from '@angular/router';
     </section>
 
     <section class="v3-section v3-section-tight">
+      <div class="v3-grid v3-grid-3" style="margin-bottom: 28px;">
+        @for (m of metrics; track m.label) {
+          <article class="v3-card">
+            <div class="v3-plan-price">{{ m.value }}</div>
+            <h3>{{ m.label }}</h3>
+            <p>{{ m.text }}</p>
+          </article>
+        }
+      </div>
       <div class="v3-cases">
         @for (c of cases; track c.title) {
           <article class="v3-case">
@@ -62,6 +71,11 @@ import { RouterLink } from '@angular/router';
   `
 })
 export class SiteV3CustomersComponent {
+  readonly metrics = [
+    { value: '42%', label: 'Less reactive work', text: 'After inspections and meter readings start raising work orders on their own.' },
+    { value: '3 days', label: 'Faster month close', text: 'When leases, invoices and receipts share one customer record.' },
+    { value: '1 queue', label: 'One list for all work', text: 'Phone calls, portal requests, inspections and planned work in the same place.' }
+  ];
   readonly cases = [
     {
       kind: 'Office campus',

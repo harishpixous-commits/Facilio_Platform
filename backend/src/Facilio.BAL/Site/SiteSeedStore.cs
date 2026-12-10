@@ -19,6 +19,9 @@ public sealed class SiteOptions
 
     /// <summary>Public origin used in absolute links (sitemap). Empty = the request's own origin.</summary>
     public string PublicOrigin { get; set; } = string.Empty;
+
+    /// <summary>Address that receives a copy of every website form submission. Empty = no email.</summary>
+    public string NotificationEmail { get; set; } = string.Empty;
 }
 
 /// <summary>A seed file plus the hash of its bytes, so the seeder can tell what changed.</summary>

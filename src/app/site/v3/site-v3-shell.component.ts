@@ -11,33 +11,11 @@ import {
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { SiteMotion, startSiteMotion } from './site-v3-motion';
+import { SiteApiService } from '../data/site-api.service';
+import { SiteV3SeoService } from './site-v3-seo.service';
+import { SiteV3AnalyticsService } from './site-v3-analytics.service';
 
 type ChatMessage = { from: 'ai' | 'me'; text: string };
-
-/** Answers for the site assistant. Each one names the room it lives in. */
-const CHAT_ANSWERS: { match: RegExp; text: string }[] = [
-  {
-    match: /price|pricing|cost|plan|trial/i,
-    text: 'Plans are on the pricing page: Starter, Growth and Enterprise. Every plan covers the full console — the difference is the number of buildings and the support level. You can start a trial from there.'
-  },
-  {
-    match: /demo|book|meet|call|talk|sales/i,
-    text: 'Bring one building to the demo. We load it, and your team walks through a full month of operations. Use Book a demo in the top bar.'
-  },
-  {
-    match: /asset|maintenance|work order|inspection|technician|mobile|offline/i,
-    text: 'The platform page lists the operations side: assets, work orders with SLA clocks, inspections on a phone, spare parts and vendors. The technician view works offline and sends when the signal returns.'
-  },
-  {
-    match: /tenant|lease|invoice|billing|account|money|ledger/i,
-    text: 'Tenants, spaces, leases and money sit on one customer record. The finance side covers invoices, receipts, reminders, the ledger and the trial balance.'
-  },
-  {
-    match: /role|permission|security|access|audit/i,
-    text: 'There are six built-in roles: owner, facility manager, accountant, technician, viewer and tenant. The API applies the permissions, so a screen never shows a number the role may not read. Every change is in the audit log.'
-  }
-];
-
 
 /**
  * The new public website shell (v3): its own header, footer and design system.
@@ -52,6 +30,7 @@ const CHAT_ANSWERS: { match: RegExp; text: string }[] = [
   styleUrl: './site-v3.scss',
   template: `
     <div class="v3">
+      <a class="v3-skip" href="#main">Skip to content</a>
       <div class="v3-progress" aria-hidden="true"><span></span></div>
 
       <header class="v3-nav" [class.is-solid]="scrolled()" [class.menu-open]="menu()">
@@ -94,7 +73,7 @@ const CHAT_ANSWERS: { match: RegExp; text: string }[] = [
         }
       </header>
 
-      <main class="v3-main">
+      <main class="v3-main" id="main" tabindex="-1">
         <router-outlet />
       </main>
 
@@ -113,7 +92,8 @@ const CHAT_ANSWERS: { match: RegExp; text: string }[] = [
             <h4>Platform</h4>
             <a routerLink="/platform">Overview</a>
             <a routerLink="/platform" fragment="modules">Modules</a>
-            <a routerLink="/solutions">Solutions</a>
+            <a routerLink="/integrations">Integrations</a>
+            <a routerLink="/security">Security</a>
             <a routerLink="/pricing">Pricing</a>
           </div>
 
@@ -121,14 +101,17 @@ const CHAT_ANSWERS: { match: RegExp; text: string }[] = [
             <h4>Company</h4>
             <a routerLink="/company">About us</a>
             <a routerLink="/customers">Customers</a>
+            <a routerLink="/resources">Resources</a>
+            <a routerLink="/careers">Careers</a>
+            <a routerLink="/partners">Partners</a>
             <a routerLink="/contact">Contact</a>
-            <a routerLink="/request-demo">Book a demo</a>
           </div>
 
           <div class="v3-footer-col">
-            <h4>Product access</h4>
+            <h4>Tools</h4>
+            <a routerLink="/roi">ROI calculator</a>
+            <a routerLink="/request-demo">Book a demo</a>
             <a routerLink="/login">Sign in</a>
-            <a routerLink="/request-demo">Start a trial</a>
             <a href="/app">Open the console</a>
           </div>
         </div>
@@ -207,12 +190,14 @@ const CHAT_ANSWERS: { match: RegExp; text: string }[] = [
   `
 })
 export class SiteV3ShellComponent {
+  private readonly api = inject(SiteApiService);
   readonly year = new Date().getFullYear();
   readonly scrolled = signal(false);
   readonly menu = signal(false);
 
   readonly chatOpen = signal(false);
   readonly draft = signal('');
+  readonly busy = signal(false);
   readonly quick = ['What is Facilio?', 'How does pricing work?', 'Book a demo'];
   readonly messages = signal<ChatMessage[]>([
     {
@@ -223,16 +208,24 @@ export class SiteV3ShellComponent {
 
   ask(question: string): void {
     const text = question.trim();
-    if (!text) return;
+    if (!text || this.busy()) return;
     this.draft.set('');
     this.messages.update((list) => [...list, { from: 'me', text }]);
-
-    const hit = CHAT_ANSWERS.find((answer) => answer.match.test(text));
-    const reply = hit
-      ? hit.text
-      : 'I can help with the modules, the roles, the AI agents, the pricing and the demo. For anything else, the contact page reaches the team directly.';
-
-    setTimeout(() => this.messages.update((list) => [...list, { from: 'ai', text: reply }]), 320);
+    this.busy.set(true);
+    this.api.ask(text).subscribe({
+      next: (reply) => {
+        this.busy.set(false);
+        const answer = reply.answer + (reply.link ? ` (${reply.link})` : '');
+        this.messages.update((list) => [...list, { from: 'ai', text: answer }]);
+      },
+      error: () => {
+        this.busy.set(false);
+        this.messages.update((list) => [
+          ...list,
+          { from: 'ai', text: 'I could not reach the assistant just now. Try the contact page to reach the team.' }
+        ]);
+      }
+    });
   }
 
   send(event: Event): void {
@@ -246,6 +239,8 @@ export class SiteV3ShellComponent {
   constructor() {
     const router = inject(Router);
     const destroyRef = inject(DestroyRef);
+    inject(SiteV3SeoService);
+    inject(SiteV3AnalyticsService);
 
     this.mountMotion();
     router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => this.mountMotion());

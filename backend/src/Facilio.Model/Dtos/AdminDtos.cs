@@ -17,7 +17,7 @@ public sealed class AdminUserItem
     public DateTime? LastLoginAt { get; set; }
 }
 
-public sealed class InviteUserRequest
+public sealed class AdminInviteUserRequest
 {
     public string Email { get; set; } = string.Empty;
     public string FullName { get; set; } = string.Empty;

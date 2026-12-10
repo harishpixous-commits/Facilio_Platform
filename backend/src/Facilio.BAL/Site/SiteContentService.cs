@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using Facilio.BAL.Services;
 using Facilio.DAL;
+using Facilio.Utils.Mail;
 using Facilio.Model.Common;
 using Facilio.Model.Dtos;
 using Facilio.Model.Entities;
@@ -26,6 +27,7 @@ public sealed class SiteContentService(
     DemoService demo,
     IMemoryCache cache,
     SiteOptions options,
+    IEmailSender emailSender,
     ILogger<SiteContentService> logger)
 {
     public static readonly string[] Statuses = ["published", "draft", "archived"];
@@ -228,6 +230,19 @@ public sealed class SiteContentService(
 
         await repo.InsertSubmissionAsync(submission, ct);
         logger.LogInformation("Website {Kind} form from {Page} ({FormId})", kind, pagePath, submission.FormId);
+
+        if (!string.IsNullOrWhiteSpace(options.NotificationEmail))
+        {
+            var body = $"<p><strong>Kind:</strong> {kind}</p>" +
+                       $"<p><strong>Name:</strong> {first} {last}</p>" +
+                       $"<p><strong>Email:</strong> {email}</p>" +
+                       $"<p><strong>Company:</strong> {submission.Company}</p>" +
+                       $"<p><strong>Page:</strong> {pagePath}</p>" +
+                       $"<p><strong>Message:</strong> {submission.Message}</p>";
+            _ = emailSender.SendAsync(options.NotificationEmail,
+                $"Website {kind} form: {first} {last}".Trim(),
+                MailHelper.Layout("New website form", body), ct);
+        }
 
         var thanks = first.Length > 0 ? $"Thanks, {first}." : "Thanks.";
         var message = kind switch
