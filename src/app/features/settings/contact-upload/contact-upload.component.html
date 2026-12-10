@@ -3,15 +3,59 @@
     <div>
       <div class="breadcrumb"><a routerLink="/settings">Settings</a> <i class="pi pi-angle-right"></i> Contact Upload</div>
       <h1>Contact Upload</h1>
-      <p class="page-subtitle">Import leads from CSV or Excel</p>
+      <p class="page-subtitle">Import leads and contacts from CSV or Excel</p>
     </div>
   </div>
 
+  @if (error()) {
+    <div class="notice notice-error">{{ error() }}</div>
+  }
+
+  @if (result(); as r) {
+    <div class="notice notice-success">
+      <span>Imported {{ r.Imported }} contacts, skipped {{ r.Skipped }}.</span>
+    </div>
+    @if (r.Errors.length > 0) {
+      <div class="notice notice-error">
+        <span>{{ r.Errors.length }} errors:</span>
+        <ul>
+          @for (err of r.Errors; track $index) {
+            <li>{{ err }}</li>
+          }
+        </ul>
+      </div>
+    }
+  }
+
   <div class="upload-area">
-    <div class="upload-zone">
-      <i class="pi pi-upload"></i>
-      <p>Drag and drop a CSV or Excel file, or click to browse</p>
-      <button class="btn-outline">Choose file</button>
+    <div class="upload-zone" [class.drag-over]="dragOver()"
+         (dragover)="onDragOver($event)" (dragleave)="onDragLeave()" (drop)="onDrop($event)">
+      @if (uploading()) {
+        <i class="pi pi-spin pi-spinner"></i>
+        <p>Uploading {{ fileName() }}...</p>
+      } @else {
+        <i class="pi pi-upload"></i>
+        <p>Drag and drop a CSV or Excel file, or click to browse</p>
+        <label class="btn-outline" for="contact-file">Choose file</label>
+        <input id="contact-file" type="file" accept=".csv,.xlsx,.xls" style="display:none" (change)="onFileSelect($event)" />
+      }
+    </div>
+  </div>
+
+  <div class="config-form">
+    <h3 style="font-size:15px;font-weight:600;margin:0">Expected columns</h3>
+    <p class="page-subtitle" style="margin:0">Your file should have headers matching these columns. Order does not matter.</p>
+    <div class="table-card">
+      <table class="data-table">
+        <thead><tr><th>Column</th><th>Required</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="td-primary">CompanyName</td><td>Yes</td><td>Matched to existing companies by name</td></tr>
+          <tr><td class="td-primary">ContactName</td><td>Yes</td><td>Full name</td></tr>
+          <tr><td class="td-primary">Email</td><td>No</td><td>Deduplicates on email</td></tr>
+          <tr><td class="td-primary">Phone</td><td>No</td><td>Deduplicates on phone</td></tr>
+          <tr><td class="td-primary">Designation</td><td>No</td><td>Job title</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </div>

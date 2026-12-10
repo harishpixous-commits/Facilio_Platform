@@ -7,27 +7,47 @@
     </div>
   </div>
 
-  <div class="config-form">
-    <div class="config-row">
-      <label>Default rate per sq.ft (per space type)</label>
-      <input class="form-input-sm" />
+  @if (error()) {
+    <div class="notice notice-error">
+      <span>{{ error() }}</span>
+      <button class="btn-secondary-sm" (click)="retry()">Retry</button>
     </div>
-    <div class="config-row">
-      <label>Default hourly rate (per parking type)</label>
-      <input class="form-input-sm" />
+  }
+
+  @if (loading()) {
+    <div class="table-card">
+      <table class="data-table">
+        <thead><tr><th>Building</th><th>Space Type</th><th>Rate per sq.ft</th><th></th></tr></thead>
+        <tbody>
+          @for (_ of [1,2,3]; track $index) {
+            <tr><td><div class="skeleton skeleton-line" style="width:120px"></div></td><td><div class="skeleton skeleton-line" style="width:80px"></div></td><td><div class="skeleton skeleton-line" style="width:80px"></div></td><td></td></tr>
+          }
+        </tbody>
+      </table>
     </div>
-    <div class="config-row">
-      <label>Allow waitlist when full</label>
-      <input class="form-input-sm" />
+  } @else if (configs().length === 0 && !error()) {
+    <div class="empty-state">
+      <i class="pi pi-cog"></i>
+      <p>No space configurations found for this building</p>
     </div>
-    <div class="config-row">
-      <label>Require approval before reallocating an occupied space</label>
-      <input class="form-input-sm" />
+  } @else {
+    @if (saveMsg()) {
+      <div class="notice" [class.notice-success]="saveMsg() === 'Saved'" [class.notice-error]="saveMsg() !== 'Saved'">{{ saveMsg() }}</div>
+    }
+    <div class="table-card">
+      <table class="data-table">
+        <thead><tr><th>Building</th><th>Space Type</th><th>Rate per sq.ft (₹)</th><th></th></tr></thead>
+        <tbody>
+          @for (c of configs(); track c.Id) {
+            <tr>
+              <td class="td-primary">{{ c.BuildingName ?? '—' }}</td>
+              <td>{{ c.SpaceType }}</td>
+              <td><input class="form-input-sm" type="number" [(ngModel)]="c.DefaultRatePerSqft" [disabled]="saving()" /></td>
+              <td><button class="btn-primary-sm" (click)="save(c)" [disabled]="saving()">Save</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
-    <div class="config-row">
-      <label>Vacant listing grace period (days)</label>
-      <input class="form-input-sm" />
-    </div>
-  </div>
-  <div class="form-actions"><button class="btn-secondary-sm">Cancel</button><button class="btn-primary-sm">Save changes</button></div>
+  }
 </div>

@@ -7,43 +7,83 @@
     </div>
   </div>
 
-  <div class="config-form">
-    <div class="config-row">
-      <label>Billing cycle (Monthly/Quarterly/Annually)</label>
-      <input class="form-input-sm" />
+  @if (error()) {
+    <div class="notice notice-error">
+      <span>{{ error() }}</span>
+      <button class="btn-secondary-sm" (click)="retry()">Retry</button>
     </div>
-    <div class="config-row">
-      <label>Invoice prefix (up to 10 chars)</label>
-      <input class="form-input-sm" />
+  }
+
+  @if (loading()) {
+    <div class="config-form">
+      @for (_ of [1,2,3,4,5,6]; track $index) {
+        <div class="config-row"><div class="skeleton skeleton-line" style="width:200px"></div><div class="skeleton skeleton-line" style="width:120px;height:36px"></div></div>
+      }
     </div>
-    <div class="config-row">
-      <label>Next invoice number</label>
-      <input class="form-input-sm" />
+  } @else if (!selected()) {
+    <div class="empty-state">
+      <i class="pi pi-cog"></i>
+      <p>No billing configuration found for this building</p>
     </div>
-    <div class="config-row">
-      <label>Payment due days</label>
-      <input class="form-input-sm" />
+  } @else {
+    @if (configs().length > 1) {
+      <div class="config-tabs">
+        @for (c of configs(); track c.Id) {
+          <button class="config-tab" [class.active]="c.Id === selected()!.Id" (click)="selectConfig(c)">{{ c.BuildingName ?? 'Default' }}</button>
+        }
+      </div>
+    }
+
+    @if (saveMsg()) {
+      <div class="notice" [class.notice-success]="saveMsg() === 'Saved'" [class.notice-error]="saveMsg() !== 'Saved'">{{ saveMsg() }}</div>
+    }
+
+    <div class="config-form">
+      <div class="config-row">
+        <label>Billing cycle</label>
+        <select class="filter-select" [(ngModel)]="selected()!.BillingCycle" [disabled]="saving()">
+          @for (opt of cycleOptions; track opt) {
+            <option [value]="opt">{{ opt }}</option>
+          }
+        </select>
+      </div>
+      <div class="config-row">
+        <label>Invoice prefix (up to 10 chars)</label>
+        <input class="form-input-sm" [(ngModel)]="selected()!.InvoicePrefix" maxlength="10" [disabled]="saving()" />
+      </div>
+      <div class="config-row">
+        <label>Billing day of month</label>
+        <input class="form-input-sm" type="number" min="1" max="28" [(ngModel)]="selected()!.BillingDay" [disabled]="saving()" />
+      </div>
+      <div class="config-row">
+        <label>Payment due days</label>
+        <input class="form-input-sm" type="number" min="0" [(ngModel)]="selected()!.PaymentDueDays" [disabled]="saving()" />
+      </div>
+      <div class="config-row">
+        <label>Late fee (%)</label>
+        <input class="form-input-sm" type="number" min="0" step="0.5" [(ngModel)]="selected()!.LateFeePct" [disabled]="saving()" />
+      </div>
+      <div class="config-row">
+        <label>GST (%)</label>
+        <input class="form-input-sm" type="number" min="0" step="0.5" [(ngModel)]="selected()!.GstPct" [disabled]="saving()" />
+      </div>
+      <div class="config-row">
+        <label>Send automatic reminders</label>
+        <label class="switch">
+          <input type="checkbox" [(ngModel)]="selected()!.AutoReminders" [disabled]="saving()" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      @if (selected()!.AutoReminders) {
+        <div class="config-row">
+          <label>Remind before due date (days)</label>
+          <input class="form-input-sm" type="number" min="1" [(ngModel)]="selected()!.RemindBeforeDays" [disabled]="saving()" />
+        </div>
+      }
     </div>
-    <div class="config-row">
-      <label>Late fee (%)</label>
-      <input class="form-input-sm" />
+    <div class="form-actions">
+      <button class="btn-secondary-sm" (click)="cancel()" [disabled]="saving()">Cancel</button>
+      <button class="btn-primary-sm" (click)="save()" [disabled]="saving()">Save changes</button>
     </div>
-    <div class="config-row">
-      <label>GST (%)</label>
-      <input class="form-input-sm" />
-    </div>
-    <div class="config-row">
-      <label>Send automatic reminders</label>
-      <input class="form-input-sm" />
-    </div>
-    <div class="config-row">
-      <label>Remind before due date (days)</label>
-      <input class="form-input-sm" />
-    </div>
-    <div class="config-row">
-      <label>Accepted methods (Bank transfer, UPI, Credit/Debit, Cheque)</label>
-      <input class="form-input-sm" />
-    </div>
-  </div>
-  <div class="form-actions"><button class="btn-secondary-sm">Cancel</button><button class="btn-primary-sm">Save changes</button></div>
+  }
 </div>

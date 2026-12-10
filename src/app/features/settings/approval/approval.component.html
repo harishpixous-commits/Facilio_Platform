@@ -7,55 +7,49 @@
     </div>
   </div>
 
-  <div class="rules-grid">
-    <div class="rule-card">
-      <div class="rule-header">
-        <h4>Quotation Discount</h4>
-        <label class="switch"><input type="checkbox" checked /><span class="slider"></span></label>
-      </div>
-      <p class="rule-desc">Discount above configured %</p>
-      <div class="rule-field">
-        <label>Discount above (%)</label>
-        <input class="form-input-sm" type="number" value="10" />
-      </div>
-      <div class="rule-approvers">Approver roles: Owner, Admin</div>
+  @if (error()) {
+    <div class="notice notice-error">
+      <span>{{ error() }}</span>
+      <button class="btn-secondary-sm" (click)="retry()">Retry</button>
     </div>
-    <div class="rule-card">
-      <div class="rule-header">
-        <h4>Maintenance Expense</h4>
-        <label class="switch"><input type="checkbox" checked /><span class="slider"></span></label>
-      </div>
-      <p class="rule-desc">Cost estimate above amount</p>
-      <div class="rule-field">
-        <label>Amount above (₹)</label>
-        <input class="form-input-sm" type="number" value="10" />
-      </div>
-      <div class="rule-approvers">Approver roles: Owner, Admin, Facility Manager</div>
+  }
+
+  @if (loading()) {
+    <div class="rules-grid">
+      @for (_ of [1,2,3,4]; track $index) {
+        <div class="rule-card">
+          <div class="skeleton skeleton-line" style="width:60%;height:20px"></div>
+          <div class="skeleton skeleton-line" style="width:80%;height:14px"></div>
+          <div class="skeleton skeleton-line" style="width:40%;height:36px"></div>
+        </div>
+      }
     </div>
-    <div class="rule-card">
-      <div class="rule-header">
-        <h4>Payment Refund</h4>
-        <label class="switch"><input type="checkbox" checked /><span class="slider"></span></label>
-      </div>
-      <p class="rule-desc">Refund above configured amount</p>
-      <div class="rule-field">
-        <label>Amount above (₹)</label>
-        <input class="form-input-sm" type="number" value="10" />
-      </div>
-      <div class="rule-approvers">Approver roles: Owner, Accountant</div>
+  } @else if (rules().length === 0 && !error()) {
+    <div class="empty-state">
+      <i class="pi pi-check-circle"></i>
+      <p>No approval rules configured</p>
     </div>
-    <div class="rule-card">
-      <div class="rule-header">
-        <h4>Space Reallocation</h4>
-        <label class="switch"><input type="checkbox" checked /><span class="slider"></span></label>
-      </div>
-      <p class="rule-desc">Moving tenant to different space</p>
-      <div class="rule-field">
-        <label>On/Off</label>
-        <input class="form-input-sm" type="number" value="10" />
-      </div>
-      <div class="rule-approvers">Approver roles: Owner, Admin</div>
+  } @else {
+    <div class="rules-grid">
+      @for (rule of rules(); track rule.Id) {
+        <div class="rule-card">
+          <div class="rule-header">
+            <h4>{{ rule.Module }} — {{ rule.Condition }}</h4>
+            <label class="switch">
+              <input type="checkbox" [checked]="rule.Active" (change)="toggleRule(rule)" [disabled]="saving() === rule.Id" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <p class="rule-desc">Threshold: {{ fmtInr(rule.Threshold) }}</p>
+          <div class="rule-field">
+            <label>Threshold</label>
+            <input class="form-input-sm" type="number" [ngModel]="rule.Threshold"
+                   (blur)="saveThreshold(rule, $any($event.target).valueAsNumber)"
+                   [disabled]="saving() === rule.Id" />
+          </div>
+          <div class="rule-approvers">Approver: {{ rule.ApproverRole }}</div>
+        </div>
+      }
     </div>
-  </div>
-  <div class="form-actions"><button class="btn-primary-sm">Add approval rule</button></div>
+  }
 </div>
