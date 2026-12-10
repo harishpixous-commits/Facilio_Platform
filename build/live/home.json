@@ -1,0 +1,1031 @@
+{
+ "title": "Agentic AI Platform for Facilities Management | Facilio",
+ "fonts": [
+  "\"Helvetica Neue\", Helvetica, Arial, sans-serif",
+  "Inter, sans-serif",
+  "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, Ubuntu, Cantarell, \"Noto Sans\", sans-serif",
+  "\"Libre Caslon Condensed\", \"Libre Caslon Text\", Georgia, serif",
+  "Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+  "\"Libre Caslon Condensed\", Georgia, \"Times New Roman\", serif",
+  "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+  "Inter, system-ui, -apple-system, \"Segoe UI\", Roboto, Ubuntu, Cantarell, \"Noto Sans\", sans-serif, sans-serif",
+  "\"IBM Plex Mono\", ui-monospace, Menlo, monospace"
+ ],
+ "bodyBg": "rgb(255, 255, 255)",
+ "bodyColor": "rgb(51, 51, 51)",
+ "sections": [
+  {
+   "tag": "DIV",
+   "cls": "hp26",
+   "text": "#1 Facility Management Software Agentic AI Platform for Facilities Management Built on years of FM tech expert",
+   "bg": "rgb(255, 255, 255)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 14182,
+   "position": "static",
+   "radius": "0px",
+   "heading": "Agentic AI Platform for Facilities Management"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "hdn-hero hdn is-ready",
+   "text": "#1 Facility Management Software Agentic AI Platform for Facilities Management Built on years of FM tech expert",
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 1080,
+   "position": "relative",
+   "radius": "0px",
+   "heading": "Agentic AI Platform for Facilities Management"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "hp26-logos",
+   "text": "Trusted by forward-thinking enterprises globally Real estate Facility services Retail More",
+   "bg": "rgb(255, 255, 255)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 577,
+   "position": "static",
+   "radius": "0px",
+   "heading": "Trusted by forward-thinking enterprises globally"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "hp26-logos__group",
+   "text": "Real estate",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 348,
+   "position": "static",
+   "radius": "0px",
+   "heading": "Real estate"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "hp26-logos__group",
+   "text": "Facility services",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 348,
+   "position": "static",
+   "radius": "0px",
+   "heading": "Facility services"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "hp26-logos__group",
+   "text": "Retail",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 348,
+   "position": "static",
+   "radius": "0px",
+   "heading": "Retail"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "hp26-logos__group",
+   "text": "More",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 348,
+   "position": "static",
+   "radius": "0px",
+   "heading": "More"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "hp26-pex",
+   "text": "Everything you need to run facilities, from AI agents to connected apps Years of connecting facilities, system",
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 2612,
+   "position": "static",
+   "radius": "0px",
+   "heading": "Everything you need to run facilities, from AI agents to connected apps"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "hp26-agents",
+   "text": "AI agents that keep operations moving 24/7 without interruption From the first service request to invoice appr",
+   "bg": "rgb(255, 255, 255)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 1456,
+   "position": "static",
+   "radius": "0px",
+   "heading": "AI agents that keep operations moving 24/7 without interruption"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "hp26-sw",
+   "text": "The software that powers your facilities, keeping everything running smoothly. Manage maintenance and building",
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 836,
+   "position": "static",
+   "radius": "0px",
+   "heading": "The software that powers your facilities, keeping everything running smoothly."
+  },
+  {
+   "tag": "SECTION",
+   "cls": "hp26-cb",
+   "text": "Need an agent or app built for your specific workflows? Have it running in days, not weeks. Our FM Ops Enginee",
+   "bg": "rgb(255, 255, 255)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 803,
+   "position": "static",
+   "radius": "0px",
+   "heading": "Need an agent or app built for your specific workflows?"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "hp26-mcp",
+   "text": "Facilio MCP Run your facilities from the AI you already use Ask Claude, ChatGPT or any MCP-ready assistant wha",
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 991,
+   "position": "static",
+   "radius": "0px",
+   "heading": "Run your facilities from the AI you already use"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "hp26-tst",
+   "text": "Trusted by forward-thinking facility management teams globally Hear from the operations leaders who transforme",
+   "bg": "rgb(255, 255, 255)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 904,
+   "position": "static",
+   "radius": "0px",
+   "heading": "Trusted by forward-thinking facility management teams globally"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "hp26-rs is-off",
+   "text": "What AI is already taking off facilities teams’ plates The same workflow before and after an agent takes it on",
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 1138,
+   "position": "static",
+   "radius": "0px",
+   "heading": "What AI is already taking off facilities teams’ plates"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "hp26-rsc",
+   "text": "Learn what’s possible with Facilio Browse customer stories, use cases and walkthroughs of what Facilio can do ",
+   "bg": "rgb(255, 255, 255)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 1024,
+   "position": "static",
+   "radius": "0px",
+   "heading": "Learn what’s possible with Facilio"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "hp26-sec",
+   "text": "Secure by design. Connected by default. Security & governance Agents work within your rules Permissions, appro",
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 907,
+   "position": "static",
+   "radius": "0px",
+   "heading": "Secure by design. Connected by default."
+  },
+  {
+   "tag": "SECTION",
+   "cls": "hp26-faq",
+   "text": "Frequently asked questions See by categories: Product Data usage Integration How long does it take to go live?",
+   "bg": "rgb(255, 255, 255)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 608,
+   "position": "static",
+   "radius": "0px",
+   "heading": "Frequently asked questions"
+  },
+  {
+   "tag": "SECTION",
+   "cls": "hp26-cta",
+   "text": "See how our AI streamlines building operations effortlessly. Book a demo Contact us",
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 432,
+   "position": "static",
+   "radius": "0px",
+   "heading": "See how our AI streamlines building operations effortlessly."
+  },
+  {
+   "tag": "FOOTER",
+   "cls": "hp26-foot",
+   "text": "Platform Capabilities CAFM Software Reports & Dashboard Mobile CMMS CMMS Integrations Workflow Automation Expl",
+   "bg": "rgb(0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 814,
+   "position": "static",
+   "radius": "0px",
+   "heading": ""
+  },
+  {
+   "tag": "SECTION",
+   "cls": "scw-panel",
+   "text": "Ask Facilio AI Facilio AI AI assistant What can I help with? Ask about Facilio’s products, pricing or integrat",
+   "bg": "rgb(255, 255, 255)",
+   "color": "rgb(38, 38, 38)",
+   "font": "Inter",
+   "size": "14px",
+   "weight": "400",
+   "height": 600,
+   "position": "fixed",
+   "radius": "40px",
+   "heading": ""
+  }
+ ],
+ "headings": [
+  {
+   "tag": "H1",
+   "cls": "hdn-title",
+   "text": "Agentic AI Platform for Facilities Management",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "font": "\"Libre Caslon Condensed\"",
+   "size": "63.9959px",
+   "weight": "400",
+   "height": 144,
+   "position": "static",
+   "radius": "0px"
+  },
+  {
+   "tag": "H2",
+   "cls": "hp26-logos__title",
+   "text": "Trusted by forward-thinking enterprises globally",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "Inter",
+   "size": "20px",
+   "weight": "500",
+   "height": 28,
+   "position": "static",
+   "radius": "0px"
+  },
+  {
+   "tag": "H2",
+   "cls": "hp26-head__title",
+   "text": "Everything you need to run facilities, from AI agents to connected apps",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "font": "\"Libre Caslon Condensed\"",
+   "size": "48px",
+   "weight": "400",
+   "height": 112,
+   "position": "static",
+   "radius": "0px"
+  },
+  {
+   "tag": "H2",
+   "cls": "hp26-head__title",
+   "text": "AI agents that keep operations moving 24/7 without interruption",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "\"Libre Caslon Condensed\"",
+   "size": "48px",
+   "weight": "400",
+   "height": 112,
+   "position": "static",
+   "radius": "0px"
+  },
+  {
+   "tag": "H2",
+   "cls": "hp26-head__title",
+   "text": "The software that powers your facilities, keeping everything running smoothly.",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "font": "\"Libre Caslon Condensed\"",
+   "size": "48px",
+   "weight": "400",
+   "height": 112,
+   "position": "static",
+   "radius": "0px"
+  },
+  {
+   "tag": "H2",
+   "cls": "hp26-cb__title",
+   "text": "Need an agent or app built for your specific workflows?",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "\"Libre Caslon Condensed\"",
+   "size": "48px",
+   "weight": "400",
+   "height": 112,
+   "position": "static",
+   "radius": "0px"
+  },
+  {
+   "tag": "H2",
+   "cls": "hp26-mcp__title",
+   "text": "Run your facilities from the AI you already use",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "font": "\"Libre Caslon Condensed\"",
+   "size": "48px",
+   "weight": "400",
+   "height": 112,
+   "position": "static",
+   "radius": "0px"
+  },
+  {
+   "tag": "H2",
+   "cls": "hp26-head__title",
+   "text": "Trusted by forward-thinking facility management teams globally",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "\"Libre Caslon Condensed\"",
+   "size": "48px",
+   "weight": "400",
+   "height": 112,
+   "position": "static",
+   "radius": "0px"
+  },
+  {
+   "tag": "H2",
+   "cls": "hp26-head__title",
+   "text": "What AI is already taking off facilities teams’ plates",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "font": "\"Libre Caslon Condensed\"",
+   "size": "48px",
+   "weight": "400",
+   "height": 112,
+   "position": "static",
+   "radius": "0px"
+  },
+  {
+   "tag": "H2",
+   "cls": "hp26-head__title",
+   "text": "Learn what’s possible with Facilio",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "\"Libre Caslon Condensed\"",
+   "size": "48px",
+   "weight": "400",
+   "height": 56,
+   "position": "static",
+   "radius": "0px"
+  },
+  {
+   "tag": "H2",
+   "cls": "hp26-sec__title",
+   "text": "Secure by design. Connected by default.",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "font": "\"Libre Caslon Condensed\"",
+   "size": "48px",
+   "weight": "400",
+   "height": 56,
+   "position": "static",
+   "radius": "0px"
+  },
+  {
+   "tag": "H2",
+   "cls": "hp26-faq__title",
+   "text": "Frequently asked questions",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(0, 0, 0)",
+   "font": "\"Libre Caslon Condensed\"",
+   "size": "48px",
+   "weight": "400",
+   "height": 56,
+   "position": "static",
+   "radius": "0px"
+  },
+  {
+   "tag": "H2",
+   "cls": "hp26-cta__title",
+   "text": "See how our AI streamlines building operations effortlessly.",
+   "bg": "rgba(0, 0, 0, 0)",
+   "color": "rgb(255, 255, 255)",
+   "font": "\"Libre Caslon Condensed\"",
+   "size": "64px",
+   "weight": "400",
+   "height": 144,
+   "position": "static",
+   "radius": "0px"
+  }
+ ],
+ "animated": [
+  {
+   "cls": "fc-navbar",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "transform 0.3s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "fc-logo",
+   "anim": "fc-reveal-data-v-48ad0a27",
+   "dur": "0.6s",
+   "trans": "all 0s ease",
+   "transform": "matrix(1, 0, 0, 1, 0, 0)"
+  },
+  {
+   "cls": "fc-nav-item",
+   "anim": "fc-reveal-data-v-48ad0a27",
+   "dur": "0.6s",
+   "trans": "all 0s ease",
+   "transform": "matrix(1, 0, 0, 1, 0, 0)"
+  },
+  {
+   "cls": "fc-nav-link",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "color 0.2s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "[object SVGAnimatedString]",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "transform 0.25s cubic-bezier(0.33, 1, 0.68, 1)",
+   "transform": "none"
+  },
+  {
+   "cls": "fc-nav-item",
+   "anim": "fc-reveal-data-v-48ad0a27",
+   "dur": "0.6s",
+   "trans": "all 0s ease",
+   "transform": "matrix(1, 0, 0, 1, 0, 0)"
+  },
+  {
+   "cls": "fc-nav-link",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "color 0.2s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "[object SVGAnimatedString]",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "transform 0.25s cubic-bezier(0.33, 1, 0.68, 1)",
+   "transform": "none"
+  },
+  {
+   "cls": "fc-nav-item",
+   "anim": "fc-reveal-data-v-48ad0a27",
+   "dur": "0.6s",
+   "trans": "all 0s ease",
+   "transform": "matrix(1, 0, 0, 1, 0, 0)"
+  },
+  {
+   "cls": "fc-nav-link",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "color 0.2s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "fc-nav-item",
+   "anim": "fc-reveal-data-v-48ad0a27",
+   "dur": "0.6s",
+   "trans": "all 0s ease",
+   "transform": "matrix(1, 0, 0, 1, 0, 0)"
+  },
+  {
+   "cls": "fc-nav-link",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "color 0.2s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "fc-nav-item",
+   "anim": "fc-reveal-data-v-48ad0a27",
+   "dur": "0.6s",
+   "trans": "all 0s ease",
+   "transform": "matrix(1, 0, 0, 1, 0, 0)"
+  },
+  {
+   "cls": "fc-nav-link",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "color 0.2s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "[object SVGAnimatedString]",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "transform 0.25s cubic-bezier(0.33, 1, 0.68, 1)",
+   "transform": "none"
+  },
+  {
+   "cls": "fc-nav-hl is-instant",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "opacity 0.2s ease",
+   "transform": "matrix(1, 0, 0, 1, 0, -17)"
+  },
+  {
+   "cls": "fc-nav-action",
+   "anim": "fc-reveal-data-v-48ad0a27",
+   "dur": "0.6s",
+   "trans": "background-color 0.2s ease",
+   "transform": "matrix(1, 0, 0, 1, 0, 0)"
+  },
+  {
+   "cls": "fc-cta fc-cta-secondary",
+   "anim": "fc-reveal-data-v-48ad0a27",
+   "dur": "0.6s",
+   "trans": "background-color, border-color, color 0.2s, 0.2s, 0.2s ease, ease, ease",
+   "transform": "matrix(1, 0, 0, 1, 0, 0)"
+  },
+  {
+   "cls": "fc-cta",
+   "anim": "fc-reveal-data-v-48ad0a27",
+   "dur": "0.6s",
+   "trans": "background-color, border-color, color 0.2s, 0.2s, 0.2s ease, ease, ease",
+   "transform": "matrix(1, 0, 0, 1, 0, 0)"
+  },
+  {
+   "cls": "[object SVGAnimatedString]",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "transform 0.25s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "fc-hamburger fc-hamburger-desktop",
+   "anim": "fc-reveal-data-v-48ad0a27",
+   "dur": "0.6s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "bar",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "opacity, transform 0.3s, 0.3s ease, ease",
+   "transform": "none"
+  },
+  {
+   "cls": "bar",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "opacity, transform 0.3s, 0.3s ease, ease",
+   "transform": "none"
+  },
+  {
+   "cls": "bar",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "opacity, transform 0.3s, 0.3s ease, ease",
+   "transform": "none"
+  },
+  {
+   "cls": "close-icon",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "opacity 0.3s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "close-line",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "transform 0.3s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "close-line",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "transform 0.3s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "fc-logo",
+   "anim": "fc-reveal-data-v-48ad0a27",
+   "dur": "0.6s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "fc-cta fc-cta-secondary fc-cta-mobile",
+   "anim": "fc-reveal-data-v-48ad0a27",
+   "dur": "0.6s",
+   "trans": "background-color, border-color, color 0.2s, 0.2s, 0.2s ease, ease, ease",
+   "transform": "none"
+  },
+  {
+   "cls": "fc-cta fc-cta-mobile",
+   "anim": "fc-reveal-data-v-48ad0a27",
+   "dur": "0.6s",
+   "trans": "background-color, border-color, color 0.2s, 0.2s, 0.2s ease, ease, ease",
+   "transform": "none"
+  },
+  {
+   "cls": "[object SVGAnimatedString]",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "transform 0.25s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "fc-hamburger",
+   "anim": "fc-reveal-data-v-48ad0a27",
+   "dur": "0.6s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "bar",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "opacity, transform 0.3s, 0.3s ease, ease",
+   "transform": "none"
+  },
+  {
+   "cls": "bar",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "opacity, transform 0.3s, 0.3s ease, ease",
+   "transform": "none"
+  },
+  {
+   "cls": "bar",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "opacity, transform 0.3s, 0.3s ease, ease",
+   "transform": "none"
+  },
+  {
+   "cls": "close-icon",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "opacity 0.3s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "close-line",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "transform 0.3s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "close-line",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "transform 0.3s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "fc-accordion",
+   "anim": "fc-rise-data-v-48ad0a27",
+   "dur": "0.32s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "fc-accordion-item",
+   "anim": "fc-reveal-data-v-48ad0a27",
+   "dur": "0.5s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "fc-accordion-summary",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "color 0.2s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "fc-accordion-icon",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "transform 0.25s cubic-bezier(0.33, 1, 0.68, 1)",
+   "transform": "none"
+  },
+  {
+   "cls": "fc-accordion-panel",
+   "anim": "fc-rise-data-v-48ad0a27",
+   "dur": "0.32s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-toggle",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "background-color 0.2s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-chevron",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "transform 0.25s cubic-bezier(0.33, 1, 0.68, 1)",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-more",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-toggle",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "background-color 0.2s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-chevron",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "transform 0.25s cubic-bezier(0.33, 1, 0.68, 1)",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-more",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-toggle",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "background-color 0.2s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-chevron",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "transform 0.25s cubic-bezier(0.33, 1, 0.68, 1)",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-item",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-more",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-toggle",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "background-color 0.2s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-chevron",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "transform 0.25s cubic-bezier(0.33, 1, 0.68, 1)",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-agent",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-agent",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-agent",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-agent",
+   "anim": "mm-rise-data-v-5aae7ca8",
+   "dur": "0.45s",
+   "trans": "all 0s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-toggle",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "background-color 0.2s ease",
+   "transform": "none"
+  },
+  {
+   "cls": "mm-chevron",
+   "anim": "none",
+   "dur": "0s",
+   "trans": "transform 0.25s cubic-bezier(0.33, 1, 0.68, 1)",
+   "transform": "none"
+  }
+ ]
+}
