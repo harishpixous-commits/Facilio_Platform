@@ -1,3 +1,14 @@
+<section class="v3-film-hero" id="film" data-v3-film>
+  <div class="v3-film-hero-stage">
+    <video muted playsinline preload="auto" [muted]="true" poster="/site-assets/v3/tower-night.webp"
+           aria-hidden="true" tabindex="-1">
+      <source src="/site-assets/v3/hero-film-sm.mp4" type="video/mp4" media="(max-width: 900px)" />
+      <source src="/site-assets/v3/hero-film.mp4" type="video/mp4" />
+    </video>
+    <div class="v3-film-hero-shade" aria-hidden="true"></div>
+  </div>
+</section>
+
 <section class="v3-hero">
   <div class="v3-hero-copy">
     <span class="v3-eyebrow"><span class="v3-dot"></span> Building operations platform</span>
@@ -39,26 +50,6 @@
   <div><strong data-v3-count="6">6</strong><span>built-in roles</span></div>
   <div><strong data-v3-count="150">150</strong><span>permission keys</span></div>
   <div><strong data-v3-count="1">1</strong><span>console for the whole portfolio</span></div>
-</section>
-
-<section class="v3-film" id="film" data-v3-film>
-  <div class="v3-film-stage">
-    <video muted playsinline preload="auto" [muted]="true" poster="/site-assets/v3/tower-night.webp"
-           aria-hidden="true" tabindex="-1">
-      <source src="/site-assets/v3/ops-film.mp4" type="video/mp4" />
-    </video>
-    <div class="v3-film-scrim" aria-hidden="true"></div>
-    <div class="v3-film-copy">
-      <span class="v3-eyebrow v3-eyebrow-light"><span class="v3-dot"></span> One building, in motion</span>
-      <h2>Scroll to walk the floor.</h2>
-      <p>
-        The lobby, the desks, the plant room. Every part you pass holds the same record:
-        the asset, its service history, the job that touched it and the cost that reached the bill.
-        Scroll down to move forward. Scroll up to move back.
-      </p>
-      <div class="v3-film-meter" role="presentation"><span></span></div>
-    </div>
-  </div>
 </section>
 
 <section class="v3-section" id="modules">
