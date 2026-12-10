@@ -394,6 +394,41 @@
 
 /* ---------------------------------------------------------------- inner pages */
 
+/* The dark band at the top of every inner page. */
+.v3-page-hero {
+  position: relative;
+  overflow: hidden;
+  background: #04070f;
+  color: #eef2ff;
+}
+.v3-page-hero::before {
+  content: "";
+  position: absolute;
+  inset: -50% -10% auto -10%;
+  height: 150%;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 56% at 18% 22%, rgba(31, 94, 255, 0.34), transparent 72%),
+    radial-gradient(38% 46% at 86% 8%, rgba(123, 59, 255, 0.28), transparent 74%);
+}
+.v3-page-hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+}
+.v3-page-hero-inner {
+  position: relative;
+  width: var(--shell);
+  margin: 0 auto;
+  padding: clamp(56px, 7vw, 104px) 0 clamp(48px, 6vw, 84px);
+}
+.v3-page-hero h1 { font-size: clamp(2.6rem, 5vw, 4.4rem); margin: 18px 0 20px; max-width: 18ch; }
+.v3-page-hero p { color: #b7c2da; font-size: 17.5px; line-height: 1.65; max-width: 62ch; }
+
 .v3-page-head {
   width: var(--shell); margin: 0 auto;
   padding: clamp(48px, 6vw, 88px) 0 clamp(24px, 3vw, 40px);
@@ -446,6 +481,28 @@
 .v3-plan-price { font-size: 30px; letter-spacing: -0.03em; font-weight: 600; }
 .v3-plan-price small { font-size: 13px; color: var(--muted); font-weight: 500; letter-spacing: 0; display: block; margin-top: 6px; }
 .v3-plan .v3-list { flex: 1; }
+
+/* What every plan carries, in one strip. */
+.v3-included {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 24px;
+  align-items: center;
+  padding: 26px 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #fbfcff, #f5f8ff);
+}
+.v3-included-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.v3-included-list li {
+  font-size: 13px;
+  font-weight: 600;
+  color: #33405e;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 14px;
+}
 .v3-plan .v3-btn { width: 100%; margin-top: 6px; }
 
 /* ---------------------------------------------------------------- customers */

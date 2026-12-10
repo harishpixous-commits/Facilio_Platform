@@ -6,10 +6,12 @@ import { RouterLink } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
-    <section class="v3-page-head">
-      <span class="v3-eyebrow">Platform</span>
-      <h1>One system of record for the whole building.</h1>
-      <p>Facilio joins the disciplines that usually live in separate tools: the asset register, the maintenance desk, the tenant file and the money. The console is the front end; the API and the database hold the truth.</p>
+    <section class="v3-page-hero">
+      <div class="v3-page-hero-inner">
+        <span class="v3-eyebrow v3-eyebrow-light">Platform</span>
+        <h1>One system of record for the whole building.</h1>
+        <p>Facilio joins the disciplines that usually live in separate tools: the asset register, the maintenance desk, the tenant file and the money. The console is the front end; the API and the database hold the truth.</p>
+      </div>
     </section>
 
     <section class="v3-section v3-section-tight">
@@ -58,6 +60,26 @@ import { RouterLink } from '@angular/router';
         <article class="v3-card"><h3>Numbering that holds</h3><p>Work orders, invoices, receipts and passes come from atomic sequences, not from "last number plus one".</p></article>
         <article class="v3-card"><h3>Background jobs</h3><p>Nightly status, monthly bills, reminders, expiry alerts and exports run in the API and report their last and next run.</p></article>
         <article class="v3-card"><h3>Public surfaces</h3><p>A QR label, a visitor pass and a tenant portal — public pages that never expose the console.</p></article>
+      </div>
+    </section>
+
+    <section class="v3-section">
+      <div class="v3-split">
+        <div class="v3-art-frame">
+          <img src="/site-assets/v3/technician-phone.webp" width="1600" height="900" loading="lazy"
+               alt="A technician checking an equipment label with a phone in a plant room" />
+        </div>
+        <div>
+          <span class="v3-eyebrow">In the field</span>
+          <h2 style="margin-top: 14px;">The job is done where the fault is.</h2>
+          <p>My work opens the jobs assigned to a role and a building. One tap starts the clock, a checklist proves the work, photos attach as evidence, and a scan opens the asset record. In a basement with no signal, the actions queue and send when the phone is back.</p>
+          <ul class="v3-list">
+            <li>Start, hold, resume and complete from a phone</li>
+            <li>Checklists that block completion until done</li>
+            <li>Parts and labour recorded against the job</li>
+            <li>Offline queue with refusals reported</li>
+          </ul>
+        </div>
       </div>
     </section>
 

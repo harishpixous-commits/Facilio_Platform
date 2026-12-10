@@ -6,10 +6,12 @@ import { RouterLink } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
-    <section class="v3-page-head">
-      <span class="v3-eyebrow">Company</span>
-      <h1>We build the record a building deserves.</h1>
-      <p>Facilio is the building operations platform from PIXOUS Technologies. Our team has run facilities, written maintenance systems and closed the books at month end. The product is the sum of those three views.</p>
+    <section class="v3-page-hero">
+      <div class="v3-page-hero-inner">
+        <span class="v3-eyebrow v3-eyebrow-light">Company</span>
+        <h1>We build the record a building deserves.</h1>
+        <p>Facilio is the building operations platform from PIXOUS Technologies. Our team has run facilities, written maintenance systems and closed the books at month end. The product is the sum of those three views.</p>
+      </div>
     </section>
 
     <section class="v3-section v3-section-tight">

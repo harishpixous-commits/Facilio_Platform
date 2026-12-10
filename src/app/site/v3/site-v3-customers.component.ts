@@ -6,10 +6,12 @@ import { RouterLink } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
-    <section class="v3-page-head">
-      <span class="v3-eyebrow">Customers</span>
-      <h1>Buildings that stopped running on spreadsheets.</h1>
-      <p>These are the deployments the product was shaped around: mixed portfolios where the maintenance desk, the tenant file and the accounts team had never shared a record.</p>
+    <section class="v3-page-hero">
+      <div class="v3-page-hero-inner">
+        <span class="v3-eyebrow v3-eyebrow-light">Customers</span>
+        <h1>Buildings that stopped running on spreadsheets.</h1>
+        <p>These are the deployments the product was shaped around: mixed portfolios where the maintenance desk, the tenant file and the accounts team had never shared a record.</p>
+      </div>
     </section>
 
     <section class="v3-section v3-section-tight">

@@ -7,10 +7,12 @@ import { SiteApiService } from '../data/site-api.service';
   selector: 'site-v3-contact',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="v3-page-head">
-      <span class="v3-eyebrow">Talk to us</span>
-      <h1>Bring one building. We will do the rest.</h1>
-      <p>A demo uses a loaded database with your building type: open jobs, tenants, stock and the ledger. Tell us what you run and which modules hurt the most.</p>
+    <section class="v3-page-hero">
+      <div class="v3-page-hero-inner">
+        <span class="v3-eyebrow v3-eyebrow-light">Talk to us</span>
+        <h1>Bring one building. We will do the rest.</h1>
+        <p>A demo uses a loaded database with your building type: open jobs, tenants, stock and the ledger. Tell us what you run and which modules hurt the most.</p>
+      </div>
     </section>
 
     <section class="v3-section v3-section-tight">

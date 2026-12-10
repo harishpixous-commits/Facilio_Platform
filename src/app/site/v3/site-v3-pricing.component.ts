@@ -6,10 +6,12 @@ import { RouterLink } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
-    <section class="v3-page-head">
-      <span class="v3-eyebrow">Pricing</span>
-      <h1>Pay for the buildings you run, not for seats.</h1>
-      <p>Every plan includes the full console, the API, the public pages and updates. The difference is the size of the portfolio and the support you need.</p>
+    <section class="v3-page-hero">
+      <div class="v3-page-hero-inner">
+        <span class="v3-eyebrow v3-eyebrow-light">Pricing</span>
+        <h1>Pay for the buildings you run, not for seats.</h1>
+        <p>Every plan includes the full console, the API, the public pages and updates. The difference is the size of the portfolio and the support you need.</p>
+      </div>
     </section>
 
     <section class="v3-section v3-section-tight">
@@ -31,6 +33,21 @@ import { RouterLink } from '@angular/router';
         All plans are quoted for your portfolio. Setup, data loading and training are included in the first year.
         There is no per-user fee and no charge for the tenant portal.
       </p>
+    </section>
+
+    <section class="v3-section v3-section-tight">
+      <div class="v3-included">
+        <span class="v3-eyebrow">In every plan</span>
+        <ul class="v3-included-list">
+          <li>Full console and API</li>
+          <li>Tenant portal</li>
+          <li>Public QR pages</li>
+          <li>Six role views</li>
+          <li>Audit trail</li>
+          <li>Data export</li>
+          <li>Updates</li>
+        </ul>
+      </div>
     </section>
 
     <section class="v3-section">

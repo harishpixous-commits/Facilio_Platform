@@ -6,10 +6,12 @@ import { RouterLink } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
-    <section class="v3-page-head">
-      <span class="v3-eyebrow">Solutions</span>
-      <h1>Different buildings. The same operating core.</h1>
-      <p>The register, the job and the bill do not change between an office tower and a cold store. The configuration does.</p>
+    <section class="v3-page-hero">
+      <div class="v3-page-hero-inner">
+        <span class="v3-eyebrow v3-eyebrow-light">Solutions</span>
+        <h1>Different buildings. The same operating core.</h1>
+        <p>The register, the job and the bill do not change between an office tower and a cold store. The configuration does.</p>
+      </div>
     </section>
 
     <section class="v3-section v3-section-tight">
@@ -26,6 +28,30 @@ import { RouterLink } from '@angular/router';
             </div>
           </article>
         }
+      </div>
+    </section>
+
+    <section class="v3-band">
+      <div class="v3-band-inner">
+        <div>
+          <span class="v3-eyebrow v3-eyebrow-light">One core</span>
+          <h2>Configured for your building, not rebuilt for it.</h2>
+          <ul class="v3-steps">
+            <li><span class="v3-step-n">01</span><div><h3>Load the register</h3><p>Buildings, floors, spaces, assets and tenants arrive once, in your own naming.</p></div></li>
+            <li><span class="v3-step-n">02</span><div><h3>Set the rules</h3><p>SLA clocks, approval limits, billing cycles and inspection templates follow your policy.</p></div></li>
+            <li><span class="v3-step-n">03</span><div><h3>Open the doors</h3><p>Each role gets its view, and the tenant portal goes live with the first building.</p></div></li>
+          </ul>
+        </div>
+        <div class="v3-band-art">
+          <img src="/site-assets/v3/facade-wide.webp" alt="A glass office facade at golden hour" loading="lazy" />
+          <div class="v3-band-chip">
+            <i></i>
+            <div>
+              One core, six views
+              <span>Same records, different permissions</span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
