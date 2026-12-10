@@ -523,7 +523,7 @@
 
 .v3-film-hero {
   position: relative;
-  height: 440vh;
+  height: 240vh;
   background: #05080f;
 }
 .v3-film-hero-stage {
@@ -583,7 +583,7 @@
   .v3-roles, .v3-solutions, .v3-principles, .v3-chain { grid-template-columns: 1fr; }
   .v3-quote { grid-template-columns: 1fr; gap: 20px; }
   .v3-quote::before { width: 64px; height: 64px; }
-  .v3-film-hero { height: 360vh; }
+  .v3-film-hero { height: 200vh; }
 }
 
 @media (max-width: 620px) {
