@@ -39,6 +39,7 @@ const REVEAL_SELECTOR = [
   '.v3-suite-copy > *',
   '.v3-suite-stage',
   '.v3-bento-lead',
+  '.v3-platform-header > *',
   '.v3-plat-card',
   '.v3-plat-layer',
   '.v3-platform-art',

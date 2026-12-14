@@ -167,7 +167,7 @@ export class SiteV3HomeComponent {
     {
       key: 'ai',
       icon: '✨',
-      title: 'Atom Suite of AI Agents',
+      title: 'Facilio AI Agents',
       headline: 'Scale portfolio value without the operational chaos',
       text: 'Agents absorb intake, dispatch, vendor follow-up and invoice checks, so every new site runs as smoothly as the first.',
       tags: ['Service Dispatch', 'Building Compliance', 'Invoice Validation', 'Vendor Coordination'],

@@ -1621,7 +1621,7 @@
 /* ---------------------------------------------------------------- platform stack (dark) */
 
 .v3-platform {
-  background: #04070f;
+  background: linear-gradient(180deg, #04070f 0%, #080e1e 50%, #04070f 100%);
   color: #eef2ff;
   position: relative;
   overflow: hidden;
@@ -1634,40 +1634,76 @@
   pointer-events: none;
   background: radial-gradient(closest-side, rgba(123, 59, 255, 0.14), transparent 70%);
 }
+.v3-platform::after {
+  content: "";
+  position: absolute;
+  bottom: -15%; left: -10%;
+  width: 50vw; height: 50vw;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(31, 94, 255, 0.1), transparent 70%);
+}
+.v3-platform-header {
+  width: var(--shell);
+  margin: 0 auto;
+  padding: clamp(72px, 9vw, 128px) 0 0;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+.v3-platform-header h2 {
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  margin: 16px 0 14px;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, #fff 20%, #c5d0e8 60%, #94a3c0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.v3-platform-header p {
+  color: #94a3c0;
+  font-size: 17px;
+  line-height: 1.65;
+  max-width: 52ch;
+  margin: 0 auto;
+}
 .v3-platform-inner {
   width: var(--shell);
   margin: 0 auto;
-  padding: clamp(72px, 9vw, 128px) 0;
+  padding: clamp(48px, 6vw, 80px) 0 clamp(72px, 9vw, 128px);
   display: grid;
   grid-template-columns: 0.42fr 0.58fr;
   gap: clamp(28px, 4vw, 56px);
   align-items: start;
+  position: relative;
+  z-index: 1;
 }
 .v3-platform-left { display: grid; gap: 0; padding-top: 8px; }
 
 /* Accordion cards */
 .v3-plat-card {
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.03);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.025);
   overflow: hidden;
-  transition: border-color 0.3s ease, background 0.3s ease;
-  margin-bottom: 10px;
+  transition: border-color 0.4s ease, background 0.4s ease, box-shadow 0.4s ease;
+  margin-bottom: 12px;
+  backdrop-filter: blur(8px);
 }
 .v3-plat-card.is-open {
-  border-color: rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
 }
 .v3-plat-head {
   display: flex;
   align-items: center;
   gap: 14px;
   width: 100%;
-  padding: 18px 20px;
+  padding: 20px 22px;
   background: none;
   border: 0;
   font-family: var(--sans);
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 600;
   color: #c5d0e8;
   cursor: pointer;
@@ -1677,14 +1713,20 @@
 .v3-plat-card.is-open .v3-plat-head { color: #fff; }
 .v3-plat-head:hover { color: #fff; }
 .v3-plat-icon {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   flex: none;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  border: 1px solid rgba(255, 255, 255, 0.08);
   display: grid;
   place-items: center;
-  font-size: 16px;
+  font-size: 17px;
+}
+.v3-plat-card.is-open .v3-plat-icon {
+  background: linear-gradient(135deg, rgba(31, 94, 255, 0.2), rgba(123, 59, 255, 0.15));
+  border-color: rgba(31, 94, 255, 0.3);
+  box-shadow: 0 4px 16px rgba(31, 94, 255, 0.2);
 }
 .v3-plat-toggle {
   width: 22px;
@@ -1720,15 +1762,16 @@
   line-height: 1.25;
 }
 .v3-plat-body p { font-size: 14.5px; line-height: 1.6; color: #94a3c0; max-width: 44ch; }
-.v3-plat-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+.v3-plat-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .v3-plat-tags span {
   font-size: 12px;
   font-weight: 600;
-  color: #c5d0e8;
-  background: rgba(255, 255, 255, 0.08);
+  color: #d8e0f4;
+  background: linear-gradient(135deg, rgba(31, 94, 255, 0.12), rgba(123, 59, 255, 0.08));
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 999px;
-  padding: 6px 12px;
+  padding: 6px 14px;
+  backdrop-filter: blur(4px);
 }
 .v3-plat-btn { margin-top: 4px; }
 .v3-plat-btn.v3-btn-line { border-color: rgba(255, 255, 255, 0.2); color: #eef2ff; }
@@ -1747,8 +1790,13 @@
   top: -10%; left: -10%; right: -10%;
   height: 50%;
   pointer-events: none;
-  background: radial-gradient(closest-side, rgba(255, 77, 141, 0.16), rgba(194, 77, 255, 0.1) 50%, transparent 80%);
-  filter: blur(40px);
+  background: radial-gradient(closest-side, rgba(255, 77, 141, 0.2), rgba(194, 77, 255, 0.12) 50%, transparent 80%);
+  filter: blur(50px);
+  animation: v3-plat-glow-pulse 4s ease-in-out infinite alternate;
+}
+@keyframes v3-plat-glow-pulse {
+  from { opacity: 0.7; }
+  to { opacity: 1; }
 }
 .v3-plat-layer {
   position: relative;
@@ -1756,12 +1804,13 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  opacity: 0.55;
-  transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+  opacity: 0.4;
+  transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out), filter 0.6s ease;
+  filter: saturate(0.5);
 }
-.v3-plat-layer.is-lit { opacity: 1; transform: scale(1.02); }
-.v3-plat-layer svg { width: 60%; flex: none; display: block; filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.3)); }
-.v3-plat-layer-1.is-lit svg { filter: drop-shadow(0 20px 50px rgba(255, 77, 141, 0.3)); }
+.v3-plat-layer.is-lit { opacity: 1; transform: scale(1.04); filter: saturate(1); }
+.v3-plat-layer svg { width: 60%; flex: none; display: block; filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.3)); transition: filter 0.6s ease; }
+.v3-plat-layer-1.is-lit svg { filter: drop-shadow(0 20px 50px rgba(255, 77, 141, 0.35)) drop-shadow(0 0 30px rgba(194, 77, 255, 0.2)); }
 .v3-plat-connector {
   display: flex;
   justify-content: center;
@@ -1788,12 +1837,20 @@
   border-radius: 999px;
   padding: 5px 11px;
   white-space: nowrap;
+  transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+.v3-plat-layer.is-lit .v3-plat-pills span {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 @media (max-width: 1080px) {
   .v3-nav-contact { display: none; }
   .v3-agent-tag { display: none; }
   .v3-platform-inner { grid-template-columns: 1fr; }
+  .v3-platform-header { text-align: left; }
+  .v3-platform-header p { margin: 0; }
   .v3-platform-art { max-width: 600px; }
   .v3-plat-layer svg { width: 50%; }
 }

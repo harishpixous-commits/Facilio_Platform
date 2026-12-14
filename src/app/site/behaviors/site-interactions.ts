@@ -10,7 +10,7 @@ export interface InteractionContext {
 /**
  * Behaviour for the website page bodies, which arrive as server-rendered HTML
  * from facilio.com: FAQ and footer accordions, the results rail, scroll
- * reveals, muted autoplay videos, the Atom suite explorer, product cards, the
+ * reveals, muted autoplay videos, the Facilio AI suite explorer, product cards, the
  * hero and the AI-agent tabs. Returns a function that removes every listener,
  * observer and animation, called before the next page renders.
  */
@@ -144,7 +144,7 @@ export function attachSiteInteractions(root: HTMLElement, context: InteractionCo
   });
   if (videoObserver) cleanups.push(() => videoObserver.disconnect());
 
-  // ── Atom suite explorer: light the isometric layer for the open item ──
+  // ── Facilio AI suite explorer: light the isometric layer for the open item ──
   const pexBody = root.querySelector<HTMLElement>('.hp26-pex__body');
   if (pexBody) {
     const items = all('.hp26-pex__item', pexBody);
