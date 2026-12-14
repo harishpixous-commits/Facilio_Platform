@@ -61,6 +61,30 @@
           <!-- Expanded content (only when active) -->
           @if (activeDemo() === i) {
             <div class="v3-demos-card-expanded">
+              <!-- Animated AI agent orb with pulsing rings -->
+              <div class="v3-demos-agent-orb">
+                <span class="v3-demos-agent-ring v3-demos-agent-ring-1"></span>
+                <span class="v3-demos-agent-ring v3-demos-agent-ring-2"></span>
+                <span class="v3-demos-agent-ring v3-demos-agent-ring-3"></span>
+                <span class="v3-demos-agent-icon-lg" [style.background]="agent.iconBg">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path [attr.d]="agent.icon" />
+                  </svg>
+                </span>
+                <span class="v3-demos-agent-ai-badge">
+                  <span class="v3-orb v3-orb-xs" aria-hidden="true">
+                    <span class="v3-orb-fluid">
+                      <span class="v3-orb-blob v3-orb-a"></span>
+                      <span class="v3-orb-blob v3-orb-b"></span>
+                      <span class="v3-orb-blob v3-orb-c"></span>
+                    </span>
+                    <svg class="v3-orb-star" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M8 0C8.7 5.1 10.9 7.3 16 8C10.9 8.7 8.7 10.9 8 16C7.3 10.9 5.1 8.7 0 8C5.1 7.3 7.3 5.1 8 0Z" fill="#fff" />
+                    </svg>
+                  </span>
+                </span>
+              </div>
+
               <!-- Channel icons for intake agent -->
               @if (agent.key === 'intake') {
                 <div class="v3-demos-channels">

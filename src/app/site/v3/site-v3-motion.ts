@@ -90,17 +90,24 @@ export function startSiteMotion(root: HTMLElement): SiteMotion {
         '.v3-plat-card',
         '.v3-aside-card',
         '.v3-bento-lead',
-        '.v3-mcp-node'
+        '.v3-mcp-node',
+        '.v3-chain > li',
+        '.v3-faq-item',
+        '.v3-demos-mockup-card'
       ].join(',')
     )
   );
 
-  /** Move the card's soft light to the pointer. Two custom properties, no layout. */
+  /** Move the card's soft light to the pointer. Percentage-based for tilt calc. */
   const onPointer = (event: PointerEvent): void => {
     const el = event.currentTarget as HTMLElement;
     const rect = el.getBoundingClientRect();
-    el.style.setProperty('--v3-mx', `${Math.round(event.clientX - rect.left)}px`);
-    el.style.setProperty('--v3-my', `${Math.round(event.clientY - rect.top)}px`);
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const px = Math.round((x / rect.width) * 100);
+    const py = Math.round((y / rect.height) * 100);
+    el.style.setProperty('--v3-mx', `${px}%`);
+    el.style.setProperty('--v3-my', `${py}%`);
   };
   for (const el of lit) el.addEventListener('pointermove', onPointer, { passive: true });
   const bar = root.querySelector<HTMLElement>('.v3-progress span');

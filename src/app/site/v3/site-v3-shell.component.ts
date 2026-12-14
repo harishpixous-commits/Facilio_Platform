@@ -243,7 +243,7 @@ export class SiteV3ShellComponent {
     { title: 'Connected CMMS', description: 'Maintenance & work orders', href: '/platform' },
     { title: 'Connected Buildings', description: 'Energy & sustainability', href: '/solutions' },
     { title: 'Connected Refrigeration', description: 'Retail cold chain', href: '/solutions' },
-    { title: 'Atom AI Suite', description: 'AI agents for facility ops', href: '/platform' }
+    { title: 'Facilio AI', description: 'AI agents for facility ops', href: '/platform' }
   ];
 
   private readonly chatBody = viewChild<ElementRef<HTMLElement>>('chatBody');
