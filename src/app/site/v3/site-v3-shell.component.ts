@@ -6,16 +6,18 @@ import {
   HostListener,
   ViewEncapsulation,
   inject,
-  signal
+  signal,
+  viewChild
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { SiteMotion, startSiteMotion } from './site-v3-motion';
 import { SiteApiService } from '../data/site-api.service';
+import { SiteLink } from '../data/site.models';
 import { SiteV3SeoService } from './site-v3-seo.service';
 import { SiteV3AnalyticsService } from './site-v3-analytics.service';
 
-type ChatMessage = { from: 'ai' | 'me'; text: string };
+type ChatTurn = { question: string; answer: string | null; link?: SiteLink; failed?: boolean };
 
 /**
  * The new public website shell (v3): its own header, footer and design system.
@@ -127,52 +129,8 @@ type ChatMessage = { from: 'ai' | 'me'; text: string };
       </footer>
 
       <div class="v3-chat">
-        @if (chatOpen()) {
-          <section class="v3-chat-panel" aria-label="Ask Facilio AI">
-            <header class="v3-chat-head">
-              <span class="v3-orb" aria-hidden="true">
-                <span class="v3-orb-fluid">
-                  <span class="v3-orb-blob v3-orb-a"></span>
-                  <span class="v3-orb-blob v3-orb-b"></span>
-                  <span class="v3-orb-blob v3-orb-c"></span>
-                  <span class="v3-orb-blob v3-orb-d"></span>
-                  <span class="v3-orb-blob v3-orb-e"></span>
-                </span>
-                <svg class="v3-orb-star" viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M8 0C8.7 5.1 10.9 7.3 16 8C10.9 8.7 8.7 10.9 8 16C7.3 10.9 5.1 8.7 0 8C5.1 7.3 7.3 5.1 8 0Z" fill="#fff" />
-                </svg>
-              </span>
-              <div>
-                <strong>Facilio AI</strong>
-                <span>Demo assistant · answers from this site</span>
-              </div>
-              <button class="v3-chat-close" type="button" (click)="chatOpen.set(false)" aria-label="Close">×</button>
-            </header>
-
-            <div class="v3-chat-body" aria-live="polite">
-              @for (m of messages(); track $index) {
-                <p class="v3-chat-msg" [class.is-ai]="m.from === 'ai'" [class.is-me]="m.from === 'me'">{{ m.text }}</p>
-              }
-              <span class="v3-chat-ask">Try asking</span>
-              <div class="v3-chat-quick">
-                @for (q of quick; track q) {
-                  <button type="button" (click)="ask(q)">{{ q }}</button>
-                }
-              </div>
-            </div>
-
-            <p class="v3-chat-note">Demo only. The answers come from this site's pages, not from your buildings.</p>
-
-            <form class="v3-chat-form" (submit)="send($event)">
-              <input name="question" [value]="draft()" (input)="draft.set($any($event.target).value)"
-                     placeholder="Ask about assets, billing, roles…" aria-label="Your question" autocomplete="off" />
-              <button class="v3-chat-send" type="submit" aria-label="Send">→</button>
-            </form>
-          </section>
-        }
-
-        <button class="v3-chat-btn" type="button" (click)="chatOpen.set(!chatOpen())"
-                [attr.aria-expanded]="chatOpen()" aria-label="Ask Facilio AI">
+        <button class="v3-chat-btn" type="button" aria-haspopup="dialog" [class.is-hidden]="chatOpen()"
+                [attr.aria-expanded]="chatOpen()" (click)="toggleChat()">
           <span class="v3-orb" aria-hidden="true">
             <span class="v3-orb-fluid">
               <span class="v3-orb-blob v3-orb-a"></span>
@@ -185,8 +143,86 @@ type ChatMessage = { from: 'ai' | 'me'; text: string };
               <path d="M8 0C8.7 5.1 10.9 7.3 16 8C10.9 8.7 8.7 10.9 8 16C7.3 10.9 5.1 8.7 0 8C5.1 7.3 7.3 5.1 8 0Z" fill="#fff" />
             </svg>
           </span>
-          Ask Facilio AI
+          <span>Ask Facilio AI</span>
         </button>
+
+        @if (chatOpen()) {
+          <section class="v3-chat-panel" role="dialog" aria-modal="false" aria-label="Facilio AI">
+            <header class="v3-chat-head">
+              <div class="v3-chat-title">
+                <strong>Facilio AI</strong>
+                <span>AI assistant</span>
+              </div>
+              <div class="v3-chat-tools">
+                <button type="button" title="New chat" aria-label="New chat" (click)="resetChat()">⤢</button>
+                <button class="v3-chat-close" type="button" title="Close" aria-label="Close" (click)="closeChat()">×</button>
+              </div>
+            </header>
+
+            <div class="v3-chat-body" #chatBody>
+              @if (!turns().length) {
+                <div class="v3-chat-orb" aria-hidden="true">
+                  <span class="v3-chat-halo"></span>
+                  <span class="v3-chat-ring v3-chat-ring-3"></span>
+                  <span class="v3-chat-ring v3-chat-ring-1"></span>
+                  <span class="v3-chat-ring v3-chat-ring-2"></span>
+                  <span class="v3-orb">
+                    <span class="v3-orb-fluid">
+                      <span class="v3-orb-blob v3-orb-a"></span>
+                      <span class="v3-orb-blob v3-orb-b"></span>
+                      <span class="v3-orb-blob v3-orb-c"></span>
+                      <span class="v3-orb-blob v3-orb-d"></span>
+                      <span class="v3-orb-blob v3-orb-e"></span>
+                    </span>
+                    <svg class="v3-orb-star" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M8 0C8.7 5.1 10.9 7.3 16 8C10.9 8.7 8.7 10.9 8 16C7.3 10.9 5.1 8.7 0 8C5.1 7.3 7.3 5.1 8 0Z" fill="#fff" />
+                    </svg>
+                  </span>
+                </div>
+                <h2 class="v3-chat-h2">What can I help with?</h2>
+                <p class="v3-chat-sub">Ask about Facilio's products, pricing or integrations.</p>
+                <div class="v3-chat-cards">
+                  @for (card of chatCards; track card.title) {
+                    <a class="v3-chat-card" [routerLink]="card.href">
+                      <strong>{{ card.title }}</strong>
+                      <span>{{ card.description }}</span>
+                    </a>
+                  }
+                </div>
+              } @else {
+                <div class="v3-chat-thread" aria-live="polite">
+                  @for (turn of turns(); track $index) {
+                    <div class="v3-chat-msg is-you"><strong>You</strong><span>{{ turn.question }}</span></div>
+                    <div class="v3-chat-msg" [class.is-error]="turn.failed">
+                      <strong>Facilio AI</strong>
+                      @if (turn.answer === null) {
+                        <span class="v3-chat-typing" aria-label="Answering"><i></i><i></i><i></i></span>
+                      } @else {
+                        <span>{{ turn.answer }}</span>
+                        @if (turn.link; as link) {
+                          <a class="v3-chat-link" [routerLink]="link.href">{{ link.label }} →</a>
+                        }
+                      }
+                    </div>
+                  }
+                </div>
+              }
+              <div class="v3-chat-ctas">
+                <a class="v3-chat-pill is-dark" routerLink="/platform" fragment="ai">See AI agents in action</a>
+                <a class="v3-chat-pill" routerLink="/request-demo">Request a demo</a>
+              </div>
+            </div>
+
+            <form class="v3-chat-form" (submit)="send($event)">
+              <input name="question" [value]="draft()" (input)="draft.set($any($event.target).value)"
+                     placeholder="Ask Facilio anything..." aria-label="Ask Facilio anything"
+                     maxlength="500" autocomplete="off" />
+              <button class="v3-chat-send" type="submit" aria-label="Send"
+                      [disabled]="busy() || !draft().trim()">↑</button>
+            </form>
+            <p class="v3-chat-note">AI can make mistakes. By chatting, you agree to our <a routerLink="/security">Privacy Policy</a>.</p>
+          </section>
+        }
       </div>
     </div>
   `
@@ -200,32 +236,46 @@ export class SiteV3ShellComponent {
   readonly chatOpen = signal(false);
   readonly draft = signal('');
   readonly busy = signal(false);
-  readonly quick = ['What is Facilio?', 'How does pricing work?', 'Book a demo'];
-  readonly messages = signal<ChatMessage[]>([
-    {
-      from: 'ai',
-      text: 'Hello. Ask me about the modules, the roles, the pricing or the demo. I can also point you to the right page.'
-    }
-  ]);
+  readonly turns = signal<ChatTurn[]>([]);
+
+  /** Same four cards as the old site's assistant panel. */
+  readonly chatCards = [
+    { title: 'Connected CMMS', description: 'Maintenance & work orders', href: '/platform' },
+    { title: 'Connected Buildings', description: 'Energy & sustainability', href: '/solutions' },
+    { title: 'Connected Refrigeration', description: 'Retail cold chain', href: '/solutions' },
+    { title: 'Atom AI Suite', description: 'AI agents for facility ops', href: '/platform' }
+  ];
+
+  private readonly chatBody = viewChild<ElementRef<HTMLElement>>('chatBody');
+
+  toggleChat(): void {
+    this.chatOpen.update((open) => !open);
+  }
+
+  closeChat(): void {
+    this.chatOpen.set(false);
+  }
+
+  resetChat(): void {
+    this.turns.set([]);
+    this.draft.set('');
+  }
 
   ask(question: string): void {
     const text = question.trim();
     if (!text || this.busy()) return;
     this.draft.set('');
-    this.messages.update((list) => [...list, { from: 'me', text }]);
     this.busy.set(true);
+    this.turns.update((list) => [...list, { question: text, answer: null }]);
+    this.scrollChat();
     this.api.ask(text).subscribe({
       next: (reply) => {
         this.busy.set(false);
-        const answer = reply.answer + (reply.link ? ` (${reply.link})` : '');
-        this.messages.update((list) => [...list, { from: 'ai', text: answer }]);
+        this.answer({ answer: reply.answer, link: reply.link });
       },
       error: () => {
         this.busy.set(false);
-        this.messages.update((list) => [
-          ...list,
-          { from: 'ai', text: 'I could not reach the assistant just now. Try the contact page to reach the team.' }
-        ]);
+        this.answer({ answer: 'I could not answer right now. Please try again, or book a demo to talk to the team.', failed: true });
       }
     });
   }
@@ -233,6 +283,23 @@ export class SiteV3ShellComponent {
   send(event: Event): void {
     event.preventDefault();
     this.ask(this.draft());
+  }
+
+  private answer(update: Partial<ChatTurn>): void {
+    this.turns.update((list) => list.map((turn, i) => (i === list.length - 1 ? { ...turn, ...update } : turn)));
+    this.scrollChat();
+  }
+
+  private scrollChat(): void {
+    setTimeout(() => {
+      const body = this.chatBody()?.nativeElement;
+      if (body) body.scrollTop = body.scrollHeight;
+    });
+  }
+
+  @HostListener('document:keydown.escape')
+  closeOnEscape(): void {
+    this.chatOpen.set(false);
   }
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
