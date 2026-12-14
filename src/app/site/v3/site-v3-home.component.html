@@ -120,7 +120,11 @@
                 [class.is-on]="activeAgent() === i"
                 [attr.aria-selected]="activeAgent() === i"
                 (click)="activeAgent.set(i)">
-          <span class="v3-ai2-tab-badge v3-ai-badge v3-ai-badge-sm" aria-hidden="true"></span>
+          <span class="v3-ai2-tab-icon" [style.background]="agentIcons[a.name]?.bg || '#1f5eff'" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path [attr.d]="agentIcons[a.name]?.d || ''" />
+            </svg>
+          </span>
           {{ a.name }} agent
         </button>
       }
@@ -132,8 +136,13 @@
 
       <!-- Animated demo area (replaces video) -->
       <div class="v3-ai2-stage">
+        <!-- Agent icon badge with pulsing rings -->
         <span class="v3-ai-stage-badge">
-          <span class="v3-ai-badge v3-ai-badge-sm" aria-hidden="true"></span>
+          <span class="v3-ai2-stage-icon" [style.background]="agentIcons[agent.name]?.bg || '#1f5eff'">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path [attr.d]="agentIcons[agent.name]?.d || ''" />
+            </svg>
+          </span>
           {{ agent.name }} agent
         </span>
         <div class="v3-ai2-bg" aria-hidden="true">
@@ -144,7 +153,11 @@
         <!-- Floating work-order card (like facilio.com screenshot) -->
         <div class="v3-ai2-wo-card">
           <div class="v3-ai2-wo-head">
-            <span class="v3-ai2-wo-icon">🔧</span>
+            <span class="v3-ai2-wo-icon-svg" [style.background]="agentIcons[agent.name]?.bg || '#1f5eff'">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path [attr.d]="agentIcons[agent.name]?.d || ''" />
+              </svg>
+            </span>
             <strong>Work order</strong>
             <span class="v3-ai2-wo-num">#{{ agent.demo.woNum }}</span>
           </div>
