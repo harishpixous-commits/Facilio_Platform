@@ -206,88 +206,145 @@
   </div>
 </section>
 
-<!-- ═══════════════════════════════ STACK ═══════════════════════════════ -->
-<section class="v3-stack" id="stack">
-  <div class="v3-stack-copy">
-    <span class="v3-eyebrow"><span class="v3-dot"></span> How it holds together</span>
-    <h2>Three layers. One building record.</h2>
-    <p class="v3-lede">The agents read the modules. The modules write the record. A change made on a phone in the basement reaches the invoice without a second copy.</p>
+<!-- ═══════════════════════════════ PLATFORM STACK (dark) ═══════════════════════════════ -->
+<section class="v3-platform" id="stack">
+  <div class="v3-platform-inner">
+    <div class="v3-platform-left">
+      @for (layer of platformLayers; track layer.key; let i = $index) {
+        <div class="v3-plat-card" [class.is-open]="activeLayer() === i">
+          <button class="v3-plat-head" type="button" (click)="activeLayer.set(activeLayer() === i ? -1 : i)">
+            <span class="v3-plat-icon">{{ layer.icon }}</span>
+            <strong>{{ layer.title }}</strong>
+            <span class="v3-plat-toggle" aria-hidden="true"></span>
+          </button>
+          @if (activeLayer() === i) {
+            <div class="v3-plat-body">
+              <h3>{{ layer.headline }}</h3>
+              <p>{{ layer.text }}</p>
+              <div class="v3-plat-tags">
+                @for (tag of layer.tags; track tag) {
+                  <span>{{ tag }}</span>
+                }
+              </div>
+              <a class="v3-btn v3-btn-line v3-btn-sm v3-plat-btn" [routerLink]="layer.link">{{ layer.cta }} →</a>
+            </div>
+          }
+        </div>
+      }
+    </div>
 
-    <div class="v3-stack-list">
-      <div>
-        <span>01</span>
-        <div>
-          <h3>AI agents</h3>
-          <p>Intake, dispatch, vendors, invoices and compliance — inside the permissions of the person asking.</p>
+    <div class="v3-platform-art">
+      <div class="v3-plat-glow" aria-hidden="true"></div>
+
+      <!-- Layer 1: AI — vibrant gradient diamonds -->
+      <div class="v3-plat-layer v3-plat-layer-1" [class.is-lit]="activeLayer() === 0">
+        <svg viewBox="0 0 400 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="v3d-a" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ff4d8d" />
+              <stop offset="0.5" stop-color="#c24dff" />
+              <stop offset="1" stop-color="#1f5eff" />
+            </linearGradient>
+            <linearGradient id="v3d-b" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ff6b3d" />
+              <stop offset="0.5" stop-color="#ff4d8d" />
+              <stop offset="1" stop-color="#c24dff" />
+            </linearGradient>
+            <linearGradient id="v3d-c" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#37d5ff" />
+              <stop offset="0.5" stop-color="#1f5eff" />
+              <stop offset="1" stop-color="#7b3bff" />
+            </linearGradient>
+            <linearGradient id="v3d-d" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#c24dff" />
+              <stop offset="0.5" stop-color="#7b3bff" />
+              <stop offset="1" stop-color="#1f5eff" />
+            </linearGradient>
+          </defs>
+          <!-- 4 diamond tiles in 2x2 isometric layout -->
+          <g transform="translate(200, 20)">
+            <path d="M0 0 L80 46 L0 92 L-80 46 Z" fill="url(#v3d-a)" />
+            <path d="M0 0 L80 46 L0 92 L-80 46 Z" fill="url(#v3d-a)" opacity="0.15" transform="translate(0, 8)" />
+          </g>
+          <g transform="translate(120, 46)">
+            <path d="M0 0 L80 46 L0 92 L-80 46 Z" fill="url(#v3d-b)" />
+            <path d="M0 0 L80 46 L0 92 L-80 46 Z" fill="url(#v3d-b)" opacity="0.15" transform="translate(0, 8)" />
+          </g>
+          <g transform="translate(280, 46)">
+            <path d="M0 0 L80 46 L0 92 L-80 46 Z" fill="url(#v3d-c)" />
+            <path d="M0 0 L80 46 L0 92 L-80 46 Z" fill="url(#v3d-c)" opacity="0.15" transform="translate(0, 8)" />
+          </g>
+          <g transform="translate(200, 92)">
+            <path d="M0 0 L80 46 L0 92 L-80 46 Z" fill="url(#v3d-d)" />
+            <path d="M0 0 L80 46 L0 92 L-80 46 Z" fill="url(#v3d-d)" opacity="0.15" transform="translate(0, 8)" />
+          </g>
+        </svg>
+        <div class="v3-plat-pills v3-plat-pills-1">
+          <span>Service Dispatch</span>
+          <span>Building Compliance</span>
+          <span>Invoice Validation</span>
+          <span>Vendor Coordination</span>
         </div>
       </div>
-      <div>
-        <span>02</span>
-        <div>
-          <h3>Eight modules</h3>
-          <p>Operations, property and money share one set of records, not an export.</p>
+
+      <!-- Dashed connector -->
+      <div class="v3-plat-connector" aria-hidden="true">
+        <svg viewBox="0 0 2 40"><line x1="1" y1="0" x2="1" y2="40" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" stroke-dasharray="4 6" /></svg>
+      </div>
+
+      <!-- Layer 2: Modules — dark plates -->
+      <div class="v3-plat-layer v3-plat-layer-2" [class.is-lit]="activeLayer() === 1">
+        <svg viewBox="0 0 400 200" aria-hidden="true">
+          <g transform="translate(200, 20)">
+            <path d="M0 0 L80 46 L0 92 L-80 46 Z" fill="#1a2540" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+          </g>
+          <g transform="translate(120, 46)">
+            <path d="M0 0 L80 46 L0 92 L-80 46 Z" fill="#16203a" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+          </g>
+          <g transform="translate(280, 46)">
+            <path d="M0 0 L80 46 L0 92 L-80 46 Z" fill="#141d35" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+          </g>
+          <g transform="translate(200, 92)">
+            <path d="M0 0 L80 46 L0 92 L-80 46 Z" fill="#121a30" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+          </g>
+        </svg>
+        <div class="v3-plat-pills v3-plat-pills-2">
+          <span>Assets & CMMS</span>
+          <span>Inspections</span>
+          <span>Leasing & Billing</span>
+          <span>Inventory</span>
         </div>
       </div>
-      <div>
-        <span>03</span>
-        <div>
-          <h3>The record</h3>
-          <p>Assets, tenants, leases and costs held once, and audited on every change.</p>
+
+      <!-- Dashed connector -->
+      <div class="v3-plat-connector" aria-hidden="true">
+        <svg viewBox="0 0 2 40"><line x1="1" y1="0" x2="1" y2="40" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" stroke-dasharray="4 6" /></svg>
+      </div>
+
+      <!-- Layer 3: Record — glass plates -->
+      <div class="v3-plat-layer v3-plat-layer-3" [class.is-lit]="activeLayer() === 2">
+        <svg viewBox="0 0 400 200" aria-hidden="true">
+          <g transform="translate(200, 20)">
+            <path d="M0 0 L80 46 L0 92 L-80 46 Z" fill="#0e1628" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+          </g>
+          <g transform="translate(120, 46)">
+            <path d="M0 0 L80 46 L0 92 L-80 46 Z" fill="#0c1322" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+          </g>
+          <g transform="translate(280, 46)">
+            <path d="M0 0 L80 46 L0 92 L-80 46 Z" fill="#0a111e" stroke="rgba(255,255,255,0.1)" stroke-width="1" />
+          </g>
+          <g transform="translate(200, 92)">
+            <path d="M0 0 L80 46 L0 92 L-80 46 Z" fill="#080e1a" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+          </g>
+        </svg>
+        <div class="v3-plat-pills v3-plat-pills-3">
+          <span>Property owners</span>
+          <span>Facility managers</span>
+          <span>Tenants</span>
+          <span>Technicians</span>
         </div>
       </div>
     </div>
-  </div>
-
-  <div class="v3-stack-art">
-    <svg viewBox="0 0 720 520" aria-hidden="true">
-      <defs>
-        <linearGradient id="v3-plate" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#37d5ff" />
-          <stop offset="0.55" stop-color="#1f5eff" />
-          <stop offset="1" stop-color="#7b3bff" />
-        </linearGradient>
-        <pattern id="v3-dots-light" width="16" height="16" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2" r="1.3" fill="rgba(255,255,255,0.5)" />
-        </pattern>
-        <pattern id="v3-dots-dark" width="16" height="16" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2" r="1.3" fill="rgba(31,94,255,0.35)" />
-        </pattern>
-        <clipPath id="v3-plate-1"><path d="M280 35 L450 120 L280 205 L110 120 Z" /></clipPath>
-        <clipPath id="v3-plate-2"><path d="M280 175 L450 260 L280 345 L110 260 Z" /></clipPath>
-        <clipPath id="v3-plate-3"><path d="M280 315 L450 400 L280 485 L110 400 Z" /></clipPath>
-      </defs>
-
-      <g>
-        <path d="M280 35 L450 120 L280 205 L110 120 Z" fill="url(#v3-plate)" />
-        <rect x="110" y="35" width="340" height="170" fill="url(#v3-dots-light)" clip-path="url(#v3-plate-1)" />
-        <path d="M110 120 L280 205 L280 223 L110 138 Z" fill="#1544b8" />
-        <path d="M280 205 L450 120 L450 138 L280 223 Z" fill="#0d2f8f" />
-      </g>
-
-      <g>
-        <path d="M280 175 L450 260 L280 345 L110 260 Z" fill="#16233f" />
-        <rect x="110" y="175" width="340" height="170" fill="url(#v3-dots-light)" clip-path="url(#v3-plate-2)" />
-        <path d="M110 260 L280 345 L280 363 L110 278 Z" fill="#0b1730" />
-        <path d="M280 345 L450 260 L450 278 L280 363 Z" fill="#060d1c" />
-      </g>
-
-      <g>
-        <path d="M280 315 L450 400 L280 485 L110 400 Z" fill="#eef3fc" />
-        <rect x="110" y="315" width="340" height="170" fill="url(#v3-dots-dark)" clip-path="url(#v3-plate-3)" />
-        <path d="M110 400 L280 485 L280 503 L110 418 Z" fill="#dbe4f6" />
-        <path d="M280 485 L450 400 L450 418 L280 503 Z" fill="#cdd8ef" />
-      </g>
-
-      <g stroke="#9aa6bd" stroke-width="1.4" stroke-dasharray="3 5" fill="none">
-        <path d="M452 120 L516 120" />
-        <path d="M452 260 L516 260" />
-        <path d="M452 400 L516 400" />
-      </g>
-    </svg>
-
-    <span class="v3-stack-tag v3-stack-tag-a"><span class="v3-ai-badge v3-ai-badge-sm"></span> AI agents</span>
-    <span class="v3-stack-tag v3-stack-tag-b">Eight modules</span>
-    <span class="v3-stack-tag v3-stack-tag-c">The building record</span>
   </div>
 </section>
 

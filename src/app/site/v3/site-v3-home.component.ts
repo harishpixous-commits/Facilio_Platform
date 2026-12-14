@@ -81,6 +81,41 @@ export class SiteV3HomeComponent {
   readonly activeAgent = signal(0);
   readonly currentAgent = () => this.agents[this.activeAgent()];
 
+  readonly activeLayer = signal(0);
+
+  readonly platformLayers = [
+    {
+      key: 'ai',
+      icon: '✨',
+      title: 'Atom Suite of AI Agents',
+      headline: 'Scale portfolio value without the operational chaos',
+      text: 'Agents absorb intake, dispatch, vendor follow-up and invoice checks, so every new site runs as smoothly as the first.',
+      tags: ['Service Dispatch', 'Building Compliance', 'Invoice Validation', 'Vendor Coordination'],
+      link: '/platform',
+      cta: 'Explore the AI Suite'
+    },
+    {
+      key: 'modules',
+      icon: '📊',
+      title: 'Connected Operations Software',
+      headline: 'Eight modules. One building record.',
+      text: 'Operations, property and money share one set of records. A failed inspection becomes a work order, the work order consumes stock, the stock reaches an invoice.',
+      tags: ['Assets & CMMS', 'Inspections', 'Leasing & Billing', 'Inventory'],
+      link: '/platform',
+      cta: 'See the modules'
+    },
+    {
+      key: 'platform',
+      icon: '🏛️',
+      title: 'Facilio Platform',
+      headline: 'The record every role reads from',
+      text: 'Assets, tenants, leases and costs held once, audited on every change, and scoped by role. Property owners, facility managers, tenants and technicians all read from the same source.',
+      tags: ['Property owners', 'Facility managers', 'Tenants', 'Technicians'],
+      link: '/platform',
+      cta: 'Learn about the platform'
+    }
+  ];
+
   readonly steps = [
     { n: '01', title: 'Connect', text: 'Load buildings, assets and tenants once. The register becomes the source of truth for every module.' },
     { n: '02', title: 'Operate', text: 'Technicians work from a phone. Managers see SLA risk before it becomes a complaint.' },
