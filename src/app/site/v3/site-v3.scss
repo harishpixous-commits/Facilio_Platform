@@ -3176,3 +3176,213 @@
   .v3-demos-hero-inner h1 { font-size: 2rem; }
   .v3-demos-mockup-card { min-width: 240px; }
 }
+
+/* ================================================================
+   PREMIUM VISUAL LAYER v2
+   Grain, aurora, gradient text, shimmer and advanced card hover.
+   ================================================================ */
+
+/* Film grain over the whole page. One fixed layer, no clicks. */
+.v3-main::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  pointer-events: none;
+  opacity: 0.032;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px;
+}
+
+/* Aurora drift on the dark bands. */
+@keyframes v3-aurora {
+  0%   { transform: translate3d(-3%, -2%, 0) scale(1); }
+  50%  { transform: translate3d(4%, 3%, 0) scale(1.08); }
+  100% { transform: translate3d(-3%, -2%, 0) scale(1); }
+}
+.v3-page-hero::before,
+.v3-suite::before,
+.v3-mcp::before,
+.v3-platform::after {
+  animation: v3-aurora 16s ease-in-out infinite;
+}
+
+/* Soft moving wash on the light bands. */
+.v3-wash, .v3-transform { position: relative; overflow: hidden; }
+.v3-wash::after, .v3-transform::after {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 38% at 18% 22%, rgba(31, 94, 255, 0.07), transparent 70%),
+    radial-gradient(34% 34% at 82% 62%, rgba(123, 59, 255, 0.06), transparent 70%);
+  animation: v3-aurora 20s ease-in-out infinite;
+}
+.v3-wash-inner, .v3-transform-inner { position: relative; z-index: 1; }
+
+/* Gradient shimmer text on the dark headings. */
+@keyframes v3-sheen {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+.v3-page-hero h1,
+.v3-demos-hero-inner h1,
+.v3-mcp-top h2,
+.v3-suite-copy h2,
+.v3-security-copy h2,
+.v3-testimonials .v3-section-head h2 {
+  background-image: linear-gradient(100deg, #ffffff 0%, #cfe0ff 28%, #ffffff 50%, #b9c8ff 72%, #ffffff 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: v3-sheen 9s linear infinite;
+}
+
+/* Ink gradient on the light section headings. */
+.v3-section-head h2,
+.v3-page-head h1 {
+  background-image: linear-gradient(120deg, var(--ink) 28%, #173472 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* One hover system for every card on the site. */
+.v3-card, .v3-role, .v3-solution, .v3-case, .v3-plan, .v3-metric,
+.v3-integration-item, .v3-testimonial-card, .v3-principle,
+.v3-security-badge, .v3-plat-card, .v3-aside-card, .v3-bento-lead {
+  --v3-mx: 50%;
+  --v3-my: 0%;
+  transition:
+    transform 0.45s var(--ease-out),
+    box-shadow 0.45s var(--ease-out),
+    border-color 0.45s var(--ease-out),
+    background-color 0.45s var(--ease-out);
+}
+
+/* Light cards lift, glow and take a light at the pointer. */
+.v3-card:hover, .v3-role:hover, .v3-solution:hover, .v3-case:hover,
+.v3-plan:hover, .v3-metric:hover, .v3-integration-item:hover,
+.v3-principle:hover {
+  transform: translateY(-6px);
+  border-color: rgba(31, 94, 255, 0.3);
+  box-shadow: 0 26px 60px rgba(9, 24, 60, 0.14), 0 2px 8px rgba(9, 24, 60, 0.06);
+  background-image: radial-gradient(280px circle at var(--v3-mx) var(--v3-my), rgba(31, 94, 255, 0.09), transparent 72%);
+}
+
+/* Dark glass cards lift and take a cyan light. */
+.v3-testimonial-card:hover, .v3-security-badge:hover, .v3-plat-card:hover, .v3-mcp-node:hover {
+  transform: translateY(-4px);
+  border-color: rgba(55, 213, 255, 0.28);
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.38);
+  background-image: radial-gradient(280px circle at var(--v3-mx) var(--v3-my), rgba(55, 213, 255, 0.12), transparent 72%);
+}
+
+/* Icons step forward with the card. */
+.v3-card-index,
+.v3-integration-icon,
+.v3-security-icon,
+.v3-metric-arrow {
+  transition: transform 0.4s var(--ease-out), color 0.4s var(--ease-out), border-color 0.4s var(--ease-out);
+}
+.v3-card:hover .v3-card-index,
+.v3-integration-item:hover .v3-integration-icon,
+.v3-security-badge:hover .v3-security-icon {
+  transform: translateY(-2px) scale(1.06);
+}
+.v3-card:hover .v3-card-index { color: var(--cyan); }
+.v3-metric:hover .v3-metric-arrow { transform: translateX(4px); opacity: 1; }
+
+/* The lead bento photo gets a colour edge and a deeper glow. */
+.v3-bento-lead:hover {
+  border-color: rgba(55, 213, 255, 0.35);
+  box-shadow: 0 30px 70px rgba(31, 94, 255, 0.22);
+}
+
+/* A slow shine crosses chips and tags on hover. */
+@keyframes v3-sweep {
+  from { transform: translateX(-150%) skewX(-18deg); }
+  to   { transform: translateX(260%) skewX(-18deg); }
+}
+.v3-chips li, .v3-case-tags span, .v3-plat-tags span, .v3-included-list li { position: relative; overflow: hidden; }
+.v3-chips li::after, .v3-case-tags span::after, .v3-plat-tags span::after, .v3-included-list li::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 40%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+  transform: translateX(-150%) skewX(-18deg);
+}
+.v3-chips li:hover::after,
+.v3-case-tags span:hover::after,
+.v3-plat-tags span:hover::after,
+.v3-included-list li:hover::after {
+  animation: v3-sweep 0.85s ease;
+}
+
+/* Nav underline runs through the brand gradient. */
+.v3-links a::after {
+  background: linear-gradient(90deg, var(--blue), var(--cyan), var(--violet));
+  background-size: 200% 100%;
+}
+.v3-links a:hover::after, .v3-links a.is-active::after {
+  animation: v3-sheen 3.2s linear infinite;
+}
+
+/* Primary buttons gain a blue halo on hover. */
+.v3-btn-solid:hover {
+  box-shadow: 0 16px 38px rgba(31, 94, 255, 0.32), 0 2px 6px rgba(4, 7, 15, 0.2);
+}
+
+/* The floating AI badge on the agent stage. */
+.v3-ai-stage-badge {
+  position: absolute;
+  z-index: 3;
+  top: 18px;
+  right: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 14px 7px 8px;
+  border-radius: 999px;
+  color: #eaf0ff;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: rgba(8, 13, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 30px rgba(4, 7, 15, 0.3);
+}
+
+/* Small agent badge inside the vertical tab. */
+.v3-ai2-tab-badge {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-right: 10px;
+  vertical-align: -3px;
+}
+
+/* The badge sits in the agent tab. */
+.v3-ai-tab-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+}
+.v3-ai-tab.is-on .v3-ai-tab-top { color: #fff; }
+.v3-ai-tab .v3-ai-badge { display: block; flex: none; }
+
+@media (max-width: 620px) {
+  /* The work-order card fills the stage on a phone, so the badge would cover it. */
+  .v3-ai-stage-badge { display: none; }
+}
+

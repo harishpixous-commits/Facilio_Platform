@@ -74,7 +74,26 @@ export function startSiteMotion(root: HTMLElement): SiteMotion {
   const counters = Array.from(root.querySelectorAll<HTMLElement>('[data-v3-count]'));
   const parallax = Array.from(root.querySelectorAll<HTMLElement>('[data-v3-parallax]'));
   const loops = Array.from(root.querySelectorAll<HTMLVideoElement>(LOOP_SELECTOR));
-  const lit = Array.from(root.querySelectorAll<HTMLElement>('.v3-card, .v3-solution, .v3-case, .v3-plan'));
+  const lit = Array.from(
+    root.querySelectorAll<HTMLElement>(
+      [
+        '.v3-card',
+        '.v3-solution',
+        '.v3-case',
+        '.v3-plan',
+        '.v3-role',
+        '.v3-metric',
+        '.v3-testimonial-card',
+        '.v3-integration-item',
+        '.v3-principle',
+        '.v3-security-badge',
+        '.v3-plat-card',
+        '.v3-aside-card',
+        '.v3-bento-lead',
+        '.v3-mcp-node'
+      ].join(',')
+    )
+  );
 
   /** Move the card's soft light to the pointer. Two custom properties, no layout. */
   const onPointer = (event: PointerEvent): void => {

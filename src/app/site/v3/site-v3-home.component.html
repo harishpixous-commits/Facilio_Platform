@@ -120,6 +120,7 @@
                 [class.is-on]="activeAgent() === i"
                 [attr.aria-selected]="activeAgent() === i"
                 (click)="activeAgent.set(i)">
+          <span class="v3-ai2-tab-badge v3-ai-badge v3-ai-badge-sm" aria-hidden="true"></span>
           {{ a.name }} agent
         </button>
       }
@@ -131,6 +132,10 @@
 
       <!-- Animated demo area (replaces video) -->
       <div class="v3-ai2-stage">
+        <span class="v3-ai-stage-badge">
+          <span class="v3-ai-badge v3-ai-badge-sm" aria-hidden="true"></span>
+          {{ agent.name }} agent
+        </span>
         <div class="v3-ai2-bg" aria-hidden="true">
           <div class="v3-ai2-mesh"></div>
           <div class="v3-ai2-dots"></div>
