@@ -1156,11 +1156,36 @@
   background: #0a0f1c;
 }
 
+/* The agent film sits under the demo card, cropped to fill the stage. */
+.v3-ai2-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  z-index: 0;
+}
+.v3-ai2-stage.has-video::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(6, 10, 22, 0.34), rgba(6, 10, 22, 0.52)),
+    radial-gradient(ellipse 70% 60% at 50% 50%, transparent 40%, rgba(6, 10, 22, 0.4) 100%);
+}
+.v3-ai2-stage.has-video .v3-ai2-bg { opacity: 0.22; }
+.v3-ai2-stage.has-video .v3-ai2-mesh { animation: none; }
+
 /* Animated mesh background */
 .v3-ai2-bg {
   position: absolute;
   inset: 0;
+  z-index: 1;
   overflow: hidden;
+  pointer-events: none;
 }
 .v3-ai2-mesh {
   position: absolute;
@@ -1189,7 +1214,7 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: min(420px, calc(100% - 48px));
+  width: min(440px, calc(100% - 48px));
   background: #fff;
   border-radius: 18px;
   padding: 0;
@@ -1264,12 +1289,19 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11.5px;
   color: #6b7a94;
   font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .v3-orb-xs { width: 22px; height: 22px; }
 .v3-ai2-wo-open {
+  flex: none;
+  white-space: nowrap;
   font-size: 13px;
   font-weight: 700;
   color: var(--blue);
@@ -1302,7 +1334,7 @@
 /* Pause button (decorative) */
 .v3-ai2-pause {
   position: absolute;
-  z-index: 3;
+  z-index: 4;
   right: 16px;
   bottom: 16px;
   width: 36px;
@@ -3626,6 +3658,8 @@
 .v3-ai-tab .v3-ai-badge { display: block; flex: none; }
 
 @media (max-width: 620px) {
+  /* The work-order card fills the stage on a phone, so the play control would cover it. */
+  .v3-ai2-pause { display: none; }
   /* The work-order card fills the stage on a phone, so the badge would cover it. */
   .v3-ai-stage-badge { display: none; }
 }

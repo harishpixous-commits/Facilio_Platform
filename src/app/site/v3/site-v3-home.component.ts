@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, effect, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SiteV3AiConsoleComponent } from './site-v3-ai-console.component';
 
@@ -41,6 +41,7 @@ export class SiteV3HomeComponent {
   readonly agents = [
     {
       name: 'Service intake',
+      video: 'helpdesk-ai/service-intake-hero',
       text: 'Handle requests as they arrive, 24/7. The agent turns calls, emails and messages into prioritised work orders.',
       demo: {
         woNum: 27,
@@ -57,6 +58,7 @@ export class SiteV3HomeComponent {
     },
     {
       name: 'Service dispatch',
+      video: 'helpdesk-ai/dispatch-hero',
       text: 'Match every job to the right technician based on skill, distance and the SLA clock — so the first visit is the only visit.',
       demo: {
         woNum: 28,
@@ -73,6 +75,7 @@ export class SiteV3HomeComponent {
     },
     {
       name: 'Vendor coordination',
+      video: 'helpdesk-ai/vendor-coordination-hero',
       text: 'The vendor gets the scope, the gate code and the date. Quotes are compared against the contract rate automatically.',
       demo: {
         woNum: 31,
@@ -89,6 +92,7 @@ export class SiteV3HomeComponent {
     },
     {
       name: 'Invoice processing',
+      video: 'finance-ai/invoice-validation-hero',
       text: 'Every invoice line is validated against the contract, the PO and the work done. Clean invoices pass; exceptions are flagged.',
       demo: {
         woNum: 44,
@@ -105,6 +109,7 @@ export class SiteV3HomeComponent {
     },
     {
       name: 'Building compliance',
+      video: 'compliance-ai/building-compliance-hero',
       text: 'Certificates, inspections and readings are collected against each rule, with the gap and the owner named before the deadline.',
       demo: {
         woNum: 52,
@@ -121,6 +126,7 @@ export class SiteV3HomeComponent {
     },
     {
       name: 'Procurement & sourcing',
+      video: '',
       text: 'Reorder points trigger purchase requests. The agent collects quotes, compares vendors, and routes for approval.',
       demo: {
         woNum: 67,
@@ -137,6 +143,7 @@ export class SiteV3HomeComponent {
     },
     {
       name: 'Reporting',
+      video: 'reporting-ai/reporting-ai-hero',
       text: 'Ask a question in plain words. The agent reads the same records your team reads and answers with the source of every figure.',
       demo: {
         woNum: 0,
@@ -153,6 +160,7 @@ export class SiteV3HomeComponent {
     },
     {
       name: 'Alarm & fault triage',
+      video: '',
       text: 'BMS alarms are classified, deduplicated and routed. False positives are suppressed; real faults become work orders.',
       demo: {
         woNum: 73,
@@ -171,6 +179,34 @@ export class SiteV3HomeComponent {
 
   readonly activeAgent = signal(0);
   readonly currentAgent = () => this.agents[this.activeAgent()];
+
+  /** The agent video in the stage. It restarts when the tab changes. */
+  private readonly stageVideo = viewChild<ElementRef<HTMLVideoElement>>('stageVideo');
+  readonly stagePaused = signal(false);
+
+  constructor() {
+    effect(() => {
+      this.activeAgent();
+      const video = this.stageVideo()?.nativeElement;
+      this.stagePaused.set(false);
+      if (!video) { return; }
+      video.muted = true;
+      video.load();
+      void video.play().catch(() => undefined);
+    });
+  }
+
+  toggleStage(): void {
+    const video = this.stageVideo()?.nativeElement;
+    if (!video) { return; }
+    if (video.paused) {
+      void video.play().catch(() => undefined);
+      this.stagePaused.set(false);
+    } else {
+      video.pause();
+      this.stagePaused.set(true);
+    }
+  }
 
   readonly activeLayer = signal(0);
 

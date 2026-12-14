@@ -134,8 +134,16 @@
     <div class="v3-ai2-main">
       @let agent = currentAgent();
 
-      <!-- Animated demo area (replaces video) -->
-      <div class="v3-ai2-stage">
+      <!-- Agent stage: the old site's film, with the demo card on top -->
+      <div class="v3-ai2-stage" [class.has-video]="!!agent.video">
+        <!-- The old site's agent film, edited to show the new agent icon in the card -->
+        @if (agent.video) {
+          <video #stageVideo class="v3-ai2-video" autoplay muted loop playsinline preload="metadata"
+                 [attr.aria-label]="agent.name + ' agent in action'">
+            <source [src]="'/site-assets/files/videos/' + agent.video + '.webm'" type="video/webm" />
+            <source [src]="'/site-assets/files/videos/' + agent.video + '.mp4'" type="video/mp4" />
+          </video>
+        }
         <!-- Agent icon badge with pulsing rings -->
         <span class="v3-ai-stage-badge">
           <span class="v3-ai2-stage-icon" [style.background]="agentIcons[agent.name]?.bg || '#1f5eff'">
@@ -182,14 +190,18 @@
                   <path d="M8 0C8.7 5.1 10.9 7.3 16 8C10.9 8.7 8.7 10.9 8 16C7.3 10.9 5.1 8.7 0 8C5.1 7.3 7.3 5.1 8 0Z" fill="#fff" />
                 </svg>
               </span>
-              Created by {{ agent.name }} agent · 0 fields typed
+              Created by {{ agent.name }} agent
             </span>
             <a class="v3-ai2-wo-open" routerLink="/platform">Open ›</a>
           </div>
         </div>
 
-        <!-- Pause badge (decorative like old site) -->
-        <button class="v3-ai2-pause" type="button" aria-label="Pause animation">⏸</button>
+        <!-- Play / pause for the agent film -->
+        @if (agent.video) {
+          <button class="v3-ai2-pause" type="button"
+                  [attr.aria-label]="stagePaused() ? 'Play the agent film' : 'Pause the agent film'"
+                  (click)="toggleStage()">{{ stagePaused() ? '▶' : '⏸' }}</button>
+        }
       </div>
 
       <!-- Description below the stage -->
