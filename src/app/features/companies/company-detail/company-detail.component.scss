@@ -16,7 +16,7 @@
 .selected-bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: #fafafc; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 13px; }
 .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; }
 .filter-select { padding: 8px 32px 8px 12px; border-radius: 8px; border: 1px solid #e5e7eb; font-size: 13px; appearance: none; background: #fff url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center; }
-.table-card { @include m.card; overflow: hidden; }
+.table-card { @include m.card; overflow-x: auto; }
 .data-table { width: 100%; border-collapse: collapse;
   th { text-align: left; padding: 12px 16px; font-size: 12px; font-weight: 600; color: #6b7280; background: #fafafc; text-transform: uppercase; letter-spacing: .03em; border-bottom: 1px solid #e5e7eb; }
   td { padding: 12px 16px; font-size: 13.5px; border-bottom: 1px solid #f1f1f1; }

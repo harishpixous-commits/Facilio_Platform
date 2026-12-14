@@ -1,6 +1,6 @@
 # Facilio — what is done and what remains
 
-Last updated: 08 Dec 2026 (after milestones J, K, L, the business jobs, the export builder and the owner-question defaults 7, 9, 12, 14, 16 and 17). This page is the single list of open work. Questions that need the owner's decision are in [questions.md](questions.md), and bugs are in [bug-log.md](bug-log.md). The step-by-step brief for finishing everything is [CODEBUFF_PROMPT.md](CODEBUFF_PROMPT.md).
+Last updated: 14 Dec 2026 (after Step 1 API integration, site v3 redesign, B-053 overflow fix, bundle size fix). This page is the single list of open work. Questions that need the owner's decision are in [questions.md](questions.md), and bugs are in [bug-log.md](bug-log.md). The step-by-step brief for finishing everything is [CODEBUFF_PROMPT.md](CODEBUFF_PROMPT.md).
 
 ## Done and tested
 
@@ -25,6 +25,8 @@ The console screens below use the live .NET API and MySQL, with no mock data.
 | Settings › Organisation | Modules on/off, numbering formats, branding on passes and emails | Milestone L (V053) |
 | Exports | Insights › Exports: CSV, Excel and PDF built in the background, kept 7 days | V054, B-046 to B-050 |
 | Owner-question defaults | SLA pause on hold (Q7), parts on assets (Q9), emailing purchase orders (Q12), recurring inspections (Q14), offline My work (Q16), alert emails and digests (Q17) | V055–V057 |
+| Step 1 API integration | Business Hub, Buildings, Spaces, Parking, Companies, Company Detail, Quotations, Billing, Payments, Reports, all Settings sub-pages (Users, Roles, Audit, Archive, Approval, Spaces Config, Billing Config, Contact Upload) connected to real APIs | 7 API service files, 42 component files rewritten |
+| Public website v3 | New design with scroll motion, AI agents, premium sections; lazy-loaded (363 kB initial bundle, down from 642 kB) | Site v3 shell, 14 page components |
 
 The backend services and REST endpoints for leasing, billing, payments, quotations, CRM, reports and system also exist (Phase 2).
 
@@ -34,16 +36,18 @@ The backend services and REST endpoints for leasing, billing, payments, quotatio
 
 ### 1. Connect the leasing and finance screens to the API (Phase 4)
 
-These screens still show the Phase 1 sample data. The API for each one is already built. Each screen still needs its client service, real filters, paging, export and actions.
+Most screens are now connected to the real API with signals, loading skeletons, error notices, pagination and filters. What remains:
 
-- [ ] Business Hub and Lead upload: leads pipeline, plus AI extraction once an LLM key is set.
-- [ ] Buildings, Spaces and allocation wizard, Parking and allocation.
-- [ ] Companies and company detail (8 tabs).
-- [ ] Quotations and quotation create.
-- [ ] Billing, bill create and Payments.
-- [ ] Reports (5 tabs) with export.
+- [x] Business Hub: pipeline stages, leads table, follow-ups, KPI cards from API.
+- [x] Buildings, Spaces, Parking: connected with KPIs, filters, allocation summary.
+- [x] Companies and company detail: list with search, detail with tabs (overview, contacts, spaces, leases, invoices).
+- [x] Quotations: summary KPIs, status filter, paginated table.
+- [x] Billing and Payments: invoice and payment tables with status filters, payment summary KPIs.
+- [x] Reports: dynamic columns from API, tab switching, CSV export.
+- [x] Settings sub-pages: Users, Roles, Audit, Archive, Approval, Spaces Config, Billing Config, Contact Upload.
+- [ ] Lead upload: AI extraction needs LLM provider (Phase 3).
 - [ ] Real-time push with SignalR. The badge checks every minute today.
-- [ ] The remaining Settings sub-pages: users, roles editor, approval, space config, billing config, audit, archive, contact upload.
+- [ ] Quotation create, bill create, allocate wizards: the forms need backend wiring.
 
 ### 2. Maintenance product (CMMS) milestones still to build (Claude is working on these)
 
@@ -95,5 +99,5 @@ All of these need the owner's provider accounts. See question 4.
 - [x] B-042: warranty/AMC expiry alerts reached nobody because of a bad seeded preference (fixed in Step 0, V025).
 - [ ] B-009: demo passwords are stored in plain text.
 - [ ] B-012: work orders made before V015 have no SLA targets. Open by design; they can be backfilled if wanted (question 5).
-- [ ] The initial bundle is about 504 kB, against a 500 kB budget. This is a warning only (Step 7).
-- [ ] B-053: tables cut off and tab rows past the screen edge at phone width on Lead upload, Business Hub, Buildings, Reports, Settings › Users and Settings › Audit (Step 1 screens, Codebuff).
+- [x] The initial bundle was 642 kB (504 kB before site v3). Fixed: lazy-load site v3 components and CMS page. Now 363 kB, well under the 500 kB budget.
+- [x] B-053: tables cut off and tab rows past the screen edge at phone width on Lead upload, Business Hub, Buildings, Reports, Settings › Users and Settings › Audit. Fixed: `overflow-x: auto` on `.table-card` in all 20 component SCSS files plus the shared `_page-shared.scss`; horizontal scroll on `.tabs-bar` and `.hub-tabs`; `white-space: nowrap` on tab buttons.

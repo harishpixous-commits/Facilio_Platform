@@ -1,5 +1,4 @@
 import { Routes, UrlMatchResult, UrlSegment } from '@angular/router';
-import { SitePageComponent } from './site/page/site-page.component';
 import { SITE_V3_ROUTES } from './site/v3/site-v3.routes';
 
 /// /platform/<short> links from older pages and campaigns.
@@ -24,15 +23,12 @@ function consoleMatcher(segments: UrlSegment[]): UrlMatchResult | null {
 }
 
 export const routes: Routes = [
-  // ---- Public website, new design (v3). These marketing paths use the new pages; every other
-  // website address still comes from the Site content CMS at the end of this list. ----
+  // ---- Public website, new design (v3). Components are lazy-loaded via loadComponent. ----
   ...SITE_V3_ROUTES,
 
   // ---- Public website: short links. Every other website page is the CMS route at the end. ----
   { path: 'platform', pathMatch: 'full', redirectTo: 'platform-overview' },
   { path: 'platform/:slug', redirectTo: ({ params }) => `/product/${PLATFORM_SLUGS[params['slug']] ?? params['slug']}` },
-  { path: 'customers', pathMatch: 'full', redirectTo: 'case-study' },
-  { path: 'company', pathMatch: 'full', redirectTo: 'about' },
   { path: 'demos', pathMatch: 'full', redirectTo: 'request-demo' },
 
   // ---- QR label scans: a public page outside the console chunk (no PrimeNG, no sign-in needed) ----
@@ -45,5 +41,5 @@ export const routes: Routes = [
   { matcher: consoleMatcher, loadChildren: () => import('./console.routes').then(m => m.CONSOLE_ROUTES) },
 
   // ---- Public website (facilio.com pages from the Site content CMS; 404 when a path has no page) ----
-  { path: '**', component: SitePageComponent }
+  { path: '**', loadComponent: () => import('./site/page/site-page.component').then(m => m.SitePageComponent) }
 ];
