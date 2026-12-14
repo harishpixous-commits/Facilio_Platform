@@ -8,6 +8,8 @@ export const SITE_V3_ROUTES: Routes = [
       { path: '', pathMatch: 'full', loadComponent: () => import('./site-v3-home.component').then(m => m.SiteV3HomeComponent), title: 'Facilio — building operations platform' },
       { path: 'platform', loadComponent: () => import('./site-v3-platform.component').then(m => m.SiteV3PlatformComponent), title: 'Platform · Facilio' },
       { path: 'platform-overview', loadComponent: () => import('./site-v3-platform.component').then(m => m.SiteV3PlatformComponent), title: 'Platform · Facilio' },
+      { path: 'demos', loadComponent: () => import('./site-v3-demos.component').then(m => m.SiteV3DemosComponent), title: 'Demos · Facilio' },
+      { path: 'video-library', loadComponent: () => import('./site-v3-demos.component').then(m => m.SiteV3DemosComponent), title: 'Demos · Facilio' },
       { path: 'solutions', loadComponent: () => import('./site-v3-solutions.component').then(m => m.SiteV3SolutionsComponent), title: 'Solutions · Facilio' },
       { path: 'pricing', loadComponent: () => import('./site-v3-pricing.component').then(m => m.SiteV3PricingComponent), title: 'Pricing · Facilio' },
       { path: 'customers', loadComponent: () => import('./site-v3-customers.component').then(m => m.SiteV3CustomersComponent), title: 'Customers · Facilio' },

@@ -42,6 +42,7 @@ type ChatMessage = { from: 'ai' | 'me'; text: string };
 
           <nav class="v3-links" aria-label="Main">
             <a routerLink="/platform" routerLinkActive="is-active">Platform</a>
+            <a routerLink="/demos" routerLinkActive="is-active">Demos</a>
             <a routerLink="/solutions" routerLinkActive="is-active">Solutions</a>
             <a routerLink="/pricing" routerLinkActive="is-active">Pricing</a>
             <a routerLink="/customers" routerLinkActive="is-active">Customers</a>
@@ -62,6 +63,7 @@ type ChatMessage = { from: 'ai' | 'me'; text: string };
         @if (menu()) {
           <div class="v3-mobile">
             <a routerLink="/platform" (click)="menu.set(false)">Platform</a>
+            <a routerLink="/demos" (click)="menu.set(false)">Demos</a>
             <a routerLink="/solutions" (click)="menu.set(false)">Solutions</a>
             <a routerLink="/pricing" (click)="menu.set(false)">Pricing</a>
             <a routerLink="/customers" (click)="menu.set(false)">Customers</a>
