@@ -274,14 +274,14 @@ export class SiteV3HomeComponent {
 
   readonly mcpNodes = {
     left: [
-      { name: 'Claude', icon: '🟣' },
-      { name: 'ChatGPT', icon: '🟢' },
-      { name: 'Gemini', icon: '🔵' }
+      { name: 'Claude', icon: '/site-assets/images/homepage-2026/mcp/claude.svg' },
+      { name: 'ChatGPT', icon: '/site-assets/images/homepage-2026/mcp/chatgpt.svg' },
+      { name: 'Gemini', icon: '/site-assets/images/homepage-2026/mcp/gemini.svg' }
     ],
     right: [
-      { name: 'Microsoft Copilot', icon: '🔷' },
-      { name: 'Cursor', icon: '⚡' },
-      { name: 'Any MCP-ready assistant', icon: '🔗', dashed: true }
+      { name: 'Microsoft Copilot', icon: '/site-assets/images/homepage-2026/mcp/copilot.svg' },
+      { name: 'Cursor', icon: '/site-assets/images/homepage-2026/mcp/cursor.svg' },
+      { name: 'Any MCP-ready assistant', icon: '', dashed: true }
     ]
   };
 

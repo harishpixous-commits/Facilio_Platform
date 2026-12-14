@@ -1437,6 +1437,14 @@
   display: grid;
   place-items: center;
   font-size: 16px;
+  object-fit: contain;
+}
+.v3-mcp-node-plus {
+  border: 1px dashed rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  color: #c9cfdd;
+  font-size: 17px;
+  line-height: 1;
 }
 .v3-mcp-node-dashed {
   border: 2px dashed rgba(255, 255, 255, 0.15);

@@ -219,7 +219,7 @@
       <div class="v3-mcp-col">
         @for (node of mcpNodes.left; track node.name) {
           <div class="v3-mcp-node">
-            <span class="v3-mcp-node-icon">{{ node.icon }}</span>
+            <img class="v3-mcp-node-icon" [src]="node.icon" alt="" width="28" height="28" loading="lazy" />
             <strong>{{ node.name }}</strong>
           </div>
         }
@@ -248,7 +248,11 @@
       <div class="v3-mcp-col">
         @for (node of mcpNodes.right; track node.name) {
           <div class="v3-mcp-node" [class.v3-mcp-node-dashed]="node.dashed">
-            <span class="v3-mcp-node-icon">{{ node.icon }}</span>
+            @if (node.icon) {
+              <img class="v3-mcp-node-icon" [src]="node.icon" alt="" width="28" height="28" loading="lazy" />
+            } @else {
+              <span class="v3-mcp-node-icon v3-mcp-node-plus" aria-hidden="true">+</span>
+            }
             <strong>{{ node.name }}</strong>
           </div>
         }
