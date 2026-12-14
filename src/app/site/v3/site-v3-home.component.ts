@@ -30,51 +30,131 @@ export class SiteV3HomeComponent {
   readonly agents = [
     {
       name: 'Service intake',
-      role: 'Requests to work orders',
-      video: '/site-assets/files/videos/helpdesk-ai/service-intake-hero.mp4',
-      poster: '/site-assets/v3/ai/agent-service-intake.jpg',
-      title: 'A request becomes a job before anyone reads it.',
-      text: 'The agent reads the message, finds the requester, the location and the asset, then opens a work order with the right priority and the right trade.'
+      text: 'Handle requests as they arrive, 24/7. The agent turns calls, emails and messages into prioritised work orders.',
+      demo: {
+        woNum: 27,
+        woTitle: 'Generator alarm and loss of main power',
+        fields: [
+          { label: 'Status', value: 'Created', urgent: false },
+          { label: 'Requester', value: 'Dana Hughes', urgent: false },
+          { label: 'Urgency', value: 'Emergency', urgent: true },
+          { label: 'Location', value: 'City Centre Mall · Level 2', urgent: false },
+          { label: 'Category', value: 'Electrical › Generator', urgent: false },
+          { label: 'Source', value: 'Phone call', urgent: false }
+        ]
+      }
     },
     {
       name: 'Service dispatch',
-      role: 'The right technician',
-      video: '/site-assets/files/videos/helpdesk-ai/dispatch-hero.mp4',
-      poster: '/site-assets/v3/ai/agent-dispatch.jpg',
-      title: 'Dispatch weighs skill, distance and the SLA clock.',
-      text: 'Every open job is matched to the technicians who can do it, who are free, and who are closest — so the first visit is the only visit.'
+      text: 'Match every job to the right technician based on skill, distance and the SLA clock — so the first visit is the only visit.',
+      demo: {
+        woNum: 28,
+        woTitle: 'Chiller 2 high-pressure alarm',
+        fields: [
+          { label: 'Status', value: 'Dispatched', urgent: false },
+          { label: 'Assigned to', value: 'Ravi K. (HVAC)', urgent: false },
+          { label: 'Urgency', value: 'P1 — Critical', urgent: true },
+          { label: 'Location', value: 'Tower One · Roof', urgent: false },
+          { label: 'SLA', value: '2 hrs remaining', urgent: true },
+          { label: 'Distance', value: '1.2 km away', urgent: false }
+        ]
+      }
     },
     {
       name: 'Vendor coordination',
-      role: 'Quotes and site access',
-      video: '/site-assets/files/videos/helpdesk-ai/vendor-coordination-hero.mp4',
-      poster: '/site-assets/v3/ai/agent-vendor.jpg',
-      title: 'The vendor gets the scope, the gate code and the date.',
-      text: 'The agent asks for quotes, compares them against the contract rate, books the visit and records the arrival against the job.'
+      text: 'The vendor gets the scope, the gate code and the date. Quotes are compared against the contract rate automatically.',
+      demo: {
+        woNum: 31,
+        woTitle: 'Annual fire system inspection',
+        fields: [
+          { label: 'Status', value: 'Vendor scheduled', urgent: false },
+          { label: 'Vendor', value: 'SafeGuard Fire Systems', urgent: false },
+          { label: 'Quote', value: '₹1,24,500', urgent: false },
+          { label: 'Contract rate', value: '₹1,18,000', urgent: false },
+          { label: 'Visit date', value: '18 Dec 2026', urgent: false },
+          { label: 'Gate code', value: 'Sent to vendor', urgent: false }
+        ]
+      }
     },
     {
-      name: 'Invoice validation',
-      role: 'Every line checked',
-      video: '/site-assets/files/videos/finance-ai/invoice-validation-hero.mp4',
-      poster: '/site-assets/v3/ai/agent-invoice.jpg',
-      title: 'Invoices are audited before a rupee leaves.',
-      text: 'The agent runs your rules on each invoice, passes the clean ones unopened, and returns the rest with every difference marked.'
+      name: 'Invoice processing',
+      text: 'Every invoice line is validated against the contract, the PO and the work done. Clean invoices pass; exceptions are flagged.',
+      demo: {
+        woNum: 44,
+        woTitle: 'Lift maintenance — quarterly service',
+        fields: [
+          { label: 'Invoice', value: 'INV-2026-0891', urgent: false },
+          { label: 'Amount', value: '₹2,46,800', urgent: false },
+          { label: 'PO match', value: 'Verified', urgent: false },
+          { label: 'Rate check', value: 'Within contract', urgent: false },
+          { label: 'Exceptions', value: '0 found', urgent: false },
+          { label: 'Result', value: 'Auto-approved', urgent: false }
+        ]
+      }
     },
     {
       name: 'Building compliance',
-      role: 'Evidence on file',
-      video: '/site-assets/files/videos/compliance-ai/building-compliance-hero.mp4',
-      poster: '/site-assets/v3/ai/agent-compliance.jpg',
-      title: 'Compliance asks for proof, not promises.',
-      text: 'Certificates, inspections and readings are collected against each rule, with the gap and the owner named before the deadline.'
+      text: 'Certificates, inspections and readings are collected against each rule, with the gap and the owner named before the deadline.',
+      demo: {
+        woNum: 52,
+        woTitle: 'Fire NOC renewal — Tower One',
+        fields: [
+          { label: 'Compliance', value: 'Fire safety', urgent: false },
+          { label: 'Certificate', value: 'NOC #FD-2024-118', urgent: false },
+          { label: 'Expiry', value: '31 Jan 2027', urgent: true },
+          { label: 'Evidence', value: '4 of 6 collected', urgent: false },
+          { label: 'Gap', value: 'Hydrant test pending', urgent: true },
+          { label: 'Owner', value: 'FM — Suresh M.', urgent: false }
+        ]
+      }
+    },
+    {
+      name: 'Procurement & sourcing',
+      text: 'Reorder points trigger purchase requests. The agent collects quotes, compares vendors, and routes for approval.',
+      demo: {
+        woNum: 67,
+        woTitle: 'HVAC filter restock — 50 units',
+        fields: [
+          { label: 'Item', value: 'MERV-13 filter 24×24', urgent: false },
+          { label: 'Stock', value: '4 remaining', urgent: true },
+          { label: 'Reorder point', value: '10 units', urgent: false },
+          { label: 'Best quote', value: '₹18,750 (AirTech)', urgent: false },
+          { label: 'Quotes received', value: '3 of 3', urgent: false },
+          { label: 'Status', value: 'Pending approval', urgent: false }
+        ]
+      }
     },
     {
       name: 'Reporting',
-      role: 'Answers, not exports',
-      video: '/site-assets/files/videos/reporting-ai/reporting-ai-hero.mp4',
-      poster: '/site-assets/v3/ai/agent-reporting.jpg',
-      title: 'Ask a question, get the building’s own numbers.',
-      text: 'The agent reads the same records your team reads and answers with the building, the period and the source of every figure.'
+      text: 'Ask a question in plain words. The agent reads the same records your team reads and answers with the source of every figure.',
+      demo: {
+        woNum: 0,
+        woTitle: 'Monthly operations summary — Nov 2026',
+        fields: [
+          { label: 'Work orders', value: '142 closed', urgent: false },
+          { label: 'SLA met', value: '94.3%', urgent: false },
+          { label: 'Avg resolution', value: '4.2 hours', urgent: false },
+          { label: 'Top category', value: 'HVAC (38%)', urgent: false },
+          { label: 'Cost', value: '₹12,48,600', urgent: false },
+          { label: 'Trend', value: '↓ 12% vs Oct', urgent: false }
+        ]
+      }
+    },
+    {
+      name: 'Alarm & fault triage',
+      text: 'BMS alarms are classified, deduplicated and routed. False positives are suppressed; real faults become work orders.',
+      demo: {
+        woNum: 73,
+        woTitle: 'AHU-7 supply air temperature fault',
+        fields: [
+          { label: 'Alarm', value: 'High supply temp', urgent: true },
+          { label: 'Asset', value: 'AHU-7 · Tower Two', urgent: false },
+          { label: 'Classification', value: 'Real fault', urgent: true },
+          { label: 'Similar alarms', value: '3 suppressed', urgent: false },
+          { label: 'Action', value: 'WO created', urgent: false },
+          { label: 'Priority', value: 'P2 — High', urgent: true }
+        ]
+      }
     }
   ];
 
@@ -179,6 +259,25 @@ export class SiteV3HomeComponent {
     { icon: '🛡️', label: 'TLS 1.3 in transit', desc: 'All traffic encrypted end-to-end.' },
     { icon: '📝', label: 'Full audit trail', desc: 'Every action logged with user, time and IP.' },
     { icon: '👤', label: 'Row-level security', desc: 'Roles see only the records they own.' }
+  ];
+
+  readonly mcpNodes = {
+    left: [
+      { name: 'Claude', icon: '🟣' },
+      { name: 'ChatGPT', icon: '🟢' },
+      { name: 'Gemini', icon: '🔵' }
+    ],
+    right: [
+      { name: 'Microsoft Copilot', icon: '🔷' },
+      { name: 'Cursor', icon: '⚡' },
+      { name: 'Any MCP-ready assistant', icon: '🔗', dashed: true }
+    ]
+  };
+
+  readonly mcpSteps = [
+    { n: '01', title: 'Get instant answers', text: 'Ask about any building, work order or lease from the AI you already use. Facilio answers with live data.' },
+    { n: '02', title: 'Update work from chat', text: 'Create a work order, change a status or pull a report — without leaving your assistant.' },
+    { n: '03', title: 'Secure from the first query', text: 'Every call runs through Facilio permissions. The assistant sees only what your role allows.' }
   ];
 
   readonly faqs = [

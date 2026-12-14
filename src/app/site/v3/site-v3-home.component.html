@@ -111,38 +111,141 @@
 </section>
 
 <!-- ═══════════════════════════════ AI AGENTS ═══════════════════════════════ -->
-<section class="v3-ai" id="ai">
-  <div class="v3-ai-head">
-    <div>
-      <span class="v3-eyebrow"><span class="v3-dot"></span> Facilio AI</span>
-      <h2>Agents that keep operations moving.</h2>
-    </div>
-    <p>From the first service request to the approved invoice, the agents take the handoffs and the follow-ups. Your team keeps the judgement.</p>
-  </div>
-
-  <div class="v3-ai-grid">
-    <div class="v3-ai-tabs" role="tablist" aria-label="Facilio AI agents">
+<section class="v3-ai2" id="ai">
+  <div class="v3-ai2-inner">
+    <!-- Vertical tab list (like facilio.com) -->
+    <div class="v3-ai2-tabs" role="tablist" aria-label="Facilio AI agents">
       @for (a of agents; track a.name; let i = $index) {
-        <button class="v3-ai-tab" type="button" role="tab"
+        <button class="v3-ai2-tab" type="button" role="tab"
                 [class.is-on]="activeAgent() === i"
                 [attr.aria-selected]="activeAgent() === i"
                 (click)="activeAgent.set(i)">
-          <strong>{{ a.name }}</strong>
-          <span>{{ a.role }}</span>
+          {{ a.name }} agent
         </button>
       }
     </div>
 
-    @let agent = currentAgent();
-    <div class="v3-ai-stage">
-      <video muted loop autoplay playsinline preload="metadata"
-             [src]="agent.video" [poster]="agent.poster"
-             aria-hidden="true" tabindex="-1"></video>
-      <div class="v3-ai-card">
-        <span class="v3-ai-tagline"><span class="v3-ai-badge"></span> {{ agent.name }} agent</span>
-        <h3>{{ agent.title }}</h3>
-        <p>{{ agent.text }}</p>
+    <!-- Preview + description -->
+    <div class="v3-ai2-main">
+      @let agent = currentAgent();
+
+      <!-- Animated demo area (replaces video) -->
+      <div class="v3-ai2-stage">
+        <div class="v3-ai2-bg" aria-hidden="true">
+          <div class="v3-ai2-mesh"></div>
+          <div class="v3-ai2-dots"></div>
+        </div>
+
+        <!-- Floating work-order card (like facilio.com screenshot) -->
+        <div class="v3-ai2-wo-card">
+          <div class="v3-ai2-wo-head">
+            <span class="v3-ai2-wo-icon">🔧</span>
+            <strong>Work order</strong>
+            <span class="v3-ai2-wo-num">#{{ agent.demo.woNum }}</span>
+          </div>
+          <h4 class="v3-ai2-wo-title">{{ agent.demo.woTitle }}</h4>
+          <div class="v3-ai2-wo-fields">
+            @for (f of agent.demo.fields; track f.label) {
+              <div class="v3-ai2-wo-row">
+                <span class="v3-ai2-wo-label">{{ f.label }}</span>
+                <span class="v3-ai2-wo-value" [class.is-urgent]="f.urgent">{{ f.value }}</span>
+              </div>
+            }
+          </div>
+          <div class="v3-ai2-wo-footer">
+            <span class="v3-ai2-wo-ai">
+              <span class="v3-orb v3-orb-xs" aria-hidden="true">
+                <span class="v3-orb-fluid">
+                  <span class="v3-orb-blob v3-orb-a"></span>
+                  <span class="v3-orb-blob v3-orb-b"></span>
+                  <span class="v3-orb-blob v3-orb-c"></span>
+                </span>
+                <svg class="v3-orb-star" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M8 0C8.7 5.1 10.9 7.3 16 8C10.9 8.7 8.7 10.9 8 16C7.3 10.9 5.1 8.7 0 8C5.1 7.3 7.3 5.1 8 0Z" fill="#fff" />
+                </svg>
+              </span>
+              Created by {{ agent.name }} agent · 0 fields typed
+            </span>
+            <a class="v3-ai2-wo-open" routerLink="/platform">Open ›</a>
+          </div>
+        </div>
+
+        <!-- Pause badge (decorative like old site) -->
+        <button class="v3-ai2-pause" type="button" aria-label="Pause animation">⏸</button>
       </div>
+
+      <!-- Description below the stage -->
+      <div class="v3-ai2-desc">
+        <p>{{ agent.text }}</p>
+        <a class="v3-btn v3-btn-solid v3-btn-sm" routerLink="/platform">Learn more →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ FACILIO MCP ═══════════════════════════════ -->
+<section class="v3-mcp" id="mcp">
+  <div class="v3-mcp-inner">
+    <!-- Top: badge + headline -->
+    <div class="v3-mcp-top">
+      <div>
+        <span class="v3-mcp-badge">Facilio MCP</span>
+        <h2>Run your facilities from the AI you already use.</h2>
+        <p>Facilio speaks the Model Context Protocol. Connect any MCP-ready assistant and your buildings, work orders and leases answer in real time.</p>
+      </div>
+    </div>
+
+    <!-- Connection diagram: left nodes → hub → right nodes -->
+    <div class="v3-mcp-diagram">
+      <!-- Left column -->
+      <div class="v3-mcp-col">
+        @for (node of mcpNodes.left; track node.name) {
+          <div class="v3-mcp-node">
+            <span class="v3-mcp-node-icon">{{ node.icon }}</span>
+            <strong>{{ node.name }}</strong>
+          </div>
+        }
+      </div>
+
+      <!-- Center hub with spinning orb -->
+      <div class="v3-mcp-hub">
+        <div class="v3-mcp-lines-l" aria-hidden="true"></div>
+        <div class="v3-mcp-hub-orb">
+          <span class="v3-orb v3-orb-sm" aria-hidden="true">
+            <span class="v3-orb-fluid">
+              <span class="v3-orb-blob v3-orb-a"></span>
+              <span class="v3-orb-blob v3-orb-b"></span>
+              <span class="v3-orb-blob v3-orb-c"></span>
+            </span>
+            <svg class="v3-orb-star" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 0C8.7 5.1 10.9 7.3 16 8C10.9 8.7 8.7 10.9 8 16C7.3 10.9 5.1 8.7 0 8C5.1 7.3 7.3 5.1 8 0Z" fill="#fff" />
+            </svg>
+          </span>
+        </div>
+        <span class="v3-mcp-hub-label">Facilio agents hub</span>
+        <div class="v3-mcp-lines-r" aria-hidden="true"></div>
+      </div>
+
+      <!-- Right column -->
+      <div class="v3-mcp-col">
+        @for (node of mcpNodes.right; track node.name) {
+          <div class="v3-mcp-node" [class.v3-mcp-node-dashed]="node.dashed">
+            <span class="v3-mcp-node-icon">{{ node.icon }}</span>
+            <strong>{{ node.name }}</strong>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Bottom steps -->
+    <div class="v3-mcp-steps">
+      @for (s of mcpSteps; track s.n) {
+        <div class="v3-mcp-step">
+          <span class="v3-mcp-step-n">{{ s.n }}</span>
+          <strong>{{ s.title }}</strong>
+          <p>{{ s.text }}</p>
+        </div>
+      }
     </div>
   </div>
 </section>

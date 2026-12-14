@@ -49,7 +49,14 @@ const REVEAL_SELECTOR = [
   '.v3-security-copy > *',
   '.v3-faq-item',
   '.v3-film-hero-overlay > *',
-  '.v3-trust-label'
+  '.v3-trust-label',
+  '.v3-ai2-tabs',
+  '.v3-ai2-stage',
+  '.v3-ai2-desc',
+  '.v3-mcp-top > *',
+  '.v3-mcp-node',
+  '.v3-mcp-hub',
+  '.v3-mcp-step'
 ].join(',');
 
 /** Looping footage only plays while it is on screen. */
