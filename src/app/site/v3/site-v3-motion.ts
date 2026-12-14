@@ -40,7 +40,15 @@ const REVEAL_SELECTOR = [
   '.v3-suite-stage',
   '.v3-bento-lead',
   '.v3-stack-copy > *',
-  '.v3-stack-art'
+  '.v3-stack-art',
+  '.v3-metric',
+  '.v3-testimonial-card',
+  '.v3-integration-item',
+  '.v3-security-badge',
+  '.v3-security-copy > *',
+  '.v3-faq-item',
+  '.v3-film-hero-overlay > *',
+  '.v3-trust-label'
 ].join(',');
 
 /** Looping footage only plays while it is on screen. */

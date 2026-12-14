@@ -1,3 +1,4 @@
+<!-- ═══════════════════════════════ FILM HERO ═══════════════════════════════ -->
 <section class="v3-film-hero" id="film" data-v3-film>
   <div class="v3-film-hero-stage">
     <video muted playsinline preload="auto" [muted]="true" poster="/site-assets/v3/tower-night.webp"
@@ -6,9 +7,20 @@
       <source src="/site-assets/v3/hero-film.mp4" type="video/mp4" />
     </video>
     <div class="v3-film-hero-shade" aria-hidden="true"></div>
+
+    <div class="v3-film-hero-overlay">
+      <span class="v3-film-badge"><span class="v3-badge-pulse"></span> #1 Building operations platform</span>
+      <h1>Agentic AI for<br><em>building operations.</em></h1>
+      <p>From the rooftop unit to the rent roll — one console, six roles, zero spreadsheets.</p>
+      <div class="v3-cta-row">
+        <a class="v3-btn v3-btn-glow" routerLink="/request-demo">Book a demo</a>
+        <a class="v3-btn v3-btn-glass" routerLink="/platform">Explore the platform →</a>
+      </div>
+    </div>
   </div>
 </section>
 
+<!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
 <section class="v3-hero">
   <div class="v3-hero-copy">
     <span class="v3-eyebrow"><span class="v3-dot"></span> Building operations platform</span>
@@ -75,6 +87,22 @@
   </div>
 </section>
 
+<!-- ═══════════════════════════════ TRUST LOGOS ═══════════════════════════════ -->
+<section class="v3-trust" aria-label="Trusted by leading companies">
+  <p class="v3-trust-label">Trusted by property leaders across India</p>
+  <div class="v3-marquee" aria-hidden="true">
+    <div class="v3-marquee-track">
+      @for (logo of trustLogos; track logo.name; let i = $index) {
+        <span class="v3-trust-logo">{{ logo.name }}</span>
+      }
+      @for (logo of trustLogos; track logo.name; let i = $index) {
+        <span class="v3-trust-logo">{{ logo.name }}</span>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ STATS ═══════════════════════════════ -->
 <section class="v3-stats" aria-label="Platform facts">
   <div><strong data-v3-count="8">8</strong><span>connected modules</span></div>
   <div><strong data-v3-count="6">6</strong><span>built-in roles</span></div>
@@ -82,6 +110,7 @@
   <div><strong data-v3-count="1">1</strong><span>console for the whole portfolio</span></div>
 </section>
 
+<!-- ═══════════════════════════════ AI AGENTS ═══════════════════════════════ -->
 <section class="v3-ai" id="ai">
   <div class="v3-ai-head">
     <div>
@@ -118,6 +147,37 @@
   </div>
 </section>
 
+<!-- ═══════════════════════════════ BEFORE / AFTER ═══════════════════════════════ -->
+<section class="v3-transform" id="impact">
+  <div class="v3-transform-inner">
+    <div class="v3-section-head">
+      <span class="v3-eyebrow"><span class="v3-dot"></span> Measured impact</span>
+      <h2>The numbers change in the first month.</h2>
+      <p>Teams that move from spreadsheets to Facilio see the difference in their first billing cycle.</p>
+    </div>
+
+    <div class="v3-metrics">
+      @for (m of metrics; track m.label) {
+        <div class="v3-metric">
+          <div class="v3-metric-row">
+            <div class="v3-metric-before">
+              <span class="v3-metric-tag">Before</span>
+              <strong>{{ m.before }}</strong>
+            </div>
+            <span class="v3-metric-arrow" aria-hidden="true">→</span>
+            <div class="v3-metric-after">
+              <span class="v3-metric-tag">After</span>
+              <strong>{{ m.after }}</strong>
+            </div>
+          </div>
+          <span class="v3-metric-label">{{ m.label }}</span>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ MODULE MAP ═══════════════════════════════ -->
 <section class="v3-section" id="modules">
   <div class="v3-section-head">
     <span class="v3-eyebrow">The module map</span>
@@ -146,6 +206,7 @@
   </div>
 </section>
 
+<!-- ═══════════════════════════════ STACK ═══════════════════════════════ -->
 <section class="v3-stack" id="stack">
   <div class="v3-stack-copy">
     <span class="v3-eyebrow"><span class="v3-dot"></span> How it holds together</span>
@@ -230,6 +291,7 @@
   </div>
 </section>
 
+<!-- ═══════════════════════════════ CLARITY CHAIN ═══════════════════════════════ -->
 <section class="v3-wash" id="clarity">
   <div class="v3-wash-inner">
     <div class="v3-section-head">
@@ -251,6 +313,7 @@
   </div>
 </section>
 
+<!-- ═══════════════════════════════ TECHNICIAN ═══════════════════════════════ -->
 <section class="v3-section v3-section-tight">
   <div class="v3-split">
     <div>
@@ -271,6 +334,7 @@
   </div>
 </section>
 
+<!-- ═══════════════════════════════ ROLLOUT ═══════════════════════════════ -->
 <section class="v3-band">
   <div class="v3-band-inner">
     <div class="v3-band-copy">
@@ -303,6 +367,7 @@
   </div>
 </section>
 
+<!-- ═══════════════════════════════ TENANTS & MONEY ═══════════════════════════════ -->
 <section class="v3-section">
   <div class="v3-split">
     <div class="v3-art-frame">
@@ -312,7 +377,7 @@
     <div>
       <span class="v3-eyebrow">Tenants and money</span>
       <h2 style="margin-top: 14px;">The lease, the invoice and the space agree.</h2>
-      <p>Companies, contacts, spaces and parking allocations sit on one customer record. Quotations follow the pipeline, the lease sets the rent, and billing runs on each building’s own cycle.</p>
+      <p>Companies, contacts, spaces and parking allocations sit on one customer record. Quotations follow the pipeline, the lease sets the rent, and billing runs on each building's own cycle.</p>
       <ul class="v3-list">
         <li>Space availability and allocation wizard</li>
         <li>Quotations with items, follow-ups and expiry</li>
@@ -323,6 +388,7 @@
   </div>
 </section>
 
+<!-- ═══════════════════════════════ ROLES ═══════════════════════════════ -->
 <section class="v3-section v3-section-tight">
   <div class="v3-section-head">
     <span class="v3-eyebrow">Roles, not workarounds</span>
@@ -340,11 +406,82 @@
   </div>
 </section>
 
-<section class="v3-quote">
-  <p>“We stopped asking which sheet was right. The building has one record now — the job, the part, the bill and the tenant all point at the same asset.”</p>
-  <span>Facilities lead, commercial portfolio · deployment in progress</span>
+<!-- ═══════════════════════════════ TESTIMONIALS ═══════════════════════════════ -->
+<section class="v3-testimonials" id="testimonials">
+  <div class="v3-testimonials-inner">
+    <div class="v3-section-head">
+      <span class="v3-eyebrow"><span class="v3-dot"></span> What teams say</span>
+      <h2>Real teams. Real buildings. Real clarity.</h2>
+    </div>
+
+    <div class="v3-testimonial-grid">
+      @for (t of testimonials; track t.name) {
+        <div class="v3-testimonial-card">
+          <svg class="v3-testimonial-quote-mark" viewBox="0 0 24 18" aria-hidden="true">
+            <path d="M0 18V7.2L7.2 0h3.6L6 7.2h4.8V18H0zm13.2 0V7.2L20.4 0H24l-4.8 7.2H24V18H13.2z" fill="currentColor"/>
+          </svg>
+          <p>{{ t.text }}</p>
+          <div class="v3-testimonial-author">
+            <div class="v3-testimonial-avatar">{{ t.initials }}</div>
+            <div>
+              <strong>{{ t.name }}</strong>
+              <span>{{ t.title }}</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
 </section>
 
+<!-- ═══════════════════════════════ INTEGRATIONS ═══════════════════════════════ -->
+<section class="v3-integrations" id="integrations">
+  <div class="v3-integrations-inner">
+    <div class="v3-section-head">
+      <span class="v3-eyebrow"><span class="v3-dot"></span> Integrations</span>
+      <h2>Connects to what you already run.</h2>
+      <p>Facilio connects to your existing BMS, IoT sensors, ERPs and tools — no rip and replace.</p>
+    </div>
+
+    <div class="v3-integration-grid">
+      @for (ig of integrations; track ig.name) {
+        <div class="v3-integration-item">
+          <span class="v3-integration-icon">{{ ig.icon }}</span>
+          <strong>{{ ig.name }}</strong>
+          <span>{{ ig.desc }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="v3-integration-cta">
+      <a class="v3-btn v3-btn-line" routerLink="/integrations">View all integrations →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ SECURITY ═══════════════════════════════ -->
+<section class="v3-security" id="security">
+  <div class="v3-security-inner">
+    <div class="v3-security-copy">
+      <span class="v3-eyebrow v3-eyebrow-light"><span class="v3-dot"></span> Security</span>
+      <h2>Built secure from day one.</h2>
+      <p>Every API endpoint is permission-checked. Every action is audited. Data is encrypted at rest and in transit.</p>
+    </div>
+    <div class="v3-security-badges">
+      @for (badge of securityBadges; track badge.label) {
+        <div class="v3-security-badge">
+          <span class="v3-security-icon">{{ badge.icon }}</span>
+          <div>
+            <strong>{{ badge.label }}</strong>
+            <span>{{ badge.desc }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ AI SUITE ═══════════════════════════════ -->
 <section class="v3-suite">
   <div class="v3-suite-inner">
     <div class="v3-suite-copy">
@@ -370,6 +507,29 @@
   </div>
 </section>
 
+<!-- ═══════════════════════════════ FAQ ═══════════════════════════════ -->
+<section class="v3-faq" id="faq">
+  <div class="v3-faq-inner">
+    <div class="v3-section-head">
+      <span class="v3-eyebrow"><span class="v3-dot"></span> Frequently asked</span>
+      <h2>Common questions, straight answers.</h2>
+    </div>
+
+    <div class="v3-faq-list">
+      @for (q of faqs; track q.q; let i = $index) {
+        <details class="v3-faq-item" [attr.open]="i === 0 ? '' : null">
+          <summary>
+            <span>{{ q.q }}</span>
+            <span class="v3-faq-chevron" aria-hidden="true"></span>
+          </summary>
+          <p>{{ q.a }}</p>
+        </details>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ CTA ═══════════════════════════════ -->
 <section class="v3-cta">
   <div>
     <h2>See your own building in the console.</h2>
