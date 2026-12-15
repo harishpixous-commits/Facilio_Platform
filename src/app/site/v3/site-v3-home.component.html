@@ -134,74 +134,9 @@
     <div class="v3-ai2-main">
       @let agent = currentAgent();
 
-      <!-- Agent stage: the old site's film, with the demo card on top -->
-      <div class="v3-ai2-stage" [class.has-video]="!!agent.video">
-        <!-- The old site's agent film, edited to show the new agent icon in the card -->
-        @if (agent.video) {
-          <video #stageVideo class="v3-ai2-video" autoplay muted loop playsinline preload="metadata"
-                 [attr.aria-label]="agent.name + ' agent in action'">
-            <source [src]="'/site-assets/files/videos/' + agent.video + '.webm'" type="video/webm" />
-            <source [src]="'/site-assets/files/videos/' + agent.video + '.mp4'" type="video/mp4" />
-          </video>
-        }
-        <!-- Agent icon badge with pulsing rings -->
-        <span class="v3-ai-stage-badge">
-          <span class="v3-ai2-stage-icon" [style.background]="agentIcons[agent.name]?.bg || '#1f5eff'">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path [attr.d]="agentIcons[agent.name]?.d || ''" />
-            </svg>
-          </span>
-          {{ agent.name }} agent
-        </span>
-        <div class="v3-ai2-bg" aria-hidden="true">
-          <div class="v3-ai2-mesh"></div>
-          <div class="v3-ai2-dots"></div>
-        </div>
-
-        <!-- Floating work-order card (like facilio.com screenshot) -->
-        <div class="v3-ai2-wo-card">
-          <div class="v3-ai2-wo-head">
-            <span class="v3-ai2-wo-icon-svg" [style.background]="agentIcons[agent.name]?.bg || '#1f5eff'">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path [attr.d]="agentIcons[agent.name]?.d || ''" />
-              </svg>
-            </span>
-            <strong>Work order</strong>
-            <span class="v3-ai2-wo-num">#{{ agent.demo.woNum }}</span>
-          </div>
-          <h4 class="v3-ai2-wo-title">{{ agent.demo.woTitle }}</h4>
-          <div class="v3-ai2-wo-fields">
-            @for (f of agent.demo.fields; track f.label) {
-              <div class="v3-ai2-wo-row">
-                <span class="v3-ai2-wo-label">{{ f.label }}</span>
-                <span class="v3-ai2-wo-value" [class.is-urgent]="f.urgent">{{ f.value }}</span>
-              </div>
-            }
-          </div>
-          <div class="v3-ai2-wo-footer">
-            <span class="v3-ai2-wo-ai">
-              <span class="v3-orb v3-orb-xs" aria-hidden="true">
-                <span class="v3-orb-fluid">
-                  <span class="v3-orb-blob v3-orb-a"></span>
-                  <span class="v3-orb-blob v3-orb-b"></span>
-                  <span class="v3-orb-blob v3-orb-c"></span>
-                </span>
-                <svg class="v3-orb-star" viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M8 0C8.7 5.1 10.9 7.3 16 8C10.9 8.7 8.7 10.9 8 16C7.3 10.9 5.1 8.7 0 8C5.1 7.3 7.3 5.1 8 0Z" fill="#fff" />
-                </svg>
-              </span>
-              Created by {{ agent.name }} agent
-            </span>
-            <a class="v3-ai2-wo-open" routerLink="/platform">Open ›</a>
-          </div>
-        </div>
-
-        <!-- Play / pause for the agent film -->
-        @if (agent.video) {
-          <button class="v3-ai2-pause" type="button"
-                  [attr.aria-label]="stagePaused() ? 'Play the agent film' : 'Pause the agent film'"
-                  (click)="toggleStage()">{{ stagePaused() ? '▶' : '⏸' }}</button>
-        }
+      <!-- Agent stage: the old site's agent animation, with the new orb icon -->
+      <div class="v3-ai2-stage v3-ai2-stage-anim">
+        <div class="v3-ai2-anim" #stageAnim></div>
       </div>
 
       <!-- Description below the stage -->

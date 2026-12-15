@@ -1156,6 +1156,20 @@
   background: #0a0f1c;
 }
 
+/* The old site's agent animation fills the stage, at the old 950 × 464 size. */
+.v3-ai2-stage-anim {
+  aspect-ratio: 950 / 464;
+  min-height: 0;
+  background: #b9a477;
+}
+.v3-ai2-anim { position: absolute; inset: 0; }
+.v3-ai2-anim > [data-fill] { position: absolute; inset: 0; }
+@media (max-width: 479.98px) {
+  .v3-ai2-stage-anim { aspect-ratio: 343 / 429; }
+}
+/* The new Facilio orb, dropped into the old animation's icon slots. */
+.v3-orb.v3-ai-orb { width: 100%; height: 100%; }
+
 /* The agent film sits under the demo card, cropped to fill the stage. */
 .v3-ai2-video {
   position: absolute;

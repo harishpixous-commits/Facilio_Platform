@@ -1,6 +1,33 @@
-import { ChangeDetectionStrategy, Component, ElementRef, effect, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SiteV3AiConsoleComponent } from './site-v3-ai-console.component';
+import { AgentAnimationsService } from '../behaviors/agent-animations.service';
+
+/** The old facilio.com agent animations draw the old sparkle icon in these slots. */
+const OLD_AGENT_ICON = '.ial-sd, .dal-ai, .vca-ai, .ica-ai, .cpa-ai, .pra-ai, .rpa-ai, .trg-ai';
+const ORB_ICON_HTML =
+  '<span class="v3-orb v3-ai-orb" aria-hidden="true">' +
+    '<span class="v3-orb-fluid">' +
+      '<span class="v3-orb-blob v3-orb-a"></span>' +
+      '<span class="v3-orb-blob v3-orb-b"></span>' +
+      '<span class="v3-orb-blob v3-orb-c"></span>' +
+      '<span class="v3-orb-blob v3-orb-d"></span>' +
+    '</span>' +
+    '<svg class="v3-orb-star" viewBox="0 0 16 16">' +
+      '<path d="M8 0C8.7 5.1 10.9 7.3 16 8C10.9 8.7 8.7 10.9 8 16C7.3 10.9 5.1 8.7 0 8C5.1 7.3 7.3 5.1 8 0Z" fill="#fff" />' +
+    '</svg>' +
+  '</span>';
+
+/** Swaps every old sparkle icon inside the animation for the new Facilio orb. */
+function swapAgentIcons(root: HTMLElement): void {
+  root.querySelectorAll<HTMLElement>(OLD_AGENT_ICON).forEach(el => {
+    if (el.classList.contains('v3-ai-icon-swapped')) { return; }
+    el.classList.add('v3-ai-icon-swapped');
+    el.style.background = 'transparent';
+    el.style.boxShadow = 'none';
+    el.innerHTML = ORB_ICON_HTML;
+  });
+}
 
 @Component({
   selector: 'site-v3-home',
@@ -180,32 +207,36 @@ export class SiteV3HomeComponent {
   readonly activeAgent = signal(0);
   readonly currentAgent = () => this.agents[this.activeAgent()];
 
-  /** The agent video in the stage. It restarts when the tab changes. */
-  private readonly stageVideo = viewChild<ElementRef<HTMLVideoElement>>('stageVideo');
-  readonly stagePaused = signal(false);
+  /** The old site's agent animation in the stage. It restarts when the tab changes. */
+  private readonly animations = inject(AgentAnimationsService);
+  private readonly stageAnim = viewChild<ElementRef<HTMLElement>>('stageAnim');
 
   constructor() {
-    effect(() => {
-      this.activeAgent();
-      const video = this.stageVideo()?.nativeElement;
-      this.stagePaused.set(false);
-      if (!video) { return; }
-      video.muted = true;
-      video.load();
-      void video.play().catch(() => undefined);
-    });
-  }
+    effect(onCleanup => {
+      const index = this.activeAgent();
+      const host = this.stageAnim()?.nativeElement;
+      if (!host) { return; }
+      let cancelled = false;
+      let stop: (() => void) | undefined;
+      let observer: MutationObserver | undefined;
+      host.innerHTML = '';
 
-  toggleStage(): void {
-    const video = this.stageVideo()?.nativeElement;
-    if (!video) { return; }
-    if (video.paused) {
-      void video.play().catch(() => undefined);
-      this.stagePaused.set(false);
-    } else {
-      video.pause();
-      this.stagePaused.set(true);
-    }
+      this.animations.mountAgent(host, index).then(cleanup => {
+        if (cancelled) { cleanup(); return; }
+        stop = cleanup;
+        swapAgentIcons(host);
+        // The animation rewrites some of its own markup; keep the new orb in place.
+        observer = new MutationObserver(() => swapAgentIcons(host));
+        observer.observe(host, { childList: true, subtree: true });
+      });
+
+      onCleanup(() => {
+        cancelled = true;
+        observer?.disconnect();
+        stop?.();
+        host.innerHTML = '';
+      });
+    });
   }
 
   readonly activeLayer = signal(0);
