@@ -37,7 +37,7 @@ import { RouterLink } from '@angular/router';
           </ul>
         </div>
         <div class="v3-band-art">
-          <img src="/site-assets/v3/operations-room.webp" alt="An operations team watching building status on one large display" loading="lazy" />
+          <img src="/site-assets/v3/security-shield.webp" alt="A translucent security shield with SOC 2 and ISO 27001 certification badges" loading="lazy" />
         </div>
       </div>
     </section>

@@ -74,7 +74,7 @@ import { SiteApiService } from '../data/site-api.service';
         </form>
 
         <aside class="v3-aside-card">
-          <img src="/site-assets/v3/operations-room.webp" alt="A team watching building status on a large display" loading="lazy" />
+          <img src="/site-assets/v3/facade-wide.webp" alt="A modern glass office tower at golden hour" loading="lazy" />
           <div class="v3-aside-body">
             <h3>What happens next</h3>
             <p>1. We reply within one working day with two times.</p>

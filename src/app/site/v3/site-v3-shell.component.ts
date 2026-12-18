@@ -146,8 +146,8 @@ type ChatTurn = { question: string; answer: string | null; link?: SiteLink; fail
           <span>Ask Facilio AI</span>
         </button>
 
-        @if (chatOpen()) {
-          <section class="v3-chat-panel" role="dialog" aria-modal="false" aria-label="Facilio AI">
+        <section class="v3-chat-panel" [class.is-open]="chatOpen()" [attr.inert]="chatOpen() ? null : ''"
+                 [attr.aria-hidden]="chatOpen() ? null : 'true'" role="dialog" aria-modal="false" aria-label="Facilio AI">
             <header class="v3-chat-head">
               <div class="v3-chat-title">
                 <strong>Facilio AI</strong>
@@ -221,8 +221,7 @@ type ChatTurn = { question: string; answer: string | null; link?: SiteLink; fail
                       [disabled]="busy() || !draft().trim()">↑</button>
             </form>
             <p class="v3-chat-note">AI can make mistakes. By chatting, you agree to our <a routerLink="/security">Privacy Policy</a>.</p>
-          </section>
-        }
+        </section>
       </div>
     </div>
   `

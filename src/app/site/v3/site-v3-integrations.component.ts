@@ -40,7 +40,7 @@ import { RouterLink } from '@angular/router';
           </ul>
         </div>
         <div class="v3-band-art">
-          <img src="/site-assets/v3/operations-room.webp" alt="An operations team watching building status on one large display" loading="lazy" />
+          <img src="/site-assets/v3/dashboard-mockup.webp" alt="Facilio facility management dashboard on a large display" loading="lazy" />
         </div>
       </div>
     </section>
