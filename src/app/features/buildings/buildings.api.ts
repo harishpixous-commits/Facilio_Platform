@@ -22,6 +22,7 @@ export interface BuildingDetail {
   Id: string;
   Name: string;
   Code: string | null;
+  Type: string | null;
   Address: string | null;
   City: string | null;
   State: string | null;

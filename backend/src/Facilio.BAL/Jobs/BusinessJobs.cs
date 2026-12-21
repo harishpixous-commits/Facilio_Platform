@@ -49,9 +49,20 @@ public sealed class NightlyStatusJob(MySqlConnectionFactory factory, Notificatio
         public DateTime EndDate { get; set; }
     }
 
+    private sealed class LateFeeCandidate
+    {
+        public Guid Id { get; set; }
+        public Guid OrgId { get; set; }
+        public decimal Subtotal { get; set; }
+        public decimal DiscountPct { get; set; }
+        public decimal GrandTotal { get; set; }
+        public decimal BalanceDue { get; set; }
+        public decimal LateFeePct { get; set; }
+    }
+
     public async Task<JobResult> RunAsync(CancellationToken ct)
     {
-        int overdue = 0, expiring = 0, expired = 0, vacancies = 0;
+        int overdue = 0, lateFees = 0, expiring = 0, expired = 0, vacancies = 0;
         foreach (var org in await JobOrgs.AllAsync(factory, ct))
         {
             var today = Zones.Today(org.Timezone, DateTime.UtcNow);
@@ -62,6 +73,38 @@ public sealed class NightlyStatusJob(MySqlConnectionFactory factory, Notificatio
                 WHERE org_id = @OrgId AND deleted_at IS NULL AND status IN ('sent','due','partially_paid')
                   AND balance_due > 0 AND due_date < @Today
                 """, args, ct);
+
+            // Late fee (BIL-09): when a building's late_fee_pct > 0, add a one-time
+            // late-fee line item to each newly overdue invoice and update its totals.
+            var lateCandidates = await factory.QueryAsync<LateFeeCandidate>("""
+                SELECT i.id AS Id, i.org_id AS OrgId, i.subtotal AS Subtotal,
+                       i.discount_pct AS DiscountPct, i.grand_total AS GrandTotal,
+                       i.balance_due AS BalanceDue, s.late_fee_pct AS LateFeePct
+                FROM invoices i
+                JOIN billing_settings s ON s.building_id = i.building_id AND s.org_id = i.org_id
+                WHERE i.org_id = @OrgId AND i.deleted_at IS NULL AND i.status = 'overdue'
+                  AND i.late_fee_applied_at IS NULL AND s.late_fee_pct > 0
+                """, args, ct);
+            foreach (var inv in lateCandidates)
+            {
+                var feeAmount = Math.Round(inv.Subtotal * inv.LateFeePct / 100m, 2);
+                if (feeAmount <= 0) continue;
+                var claimed = await factory.ExecuteAsync("""
+                    UPDATE invoices SET late_fee_applied_at = UTC_TIMESTAMP(6)
+                    WHERE id = @Id AND late_fee_applied_at IS NULL
+                    """, new { inv.Id }, ct);
+                if (claimed == 0) continue;
+                await factory.ExecuteAsync("""
+                    INSERT INTO invoice_items (id, org_id, invoice_id, charge_type, description, quantity, rate, amount, sort_order)
+                    VALUES (UUID(), @OrgId, @InvoiceId, 'late_fee', @Desc, 1, @Rate, @Rate, 999)
+                    """, new { inv.OrgId, InvoiceId = inv.Id, Rate = feeAmount, Desc = $"Late fee ({inv.LateFeePct}%)" }, ct);
+                await factory.ExecuteAsync("""
+                    UPDATE invoices SET subtotal = subtotal + @Fee, grand_total = grand_total + @Fee,
+                           balance_due = balance_due + @Fee, updated_at = UTC_TIMESTAMP(6)
+                    WHERE id = @Id
+                    """, new { inv.Id, Fee = feeAmount }, ct);
+                lateFees++;
+            }
 
             expired += await factory.ExecuteAsync("""
                 UPDATE leases SET status = 'expired', updated_at = UTC_TIMESTAMP(6)
@@ -99,10 +142,10 @@ public sealed class NightlyStatusJob(MySqlConnectionFactory factory, Notificatio
                 WHERE org_id = @OrgId AND deleted_at IS NULL AND status IN ('occupied','reserved') AND vacant_since IS NOT NULL
                 """, args, ct);
         }
-        var total = overdue + expiring + expired + vacancies;
+        var total = overdue + lateFees + expiring + expired + vacancies;
         return new JobResult(total, total == 0
             ? "Nothing changed tonight."
-            : $"{overdue} invoice(s) overdue, {expiring} renewal alert(s), {expired} lease(s) ended, {vacancies} space(s) newly vacant.");
+            : $"{overdue} invoice(s) overdue, {lateFees} late fee(s), {expiring} renewal alert(s), {expired} lease(s) ended, {vacancies} space(s) newly vacant.");
     }
 }
 

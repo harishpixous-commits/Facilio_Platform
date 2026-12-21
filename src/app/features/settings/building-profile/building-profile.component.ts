@@ -86,7 +86,7 @@ export class BuildingProfileComponent implements OnInit {
         this.form.set({
           name: detail.Name ?? '',
           code: detail.Code ?? '',
-          type: 'commercial',
+          type: detail.Type ?? 'commercial',
           status: detail.Status ?? 'active',
           address: detail.Address ?? '',
           city: detail.City ?? '',

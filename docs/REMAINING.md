@@ -47,7 +47,7 @@ Most screens are now connected to the real API with signals, loading skeletons, 
 - [x] Settings sub-pages: Users, Roles, Audit, Archive, Approval, Spaces Config, Billing Config, Contact Upload.
 - [ ] Lead upload: AI extraction needs LLM provider (Phase 3).
 - [ ] Real-time push with SignalR. The badge checks every minute today.
-- [ ] Quotation create, bill create, allocate wizards: the forms need backend wiring.
+- [x] Quotation create, bill create, allocate wizards: fully wired to POST /quotations, POST /invoices, POST /allocations with validation, field errors and navigation.
 
 ### 2. Maintenance product (CMMS) milestones still to build (Claude is working on these)
 
@@ -63,7 +63,7 @@ Most screens are now connected to the real API with signals, loading skeletons, 
 - [x] Nightly status, monthly bills, payment reminders, follow-up escalation and archive purge (V052). Done by Claude.
 - [x] Export builder (doc 06 "on demand"): V054, job `reports.exports`, Insights › Exports screen. Real Excel and PDF files; B-046 to B-050. Done by Claude.
 - [ ] Insight builder (every 6 hours). Needs the AI provider (Phase 3).
-- [ ] Late fee on overdue invoices (BIL-09). See question 23.
+- [x] Late fee on overdue invoices (BIL-09). V058, nightly job adds a late-fee line item when billing_settings.late_fee_pct > 0; one-time per invoice via late_fee_applied_at guard.
 
 ### 3. AI features (Phase 3)
 
