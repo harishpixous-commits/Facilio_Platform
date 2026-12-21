@@ -55,7 +55,7 @@ type ChatTurn = { question: string; answer: string | null; link?: SiteLink; fail
             <a class="v3-link-quiet" routerLink="/login">Sign in</a>
             <a class="v3-btn v3-btn-line v3-btn-sm v3-nav-contact" routerLink="/contact">Contact us</a>
             <a class="v3-btn v3-btn-solid v3-btn-sm" routerLink="/request-demo">Book a demo</a>
-            <button class="v3-burger" type="button" (click)="menu.set(!menu())"
+            <button class="v3-burger" type="button" aria-controls="v3-mobile-menu" (click)="menu.set(!menu())"
                     [attr.aria-expanded]="menu()" aria-label="Menu">
               <span></span><span></span>
             </button>
@@ -63,7 +63,7 @@ type ChatTurn = { question: string; answer: string | null; link?: SiteLink; fail
         </div>
 
         @if (menu()) {
-          <div class="v3-mobile">
+          <div class="v3-mobile" id="v3-mobile-menu">
             <a routerLink="/platform" (click)="menu.set(false)">Platform</a>
             <a routerLink="/demos" (click)="menu.set(false)">Demos</a>
             <a routerLink="/solutions" (click)="menu.set(false)">Solutions</a>
@@ -129,8 +129,8 @@ type ChatTurn = { question: string; answer: string | null; link?: SiteLink; fail
       </footer>
 
       <div class="v3-chat">
-        <button class="v3-chat-btn" type="button" aria-haspopup="dialog" [class.is-hidden]="chatOpen()"
-                [attr.aria-expanded]="chatOpen()" (click)="toggleChat()">
+        <button #chatBtn class="v3-chat-btn" type="button" aria-haspopup="dialog" aria-controls="v3-chat-panel"
+                [class.is-hidden]="chatOpen()" [attr.aria-expanded]="chatOpen()" (click)="toggleChat()">
           <span class="v3-orb" aria-hidden="true">
             <span class="v3-orb-fluid">
               <span class="v3-orb-blob v3-orb-a"></span>
@@ -146,7 +146,7 @@ type ChatTurn = { question: string; answer: string | null; link?: SiteLink; fail
           <span>Ask Facilio AI</span>
         </button>
 
-        <section class="v3-chat-panel" [class.is-open]="chatOpen()" [attr.inert]="chatOpen() ? null : ''"
+        <section class="v3-chat-panel" id="v3-chat-panel" [class.is-open]="chatOpen()" [attr.inert]="chatOpen() ? null : ''"
                  [attr.aria-hidden]="chatOpen() ? null : 'true'" role="dialog" aria-modal="false" aria-label="Facilio AI">
             <header class="v3-chat-head">
               <div class="v3-chat-title">
@@ -183,7 +183,7 @@ type ChatTurn = { question: string; answer: string | null; link?: SiteLink; fail
                 <p class="v3-chat-sub">Ask about Facilio's products, pricing or integrations.</p>
                 <div class="v3-chat-cards">
                   @for (card of chatCards; track card.title) {
-                    <a class="v3-chat-card" [routerLink]="card.href">
+                    <a class="v3-chat-card" [routerLink]="card.href" (click)="closeChat(false)">
                       <strong>{{ card.title }}</strong>
                       <span>{{ card.description }}</span>
                     </a>
@@ -208,13 +208,13 @@ type ChatTurn = { question: string; answer: string | null; link?: SiteLink; fail
                 </div>
               }
               <div class="v3-chat-ctas">
-                <a class="v3-chat-pill is-dark" routerLink="/platform" fragment="ai">See AI agents in action</a>
-                <a class="v3-chat-pill" routerLink="/request-demo">Request a demo</a>
+                <a class="v3-chat-pill is-dark" routerLink="/platform" fragment="ai" (click)="closeChat(false)">See AI agents in action</a>
+                <a class="v3-chat-pill" routerLink="/request-demo" (click)="closeChat(false)">Request a demo</a>
               </div>
             </div>
 
             <form class="v3-chat-form" (submit)="send($event)">
-              <input name="question" [value]="draft()" (input)="draft.set($any($event.target).value)"
+              <input #chatInput name="question" [value]="draft()" (input)="draft.set($any($event.target).value)"
                      placeholder="Ask Facilio anything..." aria-label="Ask Facilio anything"
                      maxlength="500" autocomplete="off" />
               <button class="v3-chat-send" type="submit" aria-label="Send"
@@ -246,13 +246,23 @@ export class SiteV3ShellComponent {
   ];
 
   private readonly chatBody = viewChild<ElementRef<HTMLElement>>('chatBody');
+  private readonly chatInput = viewChild<ElementRef<HTMLInputElement>>('chatInput');
+  private readonly chatBtn = viewChild<ElementRef<HTMLButtonElement>>('chatBtn');
 
   toggleChat(): void {
-    this.chatOpen.update((open) => !open);
+    if (this.chatOpen()) this.closeChat();
+    else this.openChat();
   }
 
-  closeChat(): void {
+  closeChat(restoreFocus = true): void {
+    if (!this.chatOpen()) return;
     this.chatOpen.set(false);
+    if (restoreFocus) this.chatBtn()?.nativeElement.focus({ preventScroll: true });
+  }
+
+  private openChat(): void {
+    this.chatOpen.set(true);
+    setTimeout(() => this.chatInput()?.nativeElement.focus({ preventScroll: true }));
   }
 
   resetChat(): void {
@@ -298,7 +308,8 @@ export class SiteV3ShellComponent {
 
   @HostListener('document:keydown.escape')
   closeOnEscape(): void {
-    this.chatOpen.set(false);
+    if (this.chatOpen()) this.closeChat();
+    this.menu.set(false);
   }
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -311,11 +322,33 @@ export class SiteV3ShellComponent {
     inject(SiteV3AnalyticsService);
 
     this.mountMotion();
-    router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => this.mountMotion());
+    router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event) => {
+      this.menu.set(false);
+      this.mountMotion();
+      this.scrollToRoute(router.parseUrl((event as NavigationEnd).urlAfterRedirects).fragment);
+    });
     destroyRef.onDestroy(() => {
       this.motion?.destroy();
       this.motion = null;
     });
+  }
+
+  /** New page: back to the top. Same-page or cross-page #fragment: glide to the section. */
+  private scrollToRoute(fragment: string | null): void {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const run = (): void => {
+      if (fragment) {
+        const target =
+          document.getElementById(fragment) ?? document.querySelector(`[name="${CSS.escape(fragment)}"]`);
+        if (target) {
+          target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+          return;
+        }
+      }
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    };
+    // Wait for the lazy route component to paint before measuring.
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(run, 30)));
   }
 
   @HostListener('window:scroll')

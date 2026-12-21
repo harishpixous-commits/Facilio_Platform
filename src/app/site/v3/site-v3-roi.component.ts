@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { formatInr, formatNumber } from '../../core/format/format';
 
 @Component({
   selector: 'site-v3-roi',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink],
   template: `
     <section class="v3-page-hero">
       <div class="v3-page-hero-inner">
@@ -53,11 +53,11 @@ import { RouterLink } from '@angular/router';
         <aside class="v3-aside-card">
           <div class="v3-aside-body">
             <h3>Estimated yearly saving</h3>
-            <div class="v3-plan-price">{{ saving() | number:'1.0-0' }}<small> currency units</small></div>
+            <div class="v3-plan-price">{{ inr(saving()) }}<small> estimated per year</small></div>
             <ul class="v3-list">
-              <li>Technician time saved: {{ techSaving() | number:'1.0-0' }}</li>
-              <li>Admin time saved: {{ adminSaving() | number:'1.0-0' }}</li>
-              <li>Reactive work avoided: {{ reactive() | number:'1.0-0' }}</li>
+              <li>Technician time saved: {{ n(techSaving()) }}</li>
+              <li>Admin time saved: {{ n(adminSaving()) }}</li>
+              <li>Reactive work avoided: {{ n(reactive()) }}</li>
             </ul>
             <a class="v3-btn v3-btn-solid" routerLink="/request-demo">Send me this estimate</a>
           </div>
@@ -93,6 +93,8 @@ import { RouterLink } from '@angular/router';
   `
 })
 export class SiteV3RoiComponent {
+  readonly inr = formatInr;
+  readonly n = formatNumber;
   readonly buildings = signal(3);
   readonly techs = signal(8);
   readonly jobs = signal(120);

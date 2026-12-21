@@ -1,0 +1,22 @@
+const { chromium } = require('playwright');
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  page.on('response', r => { if (r.status() >= 400) console.log('RESP', r.status(), r.request().method(), r.url()); });
+  page.on('requestfailed', r => console.log('FAIL', r.method(), r.url(), r.failure() && r.failure().errorText));
+  page.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text(), JSON.stringify(m.location())); });
+  await page.goto('http://127.0.0.1:5143/platform', { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.waitForTimeout(1500);
+  console.log('--- home');
+  await page.goto('http://127.0.0.1:5143/', { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.waitForTimeout(3000);
+  console.log('--- chat');
+  await page.click('.v3-chat-btn'); await page.waitForTimeout(300);
+  await page.click('.v3-chat-pill.is-dark'); await page.waitForTimeout(2500);
+  console.log('--- brand');
+  await page.click('.v3-brand'); await page.waitForTimeout(1500);
+  console.log('--- footer');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await page.waitForTimeout(300);
+  await page.click('.v3-footer-col a[href="/platform#modules"]'); await page.waitForTimeout(2000);
+  await browser.close();
+})();
