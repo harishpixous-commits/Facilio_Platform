@@ -49,7 +49,8 @@ public sealed class NotificationService(
     MySqlConnectionFactory factory,
     CrudRepository<Notification> notifications,
     CrudRepository<NotificationSetting> settings,
-    CrudRepository<NotificationPreference> preferences)
+    CrudRepository<NotificationPreference> preferences,
+    IRealtimePush push)
 {
     /// <summary>The categories a user can switch channels on (V007 check values).</summary>
     public static readonly string[] Categories =
@@ -76,6 +77,8 @@ public sealed class NotificationService(
             EntityType = entityType,
             EntityId = entityId
         }, ct);
+
+        await push.NotifyUserAsync(userId, title, body, ct);
     }
 
     /// <summary>Notifies every active user of the organisation in one insert.</summary>
@@ -117,6 +120,8 @@ public sealed class NotificationService(
             OrgId = orgId, Category = category, Title = title, Body = body,
             EntityType = entityType, EntityId = entityId, Keys = keys
         }, ct);
+
+        await push.NotifyOrgAsync(orgId, title, body, entityType, entityId, ct);
     }
 
     public async Task<PagedResult<Notification>> ListAsync(Guid orgId, Guid userId, ListQuery query,

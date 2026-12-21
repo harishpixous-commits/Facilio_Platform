@@ -7,6 +7,7 @@ import { DemoStore } from '../../../../core/demo/demo.store';
 import { SessionService } from '../../../../core/auth/session.service';
 import { BuildingScope } from '../../../../core/scope/building-scope.service';
 import { NotificationsApi } from '../../../../core/notifications/notifications.api';
+import { SignalRService } from '../../../../core/realtime/signalr.service';
 import { AiAnswer, AiApi } from '../../../../core/ai/ai.api';
 import { apiErrorMessage } from '../../../../core/api/api.config';
 
@@ -156,6 +157,7 @@ export class TopbarComponent implements OnDestroy {
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
   private readonly notifications = inject(NotificationsApi);
+  private readonly realtime = inject(SignalRService);
   private readonly ai = inject(AiApi);
 
   readonly scope = inject(BuildingScope);
@@ -180,7 +182,7 @@ export class TopbarComponent implements OnDestroy {
       void this.router.navigate(['/products'], { queryParams: { expired: 1 } });
     }
   }, 1000);
-  private readonly unreadTimer = window.setInterval(() => this.refreshUnread(), 60_000);
+  private readonly unreadTimer = window.setInterval(() => this.refreshUnread(), 300_000);
 
   readonly current = this.demo.session;
   readonly isDemo = computed(() => this.demo.session()?.mode === 'demo');
@@ -206,6 +208,8 @@ export class TopbarComponent implements OnDestroy {
     this.scope.load();
     this.refreshUnread();
     this.notifications.changed.pipe(takeUntilDestroyed()).subscribe(() => this.refreshUnread());
+    this.realtime.connect();
+    this.realtime.notification.pipe(takeUntilDestroyed()).subscribe(() => this.refreshUnread());
   }
 
   @HostListener('window:keydown', ['$event'])
@@ -262,6 +266,7 @@ export class TopbarComponent implements OnDestroy {
   ngOnDestroy() {
     window.clearInterval(this.timer);
     window.clearInterval(this.unreadTimer);
+    this.realtime.disconnect();
   }
 
   private refreshUnread(): void {

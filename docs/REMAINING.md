@@ -1,6 +1,6 @@
 # Facilio — what is done and what remains
 
-Last updated: 14 Dec 2026 (after Step 1 API integration, site v3 redesign, B-053 overflow fix, bundle size fix). This page is the single list of open work. Questions that need the owner's decision are in [questions.md](questions.md), and bugs are in [bug-log.md](bug-log.md). The step-by-step brief for finishing everything is [CODEBUFF_PROMPT.md](CODEBUFF_PROMPT.md).
+Last updated: 21 Dec 2026 (after Step 1 API integration, site v3 redesign, B-053 overflow fix, bundle size fix). This page is the single list of open work. Questions that need the owner's decision are in [questions.md](questions.md), and bugs are in [bug-log.md](bug-log.md). The step-by-step brief for finishing everything is [CODEBUFF_PROMPT.md](CODEBUFF_PROMPT.md).
 
 ## Done and tested
 
@@ -46,7 +46,7 @@ Most screens are now connected to the real API with signals, loading skeletons, 
 - [x] Reports: dynamic columns from API, tab switching, CSV export.
 - [x] Settings sub-pages: Users, Roles, Audit, Archive, Approval, Spaces Config, Billing Config, Contact Upload.
 - [ ] Lead upload: AI extraction needs LLM provider (Phase 3).
-- [ ] Real-time push with SignalR. The badge checks every minute today.
+- [x] Real-time push with SignalR. NotificationHub with JWT auth, IRealtimePush interface, SignalRPush implementation, Angular SignalRService with auto-reconnect; polling reduced to 5-min fallback.
 - [x] Quotation create, bill create, allocate wizards: fully wired to POST /quotations, POST /invoices, POST /allocations with validation, field errors and navigation.
 
 ### 2. Maintenance product (CMMS) milestones still to build (Claude is working on these)
@@ -94,7 +94,7 @@ All of these need the owner's provider accounts. See question 4.
 
 ### 6. Known open bugs and housekeeping
 
-- [ ] B-008: PrimeNG shows "Invalid PrimeUI License". Needs a licence key or a move off PrimeNG.
+- [x] B-008: PrimeNG removed entirely (no components were used). Provider replaced with empty stub; `primeicons` kept for icon CSS.
 - [x] B-041: a Viewer had no buildings list for the picker (fixed in Step 0).
 - [x] B-042: warranty/AMC expiry alerts reached nobody because of a bad seeded preference (fixed in Step 0, V025).
 - [ ] B-009: demo passwords are stored in plain text.
