@@ -6,10 +6,15 @@ namespace Facilio.BAL.Ai;
 
 public sealed record AiCompletion(string SystemPrompt, string UserPrompt, double Temperature);
 
+public sealed record ChatMessage(string Role, string Content);
+public sealed record AiChatRequest(string SystemPrompt, List<ChatMessage> Messages, double Temperature);
+
 public interface IAiProvider
 {
     string Name { get; }
     Task<string?> CompleteAsync(AiCompletion request, CancellationToken ct);
+    Task<string?> ChatAsync(AiChatRequest request, CancellationToken ct) => CompleteAsync(
+        new AiCompletion(request.SystemPrompt, request.Messages.LastOrDefault()?.Content ?? "", request.Temperature), ct);
 }
 
 /// <summary>OpenAI-shaped chat completions: OpenAI, Azure, OpenRouter, Ollama, gateways.</summary>
@@ -60,17 +65,25 @@ public sealed class AnthropicProvider(string baseUrl, string model, string apiKe
 
     public async Task<string?> CompleteAsync(AiCompletion request, CancellationToken ct)
     {
-        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+        return await ChatAsync(new AiChatRequest(request.SystemPrompt,
+            [new ChatMessage("user", request.UserPrompt)], request.Temperature), ct);
+    }
+
+    public async Task<string?> ChatAsync(AiChatRequest request, CancellationToken ct)
+    {
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         client.DefaultRequestHeaders.Add("x-api-key", apiKey);
         client.DefaultRequestHeaders.Add("anthropic-version", "2023-06-01");
+
+        var messages = request.Messages.Select(m => new { role = m.Role, content = m.Content }).ToArray();
 
         var payload = JsonSerializer.Serialize(new
         {
             model,
-            max_tokens = 700,
+            max_tokens = 1024,
             temperature = request.Temperature,
             system = request.SystemPrompt,
-            messages = new object[] { new { role = "user", content = request.UserPrompt } }
+            messages
         });
 
         using var content = new StringContent(payload, Encoding.UTF8, "application/json");

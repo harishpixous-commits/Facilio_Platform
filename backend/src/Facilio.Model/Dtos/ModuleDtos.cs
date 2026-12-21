@@ -246,6 +246,17 @@ public sealed class AiFact
     public string Value { get; set; } = string.Empty;
 }
 
+public sealed class AiChatMessage
+{
+    public string Role { get; set; } = "user";
+    public string Content { get; set; } = string.Empty;
+}
+
+public sealed class AiChatRequest
+{
+    public List<AiChatMessage> Messages { get; set; } = [];
+}
+
 public sealed class SavedReportRequest
 {
     public string ReportType { get; set; } = "rooms";

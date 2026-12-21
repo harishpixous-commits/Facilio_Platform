@@ -23,6 +23,11 @@ export interface AiInsight {
   GeneratedAt: string;
 }
 
+export interface ChatMessage {
+  Role: string;
+  Content: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AiApi {
   private readonly http = inject(HttpClient);
@@ -34,6 +39,14 @@ export class AiApi {
 
   ask(question: string): Observable<AiAnswer> {
     return this.http.post<AiAnswer>(`${this.base}/ai/ask`, { Question: question });
+  }
+
+  chat(messages: ChatMessage[]): Observable<AiAnswer> {
+    return this.http.post<AiAnswer>(`${this.base}/ai/chat`, { Messages: messages });
+  }
+
+  status(): Observable<{ Enabled: boolean }> {
+    return this.http.get<{ Enabled: boolean }>(`${this.base}/ai/status`);
   }
 
   insights(module?: string): Observable<AiInsight[]> {

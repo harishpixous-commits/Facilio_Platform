@@ -209,6 +209,17 @@ public sealed class SystemController(
         return Ok(await ai.AskAsync(orgId, userId, request, ct));
     }
 
+    [RequirePermission(Permissions.AiCreate)]
+    [HttpPost("ai/chat")]
+    public async Task<IActionResult> Chat([FromBody] Facilio.Model.Dtos.AiChatRequest request, CancellationToken ct)
+    {
+        if (!User.TryGetIdentity(out var orgId, out var userId)) return MissingOrg();
+        return Ok(await ai.ChatAsync(orgId, userId, request.Messages, ct));
+    }
+
+    [HttpGet("ai/status")]
+    public IActionResult AiStatus() => Ok(new { Enabled = ai.IsEnabled });
+
     [RequirePermission(Permissions.AiView)]
     [HttpGet("ai/insights")]
     public async Task<IActionResult> Insights([FromQuery] string? module = null,

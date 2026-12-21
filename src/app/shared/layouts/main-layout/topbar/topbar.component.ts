@@ -8,8 +8,16 @@ import { SessionService } from '../../../../core/auth/session.service';
 import { BuildingScope } from '../../../../core/scope/building-scope.service';
 import { NotificationsApi } from '../../../../core/notifications/notifications.api';
 import { SignalRService } from '../../../../core/realtime/signalr.service';
-import { AiAnswer, AiApi } from '../../../../core/ai/ai.api';
+import { AiAnswer, AiApi, ChatMessage } from '../../../../core/ai/ai.api';
 import { apiErrorMessage } from '../../../../core/api/api.config';
+
+interface ChatBubble {
+  role: 'user' | 'assistant';
+  content: string;
+  facts?: { Label: string; Value: string }[];
+  link?: string | null;
+  time: Date;
+}
 
 @Component({
   selector: 'app-topbar',
@@ -109,41 +117,90 @@ import { apiErrorMessage } from '../../../../core/api/api.config';
       </div>
     </header>
 
-    <!-- AI search panel (⌘K) -->
+    <!-- AI Chat Panel (⌘K) -->
     @if (showSearch()) {
       <div class="ai-overlay" (click)="closeSearch()">
-        <div class="ai-panel" (click)="$event.stopPropagation()">
-          <div class="ai-input-row">
-            <i class="pi pi-sparkles"></i>
-            <input class="ai-input" type="text" placeholder="Ask about buildings, invoices, work orders…"
-                   autofocus [(ngModel)]="question" [ngModelOptions]="{ standalone: true }"
-                   (keydown.enter)="ask()" />
+        <div class="ai-panel ai-chat-panel" (click)="$event.stopPropagation()">
+          <div class="ai-chat-header">
+            <div class="ai-chat-title">
+              <i class="pi pi-sparkles"></i>
+              <span>Facilio AI</span>
+              @if (aiEnabled()) {
+                <span class="ai-live-badge">Live</span>
+              }
+            </div>
             <button class="ai-close" (click)="closeSearch()" aria-label="Close"><i class="pi pi-times"></i></button>
           </div>
 
-          @if (aiLoading()) {
-            <div class="ai-muted"><i class="pi pi-spin pi-spinner"></i> Looking through your data…</div>
-          } @else if (aiError()) {
-            <div class="ai-error">{{ aiError() }}</div>
-          } @else if (answer(); as a) {
-            <div class="ai-answer">{{ a.Answer }}</div>
-            @if (a.Facts.length) {
-              <div class="ai-facts">
-                @for (f of a.Facts; track f.Label) {
-                  <div class="ai-fact"><span class="l">{{ f.Label }}</span><span class="v">{{ f.Value }}</span></div>
+          <div class="ai-chat-messages">
+            @if (chatMessages().length === 0) {
+              <div class="ai-welcome">
+                <div class="ai-welcome-icon"><i class="pi pi-sparkles"></i></div>
+                <h3>Hi! I'm Facilio AI</h3>
+                <p>Ask me anything about your buildings, tenants, invoices, maintenance, or operations.</p>
+                @if (suggestions().length) {
+                  <div class="ai-suggestions">
+                    @for (s of suggestions(); track s) {
+                      <button class="ai-chip" (click)="ask(s)">{{ s }}</button>
+                    }
+                  </div>
                 }
               </div>
             }
-            @if (a.Link) {
-              <a class="ai-link" [routerLink]="a.Link" (click)="closeSearch()">Open the module <i class="pi pi-arrow-right"></i></a>
+
+            @for (msg of chatMessages(); track $index) {
+              <div class="ai-bubble" [class.ai-bubble-user]="msg.role === 'user'" [class.ai-bubble-assistant]="msg.role === 'assistant'">
+                @if (msg.role === 'assistant') {
+                  <div class="ai-bubble-avatar"><i class="pi pi-sparkles"></i></div>
+                }
+                <div class="ai-bubble-content">
+                  <div class="ai-bubble-text">{{ msg.content }}</div>
+                  @if (msg.facts && msg.facts.length) {
+                    <div class="ai-facts">
+                      @for (f of msg.facts; track f.Label) {
+                        <div class="ai-fact"><span class="l">{{ f.Label }}</span><span class="v">{{ f.Value }}</span></div>
+                      }
+                    </div>
+                  }
+                  @if (msg.link) {
+                    <a class="ai-link" [routerLink]="msg.link" (click)="closeSearch()">Open module <i class="pi pi-arrow-right"></i></a>
+                  }
+                </div>
+                @if (msg.role === 'user') {
+                  <div class="ai-bubble-avatar user-avatar-sm">{{ initials() }}</div>
+                }
+              </div>
             }
-          } @else if (suggestions().length) {
-            <div class="ai-suggestions">
-              @for (s of suggestions(); track s) {
-                <button class="ai-chip" (click)="ask(s)">{{ s }}</button>
-              }
-            </div>
-          }
+
+            @if (aiLoading()) {
+              <div class="ai-bubble ai-bubble-assistant">
+                <div class="ai-bubble-avatar"><i class="pi pi-sparkles"></i></div>
+                <div class="ai-bubble-content">
+                  <div class="ai-typing">
+                    <span></span><span></span><span></span>
+                  </div>
+                </div>
+              </div>
+            }
+
+            @if (aiError()) {
+              <div class="ai-bubble ai-bubble-assistant">
+                <div class="ai-bubble-avatar"><i class="pi pi-exclamation-triangle"></i></div>
+                <div class="ai-bubble-content">
+                  <div class="ai-bubble-text ai-error-text">{{ aiError() }}</div>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="ai-chat-input">
+            <input class="ai-input" type="text" placeholder="Ask Facilio AI…"
+                   autofocus [(ngModel)]="question" [ngModelOptions]="{ standalone: true }"
+                   (keydown.enter)="ask()" />
+            <button class="ai-send-btn" [disabled]="aiLoading() || !question().trim()" (click)="ask()">
+              <i class="pi pi-send"></i>
+            </button>
+          </div>
         </div>
       </div>
     }
@@ -171,6 +228,9 @@ export class TopbarComponent implements OnDestroy {
   readonly suggestions = signal<string[]>([]);
   readonly aiLoading = signal(false);
   readonly aiError = signal('');
+  readonly aiEnabled = signal(false);
+  readonly chatMessages = signal<ChatBubble[]>([]);
+  private chatHistory: ChatMessage[] = [];
 
   private readonly tick = signal(Date.now());
   private readonly timer = window.setInterval(() => {
@@ -228,7 +288,6 @@ export class TopbarComponent implements OnDestroy {
 
   openSearch(): void {
     this.showSearch.set(true);
-    this.answer.set(null);
     this.aiError.set('');
     if (this.suggestions().length === 0) {
       this.ai.suggestions().subscribe({
@@ -236,6 +295,10 @@ export class TopbarComponent implements OnDestroy {
         error: () => this.suggestions.set([])
       });
     }
+    this.ai.status().subscribe({
+      next: s => this.aiEnabled.set(s.Enabled),
+      error: () => this.aiEnabled.set(false)
+    });
   }
 
   closeSearch(): void {
@@ -245,17 +308,48 @@ export class TopbarComponent implements OnDestroy {
   ask(text?: string): void {
     const question = (text ?? this.question()).trim();
     if (!question || this.aiLoading()) return;
-    this.question.set(question);
+
+    const userBubble: ChatBubble = { role: 'user', content: question, time: new Date() };
+    this.chatMessages.update(msgs => [...msgs, userBubble]);
+    this.question.set('');
     this.aiLoading.set(true);
     this.aiError.set('');
-    this.answer.set(null);
-    this.ai.ask(question).subscribe({
-      next: answer => { this.aiLoading.set(false); this.answer.set(answer); },
-      error: err => {
-        this.aiLoading.set(false);
-        this.aiError.set(apiErrorMessage(err, 'The AI assistant is not available right now.'));
-      }
-    });
+
+    if (this.aiEnabled()) {
+      this.chatHistory.push({ Role: 'user', Content: question });
+      this.ai.chat([...this.chatHistory]).subscribe({
+        next: answer => {
+          this.aiLoading.set(false);
+          this.chatHistory.push({ Role: 'assistant', Content: answer.Answer });
+          const assistantBubble: ChatBubble = {
+            role: 'assistant', content: answer.Answer,
+            facts: answer.Facts?.length ? answer.Facts : undefined,
+            link: answer.Link, time: new Date()
+          };
+          this.chatMessages.update(msgs => [...msgs, assistantBubble]);
+        },
+        error: err => {
+          this.aiLoading.set(false);
+          this.aiError.set(apiErrorMessage(err, 'The AI assistant is not available right now.'));
+        }
+      });
+    } else {
+      this.ai.ask(question).subscribe({
+        next: answer => {
+          this.aiLoading.set(false);
+          const assistantBubble: ChatBubble = {
+            role: 'assistant', content: answer.Answer,
+            facts: answer.Facts?.length ? answer.Facts : undefined,
+            link: answer.Link, time: new Date()
+          };
+          this.chatMessages.update(msgs => [...msgs, assistantBubble]);
+        },
+        error: err => {
+          this.aiLoading.set(false);
+          this.aiError.set(apiErrorMessage(err, 'The AI assistant is not available right now.'));
+        }
+      });
+    }
   }
 
   signOut() {

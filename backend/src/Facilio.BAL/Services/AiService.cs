@@ -46,6 +46,8 @@ public sealed class AiService(
         "Which companies owe the most?"
     ];
 
+    public bool IsEnabled => options.Enabled && !string.IsNullOrWhiteSpace(options.ApiKey);
+
     public Task<IReadOnlyList<string>> SuggestionsAsync() => Task.FromResult<IReadOnlyList<string>>(QuickPrompts);
 
     public async Task<AiAskResponse> AskAsync(Guid orgId, Guid userId, AiAskRequest request,
@@ -182,6 +184,17 @@ public sealed class AiService(
                 : $"The largest balances are with {string.Join(", ", rows.Select(r => $"{r.Name} (₹{r.Amount:N0})"))}. ");
             link = "/companies";
         }
+        else if (IsEnabled)
+        {
+            tools.Add("ai");
+            var orgContext = await GatherOrgContextAsync(orgId, ct);
+            var freeAnswer = await TryFreeAskAsync(question, orgContext, ct);
+            if (!string.IsNullOrWhiteSpace(freeAnswer))
+                answer.Append(freeAnswer);
+            else
+                answer.Append("I can answer questions about occupancy, collections, outstanding rent, leases, " +
+                              "maintenance and the lead pipeline. Try one of the suggestions.");
+        }
         else
         {
             answer.Append("I can answer questions about occupancy, collections, outstanding rent, leases, " +
@@ -201,6 +214,97 @@ public sealed class AiService(
             Facts = facts,
             Link = link
         };
+    }
+
+    /// <summary>Multi-turn chat: accepts message history and sends the full conversation to Claude.</summary>
+    public async Task<AiAskResponse> ChatAsync(Guid orgId, Guid userId, List<AiChatMessage> history,
+        CancellationToken ct = default)
+    {
+        if (!IsEnabled)
+            return new AiAskResponse
+            {
+                Answer = "AI is not configured. Ask your administrator to add a Claude API key.",
+                ToolsUsed = [], Facts = [], Link = null
+            };
+
+        var provider = Ai.AiProviderFactory.Create(options);
+        if (provider is null)
+            return new AiAskResponse
+            {
+                Answer = "AI provider is not available.",
+                ToolsUsed = [], Facts = [], Link = null
+            };
+
+        var orgContext = await GatherOrgContextAsync(orgId, ct);
+        var systemPrompt = options.SystemPrompt + "\n\nCurrent facility data:\n" + orgContext;
+
+        var messages = history.Select(m => new Ai.ChatMessage(m.Role, m.Content)).ToList();
+
+        var reply = await provider.ChatAsync(
+            new Ai.AiChatRequest(systemPrompt, messages, options.Temperature), ct);
+
+        var lastQuestion = history.LastOrDefault(m => m.Role == "user")?.Content ?? "";
+        await queries.InsertAsync(new AiQuery
+        {
+            Id = Guid.NewGuid(), OrgId = orgId, UserId = userId,
+            Question = lastQuestion, Answer = reply ?? "", ToolsUsed = "[\"ai\"]",
+            AskedAt = DateTime.UtcNow
+        }, ct);
+
+        return new AiAskResponse
+        {
+            Answer = reply?.Trim() ?? "I could not generate a response. Please try again.",
+            ToolsUsed = ["ai"], Facts = [], Link = null
+        };
+    }
+
+    private async Task<string> GatherOrgContextAsync(Guid orgId, CancellationToken ct)
+    {
+        var parts = new List<string>();
+        try
+        {
+            var spaceSql = "SELECT COUNT(1) AS Total, SUM(status='available') AS Avail, SUM(status='occupied') AS Occ FROM spaces WHERE org_id=@O AND deleted_at IS NULL";
+            var s = await factory.QuerySingleAsync<(int Total, int Avail, int Occ)>(spaceSql, new { O = orgId }, ct);
+            parts.Add($"Spaces: {s.Total} total, {s.Occ} occupied, {s.Avail} available");
+        } catch { /* skip */ }
+        try
+        {
+            var invSql = "SELECT COUNT(1) AS C, COALESCE(SUM(balance_due),0) AS A FROM invoices WHERE org_id=@O AND deleted_at IS NULL AND status='overdue'";
+            var i = await factory.QuerySingleAsync<(int C, decimal A)>(invSql, new { O = orgId }, ct);
+            if (i.C > 0) parts.Add($"Overdue invoices: {i.C} totalling ₹{i.A:N0}");
+        } catch { /* skip */ }
+        try
+        {
+            var woSql = "SELECT COUNT(1) AS C FROM maintenance_tasks WHERE org_id=@O AND deleted_at IS NULL AND status IN ('scheduled','in_progress','overdue') AND due_date < UTC_DATE()";
+            var w = await factory.QuerySingleAsync<int>(woSql, new { O = orgId }, ct);
+            if (w > 0) parts.Add($"Overdue maintenance tasks: {w}");
+        } catch { /* skip */ }
+        try
+        {
+            var leaseSql = "SELECT COUNT(1) AS C FROM leases WHERE org_id=@O AND deleted_at IS NULL AND status IN ('active','expiring') AND end_date BETWEEN UTC_DATE() AND DATE_ADD(UTC_DATE(), INTERVAL 90 DAY)";
+            var l = await factory.QuerySingleAsync<int>(leaseSql, new { O = orgId }, ct);
+            if (l > 0) parts.Add($"Leases expiring in 90 days: {l}");
+        } catch { /* skip */ }
+        try
+        {
+            var leadSql = "SELECT COUNT(1) AS C, COALESCE(SUM(estimated_value),0) AS V FROM leads WHERE org_id=@O AND deleted_at IS NULL AND stage NOT IN ('won','lost')";
+            var le = await factory.QuerySingleAsync<(int C, decimal V)>(leadSql, new { O = orgId }, ct);
+            if (le.C > 0) parts.Add($"Active leads: {le.C} worth ₹{le.V:N0}");
+        } catch { /* skip */ }
+        return parts.Count > 0 ? string.Join("\n", parts) : "No facility data loaded yet.";
+    }
+
+    private async Task<string?> TryFreeAskAsync(string question, string orgContext, CancellationToken ct)
+    {
+        try
+        {
+            var provider = Ai.AiProviderFactory.Create(options);
+            if (provider is null) return null;
+            var systemPrompt = options.SystemPrompt + "\n\nCurrent facility data:\n" + orgContext;
+            return await provider.CompleteAsync(
+                new Ai.AiCompletion(systemPrompt, question, options.Temperature), ct);
+        }
+        catch { return null; }
     }
 
     /// <summary>
