@@ -11,7 +11,7 @@ namespace Facilio.BAL.Jobs;
 /// users are skipped (they already see each alert as it happens).
 /// Runs daily at 08:00; the weekly setting is only sent on Mondays.
 /// </summary>
-public sealed class NotificationDigestJob(MySqlConnectionFactory factory, NotificationService notifications,
+public sealed class NotificationDigestJob(DbConnectionFactory factory, NotificationService notifications,
     IEmailSender mail, MailOptions mailOptions, OrgAdminService admin, AuthOptions auth)
     : IBackgroundJob
 {
@@ -67,7 +67,7 @@ public sealed class NotificationDigestJob(MySqlConnectionFactory factory, Notifi
                 SELECT category AS Category, COUNT(1) AS Count
                 FROM notifications
                 WHERE org_id = @OrgId AND user_id = @UserId AND read_at IS NULL
-                  AND created_at >= DATE_SUB(UTC_TIMESTAMP(6), INTERVAL @Days DAY)
+                  AND created_at >= ((NOW() AT TIME ZONE 'UTC') - (@Days) * INTERVAL '1 day')
                   AND title NOT LIKE 'Your % digest'
                 GROUP BY category
                 """, new { user.OrgId, user.UserId, Days = days }, ct);
@@ -92,7 +92,7 @@ public sealed class NotificationDigestJob(MySqlConnectionFactory factory, Notifi
                 var latest = await factory.QueryAsync<string>("""
                     SELECT title FROM notifications
                     WHERE org_id = @OrgId AND user_id = @UserId AND read_at IS NULL
-                      AND created_at >= DATE_SUB(UTC_TIMESTAMP(6), INTERVAL @Days DAY) AND title NOT LIKE 'Your % digest'
+                      AND created_at >= ((NOW() AT TIME ZONE 'UTC') - (@Days) * INTERVAL '1 day') AND title NOT LIKE 'Your % digest'
                     ORDER BY created_at DESC LIMIT 10
                     """, new { user.OrgId, user.UserId, Days = days }, ct);
                 try
@@ -131,7 +131,7 @@ public sealed class NotificationDigestJob(MySqlConnectionFactory factory, Notifi
 /// summarises them. Alerts over a day old, for inactive users, with email switched
 /// off, or while mail is not set up, are skipped. In-app alerts are unaffected.
 /// </summary>
-public sealed class NotificationEmailJob(MySqlConnectionFactory factory, IEmailSender mail, MailOptions mailOptions,
+public sealed class NotificationEmailJob(DbConnectionFactory factory, IEmailSender mail, MailOptions mailOptions,
     OrgAdminService admin, AuthOptions auth) : IBackgroundJob
 {
     public string Key => "notifications.email";
@@ -167,7 +167,7 @@ public sealed class NotificationEmailJob(MySqlConnectionFactory factory, IEmailS
             SET n.email_state = 'skipped'
             WHERE n.email_state = 'pending'
               AND (p.email = 0 OR u.status <> 'active' OR u.deleted_at IS NOT NULL OR u.email IS NULL
-                   OR n.created_at < UTC_TIMESTAMP(6) - INTERVAL 1 DAY)
+                   OR n.created_at < (NOW() AT TIME ZONE 'UTC') - INTERVAL 1 DAY)
             """, null, ct);
 
         var due = await factory.QueryAsync<Pending>("""
@@ -184,7 +184,7 @@ public sealed class NotificationEmailJob(MySqlConnectionFactory factory, IEmailS
         {
             // Claim it first, so two servers never send the same alert.
             var claimed = await factory.ExecuteAsync("""
-                UPDATE notifications SET email_state = 'sent', emailed_at = UTC_TIMESTAMP(6) WHERE id = @Id AND email_state = 'pending'
+                UPDATE notifications SET email_state = 'sent', emailed_at = (NOW() AT TIME ZONE 'UTC') WHERE id = @Id AND email_state = 'pending'
                 """, new { n.Id }, ct);
             if (claimed == 0) continue;
             try

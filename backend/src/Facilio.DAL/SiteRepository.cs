@@ -3,7 +3,7 @@ using Facilio.Model.Entities;
 namespace Facilio.DAL;
 
 /// <summary>Public website storage: pages, settings documents and form submissions (V014).</summary>
-public sealed class SiteRepository(MySqlConnectionFactory factory)
+public sealed class SiteRepository(DbConnectionFactory factory)
 {
     private const string PageColumns = """
         id, path, title, description, template, show_announcement, show_header, layout_class,
@@ -37,7 +37,7 @@ public sealed class SiteRepository(MySqlConnectionFactory factory)
                head_json, body_html, status, seed_hash, version, created_at, updated_at, updated_by)
             VALUES
               (@Id, @Path, @Title, @Description, @Template, @ShowAnnouncement, @ShowHeader, @LayoutClass,
-               @HeadJson, @BodyHtml, @Status, @SeedHash, @Version, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6),
+               @HeadJson, @BodyHtml, @Status, @SeedHash, @Version, (NOW() AT TIME ZONE 'UTC'), (NOW() AT TIME ZONE 'UTC'),
                @UpdatedBy)
             """, page, ct);
 
@@ -49,7 +49,7 @@ public sealed class SiteRepository(MySqlConnectionFactory factory)
                 show_announcement = @ShowAnnouncement, show_header = @ShowHeader,
                 layout_class = @LayoutClass, head_json = @HeadJson, body_html = @BodyHtml,
                 status = @Status, seed_hash = @SeedHash, version = version + 1,
-                updated_at = UTC_TIMESTAMP(6), updated_by = @UpdatedBy
+                updated_at = (NOW() AT TIME ZONE 'UTC'), updated_by = @UpdatedBy
             WHERE id = @Id AND version = @ExpectedVersion
             """,
             new
@@ -70,10 +70,10 @@ public sealed class SiteRepository(MySqlConnectionFactory factory)
         CancellationToken ct = default) =>
         factory.ExecuteAsync("""
             INSERT INTO site_settings (setting_key, value_json, seed_hash, updated_at, updated_by)
-            VALUES (@Key, @Value, @SeedHash, UTC_TIMESTAMP(6), @UpdatedBy)
-            ON DUPLICATE KEY UPDATE
-              value_json = VALUES(value_json), seed_hash = VALUES(seed_hash),
-              updated_at = UTC_TIMESTAMP(6), updated_by = VALUES(updated_by)
+            VALUES (@Key, @Value, @SeedHash, (NOW() AT TIME ZONE 'UTC'), @UpdatedBy)
+            ON CONFLICT (setting_key) DO UPDATE SET
+              value_json = EXCLUDED.value_json, seed_hash = EXCLUDED.seed_hash,
+              updated_at = (NOW() AT TIME ZONE 'UTC'), updated_by = EXCLUDED.updated_by
             """, new { Key = key, Value = valueJson, SeedHash = seedHash, UpdatedBy = updatedBy }, ct);
 
     // ── Submissions ─────────────────────────────────────────────────────────
@@ -94,8 +94,8 @@ public sealed class SiteRepository(MySqlConnectionFactory factory)
         const string where = """
             WHERE (@Kind IS NULL OR kind = @Kind)
               AND (@Status IS NULL OR status = @Status)
-              AND (@Search IS NULL OR email LIKE @Search OR company LIKE @Search
-                   OR CONCAT(first_name, ' ', last_name) LIKE @Search)
+              AND (@Search IS NULL OR email ILIKE @Search OR company ILIKE @Search
+                   OR CONCAT(first_name, ' ', last_name) ILIKE @Search)
             """;
         var args = new
         {

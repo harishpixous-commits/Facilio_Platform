@@ -24,7 +24,7 @@ public sealed class WorkOrderService(
     InventoryService inventory,
     NotificationService notifications,
     AuditService audit,
-    MySqlConnectionFactory factory)
+    DbConnectionFactory factory)
 {
     public static readonly string[] Priorities = ["low", "medium", "high", "critical"];
     public static readonly string[] Types = ["preventive", "repair", "inspection", "amc_service", "cleaning"];
@@ -105,27 +105,27 @@ public sealed class WorkOrderService(
                 where.Append(" AND t.due_date = @Today");
                 break;
             case "tomorrow":
-                where.Append(" AND t.due_date = DATE_ADD(@Today, INTERVAL 1 DAY)" + OpenOnly);
+                where.Append(" AND t.due_date = (@Today + (1) * INTERVAL '1 day')" + OpenOnly);
                 break;
             case "week":
-                where.Append(" AND t.due_date BETWEEN @Today AND DATE_ADD(@Today, INTERVAL 7 DAY)");
+                where.Append(" AND t.due_date BETWEEN @Today AND (@Today + (7) * INTERVAL '1 day')");
                 break;
             case "overdue":
-                where.Append(OpenOnly + " AND (t.status = 'overdue' OR t.due_date < @Today OR (t.sla_due_at < UTC_TIMESTAMP(6) AND t.on_hold_since IS NULL))");
+                where.Append(OpenOnly + " AND (t.status = 'overdue' OR t.due_date < @Today OR (t.sla_due_at < (NOW() AT TIME ZONE 'UTC') AND t.on_hold_since IS NULL))");
                 break;
             case "stale":
                 // MNT-04: open work with no update for 3 days.
                 where.Append(OpenOnly + " AND t.status NOT IN ('awaiting_approval','on_hold')" +
                              " AND COALESCE((SELECT MAX(mu.created_at) FROM maintenance_updates mu WHERE mu.task_id = t.id), t.created_at)" +
-                             " < DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 3 DAY)");
+                             " < ((NOW() AT TIME ZONE 'UTC') - (3) * INTERVAL '1 day')");
                 break;
         }
 
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            where.Append(" AND (t.task_no LIKE @Search OR t.title LIKE @Search OR t.description LIKE @Search" +
-                         " OR t.location_text LIKE @Search OR a.name LIKE @Search OR a.asset_code LIKE @Search" +
-                         " OR t.requester_name LIKE @Search)");
+            where.Append(" AND (t.task_no ILIKE @Search OR t.title ILIKE @Search OR t.description ILIKE @Search" +
+                         " OR t.location_text ILIKE @Search OR a.name ILIKE @Search OR a.asset_code ILIKE @Search" +
+                         " OR t.requester_name ILIKE @Search)");
             p.Add("Search", "%" + query.Search.Trim() + "%");
         }
 
@@ -592,7 +592,7 @@ public sealed class WorkOrderService(
                             WHEN @Status = 'cancelled' THEN 'closed'
                             WHEN @Status IN ('open','scheduled') THEN 'open'
                             ELSE 'in_progress' END,
-              resolved_at = CASE WHEN @Status IN ('completed','verified','cancelled') THEN COALESCE(resolved_at, UTC_TIMESTAMP(6)) ELSE NULL END
+              resolved_at = CASE WHEN @Status IN ('completed','verified','cancelled') THEN COALESCE(resolved_at, (NOW() AT TIME ZONE 'UTC')) ELSE NULL END
             WHERE id = @Id AND org_id = @OrgId AND deleted_at IS NULL
             """, new { Status = workOrderStatus, Id = requestId, OrgId = orgId }, ct);
 
@@ -714,9 +714,9 @@ public sealed class WorkOrderService(
     {
         var affected = await factory.ExecuteAsync("""
             UPDATE work_order_labour
-            SET ended_at = UTC_TIMESTAMP(6),
-                minutes = GREATEST(0, ROUND(TIMESTAMPDIFF(SECOND, started_at, UTC_TIMESTAMP(6)) / 60)),
-                cost = ROUND(GREATEST(0, ROUND(TIMESTAMPDIFF(SECOND, started_at, UTC_TIMESTAMP(6)) / 60)) / 60 * hourly_rate, 2)
+            SET ended_at = (NOW() AT TIME ZONE 'UTC'),
+                minutes = GREATEST(0, ROUND(FLOOR(EXTRACT(EPOCH FROM (((NOW() AT TIME ZONE 'UTC')) - (started_at))))::bigint / 60)),
+                cost = ROUND(GREATEST(0, ROUND(FLOOR(EXTRACT(EPOCH FROM (((NOW() AT TIME ZONE 'UTC')) - (started_at))))::bigint / 60)) / 60 * hourly_rate, 2)
             WHERE id = @EntryId AND task_id = @Id AND org_id = @OrgId AND ended_at IS NULL
             """, new { EntryId = entryId, Id = id, OrgId = orgId }, ct);
         if (affected == 0)
@@ -729,8 +729,8 @@ public sealed class WorkOrderService(
         factory.ExecuteAsync("""
             UPDATE work_order_labour
             SET ended_at = @Now,
-                minutes = GREATEST(0, ROUND(TIMESTAMPDIFF(SECOND, started_at, @Now) / 60)),
-                cost = ROUND(GREATEST(0, ROUND(TIMESTAMPDIFF(SECOND, started_at, @Now) / 60)) / 60 * hourly_rate, 2)
+                minutes = GREATEST(0, ROUND(FLOOR(EXTRACT(EPOCH FROM ((@Now) - (started_at))))::bigint / 60)),
+                cost = ROUND(GREATEST(0, ROUND(FLOOR(EXTRACT(EPOCH FROM ((@Now) - (started_at))))::bigint / 60)) / 60 * hourly_rate, 2)
             WHERE task_id = @Id AND org_id = @OrgId AND ended_at IS NULL
             """, new { Now = now, Id = id, OrgId = orgId }, ct);
 
@@ -760,24 +760,24 @@ public sealed class WorkOrderService(
               COALESCE(SUM(status NOT IN ('completed','verified','cancelled') AND assigned_to IS NULL
                            AND team_id IS NULL AND vendor_id IS NULL), 0) AS Unassigned,
               COALESCE(SUM(status NOT IN ('completed','verified','cancelled')
-                           AND (status = 'overdue' OR due_date < @Today OR (sla_due_at < UTC_TIMESTAMP(6) AND on_hold_since IS NULL))), 0) AS Overdue,
+                           AND (status = 'overdue' OR due_date < @Today OR (sla_due_at < (NOW() AT TIME ZONE 'UTC') AND on_hold_since IS NULL))), 0) AS Overdue,
               COALESCE(SUM(status NOT IN ('completed','verified','cancelled') AND due_date = @Today), 0) AS DueToday,
               COALESCE(SUM(status = 'in_progress'), 0) AS InProgress,
               COALESCE(SUM(status = 'on_hold'), 0) AS OnHold,
               COALESCE(SUM(status = 'awaiting_approval'), 0) AS AwaitingApproval,
-              COALESCE(SUM(status IN ('completed','verified') AND completed_at >= DATE_FORMAT(@Today, '%Y-%m-01')), 0) AS CompletedThisMonth,
-              CAST(AVG(CASE WHEN status IN ('completed','verified') AND completed_at >= UTC_TIMESTAMP(6) - INTERVAL 30 DAY
-                       THEN TIMESTAMPDIFF(MINUTE, created_at, completed_at) / 60.0 END) AS DOUBLE) AS MttrHours,
-              CAST(100.0 * SUM(status IN ('completed','verified') AND completed_at >= UTC_TIMESTAMP(6) - INTERVAL 30 DAY
+              COALESCE(SUM(status IN ('completed','verified') AND completed_at >= date_trunc('month', (@Today))::date), 0) AS CompletedThisMonth,
+              CAST(AVG(CASE WHEN status IN ('completed','verified') AND completed_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL 30 DAY
+                       THEN FLOOR(EXTRACT(EPOCH FROM ((completed_at) - (created_at))) / 60)::bigint / 60.0 END) AS DOUBLE) AS MttrHours,
+              CAST(100.0 * SUM(status IN ('completed','verified') AND completed_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL 30 DAY
                           AND sla_due_at IS NOT NULL AND completed_at <= sla_due_at)
-                    / NULLIF(SUM(status IN ('completed','verified') AND completed_at >= UTC_TIMESTAMP(6) - INTERVAL 30 DAY
+                    / NULLIF(SUM(status IN ('completed','verified') AND completed_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL 30 DAY
                           AND sla_due_at IS NOT NULL), 0) AS DOUBLE) AS SlaMetPercent,
               CAST(100.0 * SUM(maintenance_type = 'preventive' AND status <> 'cancelled'
                           AND due_date BETWEEN @Today - INTERVAL 30 DAY AND @Today
                           AND status IN ('completed','verified') AND DATE(completed_at) <= due_date)
                     / NULLIF(SUM(maintenance_type = 'preventive' AND status <> 'cancelled'
                           AND due_date BETWEEN @Today - INTERVAL 30 DAY AND @Today), 0) AS DOUBLE) AS PmCompliancePercent,
-              COALESCE(SUM(CASE WHEN completed_at >= DATE_FORMAT(@Today, '%Y-%m-01')
+              COALESCE(SUM(CASE WHEN completed_at >= date_trunc('month', (@Today))::date
                                 THEN COALESCE(actual_cost, 0) END), 0) AS CostThisMonth
             FROM maintenance_tasks
             WHERE org_id = @OrgId AND deleted_at IS NULL
@@ -898,7 +898,7 @@ public sealed class WorkOrderService(
         var before = await PausesSlaOnHoldAsync(orgId, ct);
         await factory.ExecuteAsync("""
             INSERT INTO maintenance_settings (org_id, pause_sla_on_hold, updated_by) VALUES (@OrgId, @Pause, @UserId)
-            ON DUPLICATE KEY UPDATE pause_sla_on_hold = VALUES(pause_sla_on_hold), updated_by = VALUES(updated_by)
+            ON CONFLICT (org_id) DO UPDATE SET pause_sla_on_hold = EXCLUDED.pause_sla_on_hold, updated_by = EXCLUDED.updated_by
             """, new { OrgId = orgId, Pause = request.PauseSlaOnHold, UserId = userId }, ct);
         if (before != request.PauseSlaOnHold)
             await audit.WriteAsync(orgId, userId, "maintenance", "updated", "maintenance_settings", null,

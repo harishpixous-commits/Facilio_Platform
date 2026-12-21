@@ -45,3 +45,9 @@ playwright-report/
 
 # Dev server log
 ng-serve.log
+
+# Neon / agent tooling (local only)
+.neon
+neon.ts
+skills-lock.json
+.claude/

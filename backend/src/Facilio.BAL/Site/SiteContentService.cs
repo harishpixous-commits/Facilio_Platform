@@ -21,7 +21,7 @@ namespace Facilio.BAL.Site;
 /// database is not configured or not reachable, so the site stays up.
 /// </summary>
 public sealed class SiteContentService(
-    MySqlConnectionFactory factory,
+    DbConnectionFactory factory,
     SiteRepository repo,
     SiteSeedStore seeds,
     DemoService demo,

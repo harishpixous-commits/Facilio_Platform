@@ -26,7 +26,7 @@ public sealed record FileUpload(Guid Id, string Filename, string MimeType, long 
 /// The real type is checked from the first bytes, not trusted from the name;
 /// SVG and HTML are refused because they can carry scripts.
 /// </summary>
-public sealed class FileService(CrudRepository<StoredFile> files, MySqlConnectionFactory factory, FileStorageOptions options)
+public sealed class FileService(CrudRepository<StoredFile> files, DbConnectionFactory factory, FileStorageOptions options)
 {
     private static readonly Dictionary<string, string> Types = new(StringComparer.OrdinalIgnoreCase)
     {

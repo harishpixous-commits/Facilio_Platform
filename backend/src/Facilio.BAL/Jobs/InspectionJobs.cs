@@ -8,7 +8,7 @@ namespace Facilio.BAL.Jobs;
 /// that repeating templates owe for each organisation's current day, assigned to the
 /// template's default inspector, who is told. Never creates an occurrence twice.
 /// </summary>
-public sealed class RecurringInspectionsJob(MySqlConnectionFactory factory, InspectionService inspections) : IBackgroundJob
+public sealed class RecurringInspectionsJob(DbConnectionFactory factory, InspectionService inspections) : IBackgroundJob
 {
     public string Key => "inspections.recurring";
 

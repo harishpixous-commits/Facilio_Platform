@@ -2,7 +2,7 @@ using Facilio.Model.Entities;
 
 namespace Facilio.DAL;
 
-public sealed class DemoRepository(MySqlConnectionFactory factory)
+public sealed class DemoRepository(DbConnectionFactory factory)
 {
     public Task<IReadOnlyList<DemoAccount>> AccountsAsync(CancellationToken ct = default) =>
         factory.QueryAsync<DemoAccount>(
@@ -70,7 +70,7 @@ public sealed class DemoRepository(MySqlConnectionFactory factory)
     public Task<int> ConsumeAccessAsync(Guid id, CancellationToken ct = default) =>
         factory.ExecuteAsync("""
             UPDATE demo_requests
-            SET status = 'completed', access_used_at = UTC_TIMESTAMP(6)
+            SET status = 'completed', access_used_at = (NOW() AT TIME ZONE 'UTC')
             WHERE id = @Id AND access_used_at IS NULL
               AND access_code_hash IS NOT NULL AND status = 'scheduled'
             """, new { Id = id }, ct);
@@ -107,7 +107,7 @@ public sealed class DemoRepository(MySqlConnectionFactory factory)
     public Task MarkPaidAsync(Guid id, string reference, CancellationToken ct = default) =>
         factory.ExecuteAsync("""
             UPDATE demo_orders
-            SET status = 'paid', payment_ref = @Reference, paid_at = UTC_TIMESTAMP(6)
+            SET status = 'paid', payment_ref = @Reference, paid_at = (NOW() AT TIME ZONE 'UTC')
             WHERE id = @Id
             """, new { Id = id, Reference = reference }, ct);
 
@@ -116,7 +116,7 @@ public sealed class DemoRepository(MySqlConnectionFactory factory)
         factory.ExecuteAsync("""
             UPDATE demo_orders
             SET status = @Status,
-                paid_at = IF(@Status = 'paid', UTC_TIMESTAMP(6), paid_at)
+                paid_at = CASE WHEN @Status = 'paid' THEN (NOW() AT TIME ZONE 'UTC') ELSE paid_at END
             WHERE org_id = @OrgId AND id = @Id
             """, new { OrgId = orgId, Id = id, Status = status }, ct);
 
@@ -133,11 +133,11 @@ public sealed class DemoRepository(MySqlConnectionFactory factory)
             VALUES
               (@OrgId, @Provider, @KeyId, @KeySecret, @PaymentLink, @Currency, @DemoMinutes,
                @BusinessName, @SupportEmail, @Notes, @Prices, @UpdatedAt)
-            ON DUPLICATE KEY UPDATE
-              provider = VALUES(provider), key_id = VALUES(key_id), key_secret = VALUES(key_secret),
-              payment_link = VALUES(payment_link), currency = VALUES(currency),
-              demo_minutes = VALUES(demo_minutes), business_name = VALUES(business_name),
-              support_email = VALUES(support_email), notes = VALUES(notes),
-              prices = VALUES(prices), updated_at = VALUES(updated_at)
+            ON CONFLICT (org_id) DO UPDATE SET
+              provider = EXCLUDED.provider, key_id = EXCLUDED.key_id, key_secret = EXCLUDED.key_secret,
+              payment_link = EXCLUDED.payment_link, currency = EXCLUDED.currency,
+              demo_minutes = EXCLUDED.demo_minutes, business_name = EXCLUDED.business_name,
+              support_email = EXCLUDED.support_email, notes = EXCLUDED.notes,
+              prices = EXCLUDED.prices, updated_at = EXCLUDED.updated_at
             """, settings, ct);
 }

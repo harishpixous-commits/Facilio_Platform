@@ -11,12 +11,12 @@ namespace Facilio.BAL.Services;
 /// follow the building chosen in the top bar, and leave out modules the person
 /// cannot open (B-040). Links are console routes.
 /// </summary>
-public sealed class DashboardService(MySqlConnectionFactory factory)
+public sealed class DashboardService(DbConnectionFactory factory)
 {
     private const string OpenTask = "t.status NOT IN ('completed','verified','cancelled')";
     /// <summary>The same overdue rule as the Maintenance list and its KPI (B-039).</summary>
     private const string OverdueTask = OpenTask +
-        " AND (t.status = 'overdue' OR t.due_date < @Today OR (t.sla_due_at < UTC_TIMESTAMP(6) AND t.on_hold_since IS NULL))";
+        " AND (t.status = 'overdue' OR t.due_date < @Today OR (t.sla_due_at < (NOW() AT TIME ZONE 'UTC') AND t.on_hold_since IS NULL))";
 
     /// <summary>Audit module → the permission that opens it.</summary>
     private static readonly Dictionary<string, string> ModulePermission = new(StringComparer.OrdinalIgnoreCase)
@@ -88,7 +88,7 @@ public sealed class DashboardService(MySqlConnectionFactory factory)
             var collected = await factory.ScalarAsync<decimal>("""
                 SELECT COALESCE(SUM(amount), 0) FROM payments
                 WHERE org_id = @OrgId AND status = 'paid' AND deleted_at IS NULL
-                  AND paid_on >= DATE_FORMAT(@Today, '%Y-%m-01')
+                  AND paid_on >= date_trunc('month', (@Today))::date
                 """, args, ct);
             kpis.Add(new DashboardKpi { Key = "collected", Label = "Collected this month", Value = collected, Unit = "INR",
                 Hint = "Payments received since the 1st", Link = "/app/payments" });
@@ -136,7 +136,7 @@ public sealed class DashboardService(MySqlConnectionFactory factory)
             var expiringLeases = await factory.ScalarAsync<int>("""
                 SELECT COUNT(1) FROM leases
                 WHERE org_id = @OrgId AND deleted_at IS NULL AND status IN ('active','expiring')
-                  AND end_date BETWEEN @Today AND DATE_ADD(@Today, INTERVAL 90 DAY)
+                  AND end_date BETWEEN @Today AND (@Today + (90) * INTERVAL '1 day')
                 """, args, ct);
             kpis.Add(new DashboardKpi { Key = "expiring_leases", Label = "Leases expiring", Value = expiringLeases,
                 Unit = "count", Hint = "Within the next 90 days", Link = "/app/companies" });
@@ -182,7 +182,7 @@ public sealed class DashboardService(MySqlConnectionFactory factory)
         if (access.Can(Permissions.MaintenanceView))
             parts.Add($"""
                 SELECT 'maintenance' AS Category, CONCAT('Work order ', t.task_no, ' is overdue') AS Title,
-                       CONCAT(COALESCE(t.title, t.location_text, 'Work order'), COALESCE(CONCAT(' - due ', DATE_FORMAT(t.due_date, '%d %b %Y')), '')) AS Detail,
+                       CONCAT(COALESCE(t.title, t.location_text, 'Work order'), COALESCE(CONCAT(' - due ', to_char((t.due_date), 'DD Mon YYYY')), '')) AS Detail,
                        CASE WHEN t.priority IN ('critical','high') THEN 'high' ELSE 'medium' END AS Severity,
                        'maintenance_tasks' AS EntityType, t.id AS EntityId, CONCAT('/app/maintenance/', t.id) AS Link,
                        COALESCE(t.due_date, DATE(t.sla_due_at)) AS SortDate
@@ -193,22 +193,22 @@ public sealed class DashboardService(MySqlConnectionFactory factory)
         if (access.Can(Permissions.CompaniesView))
             parts.Add("""
                 SELECT 'companies' AS Category, CONCAT('Lease ', l.lease_no, ' expires soon') AS Title,
-                       CONCAT(c.name, ' - ends ', DATE_FORMAT(l.end_date, '%d %b %Y')) AS Detail,
+                       CONCAT(c.name, ' - ends ', to_char((l.end_date), 'DD Mon YYYY')) AS Detail,
                        'medium' AS Severity, 'leases' AS EntityType, l.id AS EntityId, CONCAT('/app/companies/', c.id) AS Link,
                        l.end_date AS SortDate
                 FROM leases l JOIN customers c ON c.id = l.customer_id
                 WHERE l.org_id = @OrgId AND l.deleted_at IS NULL AND l.status IN ('active','expiring')
-                  AND l.end_date BETWEEN @Today AND DATE_ADD(@Today, INTERVAL 30 DAY)
+                  AND l.end_date BETWEEN @Today AND (@Today + (30) * INTERVAL '1 day')
                 """);
         if (access.Can(Permissions.BuildingsView))
             parts.Add($"""
                 SELECT 'documents' AS Category, CONCAT(d.title, ' expires soon') AS Title,
-                       CONCAT('Valid until ', DATE_FORMAT(d.valid_to, '%d %b %Y')) AS Detail,
+                       CONCAT('Valid until ', to_char((d.valid_to), 'DD Mon YYYY')) AS Detail,
                        'medium' AS Severity, 'building_documents' AS EntityType, d.id AS EntityId, '/app/buildings' AS Link,
                        d.valid_to AS SortDate
                 FROM building_documents d
                 WHERE d.org_id = @OrgId AND d.deleted_at IS NULL
-                  AND d.valid_to BETWEEN @Today AND DATE_ADD(@Today, INTERVAL 30 DAY){Building(buildingId, "d.building_id")}
+                  AND d.valid_to BETWEEN @Today AND (@Today + (30) * INTERVAL '1 day'){Building(buildingId, "d.building_id")}
                 """);
         if (parts.Count == 0) return [];
 
@@ -262,7 +262,7 @@ public sealed class DashboardService(MySqlConnectionFactory factory)
                        l.lease_no AS Detail, l.id AS EntityId
                 FROM leases l JOIN customers c ON c.id = l.customer_id
                 WHERE l.org_id = @OrgId AND l.deleted_at IS NULL AND l.status IN ('active','expiring')
-                  AND l.end_date BETWEEN @Today AND DATE_ADD(@Today, INTERVAL 90 DAY)
+                  AND l.end_date BETWEEN @Today AND (@Today + (90) * INTERVAL '1 day')
                 """);
         if (access.Can(Permissions.MaintenanceView) && access.Maintenance.Unrestricted)
             parts.Add($"""
@@ -270,7 +270,7 @@ public sealed class DashboardService(MySqlConnectionFactory factory)
                        COALESCE(a.name, p.location_text) AS Detail, p.id AS EntityId
                 FROM pm_schedules p LEFT JOIN assets a ON a.id = p.asset_id
                 WHERE p.org_id = @OrgId AND p.deleted_at IS NULL AND p.active = 1
-                  AND p.next_due BETWEEN @Today AND DATE_ADD(@Today, INTERVAL 30 DAY){Building(buildingId, "p.building_id")}
+                  AND p.next_due BETWEEN @Today AND (@Today + (30) * INTERVAL '1 day'){Building(buildingId, "p.building_id")}
                 """);
         if (parts.Count == 0) return [];
 
@@ -284,13 +284,13 @@ public sealed class DashboardService(MySqlConnectionFactory factory)
         CancellationToken ct = default)
     {
         const string sql = """
-            SELECT DATE_FORMAT(l.start_date, '%b') AS Label,
+            SELECT to_char((l.start_date), 'Mon') AS Label,
                    COALESCE(SUM(l.monthly_rent), 0) AS Value,
                    COUNT(l.id) AS Secondary,
-                   MONTH(l.start_date) AS MonthNo
+                   EXTRACT(MONTH FROM (l.start_date)) AS MonthNo
             FROM leases l
-            WHERE l.org_id = @OrgId AND l.deleted_at IS NULL AND YEAR(l.start_date) = @Year
-            GROUP BY MONTH(l.start_date), DATE_FORMAT(l.start_date, '%b')
+            WHERE l.org_id = @OrgId AND l.deleted_at IS NULL AND EXTRACT(YEAR FROM (l.start_date)) = @Year
+            GROUP BY EXTRACT(MONTH FROM (l.start_date)), to_char((l.start_date), 'Mon')
             ORDER BY MonthNo
             """;
         var rows = await factory.QueryAsync<ChartPoint>(sql, new { OrgId = orgId, Year = year }, ct);

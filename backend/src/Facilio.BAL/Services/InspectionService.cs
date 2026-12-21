@@ -4,6 +4,7 @@ using Facilio.DAL;
 using Facilio.Model.Common;
 using Facilio.Model.Dtos;
 using Facilio.Model.Entities;
+using Npgsql;
 
 namespace Facilio.BAL.Services;
 
@@ -22,7 +23,7 @@ public sealed class InspectionService(
     NotificationService notifications,
     FileService files,
     AuditService audit,
-    MySqlConnectionFactory factory)
+    DbConnectionFactory factory)
 {
     private static readonly string[] Results = ["pending", "pass", "fail", "na"];
     private const string Closed = "('completed','verified','cancelled')";
@@ -49,7 +50,7 @@ public sealed class InspectionService(
         p.Add("OrgId", orgId);
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            where.Append(" AND (t.name LIKE @Search OR t.description LIKE @Search OR t.category LIKE @Search)");
+            where.Append(" AND (t.name ILIKE @Search OR t.description ILIKE @Search OR t.category ILIKE @Search)");
             p.Add("Search", "%" + query.Search.Trim() + "%");
         }
         if (query.BuildingId is { } b && b != Guid.Empty) { where.Append(" AND (t.building_id = @BuildingId OR t.building_id IS NULL)"); p.Add("BuildingId", b); }
@@ -185,7 +186,7 @@ public sealed class InspectionService(
         if (query.InspectorId is { } ins && ins != Guid.Empty) { where.Append(" AND r.inspector_id = @InspectorId"); p.Add("InspectorId", ins); }
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            where.Append(" AND (r.title LIKE @Search OR r.location_text LIKE @Search)");
+            where.Append(" AND (r.title ILIKE @Search OR r.location_text ILIKE @Search)");
             p.Add("Search", "%" + query.Search.Trim() + "%");
         }
         var (page, pageSize) = Paging(query.Page, query.PageSize, p);
@@ -313,7 +314,7 @@ public sealed class InspectionService(
                     return ServiceResult<InspectionRunDetail>.Fail("validation", $"\"{finding.ItemTitle}\" already has a work order; it stays failed.", 409);
                 await factory.ExecuteAsync("""
                     UPDATE inspection_findings SET result = @Result, remark = @Remark, photo_file_id = @Photo,
-                           checked_at = IF(@Result = 'pending', NULL, COALESCE(IF(result = @Result, checked_at, NULL), UTC_TIMESTAMP(6)))
+                           checked_at = CASE WHEN @Result = 'pending' THEN NULL ELSE COALESCE(CASE WHEN result = @Result THEN checked_at ELSE NULL END, (NOW() AT TIME ZONE 'UTC')) END
                     WHERE id = @Id
                     """, new { change.Result, Remark = Clean(change.Remark, 400), Photo = change.PhotoFileId, Id = findingId }, ct);
             }
@@ -380,7 +381,7 @@ public sealed class InspectionService(
                 if (items.Count == 0) return ServiceResult<InspectionRunDetail>.Fail("incomplete", "Add at least one item to check.", 409);
 
                 // Optional items left unchecked are recorded as not applicable.
-                await factory.ExecuteAsync("UPDATE inspection_findings SET result = 'na', checked_at = UTC_TIMESTAMP(6) WHERE run_id = @Id AND result = 'pending'", new { Id = id }, ct);
+                await factory.ExecuteAsync("UPDATE inspection_findings SET result = 'na', checked_at = (NOW() AT TIME ZONE 'UTC') WHERE run_id = @Id AND result = 'pending'", new { Id = id }, ct);
 
                 // A work order for every failed item (retry-safe: items that already have one are skipped).
                 foreach (var f in items.Where(f => f.Result == "fail" && f.WorkOrderId is null))
@@ -454,7 +455,7 @@ public sealed class InspectionService(
                 WHERE f.org_id = @OrgId AND w.status NOT IN {Closed}{clause}) AS OpenFindings,
               (SELECT COALESCE(ROUND(100 * SUM(f.result = 'pass') / NULLIF(SUM(f.result IN ('pass','fail')), 0), 1), 0)
                 FROM inspection_findings f JOIN inspection_runs r ON r.id = f.run_id
-                WHERE f.org_id = @OrgId AND f.checked_at >= UTC_TIMESTAMP() - INTERVAL 90 DAY{clause}) AS PassRate
+                WHERE f.org_id = @OrgId AND f.checked_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL 90 DAY{clause}) AS PassRate
             FROM inspection_runs r WHERE r.org_id = @OrgId{clause}
             """, p, ct) ?? new InspectionKpis();
     }
@@ -563,7 +564,7 @@ public sealed class InspectionService(
         var due = await factory.QueryAsync<InspectionTemplate>("""
             SELECT * FROM inspection_templates
             WHERE org_id = @OrgId AND deleted_at IS NULL AND active = 1 AND repeat_unit IS NOT NULL AND next_due IS NOT NULL
-              AND DATE_SUB(next_due, INTERVAL lead_days DAY) <= @Today
+              AND (next_due - (lead_days) * INTERVAL '1 day') <= @Today
               AND (repeat_end IS NULL OR next_due <= repeat_end)
             """, new { OrgId = orgId, Today = today.Date }, ct);
 
@@ -604,7 +605,7 @@ public sealed class InspectionService(
                     if (!result.Ok) { errors.Add($"{t.Name}: {result.Message}"); break; }
                     created++;
                 }
-                catch (MySqlConnector.MySqlException ex) when (ex.ErrorCode == MySqlConnector.MySqlErrorCode.DuplicateKeyEntry)
+                catch (Npgsql.PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
                 {
                     // Already created by an earlier run.
                 }

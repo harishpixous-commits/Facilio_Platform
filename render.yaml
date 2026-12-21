@@ -1,0 +1,36 @@
+# Render Blueprint — Facilio .NET API on Neon PostgreSQL.
+# Deploy: Render Dashboard → New → Blueprint → pick this repo. Then set the two
+# secret env vars (Database__ConnectionString, Ai__ApiKey) in the dashboard.
+services:
+  - type: web
+    name: facilio-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: virginia            # closest to Neon AWS us-east-1
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      # Neon connection string — paste the postgresql://... URI from the Neon
+      # dashboard here in the Render UI (kept secret, never in git).
+      - key: Database__ConnectionString
+        sync: false
+      - key: Database__RunMigrationsOnStartup
+        value: "true"
+      # 48-byte signing key generated once by Render and kept stable across restarts.
+      - key: Jwt__Secret
+        generateValue: true
+      - key: Jwt__Issuer
+        value: facilio
+      - key: Jwt__Audience
+        value: facilio-console
+      # Browser origin of the console (the Vercel site), for CORS.
+      - key: Auth__ConsoleOrigin
+        value: https://facilio-platform.vercel.app
+      # Claude chatbot — set Ai__ApiKey in the dashboard and flip this to true.
+      - key: Ai__Enabled
+        value: "false"
+      - key: Ai__ApiKey
+        sync: false

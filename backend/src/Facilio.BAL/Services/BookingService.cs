@@ -3,6 +3,7 @@ using Dapper;
 using Facilio.DAL;
 using Facilio.Model.Common;
 using Facilio.Model.Dtos;
+using Npgsql;
 
 namespace Facilio.BAL.Services;
 
@@ -14,7 +15,7 @@ namespace Facilio.BAL.Services;
 /// (SELECT … FOR UPDATE), so two people booking the same slot at once cannot both
 /// succeed. People cancel their own bookings; bookings.edit may cancel anyone's.
 /// </summary>
-public sealed class BookingService(MySqlConnectionFactory factory, NumberingService numbering,
+public sealed class BookingService(DbConnectionFactory factory, NumberingService numbering,
     NotificationService notifications, AuditService audit)
 {
     public static readonly string[] Kinds = ["meeting_room", "desk", "amenity"];
@@ -124,7 +125,7 @@ public sealed class BookingService(MySqlConnectionFactory factory, NumberingServ
                 if (changed == 0) return ServiceResult<ResourceDto>.Fail("not_found", "Room or desk not found.", 404);
             }
         }
-        catch (MySqlConnector.MySqlException ex) when (ex.ErrorCode == MySqlConnector.MySqlErrorCode.DuplicateKeyEntry)
+        catch (Npgsql.PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
         {
             return ServiceResult<ResourceDto>.Fail("conflict", "This building already has a room or desk with that name.", 409,
                 new Dictionary<string, string> { ["Name"] = "Choose another name." });
@@ -160,7 +161,7 @@ public sealed class BookingService(MySqlConnectionFactory factory, NumberingServ
     {
         var rows = await factory.QueryAsync<BookingDto>($"""
             {BookingSelect}
-            WHERE k.org_id = @OrgId AND k.booked_by = @UserId AND k.ends_at > UTC_TIMESTAMP(6)
+            WHERE k.org_id = @OrgId AND k.booked_by = @UserId AND k.ends_at > (NOW() AT TIME ZONE 'UTC')
             ORDER BY k.status = 'cancelled', k.starts_at
             LIMIT 100
             """, new { OrgId = orgId, UserId = userId }, ct);
@@ -190,8 +191,8 @@ public sealed class BookingService(MySqlConnectionFactory factory, NumberingServ
               (SELECT COUNT(1) FROM bookable_resources r WHERE r.org_id = @OrgId AND r.active = 1 AND r.deleted_at IS NULL AND r.kind = 'meeting_room'{b}) AS RoomsTotal,
               (SELECT COUNT(1) FROM bookable_resources r WHERE r.org_id = @OrgId AND r.active = 1 AND r.deleted_at IS NULL AND r.kind = 'meeting_room'{b}
                  AND NOT EXISTS (SELECT 1 FROM bookings k WHERE k.resource_id = r.id AND k.status = 'confirmed'
-                                 AND k.starts_at <= UTC_TIMESTAMP(6) AND k.ends_at > UTC_TIMESTAMP(6))) AS RoomsFreeNow,
-              (SELECT COUNT(1) FROM bookings k WHERE k.org_id = @OrgId AND k.booked_by = @UserId AND k.status = 'confirmed' AND k.ends_at > UTC_TIMESTAMP(6)) AS MyUpcoming
+                                 AND k.starts_at <= (NOW() AT TIME ZONE 'UTC') AND k.ends_at > (NOW() AT TIME ZONE 'UTC'))) AS RoomsFreeNow,
+              (SELECT COUNT(1) FROM bookings k WHERE k.org_id = @OrgId AND k.booked_by = @UserId AND k.status = 'confirmed' AND k.ends_at > (NOW() AT TIME ZONE 'UTC')) AS MyUpcoming
             """, args, ct) ?? new BookingKpis();
 
         // Utilisation: booked minutes inside opening hours, over open minutes, for active rooms and desks today.
@@ -200,7 +201,7 @@ public sealed class BookingService(MySqlConnectionFactory factory, NumberingServ
             WHERE r.org_id = @OrgId AND r.active = 1 AND r.deleted_at IS NULL{b}
             """, args, ct) ?? 0m;
         var booked = await factory.ScalarAsync<decimal?>($"""
-            SELECT SUM(TIMESTAMPDIFF(MINUTE, GREATEST(k.starts_at, @Start), LEAST(k.ends_at, @End)))
+            SELECT SUM(FLOOR(EXTRACT(EPOCH FROM ((LEAST(k.ends_at, @End)) - (GREATEST(k.starts_at, @Start)))) / 60)::bigint)
             FROM bookings k JOIN bookable_resources r ON r.id = k.resource_id
             WHERE k.org_id = @OrgId AND k.status = 'confirmed' AND k.starts_at < @End AND k.ends_at > @Start AND r.active = 1{b}
             """, args, ct) ?? 0m;
@@ -331,7 +332,7 @@ public sealed class BookingService(MySqlConnectionFactory factory, NumberingServ
                 new Dictionary<string, string> { ["Reason"] = "Enter a reason; the person who booked will see it." });
 
         var changed = await factory.ExecuteAsync("""
-            UPDATE bookings SET status = 'cancelled', cancel_reason = @Reason, cancelled_by = @UserId, cancelled_at = UTC_TIMESTAMP(6)
+            UPDATE bookings SET status = 'cancelled', cancel_reason = @Reason, cancelled_by = @UserId, cancelled_at = (NOW() AT TIME ZONE 'UTC')
             WHERE id = @Id AND org_id = @OrgId AND status = 'confirmed'
             """, new { Id = id, OrgId = orgId, UserId = userId, Reason = string.IsNullOrEmpty(why) ? null : why[..Math.Min(300, why.Length)] }, ct);
         if (changed == 0) return ServiceResult<BookingDto>.Fail("invalid_state", "This booking is already cancelled.", 409);

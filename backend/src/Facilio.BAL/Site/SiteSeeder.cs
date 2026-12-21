@@ -11,7 +11,7 @@ namespace Facilio.BAL.Site;
 /// edited it in the console (updated_by is null), unless Site:ReseedFromFiles.
 /// </summary>
 public sealed class SiteSeeder(
-    MySqlConnectionFactory factory,
+    DbConnectionFactory factory,
     SiteRepository repo,
     SiteSeedStore seeds,
     SiteOptions options,

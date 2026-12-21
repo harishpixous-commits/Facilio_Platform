@@ -11,7 +11,7 @@ namespace Facilio.BAL.Services;
 /// Vendors, their contracts (AMC, service, supply) and a scorecard built from
 /// the work orders given to them and what was bought from them.
 /// </summary>
-public sealed partial class VendorService(WorkOrderService workOrders, FileService files, AuditService audit, MySqlConnectionFactory factory)
+public sealed partial class VendorService(WorkOrderService workOrders, FileService files, AuditService audit, DbConnectionFactory factory)
 {
     public static readonly string[] ContractTypes = ["amc", "service", "supply", "other"];
     private const string Closed = "('completed','verified','cancelled')";
@@ -37,10 +37,10 @@ public sealed partial class VendorService(WorkOrderService workOrders, FileServi
                      ROUND(100 * SUM(status IN ('completed','verified') AND sla_due_at IS NOT NULL AND completed_at <= sla_due_at)
                            / NULLIF(SUM(status IN ('completed','verified') AND sla_due_at IS NOT NULL), 0), 1) AS on_time_rate,
                      ROUND(AVG(rating), 1) AS average_rating,
-                     SUM(IF(status IN ('completed','verified') AND completed_at >= UTC_TIMESTAMP() - INTERVAL 12 MONTH, COALESCE(actual_cost, 0), 0)) AS spend
+                     SUM(CASE WHEN status IN ('completed','verified') AND completed_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL 12 MONTH THEN COALESCE(actual_cost, 0) ELSE 0 END) AS spend
                    FROM maintenance_tasks WHERE org_id = @OrgId AND vendor_id IS NOT NULL AND deleted_at IS NULL GROUP BY vendor_id) w ON w.vendor_id = v.id
         LEFT JOIN (SELECT vendor_id, SUM(total) AS spend FROM purchase_orders
-                   WHERE org_id = @OrgId AND status IN ('sent','partially_received','received') AND COALESCE(order_date, created_at) >= UTC_DATE() - INTERVAL 12 MONTH
+                   WHERE org_id = @OrgId AND status IN ('sent','partially_received','received') AND COALESCE(order_date, created_at) >= (NOW() AT TIME ZONE 'UTC')::date - INTERVAL 12 MONTH
                    GROUP BY vendor_id) po ON po.vendor_id = v.id
         LEFT JOIN (SELECT vendor_id, COUNT(1) AS active_count, MIN(end_date) AS next_end FROM amc_contracts
                    WHERE org_id = @OrgId AND deleted_at IS NULL AND start_date <= @Today AND end_date >= @Today GROUP BY vendor_id) c ON c.vendor_id = v.id
@@ -56,7 +56,7 @@ public sealed partial class VendorService(WorkOrderService workOrders, FileServi
         if (!string.IsNullOrWhiteSpace(query.ServiceType)) { where.Append(" AND v.service_type = @ServiceType"); p.Add("ServiceType", query.ServiceType.Trim()); }
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            where.Append(" AND (v.name LIKE @Search OR v.service_type LIKE @Search OR v.contact_name LIKE @Search OR v.email LIKE @Search OR v.phone LIKE @Search OR v.gstin LIKE @Search)");
+            where.Append(" AND (v.name ILIKE @Search OR v.service_type ILIKE @Search OR v.contact_name ILIKE @Search OR v.email ILIKE @Search OR v.phone ILIKE @Search OR v.gstin ILIKE @Search)");
             p.Add("Search", "%" + query.Search.Trim() + "%");
         }
         var order = query.Sort switch
@@ -83,9 +83,9 @@ public sealed partial class VendorService(WorkOrderService workOrders, FileServi
                  AND NOT {Renewed}) AS ExpiredContracts,
               (SELECT COALESCE(SUM(annual_cost), 0) FROM amc_contracts WHERE org_id = @OrgId AND deleted_at IS NULL AND start_date <= @Today AND end_date >= @Today) AS ContractValue,
               (SELECT COALESCE(SUM(actual_cost), 0) FROM maintenance_tasks WHERE org_id = @OrgId AND vendor_id IS NOT NULL AND deleted_at IS NULL
-                 AND status IN ('completed','verified') AND completed_at >= UTC_TIMESTAMP() - INTERVAL 12 MONTH)
+                 AND status IN ('completed','verified') AND completed_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL 12 MONTH)
                + (SELECT COALESCE(SUM(total), 0) FROM purchase_orders WHERE org_id = @OrgId AND status IN ('sent','partially_received','received')
-                 AND COALESCE(order_date, created_at) >= UTC_DATE() - INTERVAL 12 MONTH) AS Spend,
+                 AND COALESCE(order_date, created_at) >= (NOW() AT TIME ZONE 'UTC')::date - INTERVAL 12 MONTH) AS Spend,
               (SELECT COUNT(1) FROM maintenance_tasks WHERE org_id = @OrgId AND vendor_id IS NOT NULL AND deleted_at IS NULL AND status NOT IN {Closed}) AS OpenWorkOrders
             """, new { OrgId = orgId, Today = await workOrders.OrgTodayAsync(orgId, ct) }, ct) ?? new VendorKpis();
 
@@ -110,10 +110,10 @@ public sealed partial class VendorService(WorkOrderService workOrders, FileServi
                    ROUND(100 * SUM(status IN ('completed','verified') AND sla_due_at IS NOT NULL AND completed_at <= sla_due_at)
                          / NULLIF(SUM(status IN ('completed','verified') AND sla_due_at IS NOT NULL), 0), 1) AS OnTimeRate,
                    ROUND(AVG(rating), 1) AS AverageRating, COUNT(rating) AS Ratings,
-                   ROUND(AVG(IF(status IN ('completed','verified'), TIMESTAMPDIFF(MINUTE, created_at, completed_at) / 60, NULL)), 1) AS AverageHours,
-                   COALESCE(SUM(IF(status IN ('completed','verified') AND completed_at >= UTC_TIMESTAMP() - INTERVAL 12 MONTH, actual_cost, 0)), 0) AS WorkOrderSpend,
+                   ROUND(AVG(CASE WHEN status IN ('completed','verified') THEN FLOOR(EXTRACT(EPOCH FROM ((completed_at) - (created_at))) / 60)::bigint / 60 ELSE NULL END), 1) AS AverageHours,
+                   COALESCE(SUM(CASE WHEN status IN ('completed','verified') AND completed_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL 12 MONTH THEN actual_cost ELSE 0 END), 0) AS WorkOrderSpend,
                    (SELECT COALESCE(SUM(total), 0) FROM purchase_orders WHERE org_id = @OrgId AND vendor_id = @Id
-                      AND status IN ('sent','partially_received','received') AND COALESCE(order_date, created_at) >= UTC_DATE() - INTERVAL 12 MONTH) AS PurchaseSpend,
+                      AND status IN ('sent','partially_received','received') AND COALESCE(order_date, created_at) >= (NOW() AT TIME ZONE 'UTC')::date - INTERVAL 12 MONTH) AS PurchaseSpend,
                    (SELECT COALESCE(SUM(annual_cost), 0) FROM amc_contracts WHERE org_id = @OrgId AND vendor_id = @Id AND deleted_at IS NULL
                       AND start_date <= @Today AND end_date >= @Today) AS ContractValue
             FROM maintenance_tasks WHERE org_id = @OrgId AND vendor_id = @Id AND deleted_at IS NULL
@@ -121,7 +121,7 @@ public sealed partial class VendorService(WorkOrderService workOrders, FileServi
         detail.Contracts = (await ListContractsAsync(orgId, new ContractQuery { VendorId = id, PageSize = 100 }, ct)).Items;
         detail.WorkOrders = (await factory.QueryAsync<VendorWorkOrder>("""
             SELECT t.id, t.task_no, t.title, t.status, t.priority, b.name AS building_name, t.due_date, t.completed_at,
-                   IF(t.completed_at IS NULL OR t.sla_due_at IS NULL, NULL, t.completed_at <= t.sla_due_at) AS on_time, t.rating, t.actual_cost
+                   CASE WHEN t.completed_at IS NULL OR t.sla_due_at IS NULL THEN NULL ELSE t.completed_at <= t.sla_due_at END AS on_time, t.rating, t.actual_cost
             FROM maintenance_tasks t LEFT JOIN buildings b ON b.id = t.building_id
             WHERE t.org_id = @OrgId AND t.vendor_id = @Id AND t.deleted_at IS NULL
             ORDER BY t.created_at DESC LIMIT 25
@@ -196,7 +196,7 @@ public sealed partial class VendorService(WorkOrderService workOrders, FileServi
                  + (SELECT COUNT(1) FROM asset_purchases WHERE org_id = @OrgId AND vendor_id = @Id)
             """, new { OrgId = orgId, Id = id }, ct);
         if (used > 0) return ServiceResult<bool>.Fail("in_use", "This vendor has work orders, orders or contracts. Set it inactive instead, so the history stays.", 409);
-        if (await factory.ExecuteAsync("UPDATE vendors SET deleted_at = UTC_TIMESTAMP(6) WHERE id = @Id AND org_id = @OrgId AND deleted_at IS NULL", new { Id = id, OrgId = orgId }, ct) == 0)
+        if (await factory.ExecuteAsync("UPDATE vendors SET deleted_at = (NOW() AT TIME ZONE 'UTC') WHERE id = @Id AND org_id = @OrgId AND deleted_at IS NULL", new { Id = id, OrgId = orgId }, ct) == 0)
             return ServiceResult<bool>.Fail("not_found", "Vendor not found.", 404);
         await audit.WriteAsync(orgId, userId, "vendors", "deleted", "vendors", id, "Vendor deleted", ct: ct);
         return ServiceResult<bool>.Success(true);
@@ -212,7 +212,7 @@ public sealed partial class VendorService(WorkOrderService workOrders, FileServi
                                 AND COALESCE(n.title, '') = COALESCE(c.title, '') AND n.start_date > c.start_date) THEN 'renewed'
                     WHEN c.end_date < @Today THEN 'expired'
                     WHEN c.end_date <= @Today + INTERVAL 60 DAY THEN 'expiring' ELSE 'active' END AS state,
-               DATEDIFF(c.end_date, @Today) AS days_left,
+               ((c.end_date)::date - (@Today)::date) AS days_left,
                c.end_date - INTERVAL c.notice_days DAY AS notice_by,
                (SELECT COUNT(1) FROM assets a WHERE a.amc_id = c.id AND a.deleted_at IS NULL) AS asset_count
         FROM amc_contracts c
@@ -239,7 +239,7 @@ public sealed partial class VendorService(WorkOrderService workOrders, FileServi
         }
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            where.Append(" AND (c.title LIKE @Search OR c.contract_no LIKE @Search OR v.name LIKE @Search)");
+            where.Append(" AND (c.title ILIKE @Search OR c.contract_no ILIKE @Search OR v.name ILIKE @Search)");
             p.Add("Search", "%" + query.Search.Trim() + "%");
         }
         var (page, size) = Paging(query.Page, query.PageSize, p);
@@ -344,7 +344,7 @@ public sealed partial class VendorService(WorkOrderService workOrders, FileServi
     {
         await using var db = await factory.OpenAsync(ct);
         await using var tx = await db.BeginTransactionAsync(ct);
-        if (await db.ExecuteAsync("UPDATE amc_contracts SET deleted_at = UTC_TIMESTAMP(6) WHERE id = @Id AND org_id = @OrgId AND deleted_at IS NULL", new { Id = id, OrgId = orgId }, tx) == 0)
+        if (await db.ExecuteAsync("UPDATE amc_contracts SET deleted_at = (NOW() AT TIME ZONE 'UTC') WHERE id = @Id AND org_id = @OrgId AND deleted_at IS NULL", new { Id = id, OrgId = orgId }, tx) == 0)
             return ServiceResult<bool>.Fail("not_found", "Contract not found.", 404);
         await db.ExecuteAsync("UPDATE assets SET amc_id = NULL WHERE org_id = @OrgId AND amc_id = @Id", new { OrgId = orgId, Id = id }, tx);
         await tx.CommitAsync(ct);

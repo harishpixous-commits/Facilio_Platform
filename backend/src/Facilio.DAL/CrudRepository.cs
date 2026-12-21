@@ -11,7 +11,7 @@ namespace Facilio.DAL;
 /// with <see cref="TableAttribute"/>; column names are derived snake_case.
 /// Every statement is parameterised and org scoped.
 /// </summary>
-public sealed class CrudRepository<T>(MySqlConnectionFactory factory) where T : Entity, new()
+public sealed class CrudRepository<T>(DbConnectionFactory factory) where T : Entity, new()
 {
     private static readonly TableAttribute Meta =
         typeof(T).GetCustomAttribute<TableAttribute>()
@@ -183,7 +183,7 @@ public sealed class CrudRepository<T>(MySqlConnectionFactory factory) where T : 
         if (!string.IsNullOrWhiteSpace(query.Search) && TextColumns.Length > 0)
         {
             var escaped = query.Search.Trim();
-            var parts = TextColumns.Select(c => $"{ToSnakeCase(c)} LIKE @Search");
+            var parts = TextColumns.Select(c => $"{ToSnakeCase(c)} ILIKE @Search");
             where.Append(" AND (").Append(string.Join(" OR ", parts)).Append(')');
             args.Add("Search", $"%{escaped}%");
         }

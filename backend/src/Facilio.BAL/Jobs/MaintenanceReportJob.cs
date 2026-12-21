@@ -12,7 +12,7 @@ namespace Facilio.BAL.Jobs;
 /// and cover the previous month. Dates are each organisation's own calendar.
 /// last_sent_on stops a second email when the job is run again the same day.
 /// </summary>
-public sealed class MaintenanceReportJob(MySqlConnectionFactory factory, MaintenanceReportService reports,
+public sealed class MaintenanceReportJob(DbConnectionFactory factory, MaintenanceReportService reports,
     AuthRepository auth, IEmailSender mail, OrgAdminService admin) : IBackgroundJob
 {
     public string Key => "maintenance.report";

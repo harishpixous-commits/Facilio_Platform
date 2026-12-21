@@ -11,7 +11,7 @@ internal sealed class OrgRow
 
 internal static class OrgList
 {
-    public static async Task<IReadOnlyList<OrgRow>> AllAsync(MySqlConnectionFactory factory, CancellationToken ct) =>
+    public static async Task<IReadOnlyList<OrgRow>> AllAsync(DbConnectionFactory factory, CancellationToken ct) =>
         await factory.QueryAsync<OrgRow>("SELECT id, timezone FROM organizations ORDER BY id", null, ct);
 }
 
@@ -21,7 +21,7 @@ internal static class OrgList
 /// assignee, or the creator if nobody is assigned, is told. Work already in
 /// progress keeps its status and shows as late on screen.
 /// </summary>
-public sealed class OverdueWorkOrdersJob(MySqlConnectionFactory factory, NotificationService notifications) : IBackgroundJob
+public sealed class OverdueWorkOrdersJob(DbConnectionFactory factory, NotificationService notifications) : IBackgroundJob
 {
     public string Key => "maintenance.overdue";
 
@@ -51,7 +51,7 @@ public sealed class OverdueWorkOrdersJob(MySqlConnectionFactory factory, Notific
             {
                 // The status guard makes a concurrent change (someone just started it) win.
                 var changed = await factory.ExecuteAsync("""
-                    UPDATE maintenance_tasks SET status = 'overdue', updated_at = UTC_TIMESTAMP(6)
+                    UPDATE maintenance_tasks SET status = 'overdue', updated_at = (NOW() AT TIME ZONE 'UTC')
                     WHERE id = @Id AND status IN ('open','scheduled','assigned')
                     """, new { row.Id }, ct);
                 if (changed == 0) continue;
@@ -59,7 +59,7 @@ public sealed class OverdueWorkOrdersJob(MySqlConnectionFactory factory, Notific
 
                 await factory.ExecuteAsync("""
                     INSERT INTO maintenance_updates (id, org_id, task_id, note, status_after, by_user, created_at)
-                    VALUES (UUID(), @OrgId, @Id, @Note, 'overdue', NULL, UTC_TIMESTAMP(6))
+                    VALUES (gen_random_uuid()::text, @OrgId, @Id, @Note, 'overdue', NULL, (NOW() AT TIME ZONE 'UTC'))
                     """, new { OrgId = org.Id, row.Id, Note = $"Marked overdue: it was due on {row.DueDate:dd MMM yyyy}." }, ct);
 
                 if ((row.AssignedTo ?? row.CreatedBy) is { } who)
@@ -72,7 +72,7 @@ public sealed class OverdueWorkOrdersJob(MySqlConnectionFactory factory, Notific
 }
 
 /// <summary>MNT-07, nightly 02:00: raises work orders from preventive plans.</summary>
-public sealed class PreventiveGeneratorJob(MySqlConnectionFactory factory, PreventivePlanService plans) : IBackgroundJob
+public sealed class PreventiveGeneratorJob(DbConnectionFactory factory, PreventivePlanService plans) : IBackgroundJob
 {
     public string Key => "maintenance.pm";
 
@@ -103,7 +103,7 @@ public sealed class PreventiveGeneratorJob(MySqlConnectionFactory factory, Preve
 /// once per target (work_order_sla_events). On-hold and approval-pending work
 /// is not chased.
 /// </summary>
-public sealed class SlaWatchJob(MySqlConnectionFactory factory, NotificationService notifications) : IBackgroundJob
+public sealed class SlaWatchJob(DbConnectionFactory factory, NotificationService notifications) : IBackgroundJob
 {
     public string Key => "maintenance.sla";
 
@@ -130,14 +130,12 @@ public sealed class SlaWatchJob(MySqlConnectionFactory factory, NotificationServ
         WHERE t.deleted_at IS NULL
           AND t.status NOT IN ('completed','verified','cancelled','on_hold','awaiting_approval')
           AND (
-            (k.kind = 'response_at_risk' AND t.responded_at IS NULL AND t.response_due_at > UTC_TIMESTAMP(6)
-               AND UTC_TIMESTAMP(6) >= DATE_SUB(t.response_due_at,
-                   INTERVAL ROUND(TIMESTAMPDIFF(SECOND, t.created_at, t.response_due_at) * 0.25) SECOND))
-         OR (k.kind = 'response_breached' AND t.responded_at IS NULL AND t.response_due_at <= UTC_TIMESTAMP(6))
-         OR (k.kind = 'resolution_at_risk' AND t.sla_due_at > UTC_TIMESTAMP(6)
-               AND UTC_TIMESTAMP(6) >= DATE_SUB(t.sla_due_at,
-                   INTERVAL ROUND(TIMESTAMPDIFF(SECOND, t.created_at, t.sla_due_at) * 0.25) SECOND))
-         OR (k.kind = 'resolution_breached' AND t.sla_due_at <= UTC_TIMESTAMP(6))
+            (k.kind = 'response_at_risk' AND t.responded_at IS NULL AND t.response_due_at > (NOW() AT TIME ZONE 'UTC')
+               AND (NOW() AT TIME ZONE 'UTC') >= (t.response_due_at - (ROUND(FLOOR(EXTRACT(EPOCH FROM ((t.response_due_at) - (t.created_at))))::bigint * 0.25)) * INTERVAL '1 second'))
+         OR (k.kind = 'response_breached' AND t.responded_at IS NULL AND t.response_due_at <= (NOW() AT TIME ZONE 'UTC'))
+         OR (k.kind = 'resolution_at_risk' AND t.sla_due_at > (NOW() AT TIME ZONE 'UTC')
+               AND (NOW() AT TIME ZONE 'UTC') >= (t.sla_due_at - (ROUND(FLOOR(EXTRACT(EPOCH FROM ((t.sla_due_at) - (t.created_at))))::bigint * 0.25)) * INTERVAL '1 second'))
+         OR (k.kind = 'resolution_breached' AND t.sla_due_at <= (NOW() AT TIME ZONE 'UTC'))
           )
           AND NOT EXISTS (SELECT 1 FROM work_order_sla_events e
                           WHERE e.task_id = t.id AND e.kind = k.kind
@@ -151,10 +149,11 @@ public sealed class SlaWatchJob(MySqlConnectionFactory factory, NotificationServ
         var sent = 0;
         foreach (var row in rows)
         {
-            // Record first; INSERT IGNORE means a second instance cannot alert twice.
+            // Record first; ON CONFLICT DO NOTHING means a second instance cannot alert twice.
             var recorded = await factory.ExecuteAsync("""
-                INSERT IGNORE INTO work_order_sla_events (id, org_id, task_id, kind, target_at)
-                VALUES (UUID(), @OrgId, @Id, @Kind, @TargetAt)
+                INSERT INTO work_order_sla_events (id, org_id, task_id, kind, target_at)
+                VALUES (gen_random_uuid()::text, @OrgId, @Id, @Kind, @TargetAt)
+                ON CONFLICT DO NOTHING
                 """, new { row.OrgId, row.Id, row.Kind, row.TargetAt }, ct);
             if (recorded == 0) continue;
 
@@ -170,7 +169,7 @@ public sealed class SlaWatchJob(MySqlConnectionFactory factory, NotificationServ
 
             await factory.ExecuteAsync("""
                 INSERT INTO maintenance_updates (id, org_id, task_id, note, status_after, by_user, created_at)
-                VALUES (UUID(), @OrgId, @Id, @Note, NULL, NULL, UTC_TIMESTAMP(6))
+                VALUES (gen_random_uuid()::text, @OrgId, @Id, @Note, NULL, NULL, (NOW() AT TIME ZONE 'UTC'))
                 """, new { row.OrgId, row.Id, Note = breached ? $"SLA {what} target missed; escalated." : $"SLA {what} target is close." }, ct);
             sent++;
         }

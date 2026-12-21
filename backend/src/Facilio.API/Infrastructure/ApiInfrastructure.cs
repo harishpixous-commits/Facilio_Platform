@@ -68,7 +68,7 @@ public sealed class ApiExceptionMiddleware(RequestDelegate next, ILogger<ApiExce
         {
             await next(context);
         }
-        catch (MySqlConnector.MySqlException ex)
+        catch (Npgsql.PostgresException ex)
         {
             logger.LogError(ex, "Database error on {Method} {Path}", context.Request.Method,
                 context.Request.Path);

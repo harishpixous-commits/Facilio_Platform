@@ -9,7 +9,7 @@ namespace Facilio.BAL.Jobs;
 /// hosts of guests still signed in after their visit was due to end are told,
 /// so the front desk can check them out or find them.
 /// </summary>
-public sealed class VisitorsCloseDayJob(MySqlConnectionFactory factory, NotificationService notifications) : IBackgroundJob
+public sealed class VisitorsCloseDayJob(DbConnectionFactory factory, NotificationService notifications) : IBackgroundJob
 {
     public string Key => "visitors.close_day";
 
@@ -46,7 +46,7 @@ public sealed class VisitorsCloseDayJob(MySqlConnectionFactory factory, Notifica
                 SELECT v.id AS Id, v.host_user_id AS HostUserId, v.visitor_no AS VisitorNo, v.full_name AS FullName, b.name AS BuildingName
                 FROM visitors v JOIN buildings b ON b.id = v.building_id
                 WHERE v.org_id = @OrgId AND v.status = 'checked_in' AND v.deleted_at IS NULL AND v.host_user_id IS NOT NULL
-                  AND v.expected_until IS NOT NULL AND v.expected_until < UTC_TIMESTAMP(6)
+                  AND v.expected_until IS NOT NULL AND v.expected_until < (NOW() AT TIME ZONE 'UTC')
                 """, new { OrgId = org.Id }, ct);
             foreach (var v in overstays)
             {

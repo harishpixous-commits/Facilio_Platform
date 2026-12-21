@@ -4,7 +4,7 @@ using Dapper;
 using Facilio.DAL;
 using Facilio.Model.Common;
 using Facilio.Model.Dtos;
-using MySqlConnector;
+using Npgsql;
 
 namespace Facilio.BAL.Services;
 
@@ -21,7 +21,7 @@ public sealed class InventoryService(
     NumberingService numbering,
     FileService files,
     AuditService audit,
-    MySqlConnectionFactory factory)
+    DbConnectionFactory factory)
 {
     public static readonly string[] Units = ["pcs", "set", "box", "pair", "m", "kg", "l", "roll", "can", "pack"];
 
@@ -32,7 +32,7 @@ public sealed class InventoryService(
     /// physical stock (and writes a ledger row); <paramref name="reservedDelta"/>
     /// moves reservations. Receipts update the item's weighted average cost.
     /// </summary>
-    public static async Task<decimal> MoveAsync(MySqlConnection db, IDbTransaction tx, Guid orgId, Guid itemId, Guid storeId,
+    public static async Task<decimal> MoveAsync(NpgsqlConnection db, IDbTransaction tx, Guid orgId, Guid itemId, Guid storeId,
         string kind, decimal onHandDelta, decimal reservedDelta, decimal unitCost, Guid? taskId, Guid? poId, string? note, Guid? userId)
     {
         // The item row is always locked first, so every change to one item queues
@@ -40,7 +40,7 @@ public sealed class InventoryService(
         var item = await db.QuerySingleAsync<(string Name, string Unit, decimal UnitCost)>(
             "SELECT name, unit, unit_cost FROM inventory_items WHERE id = @Id AND org_id = @OrgId FOR UPDATE", new { Id = itemId, OrgId = orgId }, tx);
         await db.ExecuteAsync("""
-            INSERT IGNORE INTO item_stock (id, org_id, store_id, item_id, on_hand, reserved) VALUES (UUID(), @OrgId, @StoreId, @ItemId, 0, 0)
+            INSERT INTO item_stock (id, org_id, store_id, item_id, on_hand, reserved) VALUES (gen_random_uuid()::text, @OrgId, @StoreId, @ItemId, 0, 0) ON CONFLICT DO NOTHING
             """, new { OrgId = orgId, StoreId = storeId, ItemId = itemId }, tx);
         var stock = await db.QuerySingleAsync<(decimal OnHand, decimal Reserved)>(
             "SELECT on_hand, reserved FROM item_stock WHERE store_id = @StoreId AND item_id = @ItemId FOR UPDATE",
@@ -68,7 +68,7 @@ public sealed class InventoryService(
         if (onHandDelta != 0)
             await db.ExecuteAsync("""
                 INSERT INTO stock_movements (id, org_id, item_id, store_id, kind, quantity, unit_cost, balance, task_id, po_id, note, by_user, created_at)
-                VALUES (UUID(), @OrgId, @ItemId, @StoreId, @Kind, @Qty, @Cost, @Balance, @TaskId, @PoId, @Note, @User, UTC_TIMESTAMP(6))
+                VALUES (gen_random_uuid()::text, @OrgId, @ItemId, @StoreId, @Kind, @Qty, @Cost, @Balance, @TaskId, @PoId, @Note, @User, (NOW() AT TIME ZONE 'UTC'))
                 """, new
             {
                 OrgId = orgId, ItemId = itemId, StoreId = storeId, Kind = kind, Qty = onHandDelta,
@@ -78,7 +78,7 @@ public sealed class InventoryService(
     }
 
     /// <summary>Runs work in one transaction; stock problems become a 409 with a plain message.</summary>
-    public async Task<ServiceResult> InTransactionAsync(Func<MySqlConnection, IDbTransaction, Task> work, CancellationToken ct)
+    public async Task<ServiceResult> InTransactionAsync(Func<NpgsqlConnection, IDbTransaction, Task> work, CancellationToken ct)
     {
         await using var db = await factory.OpenAsync(ct);
         await using var tx = await db.BeginTransactionAsync(ct);
@@ -131,7 +131,7 @@ public sealed class InventoryService(
         }
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            where.Append(" AND (i.name LIKE @Search OR i.sku LIKE @Search OR i.category LIKE @Search)");
+            where.Append(" AND (i.name ILIKE @Search OR i.sku ILIKE @Search OR i.category ILIKE @Search)");
             p.Add("Search", "%" + query.Search.Trim() + "%");
         }
         var order = query.Sort switch
@@ -266,7 +266,7 @@ public sealed class InventoryService(
             "count" when request.Quantity >= 0 => await InTransactionAsync(async (db, tx) =>
             {
                 await db.ExecuteAsync("SELECT id FROM inventory_items WHERE id = @ItemId FOR UPDATE", new { ItemId = itemId }, tx);
-                await db.ExecuteAsync("INSERT IGNORE INTO item_stock (id, org_id, store_id, item_id) VALUES (UUID(), @OrgId, @StoreId, @ItemId)",
+                await db.ExecuteAsync("INSERT INTO item_stock (id, org_id, store_id, item_id) VALUES (gen_random_uuid()::text, @OrgId, @StoreId, @ItemId) ON CONFLICT DO NOTHING",
                     new { OrgId = orgId, request.StoreId, ItemId = itemId }, tx);
                 var current = await db.ExecuteScalarAsync<decimal>("SELECT on_hand FROM item_stock WHERE store_id = @StoreId AND item_id = @ItemId FOR UPDATE",
                     new { request.StoreId, ItemId = itemId }, tx);
@@ -413,7 +413,7 @@ public sealed class InventoryService(
             await MoveAsync(db, tx, orgId, request.ItemId, request.StoreId, "issue", 0, request.Quantity, 0, taskId, null, null, userId);
             await db.ExecuteAsync("""
                 INSERT INTO work_order_parts (id, org_id, task_id, item_id, store_id, quantity, unit_cost, status, created_by)
-                VALUES (UUID(), @OrgId, @TaskId, @ItemId, @StoreId, @Qty, @Cost, 'reserved', @User)
+                VALUES (gen_random_uuid()::text, @OrgId, @TaskId, @ItemId, @StoreId, @Qty, @Cost, 'reserved', @User)
                 """, new { OrgId = orgId, TaskId = taskId, request.ItemId, request.StoreId, Qty = request.Quantity, Cost = cost, User = userId }, tx);
         }, ct);
         if (result.Ok) await Timeline(orgId, taskId, userId, $"Reserved {request.Quantity:0.##} × {await ItemNameAsync(request.ItemId, ct)}", ct);
@@ -456,7 +456,7 @@ public sealed class InventoryService(
         var result = await InTransactionAsync(async (db, tx) =>
         {
             await MoveAsync(db, tx, orgId, part.ItemId, part.StoreId, "return", back, 0, part.UnitCost, taskId, null, "Returned from work order", userId);
-            await db.ExecuteAsync("UPDATE work_order_parts SET returned_qty = returned_qty + @Back, status = IF(returned_qty + @Back >= issued_qty, 'returned', 'issued') WHERE id = @Id",
+            await db.ExecuteAsync("UPDATE work_order_parts SET returned_qty = returned_qty + @Back, status = CASE WHEN returned_qty + @Back >= issued_qty THEN 'returned' ELSE 'issued' END WHERE id = @Id",
                 new { Back = back, Id = partId }, tx);
         }, ct);
         if (result.Ok)
@@ -523,6 +523,6 @@ public sealed class InventoryService(
     private Task Timeline(Guid orgId, Guid taskId, Guid? userId, string note, CancellationToken ct) =>
         factory.ExecuteAsync("""
             INSERT INTO maintenance_updates (id, org_id, task_id, note, status_after, by_user, created_at)
-            VALUES (UUID(), @OrgId, @TaskId, @Note, NULL, @User, UTC_TIMESTAMP(6))
+            VALUES (gen_random_uuid()::text, @OrgId, @TaskId, @Note, NULL, @User, (NOW() AT TIME ZONE 'UTC'))
             """, new { OrgId = orgId, TaskId = taskId, Note = note, User = userId }, ct);
 }

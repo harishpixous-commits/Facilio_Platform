@@ -10,7 +10,7 @@ namespace Facilio.BAL.Jobs;
 /// who can raise purchases are told; nothing is bought without a person
 /// submitting and approving the request.
 /// </summary>
-public sealed class ReorderJob(MySqlConnectionFactory factory, NumberingService numbering, NotificationService notifications) : IBackgroundJob
+public sealed class ReorderJob(DbConnectionFactory factory, NumberingService numbering, NotificationService notifications) : IBackgroundJob
 {
     public string Key => "inventory.reorder";
 
@@ -80,7 +80,7 @@ public sealed class ReorderJob(MySqlConnectionFactory factory, NumberingService 
                 foreach (var p in planned)
                     await Dapper.SqlMapper.ExecuteAsync(db, """
                         INSERT INTO purchase_request_lines (id, org_id, pr_id, item_id, description, quantity, unit, est_unit_cost, sort_order)
-                        VALUES (UUID(), @OrgId, @PrId, @ItemId, @Description, @Quantity, @Unit, @Cost, @Order)
+                        VALUES (gen_random_uuid()::text, @OrgId, @PrId, @ItemId, @Description, @Quantity, @Unit, @Cost, @Order)
                         """, new
                     {
                         OrgId = org.Id, PrId = prId, ItemId = p.Item.Id, Description = $"{p.Item.Name} ({p.Item.Sku})",

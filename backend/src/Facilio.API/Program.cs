@@ -46,7 +46,7 @@ builder.Services.AddSingleton(jwt);
 FileService.SigningFallback = jwt.Secret;
 
 // ── Data access ──────────────────────────────────────────────────────────
-builder.Services.AddSingleton<MySqlConnectionFactory>();
+builder.Services.AddSingleton<DbConnectionFactory>();
 builder.Services.AddSingleton<DatabaseMigrator>();
 builder.Services.AddScoped(typeof(CrudRepository<>));
 builder.Services.AddScoped<AuthRepository>();

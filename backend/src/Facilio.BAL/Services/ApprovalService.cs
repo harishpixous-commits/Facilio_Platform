@@ -19,7 +19,7 @@ public sealed class ApprovalService(
     CrudRepository<SpaceAllocation> allocations,
     NotificationService notifications,
     AuditService audit,
-    MySqlConnectionFactory factory)
+    DbConnectionFactory factory)
 {
     public sealed record Evaluation(bool Required, ApprovalRule? Rule);
 
@@ -56,7 +56,7 @@ public sealed class ApprovalService(
         {
             const string sql = """
                 INSERT INTO notifications (id, org_id, user_id, category, title, body, entity_type, entity_id, created_at)
-                SELECT UUID(), @OrgId, u.id, 'operations', @Title, @Body, @EntityType, @EntityId, UTC_TIMESTAMP(6)
+                SELECT gen_random_uuid()::text, @OrgId, u.id, 'operations', @Title, @Body, @EntityType, @EntityId, (NOW() AT TIME ZONE 'UTC')
                 FROM users u
                 JOIN user_building_roles ubr ON ubr.user_id = u.id
                 WHERE ubr.org_id = @OrgId AND ubr.role_id = @RoleId AND u.deleted_at IS NULL
@@ -118,7 +118,7 @@ public sealed class ApprovalService(
                         task.RespondedAt ??= task.StartedAt ?? now;
                         if (task.TenantRequestId is { } tenantRequest)
                             await factory.ExecuteAsync(
-                                "UPDATE tenant_requests SET status = 'resolved', resolved_at = COALESCE(resolved_at, UTC_TIMESTAMP(6)) WHERE id = @Id AND org_id = @OrgId AND deleted_at IS NULL",
+                                "UPDATE tenant_requests SET status = 'resolved', resolved_at = COALESCE(resolved_at, (NOW() AT TIME ZONE 'UTC')) WHERE id = @Id AND org_id = @OrgId AND deleted_at IS NULL",
                                 new { Id = tenantRequest, OrgId = orgId }, ct);
                     }
                     else
@@ -130,7 +130,7 @@ public sealed class ApprovalService(
                     await tasks.UpdateAsync(task, ct);
                     await factory.ExecuteAsync("""
                         INSERT INTO maintenance_updates (id, org_id, task_id, note, status_after, by_user, created_at)
-                        VALUES (UUID(), @OrgId, @TaskId, @Note, @Status, @User, UTC_TIMESTAMP(6))
+                        VALUES (gen_random_uuid()::text, @OrgId, @TaskId, @Note, @Status, @User, (NOW() AT TIME ZONE 'UTC'))
                         """, new
                     {
                         OrgId = orgId, TaskId = task.Id, Status = task.Status, User = decidedBy,

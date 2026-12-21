@@ -24,7 +24,7 @@ public sealed class AssetService(
     PreventivePlanService plans,
     FileService files,
     AuditService audit,
-    MySqlConnectionFactory factory)
+    DbConnectionFactory factory)
 {
     public static readonly string[] Statuses = ["active", "maintenance", "pending", "inactive", "retired"];
     public static readonly string[] Criticalities = ["low", "medium", "high", "critical"];
@@ -79,9 +79,9 @@ public sealed class AssetService(
         switch (query.Maintenance)
         {
             case "overdue": where.Append(" AND a.next_service_due < @Today"); break;
-            case "service_due": where.Append(" AND a.next_service_due BETWEEN @Today AND DATE_ADD(@Today, INTERVAL 7 DAY)"); break;
-            case "due_soon": where.Append(" AND a.next_service_due > DATE_ADD(@Today, INTERVAL 7 DAY) AND a.next_service_due <= DATE_ADD(@Today, INTERVAL 30 DAY)"); break;
-            case "up_to_date": where.Append(" AND a.next_service_due > DATE_ADD(@Today, INTERVAL 30 DAY)"); break;
+            case "service_due": where.Append(" AND a.next_service_due BETWEEN @Today AND (@Today + (7) * INTERVAL '1 day')"); break;
+            case "due_soon": where.Append(" AND a.next_service_due > (@Today + (7) * INTERVAL '1 day') AND a.next_service_due <= (@Today + (30) * INTERVAL '1 day')"); break;
+            case "up_to_date": where.Append(" AND a.next_service_due > (@Today + (30) * INTERVAL '1 day')"); break;
         }
         switch (query.Payment)
         {
@@ -94,13 +94,13 @@ public sealed class AssetService(
                 break;
         }
         if (query.Warranty == "warranty_30")
-            where.Append(" AND a.warranty_until BETWEEN @Today AND DATE_ADD(@Today, INTERVAL 30 DAY)");
+            where.Append(" AND a.warranty_until BETWEEN @Today AND (@Today + (30) * INTERVAL '1 day')");
         if (query.Parent == "root") where.Append(" AND a.parent_id IS NULL");
         else if (Guid.TryParse(query.Parent, out var parent)) { where.Append(" AND a.parent_id = @Parent"); p.Add("Parent", parent); }
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            where.Append(" AND (a.name LIKE @Search OR a.asset_code LIKE @Search OR a.serial_no LIKE @Search" +
-                         " OR a.brand_model LIKE @Search OR a.location_text LIKE @Search)");
+            where.Append(" AND (a.name ILIKE @Search OR a.asset_code ILIKE @Search OR a.serial_no ILIKE @Search" +
+                         " OR a.brand_model ILIKE @Search OR a.location_text ILIKE @Search)");
             p.Add("Search", "%" + query.Search.Trim() + "%");
         }
 
@@ -144,7 +144,7 @@ public sealed class AssetService(
                    COALESCE(SUM(a.status = 'maintenance'
                       OR EXISTS (SELECT 1 FROM maintenance_tasks w WHERE w.asset_id = a.id AND w.deleted_at IS NULL
                                  AND w.status = 'in_progress')), 0) AS UnderService,
-                   COALESCE(SUM(a.warranty_until BETWEEN @Today AND DATE_ADD(@Today, INTERVAL 30 DAY)), 0) AS WarrantyExpiring30,
+                   COALESCE(SUM(a.warranty_until BETWEEN @Today AND (@Today + (30) * INTERVAL '1 day')), 0) AS WarrantyExpiring30,
                    COALESCE(SUM(a.next_service_due < @Today), 0) AS ServiceOverdue,
                    COALESCE(SUM(a.purchase_value), 0) AS AssetValue,
                    (SELECT COALESCE(SUM(pp.amount), 0) FROM asset_purchases pp JOIN assets x ON x.id = pp.asset_id
@@ -168,7 +168,7 @@ public sealed class AssetService(
             People = await Q("SELECT id, full_name AS name, COALESCE(title, email) AS detail FROM users WHERE org_id = @OrgId AND status = 'active' ORDER BY full_name"),
             Teams = await Q("SELECT id, name, description AS detail FROM maintenance_teams WHERE org_id = @OrgId AND active = 1 ORDER BY name"),
             Vendors = await Q("SELECT id, name, service_type AS detail FROM vendors WHERE org_id = @OrgId AND deleted_at IS NULL AND status = 'active' ORDER BY name"),
-            Amcs = await Q("SELECT id, contract_no AS name, DATE_FORMAT(end_date, '%Y-%m-%d') AS detail FROM amc_contracts WHERE org_id = @OrgId AND deleted_at IS NULL ORDER BY end_date DESC"),
+            Amcs = await Q("SELECT id, contract_no AS name, to_char((end_date), 'YYYY-MM-DD') AS detail FROM amc_contracts WHERE org_id = @OrgId AND deleted_at IS NULL ORDER BY end_date DESC"),
             Assets = await Q("SELECT id, CONCAT(asset_code, ' · ', name) AS name, status AS detail, building_id AS parent_id FROM assets WHERE org_id = @OrgId AND deleted_at IS NULL AND status <> 'retired' ORDER BY asset_code LIMIT 5000")
         };
     }
@@ -541,7 +541,7 @@ public sealed class AssetService(
         if (query.BuildingId is { } building) { where.Append(" AND a.building_id = @BuildingId"); p.Add("BuildingId", building); }
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            where.Append(" AND (a.name LIKE @Search OR a.asset_code LIKE @Search OR v.name LIKE @Search)");
+            where.Append(" AND (a.name ILIKE @Search OR a.asset_code ILIKE @Search OR v.name ILIKE @Search)");
             p.Add("Search", "%" + query.Search.Trim() + "%");
         }
         var pageSize = query.PageSize is 5 or 10 or 20 or 50 or 100 ? query.PageSize : 20;

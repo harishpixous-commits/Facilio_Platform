@@ -1,6 +1,7 @@
 using Dapper;
 using Facilio.Model.Dtos;
 using Facilio.Model.Entities;
+using Npgsql;
 
 namespace Facilio.DAL;
 
@@ -12,7 +13,7 @@ public sealed class DuplicateLedgerEntryException(string message, Exception? inn
 /// Ledger reads and writes that need joins or a transaction across the three
 /// ledger tables. Everything else goes through <see cref="CrudRepository{T}"/>.
 /// </summary>
-public sealed class LedgerRepository(MySqlConnectionFactory factory)
+public sealed class LedgerRepository(DbConnectionFactory factory)
 {
     private const string EntryColumns = """
         id, org_id, journal_no, journal_ref, entry_date, description, source_type,
@@ -83,7 +84,7 @@ public sealed class LedgerRepository(MySqlConnectionFactory factory)
             await connection.ExecuteAsync(lineSql, lines, tx);
             await tx.CommitAsync(ct);
         }
-        catch (MySqlConnector.MySqlException ex) when (ex.Number == 1062)
+        catch (Npgsql.PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
         {
             throw new DuplicateLedgerEntryException(
                 "A journal entry with this idempotency key or journal number already exists.", ex);
@@ -161,9 +162,9 @@ public sealed class LedgerRepository(MySqlConnectionFactory factory)
     public async Task EnsureChartAsync(Guid orgId, CancellationToken ct = default)
     {
         const string sql = """
-            INSERT IGNORE INTO ledger_accounts
+            INSERT INTO ledger_accounts
               (id, org_id, account_code, account_name, account_type, category_code, is_active, is_system)
-            SELECT UUID(), @OrgId, c.code, c.name, c.type, c.category, 1, 1
+            SELECT gen_random_uuid()::text, @OrgId, c.code, c.name, c.type, c.category, 1, 1
             FROM (
               SELECT 'CASH' AS code, 'Cash on hand' AS name, 'ASSET' AS type, 'CASH' AS category
               UNION ALL SELECT 'BANK', 'Bank account', 'ASSET', 'BANK'
@@ -189,6 +190,7 @@ public sealed class LedgerRepository(MySqlConnectionFactory factory)
               UNION ALL SELECT 'BAD_DEBT_EXPENSE', 'Bad debt write-off', 'EXPENSE', 'WRITE_OFF'
               UNION ALL SELECT 'MISC_EXPENSE', 'Miscellaneous expense', 'EXPENSE', 'OTHER'
             ) c
+            ON CONFLICT DO NOTHING
             """;
         await factory.ExecuteAsync(sql, new { OrgId = orgId }, ct);
     }

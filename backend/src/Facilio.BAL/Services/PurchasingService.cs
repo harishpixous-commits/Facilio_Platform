@@ -20,7 +20,7 @@ public sealed class PurchasingService(
     NotificationService notifications,
     FileService files,
     AuditService audit,
-    MySqlConnectionFactory factory,
+    DbConnectionFactory factory,
     IEmailSender mail,
     MailOptions mailOptions,
     OrgAdminService admin)
@@ -53,7 +53,7 @@ public sealed class PurchasingService(
         }
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            where.Append(" AND (r.pr_no LIKE @Search OR r.reason LIKE @Search OR EXISTS (SELECT 1 FROM purchase_request_lines l WHERE l.pr_id = r.id AND l.description LIKE @Search))");
+            where.Append(" AND (r.pr_no ILIKE @Search OR r.reason ILIKE @Search OR EXISTS (SELECT 1 FROM purchase_request_lines l WHERE l.pr_id = r.id AND l.description ILIKE @Search))");
             p.Add("Search", "%" + query.Search.Trim() + "%");
         }
         return await PageAsync<PrListItem>(PrSelect, "FROM purchase_requests r", where.ToString(), "FIELD(r.status,'submitted','draft','approved','ordered','rejected','cancelled'), r.created_at DESC", query, p, ct);
@@ -122,7 +122,7 @@ public sealed class PurchasingService(
         foreach (var line in lines.Lines)
             await db.ExecuteAsync("""
                 INSERT INTO purchase_request_lines (id, org_id, pr_id, item_id, description, quantity, unit, est_unit_cost, sort_order)
-                VALUES (UUID(), @OrgId, @PrId, @ItemId, @Description, @Quantity, @Unit, @UnitCost, @Order)
+                VALUES (gen_random_uuid()::text, @OrgId, @PrId, @ItemId, @Description, @Quantity, @Unit, @UnitCost, @Order)
                 """, new { OrgId = orgId, PrId = prId, line.ItemId, line.Description, line.Quantity, line.Unit, line.UnitCost, Order = ++order }, tx);
         await tx.CommitAsync(ct);
         await audit.WriteAsync(orgId, userId, "inventory", id is null ? "created" : "updated", "purchase_requests", prId, "Purchase request saved", ct: ct);
@@ -210,7 +210,7 @@ public sealed class PurchasingService(
         SELECT po.id, po.po_no, po.status, po.vendor_id, v.name AS vendor_name, v.email AS vendor_email, po.store_id, s.name AS store_name,
                po.pr_id, r.pr_no, po.order_date, po.expected_date, po.tax_percent, po.subtotal, po.tax_amount, po.total, po.notes, po.created_at,
                (SELECT COUNT(1) FROM purchase_order_lines l WHERE l.po_id = po.id) AS line_count,
-               (po.status IN ('sent','partially_received') AND po.expected_date < UTC_DATE()) AS late
+               (po.status IN ('sent','partially_received') AND po.expected_date < (NOW() AT TIME ZONE 'UTC')::date) AS late
         FROM purchase_orders po
         JOIN vendors v ON v.id = po.vendor_id
         JOIN stores s ON s.id = po.store_id
@@ -230,7 +230,7 @@ public sealed class PurchasingService(
         if (query.VendorId is { } vendor) { where.Append(" AND po.vendor_id = @VendorId"); p.Add("VendorId", vendor); }
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            where.Append(" AND (po.po_no LIKE @Search OR v.name LIKE @Search OR EXISTS (SELECT 1 FROM purchase_order_lines l WHERE l.po_id = po.id AND l.description LIKE @Search))");
+            where.Append(" AND (po.po_no ILIKE @Search OR v.name ILIKE @Search OR EXISTS (SELECT 1 FROM purchase_order_lines l WHERE l.po_id = po.id AND l.description ILIKE @Search))");
             p.Add("Search", "%" + query.Search.Trim() + "%");
         }
         return await PageAsync<PoListItem>(PoSelect, "FROM purchase_orders po", where.ToString(),
@@ -320,7 +320,7 @@ public sealed class PurchasingService(
         foreach (var line in lines.Lines)
             await db.ExecuteAsync("""
                 INSERT INTO purchase_order_lines (id, org_id, po_id, item_id, description, quantity, unit, unit_cost, sort_order)
-                VALUES (UUID(), @OrgId, @PoId, @ItemId, @Description, @Quantity, @Unit, @UnitCost, @Order)
+                VALUES (gen_random_uuid()::text, @OrgId, @PoId, @ItemId, @Description, @Quantity, @Unit, @UnitCost, @Order)
                 """, new { OrgId = orgId, PoId = poId, line.ItemId, line.Description, line.Quantity, line.Unit, line.UnitCost, Order = ++order }, tx);
         await tx.CommitAsync(ct);
         await audit.WriteAsync(orgId, userId, "inventory", id is null ? "created" : "updated", "purchase_orders", poId, "Purchase order saved", ct: ct);
@@ -358,7 +358,7 @@ public sealed class PurchasingService(
         }
 
         var changed = await factory.ExecuteAsync("""
-            UPDATE purchase_orders SET status = 'sent', order_date = COALESCE(order_date, UTC_DATE()), sent_at = UTC_TIMESTAMP(6)
+            UPDATE purchase_orders SET status = 'sent', order_date = COALESCE(order_date, (NOW() AT TIME ZONE 'UTC')::date), sent_at = (NOW() AT TIME ZONE 'UTC')
             WHERE id = @Id AND org_id = @OrgId AND status = 'draft' AND EXISTS (SELECT 1 FROM purchase_order_lines l WHERE l.po_id = @Id)
             """, new { Id = id, OrgId = orgId }, ct);
         if (changed == 0) return ServiceResult<PoDetail>.Fail("state", "Only draft orders with at least one line can be sent.", 409);
@@ -445,7 +445,7 @@ public sealed class PurchasingService(
             var receiptId = Guid.NewGuid();
             await db.ExecuteAsync("""
                 INSERT INTO goods_receipts (id, org_id, receipt_no, po_id, received_at, received_by, note, invoice_file_id)
-                VALUES (@Id, @OrgId, @No, @PoId, UTC_TIMESTAMP(6), @User, @Note, @Invoice)
+                VALUES (@Id, @OrgId, @No, @PoId, (NOW() AT TIME ZONE 'UTC'), @User, @Note, @Invoice)
                 """, new { Id = receiptId, OrgId = orgId, No = receiptNo, PoId = id, User = userId, Note = Trim(request.Note, 400), Invoice = request.InvoiceFileId }, tx);
             foreach (var line in wanted)
             {
@@ -455,7 +455,7 @@ public sealed class PurchasingService(
                     "UPDATE purchase_order_lines SET received_qty = received_qty + @Qty WHERE id = @Id AND received_qty + @Qty <= quantity",
                     new { Qty = line.Quantity, Id = line.PoLineId }, tx);
                 if (updated == 0) throw new StockException($"{poLine.Description} was already received by someone else.");
-                await db.ExecuteAsync("INSERT INTO goods_receipt_lines (id, org_id, receipt_id, po_line_id, quantity) VALUES (UUID(), @OrgId, @Receipt, @Line, @Qty)",
+                await db.ExecuteAsync("INSERT INTO goods_receipt_lines (id, org_id, receipt_id, po_line_id, quantity) VALUES (gen_random_uuid()::text, @OrgId, @Receipt, @Line, @Qty)",
                     new { OrgId = orgId, Receipt = receiptId, Line = line.PoLineId, Qty = line.Quantity }, tx);
                 if (poLine.ItemId is { } itemId)
                     await InventoryService.MoveAsync(db, tx, orgId, itemId, po.StoreId, "receipt", line.Quantity, 0, poLine.UnitCost, null, id,

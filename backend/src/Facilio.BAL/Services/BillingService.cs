@@ -19,7 +19,7 @@ public sealed class BillingService(
     ApprovalService approvals,
     NotificationService notifications,
     AuditService audit,
-    MySqlConnectionFactory factory)
+    DbConnectionFactory factory)
 {
     public async Task<ServiceResult<InvoiceDetail>> CreateAsync(Guid orgId, Guid userId, InvoiceCreateRequest request,
         CancellationToken ct = default)
@@ -285,7 +285,7 @@ public sealed class BillingService(
                         WHEN GREATEST(0, grand_total - LEAST(grand_total, amount_paid + @Amount)) = 0 THEN 'paid'
                         WHEN LEAST(grand_total, amount_paid + @Amount) > 0 THEN 'partially_paid'
                         ELSE status END,
-                    updated_at = UTC_TIMESTAMP(6)
+                    updated_at = (NOW() AT TIME ZONE 'UTC')
                 WHERE id = @Id AND org_id = @OrgId
                 """;
             await factory.ExecuteAsync(update, new { Id = invoiceId, OrgId = orgId, Amount = request.Amount }, ct);
@@ -339,8 +339,8 @@ public sealed class BillingService(
     {
         var sql = """
             UPDATE invoices
-            SET status = 'overdue', updated_at = UTC_TIMESTAMP(6)
-            WHERE deleted_at IS NULL AND status IN ('sent','due','partially_paid') AND due_date < UTC_DATE()
+            SET status = 'overdue', updated_at = (NOW() AT TIME ZONE 'UTC')
+            WHERE deleted_at IS NULL AND status IN ('sent','due','partially_paid') AND due_date < (NOW() AT TIME ZONE 'UTC')::date
             """;
         if (orgId.HasValue) sql += " AND org_id = @OrgId";
         return await factory.ExecuteAsync(sql, new { OrgId = orgId }, ct);

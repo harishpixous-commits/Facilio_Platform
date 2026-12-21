@@ -3,6 +3,7 @@ using Facilio.BAL.Services;
 using Facilio.DAL;
 using Facilio.Model.Dtos;
 using Facilio.Utils.Mail;
+using Npgsql;
 
 namespace Facilio.BAL.Jobs;
 
@@ -18,7 +19,7 @@ internal static class JobOrgs
         public Guid? OwnerId { get; set; }
     }
 
-    internal static Task<IReadOnlyList<Org>> AllAsync(MySqlConnectionFactory factory, CancellationToken ct) =>
+    internal static Task<IReadOnlyList<Org>> AllAsync(DbConnectionFactory factory, CancellationToken ct) =>
         factory.QueryAsync<Org>("""
             SELECT o.id AS Id, o.name AS Name, o.timezone AS Timezone,
                    (SELECT u.id FROM users u
@@ -37,7 +38,7 @@ internal static class JobOrgs
 /// unnoticed); leases past their end date become "expired"; and spaces record the
 /// day they became vacant (vacancy days are counted from it).
 /// </summary>
-public sealed class NightlyStatusJob(MySqlConnectionFactory factory, NotificationService notifications) : IBackgroundJob
+public sealed class NightlyStatusJob(DbConnectionFactory factory, NotificationService notifications) : IBackgroundJob
 {
     public string Key => "billing.nightly";
 
@@ -69,7 +70,7 @@ public sealed class NightlyStatusJob(MySqlConnectionFactory factory, Notificatio
             var args = new { OrgId = org.Id, Today = today };
 
             overdue += await factory.ExecuteAsync("""
-                UPDATE invoices SET status = 'overdue', updated_at = UTC_TIMESTAMP(6)
+                UPDATE invoices SET status = 'overdue', updated_at = (NOW() AT TIME ZONE 'UTC')
                 WHERE org_id = @OrgId AND deleted_at IS NULL AND status IN ('sent','due','partially_paid')
                   AND balance_due > 0 AND due_date < @Today
                 """, args, ct);
@@ -90,24 +91,24 @@ public sealed class NightlyStatusJob(MySqlConnectionFactory factory, Notificatio
                 var feeAmount = Math.Round(inv.Subtotal * inv.LateFeePct / 100m, 2);
                 if (feeAmount <= 0) continue;
                 var claimed = await factory.ExecuteAsync("""
-                    UPDATE invoices SET late_fee_applied_at = UTC_TIMESTAMP(6)
+                    UPDATE invoices SET late_fee_applied_at = (NOW() AT TIME ZONE 'UTC')
                     WHERE id = @Id AND late_fee_applied_at IS NULL
                     """, new { inv.Id }, ct);
                 if (claimed == 0) continue;
                 await factory.ExecuteAsync("""
                     INSERT INTO invoice_items (id, org_id, invoice_id, charge_type, description, quantity, rate, amount, sort_order)
-                    VALUES (UUID(), @OrgId, @InvoiceId, 'late_fee', @Desc, 1, @Rate, @Rate, 999)
+                    VALUES (gen_random_uuid()::text, @OrgId, @InvoiceId, 'late_fee', @Desc, 1, @Rate, @Rate, 999)
                     """, new { inv.OrgId, InvoiceId = inv.Id, Rate = feeAmount, Desc = $"Late fee ({inv.LateFeePct}%)" }, ct);
                 await factory.ExecuteAsync("""
                     UPDATE invoices SET subtotal = subtotal + @Fee, grand_total = grand_total + @Fee,
-                           balance_due = balance_due + @Fee, updated_at = UTC_TIMESTAMP(6)
+                           balance_due = balance_due + @Fee, updated_at = (NOW() AT TIME ZONE 'UTC')
                     WHERE id = @Id
                     """, new { inv.Id, Fee = feeAmount }, ct);
                 lateFees++;
             }
 
             expired += await factory.ExecuteAsync("""
-                UPDATE leases SET status = 'expired', updated_at = UTC_TIMESTAMP(6)
+                UPDATE leases SET status = 'expired', updated_at = (NOW() AT TIME ZONE 'UTC')
                 WHERE org_id = @OrgId AND deleted_at IS NULL AND status IN ('active','expiring') AND end_date < @Today
                 """, args, ct);
 
@@ -115,14 +116,14 @@ public sealed class NightlyStatusJob(MySqlConnectionFactory factory, Notificatio
                 SELECT l.id AS Id, l.lease_no AS LeaseNo, c.name AS CustomerName, l.end_date AS EndDate
                 FROM leases l JOIN customers c ON c.id = l.customer_id
                 WHERE l.org_id = @OrgId AND l.deleted_at IS NULL AND l.status IN ('active','expiring')
-                  AND l.end_date BETWEEN @Today AND DATE_ADD(@Today, INTERVAL 90 DAY)
+                  AND l.end_date BETWEEN @Today AND (@Today + (90) * INTERVAL '1 day')
                   AND l.renewal_alerted_at IS NULL
                 """, args, ct);
             foreach (var lease in renewals)
             {
                 // Claim the alert first, so a second run (or a second server) cannot send it again.
                 var claimed = await factory.ExecuteAsync("""
-                    UPDATE leases SET status = 'expiring', renewal_alerted_at = UTC_TIMESTAMP(6)
+                    UPDATE leases SET status = 'expiring', renewal_alerted_at = (NOW() AT TIME ZONE 'UTC')
                     WHERE id = @Id AND renewal_alerted_at IS NULL
                     """, new { lease.Id }, ct);
                 if (claimed == 0) continue;
@@ -155,7 +156,7 @@ public sealed class NightlyStatusJob(MySqlConnectionFactory factory, Notificatio
 /// its active leases through BillingService, which never bills a lease twice for
 /// one month. Runs daily so a missed day is caught up on the next run.
 /// </summary>
-public sealed class MonthlyBillJob(MySqlConnectionFactory factory, BillingService billing) : IBackgroundJob
+public sealed class MonthlyBillJob(DbConnectionFactory factory, BillingService billing) : IBackgroundJob
 {
     public string Key => "billing.generate";
 
@@ -202,7 +203,7 @@ public sealed class MonthlyBillJob(MySqlConnectionFactory factory, BillingServic
 /// and the billing team sees each one in the app. Every notice is logged in
 /// payment_reminders; its unique (invoice, notice) key stops repeats.
 /// </summary>
-public sealed class PaymentReminderJob(MySqlConnectionFactory factory, NotificationService notifications, IEmailSender mail,
+public sealed class PaymentReminderJob(DbConnectionFactory factory, NotificationService notifications, IEmailSender mail,
     OrgAdminService admin)
     : IBackgroundJob
 {
@@ -253,8 +254,9 @@ public sealed class PaymentReminderJob(MySqlConnectionFactory factory, Notificat
 
                 // Claim the notice; the unique key makes a second run a no-op.
                 var claimed = await factory.ExecuteAsync("""
-                    INSERT IGNORE INTO payment_reminders (id, org_id, invoice_id, channel, notice_no, sent_at, status)
-                    VALUES (UUID(), @OrgId, @InvoiceId, 'email', @Notice, UTC_TIMESTAMP(6), 'sent')
+                    INSERT INTO payment_reminders (id, org_id, invoice_id, channel, notice_no, sent_at, status)
+                    VALUES (gen_random_uuid()::text, @OrgId, @InvoiceId, 'email', @Notice, (NOW() AT TIME ZONE 'UTC'), 'sent')
+                    ON CONFLICT DO NOTHING
                     """, new { OrgId = org.Id, InvoiceId = inv.Id, Notice = notice }, ct);
                 if (claimed == 0) continue;
 
@@ -301,7 +303,7 @@ public sealed class PaymentReminderJob(MySqlConnectionFactory factory, Notificat
 /// open 5 days after it was due is escalated once, through QuotationService (a new
 /// escalate follow-up for the owner), and the sales team is told.
 /// </summary>
-public sealed class FollowUpEscalationJob(MySqlConnectionFactory factory, QuotationService quotations,
+public sealed class FollowUpEscalationJob(DbConnectionFactory factory, QuotationService quotations,
     NotificationService notifications) : IBackgroundJob
 {
     public string Key => "quotations.escalate";
@@ -324,7 +326,7 @@ public sealed class FollowUpEscalationJob(MySqlConnectionFactory factory, Quotat
             FROM quotation_followups f
             JOIN quotations q ON q.id = f.quotation_id AND q.deleted_at IS NULL
             WHERE f.done_at IS NULL AND f.escalated_at IS NULL AND f.action <> 'escalate'
-              AND f.due_at < DATE_SUB(UTC_TIMESTAMP(6), INTERVAL @Days DAY)
+              AND f.due_at < ((NOW() AT TIME ZONE 'UTC') - (@Days) * INTERVAL '1 day')
               AND q.status NOT IN ('accepted','rejected','expired')
             LIMIT 500
             """, new { Days = OverdueDays }, ct);
@@ -333,7 +335,7 @@ public sealed class FollowUpEscalationJob(MySqlConnectionFactory factory, Quotat
         foreach (var f in due)
         {
             var claimed = await factory.ExecuteAsync(
-                "UPDATE quotation_followups SET escalated_at = UTC_TIMESTAMP(6) WHERE id = @Id AND escalated_at IS NULL", new { f.Id }, ct);
+                "UPDATE quotation_followups SET escalated_at = (NOW() AT TIME ZONE 'UTC') WHERE id = @Id AND escalated_at IS NULL", new { f.Id }, ct);
             if (claimed == 0 || owners.GetValueOrDefault(f.OrgId) is not Guid by) continue;
             var days = (int)(DateTime.UtcNow - f.DueAt).TotalDays;
             var result = await quotations.EscalateAsync(f.OrgId, f.QuotationId, by,
@@ -352,7 +354,7 @@ public sealed class FollowUpEscalationJob(MySqlConnectionFactory factory, Quotat
 /// are removed for good, table by table. A record that other data still points to
 /// (for example a quotation behind a lease) is kept; the result says how many.
 /// </summary>
-public sealed class ArchivePurgeJob(MySqlConnectionFactory factory) : IBackgroundJob
+public sealed class ArchivePurgeJob(DbConnectionFactory factory) : IBackgroundJob
 {
     public string Key => "archive.purge";
     public const int KeepDays = 90;
@@ -379,26 +381,25 @@ public sealed class ArchivePurgeJob(MySqlConnectionFactory factory) : IBackgroun
             {
                 ids = await factory.QueryAsync<IdRow>($"""
                     SELECT id AS Id FROM {table}
-                    WHERE deleted_at IS NOT NULL AND deleted_at < DATE_SUB(UTC_TIMESTAMP(6), INTERVAL {KeepDays} DAY)
+                    WHERE deleted_at IS NOT NULL AND deleted_at < ((NOW() AT TIME ZONE 'UTC') - ({KeepDays}) * INTERVAL '1 day')
                     LIMIT 1000
                     """, null, ct);
             }
-            catch (MySqlConnector.MySqlException) { continue; } // table not present in this installation
+            catch (Npgsql.PostgresException) { continue; } // table not present in this installation
             foreach (var row in ids)
             {
                 try
                 {
                     purged += await factory.ExecuteAsync($"DELETE FROM {table} WHERE id = @Id AND deleted_at IS NOT NULL", new { row.Id }, ct);
                 }
-                catch (MySqlConnector.MySqlException ex) when (ex.ErrorCode == MySqlConnector.MySqlErrorCode.RowIsReferenced2
-                                                              || ex.ErrorCode == MySqlConnector.MySqlErrorCode.RowIsReferenced)
+                catch (Npgsql.PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
                 {
                     kept++; // still referenced: keep it
                 }
             }
         }
         purged += await factory.ExecuteAsync(
-            "DELETE FROM record_archive WHERE state = 'deleted' AND purge_after IS NOT NULL AND purge_after < UTC_TIMESTAMP(6)", null, ct);
+            "DELETE FROM record_archive WHERE state = 'deleted' AND purge_after IS NOT NULL AND purge_after < (NOW() AT TIME ZONE 'UTC')", null, ct);
         return new JobResult(purged, purged + kept == 0
             ? "Nothing old enough to purge."
             : $"Removed {purged} record(s) deleted over {KeepDays} days ago; kept {kept} still in use.");

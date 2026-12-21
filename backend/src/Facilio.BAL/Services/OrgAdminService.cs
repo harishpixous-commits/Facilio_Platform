@@ -13,7 +13,7 @@ namespace Facilio.BAL.Services;
 /// AuthRepository (permissions of a switched-off module count for nobody), so the
 /// menu, the route guard and the API follow without further code.
 /// </summary>
-public sealed partial class OrgAdminService(MySqlConnectionFactory factory, FileService files, AuditService audit)
+public sealed partial class OrgAdminService(DbConnectionFactory factory, FileService files, AuditService audit)
 {
     public static readonly (string Key, string Label, string Covers)[] Modules =
     [
@@ -83,7 +83,7 @@ public sealed partial class OrgAdminService(MySqlConnectionFactory factory, File
             if (before[key] == item.Enabled) continue;
             await factory.ExecuteAsync("""
                 INSERT INTO org_modules (org_id, module_key, enabled, updated_by) VALUES (@OrgId, @Key, @Enabled, @UserId)
-                ON DUPLICATE KEY UPDATE enabled = VALUES(enabled), updated_by = VALUES(updated_by)
+                ON CONFLICT (org_id, module_key) DO UPDATE SET enabled = EXCLUDED.enabled, updated_by = EXCLUDED.updated_by
                 """, new { OrgId = orgId, Key = key, item.Enabled, UserId = userId }, ct);
             changes.Add($"{Modules.First(m => m.Key == key).Label} {(item.Enabled ? "on" : "off")}");
         }
@@ -121,10 +121,10 @@ public sealed partial class OrgAdminService(MySqlConnectionFactory factory, File
             try
             {
                 last = await factory.ScalarAsync<string>(
-                    $"SELECT {column} FROM {table} WHERE org_id = @OrgId AND {column} LIKE @Pattern ORDER BY CAST(SUBSTRING_INDEX({column}, '-', -1) AS UNSIGNED) DESC LIMIT 1",
+                    $"SELECT {column} FROM {table} WHERE org_id = @OrgId AND {column} LIKE @Pattern ORDER BY (substring({column} from '[0-9]+$'))::bigint DESC LIMIT 1",
                     new { OrgId = orgId, Pattern = scope + "%" }, ct);
             }
-            catch (MySqlConnector.MySqlException) { /* table not in this installation */ }
+            catch (Npgsql.PostgresException) { /* table not in this installation */ }
             list.Add(new NumberFormatDto
             {
                 DocType = d.DocType, Label = d.Label, Prefix = prefix, Pad = pad, Yearly = yearly, Custom = custom,
@@ -167,7 +167,7 @@ public sealed partial class OrgAdminService(MySqlConnectionFactory factory, File
 
         await factory.ExecuteAsync("""
             INSERT INTO numbering_formats (org_id, doc_type, prefix, pad, yearly, updated_by) VALUES (@OrgId, @DocType, @Prefix, @Pad, @Yearly, @UserId)
-            ON DUPLICATE KEY UPDATE prefix = VALUES(prefix), pad = VALUES(pad), yearly = VALUES(yearly), updated_by = VALUES(updated_by)
+            ON CONFLICT (org_id, doc_type) DO UPDATE SET prefix = EXCLUDED.prefix, pad = EXCLUDED.pad, yearly = EXCLUDED.yearly, updated_by = EXCLUDED.updated_by
             """, new { OrgId = orgId, doc.DocType, Prefix = prefix, Pad = pad, Yearly = r.Yearly ?? doc.Yearly, UserId = userId }, ct);
         await audit.WriteAsync(orgId, userId, "settings", "numbering", "numbering_formats", null,
             $"{doc.Label}: {prefix}, {pad} digits{(r.Yearly ?? doc.Yearly ? ", restarting each year" : "")}", ct: ct);
@@ -253,9 +253,9 @@ public sealed partial class OrgAdminService(MySqlConnectionFactory factory, File
         await factory.ExecuteAsync("""
             INSERT INTO org_branding (org_id, display_name, legal_name, gstin, address, support_email, support_phone, website, logo_file_id, accent_color, email_footer, updated_by)
             VALUES (@OrgId, @Name, @Legal, @Gstin, @Address, @Email, @Phone, @Website, @Logo, @Accent, @Footer, @UserId)
-            ON DUPLICATE KEY UPDATE display_name = VALUES(display_name), legal_name = VALUES(legal_name), gstin = VALUES(gstin), address = VALUES(address),
-                support_email = VALUES(support_email), support_phone = VALUES(support_phone), website = VALUES(website),
-                logo_file_id = VALUES(logo_file_id), accent_color = VALUES(accent_color), email_footer = VALUES(email_footer), updated_by = VALUES(updated_by)
+            ON CONFLICT (org_id) DO UPDATE SET display_name = EXCLUDED.display_name, legal_name = EXCLUDED.legal_name, gstin = EXCLUDED.gstin, address = EXCLUDED.address,
+                support_email = EXCLUDED.support_email, support_phone = EXCLUDED.support_phone, website = EXCLUDED.website,
+                logo_file_id = EXCLUDED.logo_file_id, accent_color = EXCLUDED.accent_color, email_footer = EXCLUDED.email_footer, updated_by = EXCLUDED.updated_by
             """, new
         {
             OrgId = orgId, Name = name, Legal = Clean(r.LegalName, 160, "LegalName"), Gstin = gstin, Address = Clean(r.Address, 400, "Address"),

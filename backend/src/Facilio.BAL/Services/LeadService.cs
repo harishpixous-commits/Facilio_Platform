@@ -15,7 +15,7 @@ public sealed class LeadService(
     NumberingService numbering,
     NotificationService notifications,
     AuditService audit,
-    MySqlConnectionFactory factory)
+    DbConnectionFactory factory)
 {
     public async Task<ServiceResult> ChangeStageAsync(Guid orgId, Guid leadId, LeadStageChangeRequest request,
         Guid userId, CancellationToken ct = default)

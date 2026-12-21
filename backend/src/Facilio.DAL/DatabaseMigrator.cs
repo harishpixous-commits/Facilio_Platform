@@ -6,7 +6,7 @@ namespace Facilio.DAL;
 /// Applies database/migrations/*.sql in filename order, once each, recording
 /// the version in schema_migrations (versioned migrations, CLAUDE.md Phase 2).
 /// </summary>
-public sealed class DatabaseMigrator(MySqlConnectionFactory factory)
+public sealed class DatabaseMigrator(DbConnectionFactory factory)
 {
     public async Task<IReadOnlyList<string>> MigrateAsync(string contentRoot, CancellationToken ct = default)
     {
@@ -23,9 +23,9 @@ public sealed class DatabaseMigrator(MySqlConnectionFactory factory)
             command.CommandText = """
                 CREATE TABLE IF NOT EXISTS schema_migrations (
                   version    VARCHAR(200) NOT NULL,
-                  applied_at DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+                  applied_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
                   PRIMARY KEY (version)
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+                );
                 """;
             await command.ExecuteNonQueryAsync(ct);
         }

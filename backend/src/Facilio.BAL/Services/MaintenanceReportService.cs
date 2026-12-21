@@ -19,7 +19,7 @@ namespace Facilio.BAL.Services;
 /// Periods are the organisation's calendar days, both ends included; they are
 /// turned into UTC bounds once, so indexes on created_at / completed_at are used.
 /// </summary>
-public sealed class MaintenanceReportService(MySqlConnectionFactory factory)
+public sealed class MaintenanceReportService(DbConnectionFactory factory)
 {
     public const int MaxDays = 366;
     private const string Done = "t.status IN ('completed','verified')";
@@ -138,7 +138,7 @@ public sealed class MaintenanceReportService(MySqlConnectionFactory factory)
         var raised = await factory.QuerySingleAsync<SummaryRow>($"""
             SELECT COUNT(1) AS Created,
                    ROUND(AVG(CASE WHEN t.responded_at IS NOT NULL
-                                  THEN TIMESTAMPDIFF(MINUTE, t.created_at, t.responded_at) / 60 END), 1) AS FirstResponseHours,
+                                  THEN FLOOR(EXTRACT(EPOCH FROM ((t.responded_at) - (t.created_at))) / 60)::bigint / 60 END), 1) AS FirstResponseHours,
                    SUM(t.response_due_at IS NOT NULL AND t.responded_at IS NOT NULL) AS ResponseMeasured,
                    SUM(t.response_due_at IS NOT NULL AND t.responded_at IS NOT NULL AND t.responded_at <= t.response_due_at) AS ResponseOnTime
             FROM maintenance_tasks t
@@ -147,7 +147,7 @@ public sealed class MaintenanceReportService(MySqlConnectionFactory factory)
 
         var done = await factory.QuerySingleAsync<DoneRow>($"""
             SELECT COUNT(1) AS Completed,
-                   ROUND(AVG(TIMESTAMPDIFF(MINUTE, t.created_at, t.completed_at) / 60), 1) AS MttrHours,
+                   ROUND(AVG(FLOOR(EXTRACT(EPOCH FROM ((t.completed_at) - (t.created_at))) / 60)::bigint / 60), 1) AS MttrHours,
                    SUM(t.sla_due_at IS NOT NULL) AS SlaMeasured,
                    SUM(t.sla_due_at IS NOT NULL AND t.completed_at <= t.sla_due_at) AS SlaOnTime,
                    COALESCE(SUM(t.labour_cost), 0) AS LabourCost,
@@ -160,7 +160,7 @@ public sealed class MaintenanceReportService(MySqlConnectionFactory factory)
 
         var now = await factory.QuerySingleAsync<NowRow>($"""
             SELECT COUNT(1) AS OpenNow,
-                   SUM(t.status = 'overdue' OR t.due_date < @Today OR (t.sla_due_at < UTC_TIMESTAMP(6) AND t.on_hold_since IS NULL)) AS OverdueNow
+                   SUM(t.status = 'overdue' OR t.due_date < @Today OR (t.sla_due_at < (NOW() AT TIME ZONE 'UTC') AND t.on_hold_since IS NULL)) AS OverdueNow
             FROM maintenance_tasks t
             WHERE {OpenStatus}{w.Filter}
             """, w.Args, ct) ?? new NowRow();
@@ -168,7 +168,7 @@ public sealed class MaintenanceReportService(MySqlConnectionFactory factory)
         // Preventive work due in the period; on time = finished by the end of its due day.
         var pm = await factory.QuerySingleAsync<PmRow>($"""
             SELECT COUNT(1) AS PmDue,
-                   SUM({Done} AND DATE(DATE_ADD(t.completed_at, INTERVAL @Offset MINUTE)) <= COALESCE(t.pm_due_date, t.due_date)) AS PmOnTime
+                   SUM({Done} AND DATE((t.completed_at + (@Offset) * INTERVAL '1 minute')) <= COALESCE(t.pm_due_date, t.due_date)) AS PmOnTime
             FROM maintenance_tasks t
             WHERE t.pm_schedule_id IS NOT NULL AND t.status <> 'cancelled'
               AND COALESCE(t.pm_due_date, t.due_date) BETWEEN @FromDate AND @ToDate{w.Filter}
@@ -220,11 +220,11 @@ public sealed class MaintenanceReportService(MySqlConnectionFactory factory)
 
     private static string BucketSql(string grouping, string column)
     {
-        var local = $"DATE(DATE_ADD({column}, INTERVAL @Offset MINUTE))";
+        var local = $"(({column} + @Offset * INTERVAL '1 minute')::date)";
         return grouping switch
         {
-            "week" => $"DATE_SUB({local}, INTERVAL WEEKDAY({local}) DAY)",
-            "month" => $"DATE_SUB({local}, INTERVAL DAYOFMONTH({local}) - 1 DAY)",
+            "week" => $"(date_trunc('week', {local})::date)",
+            "month" => $"(date_trunc('month', {local})::date)",
             _ => local
         };
     }
@@ -274,7 +274,7 @@ public sealed class MaintenanceReportService(MySqlConnectionFactory factory)
                    COUNT(1) AS WorkOrders,
                    SUM({Done}) AS Completed,
                    SUM({OpenStatus}) AS Open,
-                   ROUND(AVG(CASE WHEN {Done} THEN TIMESTAMPDIFF(MINUTE, t.created_at, t.completed_at) / 60 END), 1) AS AvgHours,
+                   ROUND(AVG(CASE WHEN {Done} THEN FLOOR(EXTRACT(EPOCH FROM ((t.completed_at) - (t.created_at))) / 60)::bigint / 60 END), 1) AS AvgHours,
                    ROUND(100 * SUM({Done} AND t.completed_at <= COALESCE(t.sla_due_at, TIMESTAMP(t.due_date, '23:59:59')))
                          / NULLIF(SUM({Done} AND t.completed_at IS NOT NULL AND COALESCE(t.sla_due_at, t.due_date) IS NOT NULL), 0), 1) AS OnTime,
                    COALESCE(SUM(GREATEST(COALESCE(t.actual_cost, 0), COALESCE(t.labour_cost, 0) + COALESCE(t.parts_cost, 0))), 0) AS Cost
@@ -294,10 +294,10 @@ public sealed class MaintenanceReportService(MySqlConnectionFactory factory)
         var sql = $"""
             SELECT u.id AS UserId, u.full_name AS Name,
                    SUM({OpenStatus}) AS OpenNow,
-                   SUM({OpenStatus} AND (t.status = 'overdue' OR t.due_date < @Today OR (t.sla_due_at < UTC_TIMESTAMP(6) AND t.on_hold_since IS NULL))) AS OverdueNow,
+                   SUM({OpenStatus} AND (t.status = 'overdue' OR t.due_date < @Today OR (t.sla_due_at < (NOW() AT TIME ZONE 'UTC') AND t.on_hold_since IS NULL))) AS OverdueNow,
                    SUM({Done} AND t.completed_at >= @FromUtc AND t.completed_at < @ToUtc) AS Completed,
                    ROUND(AVG(CASE WHEN {Done} AND t.completed_at >= @FromUtc AND t.completed_at < @ToUtc
-                                  THEN TIMESTAMPDIFF(MINUTE, t.created_at, t.completed_at) / 60 END), 1) AS AvgHours,
+                                  THEN FLOOR(EXTRACT(EPOCH FROM ((t.completed_at) - (t.created_at))) / 60)::bigint / 60 END), 1) AS AvgHours,
                    ROUND(100 * SUM({Done} AND t.completed_at >= @FromUtc AND t.completed_at < @ToUtc
                                    AND t.completed_at <= COALESCE(t.sla_due_at, TIMESTAMP(t.due_date, '23:59:59')))
                          / NULLIF(SUM({Done} AND t.completed_at >= @FromUtc AND t.completed_at < @ToUtc
@@ -436,11 +436,11 @@ public sealed class MaintenanceReportService(MySqlConnectionFactory factory)
         var rows = await factory.QueryAsync<WorkOrderLine>($"""
             SELECT t.task_no AS TaskNo, COALESCE(t.title, t.location_text) AS Title, b.name AS Building, a.name AS Asset,
                    t.category AS Category, t.priority AS Priority, t.status AS Status, u.full_name AS AssignedTo, v.name AS Vendor,
-                   DATE_ADD(t.created_at, INTERVAL @Offset MINUTE) AS CreatedAt,
-                   DATE_ADD(t.completed_at, INTERVAL @Offset MINUTE) AS CompletedAt,
-                   ROUND(TIMESTAMPDIFF(MINUTE, t.created_at, t.completed_at) / 60, 1) AS Hours,
+                   (t.created_at + (@Offset) * INTERVAL '1 minute') AS CreatedAt,
+                   (t.completed_at + (@Offset) * INTERVAL '1 minute') AS CompletedAt,
+                   ROUND(FLOOR(EXTRACT(EPOCH FROM ((t.completed_at) - (t.created_at))) / 60)::bigint / 60, 1) AS Hours,
                    CASE WHEN t.sla_due_at IS NULL THEN NULL
-                        WHEN COALESCE(t.completed_at, UTC_TIMESTAMP(6)) <= t.sla_due_at THEN 'met' ELSE 'missed' END AS Sla,
+                        WHEN COALESCE(t.completed_at, (NOW() AT TIME ZONE 'UTC')) <= t.sla_due_at THEN 'met' ELSE 'missed' END AS Sla,
                    GREATEST(COALESCE(t.actual_cost, 0), COALESCE(t.labour_cost, 0) + COALESCE(t.parts_cost, 0)) AS Cost
             FROM maintenance_tasks t
             LEFT JOIN buildings b ON b.id = t.building_id
@@ -514,8 +514,8 @@ public sealed class MaintenanceReportService(MySqlConnectionFactory factory)
 
         await factory.ExecuteAsync("""
             INSERT INTO maintenance_report_subscriptions (id, org_id, user_id, frequency, building_id)
-            VALUES (UUID(), @OrgId, @UserId, @Frequency, @BuildingId)
-            ON DUPLICATE KEY UPDATE frequency = VALUES(frequency), building_id = VALUES(building_id)
+            VALUES (gen_random_uuid()::text, @OrgId, @UserId, @Frequency, @BuildingId)
+            ON CONFLICT (org_id, user_id) DO UPDATE SET frequency = EXCLUDED.frequency, building_id = EXCLUDED.building_id
             """, new { OrgId = orgId, UserId = userId, Frequency = frequency, request.BuildingId }, ct);
         return ServiceResult<ReportSubscriptionDto>.Success(await GetSubscriptionAsync(orgId, userId, mailConfigured, ct));
     }

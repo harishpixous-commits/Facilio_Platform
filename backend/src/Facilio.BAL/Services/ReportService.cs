@@ -4,6 +4,7 @@ using Facilio.Model.Common;
 using Facilio.Model.Dtos;
 using Facilio.Model.Entities;
 using Facilio.Utils.Formatting;
+using Npgsql;
 
 namespace Facilio.BAL.Services;
 
@@ -20,7 +21,7 @@ namespace Facilio.BAL.Services;
 public sealed class ReportService(
     CrudRepository<SavedReport> saved,
     CrudRepository<ExportJob> jobs,
-    MySqlConnectionFactory factory,
+    DbConnectionFactory factory,
     FileService files,
     NotificationService notifications,
     AuditService audit,
@@ -368,9 +369,9 @@ public sealed class ReportService(
     public async Task<(int Built, int Failed, int Expired)> BuildQueuedAsync(CancellationToken ct = default)
     {
         await factory.ExecuteAsync("""
-            UPDATE export_jobs SET status = 'failed', finished_at = UTC_TIMESTAMP(6),
+            UPDATE export_jobs SET status = 'failed', finished_at = (NOW() AT TIME ZONE 'UTC'),
                    error = 'The export stopped before it finished. Please ask for it again.'
-            WHERE status = 'running' AND started_at < UTC_TIMESTAMP(6) - INTERVAL 30 MINUTE
+            WHERE status = 'running' AND started_at < (NOW() AT TIME ZONE 'UTC') - INTERVAL 30 MINUTE
             """, null, ct);
 
         int built = 0, failed = 0;
@@ -382,7 +383,7 @@ public sealed class ReportService(
             if (next is null) break;
             // Claim it; another server that got there first wins.
             var claimed = await factory.ExecuteAsync("""
-                UPDATE export_jobs SET status = 'running', started_at = UTC_TIMESTAMP(6)
+                UPDATE export_jobs SET status = 'running', started_at = (NOW() AT TIME ZONE 'UTC')
                 WHERE id = @Id AND status = 'queued'
                 """, new { next.Id }, ct);
             if (claimed == 0) continue;
@@ -391,7 +392,7 @@ public sealed class ReportService(
         }
 
         var stale = await factory.QueryAsync<ExportRow>(ExportSelect +
-            " WHERE e.status = 'done' AND e.expires_at < UTC_TIMESTAMP(6)", null, ct);
+            " WHERE e.status = 'done' AND e.expires_at < (NOW() AT TIME ZONE 'UTC')", null, ct);
         foreach (var row in stale)
         {
             await factory.ExecuteAsync(
@@ -426,7 +427,7 @@ public sealed class ReportService(
             var stored = await files.SaveGeneratedAsync(job.OrgId, job.RequestedBy, file.Content, file.FileName, ct);
             await factory.ExecuteAsync("""
                 UPDATE export_jobs SET status = 'done', file_id = @FileId, row_count = @Rows, error = NULL,
-                       finished_at = UTC_TIMESTAMP(6), expires_at = UTC_TIMESTAMP(6) + INTERVAL 7 DAY
+                       finished_at = (NOW() AT TIME ZONE 'UTC'), expires_at = (NOW() AT TIME ZONE 'UTC') + INTERVAL 7 DAY
                 WHERE id = @Id
                 """, new { job.Id, FileId = stored.Id, Rows = count }, ct);
             await audit.WriteAsync(job.OrgId, job.RequestedBy, "reports", "export", "export_jobs", job.Id,
@@ -440,7 +441,7 @@ public sealed class ReportService(
         {
             var message = ex is InvalidOperationException ? ex.Message : "The export could not be built. Please try again.";
             await factory.ExecuteAsync("""
-                UPDATE export_jobs SET status = 'failed', error = @Error, finished_at = UTC_TIMESTAMP(6) WHERE id = @Id
+                UPDATE export_jobs SET status = 'failed', error = @Error, finished_at = (NOW() AT TIME ZONE 'UTC') WHERE id = @Id
                 """, new { job.Id, Error = message.Length > 400 ? message[..400] : message }, CancellationToken.None);
             await notifications.NotifyAsync(job.OrgId, job.RequestedBy, "documents",
                 $"Your {title.ToLowerInvariant()} export could not be built", message, "export_jobs", job.Id, CancellationToken.None);
@@ -474,7 +475,7 @@ public sealed class ReportService(
 
 public sealed class StartupSeeder(
     CrudRepository<User> users,
-    MySqlConnectionFactory factory,
+    DbConnectionFactory factory,
     DatabaseOptions options)
 {
     /// <summary>
@@ -496,32 +497,35 @@ public sealed class StartupSeeder(
         }
 
         const string prefs = """
-            INSERT IGNORE INTO notification_preferences (id, org_id, user_id, category, email, sms, push, in_app)
-            SELECT UUID(), u.org_id, u.id, c.category,
-                   c.category IN ('payments','maintenance','leads','quotations','documents','companies','operations'),
-                   0, c.category IN ('payments','maintenance','leads','quotations','documents','companies','operations'),
-                   c.category IN ('payments','maintenance','leads','quotations','documents','companies','operations')
+            INSERT INTO notification_preferences (id, org_id, user_id, category, email, sms, push, in_app)
+            SELECT gen_random_uuid()::text, u.org_id, u.id, c.category,
+                   (c.category IN ('payments','maintenance','leads','quotations','documents','companies','operations'))::int,
+                   0, (c.category IN ('payments','maintenance','leads','quotations','documents','companies','operations'))::int,
+                   (c.category IN ('payments','maintenance','leads','quotations','documents','companies','operations'))::int
             FROM users u
             CROSS JOIN (SELECT 'payments' AS category UNION ALL SELECT 'maintenance' UNION ALL SELECT 'leads'
                         UNION ALL SELECT 'quotations' UNION ALL SELECT 'operations' UNION ALL
                         SELECT 'documents' UNION ALL SELECT 'companies') c
             WHERE u.deleted_at IS NULL
+            ON CONFLICT DO NOTHING
             """;
         await factory.ExecuteAsync(prefs, null, ct);
 
         const string settings = """
-            INSERT IGNORE INTO notification_settings (id, org_id, user_id, digest)
-            SELECT UUID(), u.org_id, u.id, 'realtime' FROM users u WHERE u.deleted_at IS NULL
+            INSERT INTO notification_settings (id, org_id, user_id, digest)
+            SELECT gen_random_uuid()::text, u.org_id, u.id, 'realtime' FROM users u WHERE u.deleted_at IS NULL
+            ON CONFLICT DO NOTHING
             """;
         await factory.ExecuteAsync(settings, null, ct);
 
         const string billing = """
-            INSERT IGNORE INTO billing_settings
+            INSERT INTO billing_settings
               (id, org_id, building_id, billing_cycle, invoice_prefix, next_invoice_no, payment_due_days,
                late_fee_pct, gst_pct, auto_reminders, remind_before_days, accepted_methods)
-            SELECT UUID(), b.org_id, b.id, 'monthly', 'INV', 1, 10, 0, 18, 1, 3,
+            SELECT gen_random_uuid()::text, b.org_id, b.id, 'monthly', 'INV', 1, 10, 0, 18, 1, 3,
                    '["bank_transfer","upi"]'
             FROM buildings b WHERE b.deleted_at IS NULL
+            ON CONFLICT DO NOTHING
             """;
         await factory.ExecuteAsync(billing, null, ct);
     }
@@ -540,14 +544,14 @@ public sealed class StartupSeeder(
             SELECT d.id, o.id, d.email, d.full_name, d.role, 'active'
             FROM demo_accounts d
             CROSS JOIN (SELECT id FROM organizations ORDER BY created_at, id LIMIT 1) o
-            WHERE NOT EXISTS (SELECT 1 FROM users u WHERE u.email = d.email COLLATE utf8mb4_unicode_ci)
+            WHERE NOT EXISTS (SELECT 1 FROM users u WHERE LOWER(u.email) = LOWER(d.email))
             """;
         const string grantRoles = """
             INSERT INTO user_building_roles (id, org_id, user_id, building_id, role_id)
-            SELECT UUID(), u.org_id, u.id, NULL, r.id
+            SELECT gen_random_uuid()::text, u.org_id, u.id, NULL, r.id
             FROM demo_accounts d
-            JOIN users u ON u.email = d.email COLLATE utf8mb4_unicode_ci
-            JOIN roles r ON r.org_id = u.org_id AND r.name = d.role COLLATE utf8mb4_unicode_ci
+            JOIN users u ON LOWER(u.email) = LOWER(d.email)
+            JOIN roles r ON r.org_id = u.org_id AND LOWER(r.name) = LOWER(d.role)
             WHERE NOT EXISTS (SELECT 1 FROM user_building_roles x WHERE x.user_id = u.id)
             """;
         try
@@ -555,13 +559,13 @@ public sealed class StartupSeeder(
             await factory.ExecuteAsync(createUsers, null, ct);
             await factory.ExecuteAsync(grantRoles, null, ct);
         }
-        catch (MySqlConnector.MySqlException ex) when (ex.ErrorCode == MySqlConnector.MySqlErrorCode.NoSuchTable)
+        catch (Npgsql.PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UndefinedTable)
         {
             return; // demo_accounts not migrated: nothing to seed
         }
 
         var demo = await factory.QueryAsync<(Guid Id, Guid OrgId, string Password)>(
-            "SELECT u.id, u.org_id, d.password FROM demo_accounts d JOIN users u ON u.email = d.email COLLATE utf8mb4_unicode_ci",
+            "SELECT u.id, u.org_id, d.password FROM demo_accounts d JOIN users u ON LOWER(u.email) = LOWER(d.email)",
             null, ct);
         foreach (var (id, orgId, password) in demo)
         {

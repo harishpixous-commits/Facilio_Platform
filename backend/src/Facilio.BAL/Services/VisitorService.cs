@@ -19,7 +19,7 @@ namespace Facilio.BAL.Services;
 /// guests they host or registered. Times are stored in UTC; "today" is the
 /// organisation's calendar day.
 /// </summary>
-public sealed class VisitorService(MySqlConnectionFactory factory, NumberingService numbering,
+public sealed class VisitorService(DbConnectionFactory factory, NumberingService numbering,
     NotificationService notifications, AuditService audit, IEmailSender mail, OrgAdminService admin, FileService files)
 {
     public static readonly string[] Purposes = ["meeting", "interview", "delivery", "contractor", "vendor", "guest", "other"];
@@ -41,8 +41,8 @@ public sealed class VisitorService(MySqlConnectionFactory factory, NumberingServ
                v.expected_at AS ExpectedAt, v.expected_until AS ExpectedUntil, v.status AS Status,
                v.vehicle_no AS VehicleNo, v.notes AS Notes, v.checked_in_at AS CheckedInAt, v.checked_out_at AS CheckedOutAt,
                v.cancel_reason AS CancelReason, v.badge_token AS BadgeToken,
-               (v.status = 'checked_in' AND v.expected_until IS NOT NULL AND v.expected_until < UTC_TIMESTAMP(6)) AS Overstaying,
-               (v.status = 'expected' AND v.expected_at < DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 15 MINUTE)) AS Late
+               (v.status = 'checked_in' AND v.expected_until IS NOT NULL AND v.expected_until < (NOW() AT TIME ZONE 'UTC')) AS Overstaying,
+               (v.status = 'expected' AND v.expected_at < ((NOW() AT TIME ZONE 'UTC') - (15) * INTERVAL '1 minute')) AS Late
         FROM visitors v
         JOIN buildings b ON b.id = v.building_id
         LEFT JOIN users hu ON hu.id = v.host_user_id
@@ -115,7 +115,7 @@ public sealed class VisitorService(MySqlConnectionFactory factory, NumberingServ
         }
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            where.Append(" AND (v.full_name LIKE @Search OR v.company_name LIKE @Search OR v.phone LIKE @Search OR v.visitor_no LIKE @Search OR v.vehicle_no LIKE @Search)");
+            where.Append(" AND (v.full_name ILIKE @Search OR v.company_name ILIKE @Search OR v.phone ILIKE @Search OR v.visitor_no ILIKE @Search OR v.vehicle_no ILIKE @Search)");
             p.Add("Search", "%" + query.Search.Trim() + "%");
         }
         where.Append(Scope(scope, p));
@@ -145,7 +145,7 @@ public sealed class VisitorService(MySqlConnectionFactory factory, NumberingServ
             SELECT COALESCE(SUM(v.status = 'expected' AND v.expected_at >= @DayStart AND v.expected_at < @DayEnd), 0) AS ExpectedToday,
                    COALESCE(SUM(v.status = 'checked_in'), 0) AS OnSite,
                    COALESCE(SUM(v.status = 'checked_out' AND v.checked_out_at >= @DayStart AND v.checked_out_at < @DayEnd), 0) AS CheckedOutToday,
-                   COALESCE(SUM(v.status = 'checked_in' AND v.expected_until IS NOT NULL AND v.expected_until < UTC_TIMESTAMP(6)), 0) AS Overstaying,
+                   COALESCE(SUM(v.status = 'checked_in' AND v.expected_until IS NOT NULL AND v.expected_until < (NOW() AT TIME ZONE 'UTC')), 0) AS Overstaying,
                    COALESCE(SUM(v.status = 'no_show' AND v.expected_at >= @WeekStart), 0) AS NoShowsThisWeek
             FROM visitors v{where}
             """, p, ct) ?? new VisitorKpis();
@@ -277,13 +277,13 @@ public sealed class VisitorService(MySqlConnectionFactory factory, NumberingServ
         {
             case "check_in":
                 changed = await factory.ExecuteAsync("""
-                    UPDATE visitors SET status = 'checked_in', checked_in_at = UTC_TIMESTAMP(6), checked_in_by = @UserId
+                    UPDATE visitors SET status = 'checked_in', checked_in_at = (NOW() AT TIME ZONE 'UTC'), checked_in_by = @UserId
                     WHERE id = @Id AND org_id = @OrgId AND status IN ('expected','no_show')
                     """, new { Id = id, OrgId = orgId, UserId = userId }, ct);
                 break;
             case "check_out":
                 changed = await factory.ExecuteAsync("""
-                    UPDATE visitors SET status = 'checked_out', checked_out_at = UTC_TIMESTAMP(6), checked_out_by = @UserId
+                    UPDATE visitors SET status = 'checked_out', checked_out_at = (NOW() AT TIME ZONE 'UTC'), checked_out_by = @UserId
                     WHERE id = @Id AND org_id = @OrgId AND status = 'checked_in'
                     """, new { Id = id, OrgId = orgId, UserId = userId }, ct);
                 break;

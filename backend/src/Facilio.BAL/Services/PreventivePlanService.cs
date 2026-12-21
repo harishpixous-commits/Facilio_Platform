@@ -5,6 +5,7 @@ using Facilio.DAL;
 using Facilio.Model.Common;
 using Facilio.Model.Dtos;
 using Facilio.Model.Entities;
+using Npgsql;
 
 namespace Facilio.BAL.Services;
 
@@ -17,7 +18,7 @@ public sealed class PreventivePlanService(
     CrudRepository<PmSchedule> plans,
     WorkOrderService workOrders,
     AuditService audit,
-    MySqlConnectionFactory factory)
+    DbConnectionFactory factory)
 {
     public static readonly string[] Units = ["day", "week", "month", "year"];
     public static readonly string[] Types = ["preventive", "inspection", "amc_service", "cleaning", "repair"];
@@ -88,12 +89,12 @@ public sealed class PreventivePlanService(
         if (query.AssetId is { } asset) { where.Append(" AND p.asset_id = @AssetId"); p.Add("AssetId", asset); }
         if (query.Due is "week" or "month")
         {
-            where.Append(" AND p.active = 1 AND p.next_due <= DATE_ADD(UTC_DATE(), INTERVAL @Window DAY)");
+            where.Append(" AND p.active = 1 AND p.next_due <= ((NOW() AT TIME ZONE 'UTC')::date + (@Window) * INTERVAL '1 day')");
             p.Add("Window", query.Due == "week" ? 7 : 31);
         }
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            where.Append(" AND (p.title LIKE @Search OR a.name LIKE @Search OR a.asset_code LIKE @Search OR p.location_text LIKE @Search OR p.category LIKE @Search)");
+            where.Append(" AND (p.title ILIKE @Search OR a.name ILIKE @Search OR a.asset_code ILIKE @Search OR p.location_text ILIKE @Search OR p.category ILIKE @Search)");
             p.Add("Search", "%" + query.Search.Trim() + "%");
         }
 
@@ -116,9 +117,9 @@ public sealed class PreventivePlanService(
             SELECT
               (SELECT COUNT(1) FROM pm_schedules WHERE org_id = @OrgId AND deleted_at IS NULL AND active = 1) AS ActivePlans,
               (SELECT COUNT(1) FROM pm_schedules WHERE org_id = @OrgId AND deleted_at IS NULL AND active = 1
-                 AND next_due <= DATE_ADD(UTC_DATE(), INTERVAL 7 DAY)) AS DueThisWeek,
+                 AND next_due <= ((NOW() AT TIME ZONE 'UTC')::date + (7) * INTERVAL '1 day')) AS DueThisWeek,
               (SELECT COUNT(1) FROM maintenance_tasks WHERE org_id = @OrgId AND deleted_at IS NULL AND pm_schedule_id IS NOT NULL
-                 AND created_at >= DATE_FORMAT(UTC_DATE(), '%Y-%m-01')) AS GeneratedThisMonth,
+                 AND created_at >= date_trunc('month', ((NOW() AT TIME ZONE 'UTC')::date))::date) AS GeneratedThisMonth,
               (SELECT COUNT(1) FROM maintenance_tasks WHERE org_id = @OrgId AND deleted_at IS NULL AND pm_schedule_id IS NOT NULL
                  AND status NOT IN ('completed','verified','cancelled')) AS OpenPreventive
             """, new { OrgId = orgId }, ct) ?? new PmKpis();
@@ -347,7 +348,7 @@ public sealed class PreventivePlanService(
         var due = await factory.QueryAsync<PmSchedule>("""
             SELECT * FROM pm_schedules
             WHERE org_id = @OrgId AND deleted_at IS NULL AND active = 1 AND trigger_type = 'time' AND next_due IS NOT NULL
-              AND DATE_SUB(next_due, INTERVAL lead_days DAY) <= @Today
+              AND (next_due - (lead_days) * INTERVAL '1 day') <= @Today
               AND (end_date IS NULL OR next_due <= end_date)
             """, new { OrgId = orgId, Today = today.Date }, ct);
 
@@ -465,7 +466,7 @@ public sealed class PreventivePlanService(
             plan.LastTaskId = result.Value!.Summary.Id;
             return (true, null);
         }
-        catch (MySqlConnector.MySqlException ex) when (ex.ErrorCode == MySqlConnector.MySqlErrorCode.DuplicateKeyEntry)
+        catch (Npgsql.PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
         {
             // Another instance created it a moment ago.
             plan.LastGeneratedDue = dueDate.Date;

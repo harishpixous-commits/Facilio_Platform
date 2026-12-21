@@ -31,7 +31,7 @@ public sealed class AiOptions
 public sealed class AiService(
     CrudRepository<AiQuery> queries,
     CrudRepository<AiInsight> insights,
-    MySqlConnectionFactory factory,
+    DbConnectionFactory factory,
     AiOptions options)
 {
     public static readonly string[] QuickPrompts =
@@ -98,7 +98,7 @@ public sealed class AiService(
                 SELECT COUNT(1) AS Count, COALESCE(SUM(amount), 0) AS Amount
                 FROM payments
                 WHERE org_id = @OrgId AND deleted_at IS NULL AND status = 'paid'
-                  AND paid_on >= DATE_FORMAT(UTC_DATE(), '%Y-%m-01')
+                  AND paid_on >= date_trunc('month', ((NOW() AT TIME ZONE 'UTC')::date))::date
                 """;
             var row = await factory.QuerySingleAsync<(int Count, decimal Amount)>(sql, new { OrgId = orgId }, ct);
             facts.Add(new AiFact { Label = "Payments this month", Value = row.Count.ToString() });
@@ -113,7 +113,7 @@ public sealed class AiService(
                 SELECT COUNT(1) AS Count, COALESCE(SUM(monthly_rent), 0) AS Rent
                 FROM leases WHERE org_id = @OrgId AND deleted_at IS NULL
                   AND status IN ('active','expiring')
-                  AND end_date BETWEEN UTC_DATE() AND DATE_ADD(UTC_DATE(), INTERVAL 90 DAY)
+                  AND end_date BETWEEN (NOW() AT TIME ZONE 'UTC')::date AND ((NOW() AT TIME ZONE 'UTC')::date + (90) * INTERVAL '1 day')
                 """;
             var row = await factory.QuerySingleAsync<(int Count, decimal Rent)>(sql, new { OrgId = orgId }, ct);
             facts.Add(new AiFact { Label = "Leases expiring in 90 days", Value = row.Count.ToString() });
@@ -146,7 +146,7 @@ public sealed class AiService(
             const string sql = """
                 SELECT COUNT(1) AS Count, COALESCE(SUM(estimated_cost), 0) AS Cost
                 FROM maintenance_tasks WHERE org_id = @OrgId AND deleted_at IS NULL
-                  AND status IN ('scheduled','in_progress','overdue') AND due_date < UTC_DATE()
+                  AND status IN ('scheduled','in_progress','overdue') AND due_date < (NOW() AT TIME ZONE 'UTC')::date
                 """;
             var row = await factory.QuerySingleAsync<(int Count, decimal Cost)>(sql, new { OrgId = orgId }, ct);
             facts.Add(new AiFact { Label = "Overdue tasks", Value = row.Count.ToString() });
@@ -275,13 +275,13 @@ public sealed class AiService(
         } catch { /* skip */ }
         try
         {
-            var woSql = "SELECT COUNT(1) AS C FROM maintenance_tasks WHERE org_id=@O AND deleted_at IS NULL AND status IN ('scheduled','in_progress','overdue') AND due_date < UTC_DATE()";
+            var woSql = "SELECT COUNT(1) AS C FROM maintenance_tasks WHERE org_id=@O AND deleted_at IS NULL AND status IN ('scheduled','in_progress','overdue') AND due_date < (NOW() AT TIME ZONE 'UTC')::date";
             var w = await factory.QuerySingleAsync<int>(woSql, new { O = orgId }, ct);
             if (w > 0) parts.Add($"Overdue maintenance tasks: {w}");
         } catch { /* skip */ }
         try
         {
-            var leaseSql = "SELECT COUNT(1) AS C FROM leases WHERE org_id=@O AND deleted_at IS NULL AND status IN ('active','expiring') AND end_date BETWEEN UTC_DATE() AND DATE_ADD(UTC_DATE(), INTERVAL 90 DAY)";
+            var leaseSql = "SELECT COUNT(1) AS C FROM leases WHERE org_id=@O AND deleted_at IS NULL AND status IN ('active','expiring') AND end_date BETWEEN (NOW() AT TIME ZONE 'UTC')::date AND ((NOW() AT TIME ZONE 'UTC')::date + (90) * INTERVAL '1 day')";
             var l = await factory.QuerySingleAsync<int>(leaseSql, new { O = orgId }, ct);
             if (l > 0) parts.Add($"Leases expiring in 90 days: {l}");
         } catch { /* skip */ }

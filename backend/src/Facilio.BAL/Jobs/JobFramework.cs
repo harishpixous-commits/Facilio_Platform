@@ -58,7 +58,7 @@ public sealed class JobRunRow
 }
 
 /// <summary>Schedules, leases and run history in MySQL (V016).</summary>
-public sealed class JobStore(MySqlConnectionFactory factory, JobOptions options)
+public sealed class JobStore(DbConnectionFactory factory, JobOptions options)
 {
     public static readonly string Host = $"{Environment.MachineName}:{Environment.ProcessId}";
 
@@ -80,10 +80,10 @@ public sealed class JobStore(MySqlConnectionFactory factory, JobOptions options)
     public async Task<bool> TryClaimAsync(string jobKey, CancellationToken ct = default) =>
         await factory.ExecuteAsync("""
             UPDATE job_schedules
-            SET locked_by = @Host, locked_until = DATE_ADD(UTC_TIMESTAMP(6), INTERVAL @Lease MINUTE)
+            SET locked_by = @Host, locked_until = ((NOW() AT TIME ZONE 'UTC') + (@Lease) * INTERVAL '1 minute')
             WHERE job_key = @Key AND enabled = 1
-              AND (next_run_at IS NULL OR next_run_at <= UTC_TIMESTAMP(6))
-              AND (locked_until IS NULL OR locked_until < UTC_TIMESTAMP(6))
+              AND (next_run_at IS NULL OR next_run_at <= (NOW() AT TIME ZONE 'UTC'))
+              AND (locked_until IS NULL OR locked_until < (NOW() AT TIME ZONE 'UTC'))
             """, new { Host, Lease = options.LeaseMinutes, Key = jobKey }, ct) == 1;
 
     public async Task<Guid> StartRunAsync(string jobKey, string trigger, CancellationToken ct = default)
@@ -91,7 +91,7 @@ public sealed class JobStore(MySqlConnectionFactory factory, JobOptions options)
         var id = Guid.NewGuid();
         await factory.ExecuteAsync("""
             INSERT INTO job_runs (id, job_key, trigger_type, started_at, status, host)
-            VALUES (@Id, @Key, @Trigger, UTC_TIMESTAMP(6), 'running', @Host)
+            VALUES (@Id, @Key, @Trigger, (NOW() AT TIME ZONE 'UTC'), 'running', @Host)
             """, new { Id = id, Key = jobKey, Trigger = trigger, Host }, ct);
         return id;
     }
@@ -101,12 +101,12 @@ public sealed class JobStore(MySqlConnectionFactory factory, JobOptions options)
     {
         var status = ok ? "succeeded" : "failed";
         await factory.ExecuteAsync("""
-            UPDATE job_runs SET finished_at = UTC_TIMESTAMP(6), status = @Status, items = @Items, message = @Message
+            UPDATE job_runs SET finished_at = (NOW() AT TIME ZONE 'UTC'), status = @Status, items = @Items, message = @Message
             WHERE id = @Id
             """, new { Id = runId, Status = status, Items = items, Message = Truncate(message, 2000) }, ct);
         await factory.ExecuteAsync("""
             UPDATE job_schedules
-            SET last_run_at = UTC_TIMESTAMP(6), last_status = @Status, next_run_at = @Next,
+            SET last_run_at = (NOW() AT TIME ZONE 'UTC'), last_status = @Status, next_run_at = @Next,
                 run_requested = 0, locked_by = NULL, locked_until = NULL
             WHERE job_key = @Key
             """, new { Status = status, Next = NextRun(schedule, DateTime.UtcNow), Key = schedule.JobKey }, ct);
@@ -115,7 +115,7 @@ public sealed class JobStore(MySqlConnectionFactory factory, JobOptions options)
     /// <summary>Makes a job due now; the runner picks it up within one poll.</summary>
     public async Task<bool> RequestRunAsync(string jobKey, CancellationToken ct = default) =>
         await factory.ExecuteAsync(
-            "UPDATE job_schedules SET next_run_at = UTC_TIMESTAMP(6), run_requested = 1 WHERE job_key = @Key AND enabled = 1",
+            "UPDATE job_schedules SET next_run_at = (NOW() AT TIME ZONE 'UTC'), run_requested = 1 WHERE job_key = @Key AND enabled = 1",
             new { Key = jobKey }, ct) == 1;
 
     public async Task<bool> UpdateScheduleAsync(string jobKey, bool enabled, string? dailyAt, int? intervalMinutes,

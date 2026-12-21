@@ -16,7 +16,7 @@ public sealed class AllocationService(
     ApprovalService approvals,
     NotificationService notifications,
     AuditService audit,
-    MySqlConnectionFactory factory)
+    DbConnectionFactory factory)
 {
     public async Task<ServiceResult<SpaceAllocation>> CreateDraftAsync(Guid orgId, Guid userId, Guid customerId,
         Guid spaceId, Guid? quotationId, Guid? requirementId, CancellationToken ct = default)

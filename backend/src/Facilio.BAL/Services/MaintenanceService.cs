@@ -14,7 +14,7 @@ public sealed class MaintenanceService(
     ApprovalService approvals,
     NotificationService notifications,
     AuditService audit,
-    MySqlConnectionFactory factory)
+    DbConnectionFactory factory)
 {
     public async Task<ServiceResult<MaintenanceTask>> CreateAsync(Guid orgId, Guid userId, MaintenanceTask task,
         CancellationToken ct = default)
@@ -109,7 +109,7 @@ public sealed class MaintenanceService(
 
         if (task.TenantRequestId is { } tenantRequestId)
             await factory.ExecuteAsync(
-                "UPDATE tenant_requests SET status = 'resolved', resolved_at = UTC_TIMESTAMP(6) WHERE id = @Id AND org_id = @OrgId",
+                "UPDATE tenant_requests SET status = 'resolved', resolved_at = (NOW() AT TIME ZONE 'UTC') WHERE id = @Id AND org_id = @OrgId",
                 new { Id = tenantRequestId, OrgId = orgId }, ct);
 
         await notifications.NotifyOrganisationAsync(orgId, "maintenance", "Task completed",
@@ -140,7 +140,7 @@ public sealed class MaintenanceService(
         if (request.StatusAfter is { Length: > 0 } status && Statuses.Maintenance.Contains(status))
         {
             await factory.ExecuteAsync(
-                "UPDATE maintenance_tasks SET status = @Status, updated_at = UTC_TIMESTAMP(6) WHERE id = @Id AND org_id = @OrgId",
+                "UPDATE maintenance_tasks SET status = @Status, updated_at = (NOW() AT TIME ZONE 'UTC') WHERE id = @Id AND org_id = @OrgId",
                 new { Status = status, Id = id, OrgId = orgId }, ct);
         }
 
@@ -172,7 +172,7 @@ public sealed class MaintenanceService(
               COUNT(1) AS Total,
               SUM(status = 'scheduled') AS Scheduled,
               SUM(status = 'in_progress') AS InProgress,
-              SUM(status = 'overdue' OR (status IN ('scheduled','in_progress') AND due_date < UTC_DATE())) AS Overdue,
+              SUM(status = 'overdue' OR (status IN ('scheduled','in_progress') AND due_date < (NOW() AT TIME ZONE 'UTC')::date)) AS Overdue,
               SUM(status = 'completed') AS Completed,
               SUM(status = 'awaiting_approval') AS AwaitingApproval,
               COALESCE(SUM(actual_cost), 0) AS Spent,
@@ -191,7 +191,7 @@ public sealed class MaintenanceService(
         const string sql = """
             SELECT * FROM maintenance_tasks
             WHERE org_id = @OrgId AND deleted_at IS NULL
-              AND (status = 'overdue' OR (status IN ('scheduled','in_progress') AND due_date < UTC_DATE()))
+              AND (status = 'overdue' OR (status IN ('scheduled','in_progress') AND due_date < (NOW() AT TIME ZONE 'UTC')::date))
               AND (@BuildingId IS NULL OR building_id = @BuildingId)
             ORDER BY due_date ASC
             LIMIT 20

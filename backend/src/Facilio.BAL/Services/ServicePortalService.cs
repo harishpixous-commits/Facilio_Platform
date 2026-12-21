@@ -18,7 +18,7 @@ public sealed class ServicePortalService(
     WorkOrderService workOrders,
     FileService files,
     AuditService audit,
-    MySqlConnectionFactory factory)
+    DbConnectionFactory factory)
 {
     public static readonly (string Value, string Label)[] Categories =
     [
@@ -305,7 +305,7 @@ public sealed class ServicePortalService(
         if (query.BuildingId is { } building) { where.Append(" AND tr.building_id = @BuildingId"); p.Add("BuildingId", building); }
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            where.Append(" AND (tr.description LIKE @Search OR tr.reference_no LIKE @Search OR tr.requester_name LIKE @Search OR b.name LIKE @Search)");
+            where.Append(" AND (tr.description ILIKE @Search OR tr.reference_no ILIKE @Search OR tr.requester_name ILIKE @Search OR b.name ILIKE @Search)");
             p.Add("Search", "%" + query.Search.Trim() + "%");
         }
 
@@ -373,7 +373,7 @@ public sealed class ServicePortalService(
             return ServiceResult<ServiceRequestListItem>.Fail("validation", "Choose a valid status.", 400);
         var changed = await factory.ExecuteAsync("""
             UPDATE tenant_requests
-            SET status = @Status, resolved_at = CASE WHEN @Status IN ('resolved','closed') THEN UTC_TIMESTAMP(6) ELSE NULL END
+            SET status = @Status, resolved_at = CASE WHEN @Status IN ('resolved','closed') THEN (NOW() AT TIME ZONE 'UTC') ELSE NULL END
             WHERE id = @Id AND org_id = @OrgId AND deleted_at IS NULL
             """, new { Status = status, Id = id, OrgId = orgId }, ct);
         if (changed == 0) return ServiceResult<ServiceRequestListItem>.Fail("not_found", "Request not found.", 404);

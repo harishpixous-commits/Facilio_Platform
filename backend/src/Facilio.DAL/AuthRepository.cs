@@ -4,7 +4,7 @@ using Facilio.Model.Dtos;
 namespace Facilio.DAL;
 
 /// <summary>Raw queries that need joins across the access-control tables.</summary>
-public sealed class AuthRepository(MySqlConnectionFactory factory)
+public sealed class AuthRepository(DbConnectionFactory factory)
 {
     public async Task<User?> FindUserByEmailAsync(string email, CancellationToken ct = default)
     {
@@ -71,7 +71,7 @@ public sealed class AuthRepository(MySqlConnectionFactory factory)
         const string sql = """
             SELECT id, device, ip, created_at AS CreatedAt, expires_at AS ExpiresAt, last_used_at AS LastUsedAt
             FROM auth_sessions
-            WHERE org_id = @OrgId AND user_id = @UserId AND revoked_at IS NULL AND expires_at > UTC_TIMESTAMP(6)
+            WHERE org_id = @OrgId AND user_id = @UserId AND revoked_at IS NULL AND expires_at > (NOW() AT TIME ZONE 'UTC')
             ORDER BY created_at DESC
             """;
         var rows = await factory.QueryAsync<SessionInfo>(sql, new { OrgId = orgId, UserId = userId }, ct);
@@ -83,7 +83,7 @@ public sealed class AuthRepository(MySqlConnectionFactory factory)
     {
         const string sql = """
             SELECT * FROM auth_sessions
-            WHERE org_id = @OrgId AND refresh_hash = @Hash AND revoked_at IS NULL AND expires_at > UTC_TIMESTAMP(6)
+            WHERE org_id = @OrgId AND refresh_hash = @Hash AND revoked_at IS NULL AND expires_at > (NOW() AT TIME ZONE 'UTC')
             LIMIT 1
             """;
         return await factory.QuerySingleAsync<AuthSession>(sql, new { OrgId = orgId, Hash = refreshHash }, ct);
@@ -92,7 +92,7 @@ public sealed class AuthRepository(MySqlConnectionFactory factory)
     public async Task RevokeSessionAsync(Guid orgId, Guid sessionId, Guid userId, CancellationToken ct = default)
     {
         const string sql = """
-            UPDATE auth_sessions SET revoked_at = UTC_TIMESTAMP(6)
+            UPDATE auth_sessions SET revoked_at = (NOW() AT TIME ZONE 'UTC')
             WHERE id = @Id AND org_id = @OrgId AND user_id = @UserId
             """;
         await factory.ExecuteAsync(sql, new { Id = sessionId, OrgId = orgId, UserId = userId }, ct);
@@ -101,7 +101,7 @@ public sealed class AuthRepository(MySqlConnectionFactory factory)
     public async Task RevokeAllSessionsAsync(Guid orgId, Guid userId, CancellationToken ct = default)
     {
         const string sql = """
-            UPDATE auth_sessions SET revoked_at = UTC_TIMESTAMP(6)
+            UPDATE auth_sessions SET revoked_at = (NOW() AT TIME ZONE 'UTC')
             WHERE org_id = @OrgId AND user_id = @UserId AND revoked_at IS NULL
             """;
         await factory.ExecuteAsync(sql, new { OrgId = orgId, UserId = userId }, ct);

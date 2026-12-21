@@ -9,7 +9,7 @@ using Facilio.Utils.Formatting;
 namespace Facilio.BAL.Services;
 
 /// <summary>Append-only audit trail (doc 05 section 7).</summary>
-public sealed class AuditService(MySqlConnectionFactory factory)
+public sealed class AuditService(DbConnectionFactory factory)
 {
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = false };
 
@@ -46,7 +46,7 @@ public sealed class AuditService(MySqlConnectionFactory factory)
 
 /// <summary>In-app notifications plus the channel preferences behind them.</summary>
 public sealed class NotificationService(
-    MySqlConnectionFactory factory,
+    DbConnectionFactory factory,
     CrudRepository<Notification> notifications,
     CrudRepository<NotificationSetting> settings,
     CrudRepository<NotificationPreference> preferences,
@@ -104,7 +104,7 @@ public sealed class NotificationService(
         var keys = CategoryPermissions.TryGetValue(category, out var k) ? k : ["dashboard.view"];
         const string sql = """
             INSERT INTO notifications (id, org_id, user_id, category, title, body, entity_type, entity_id, created_at)
-            SELECT UUID(), @OrgId, u.id, @Category, @Title, @Body, @EntityType, @EntityId, UTC_TIMESTAMP(6)
+            SELECT gen_random_uuid()::text, @OrgId, u.id, @Category, @Title, @Body, @EntityType, @EntityId, (NOW() AT TIME ZONE 'UTC')
             FROM users u
             LEFT JOIN notification_preferences p
               ON p.org_id = @OrgId AND p.user_id = u.id AND p.category = @Category
@@ -134,7 +134,7 @@ public sealed class NotificationService(
     public async Task<int> MarkReadAsync(Guid orgId, Guid userId, IEnumerable<Guid> ids, CancellationToken ct = default)
     {
         const string sql = """
-            UPDATE notifications SET read_at = UTC_TIMESTAMP(6)
+            UPDATE notifications SET read_at = (NOW() AT TIME ZONE 'UTC')
             WHERE org_id = @OrgId AND user_id = @UserId AND read_at IS NULL
               AND id IN @Ids
             """;
@@ -144,7 +144,7 @@ public sealed class NotificationService(
     public async Task<int> MarkAllReadAsync(Guid orgId, Guid userId, CancellationToken ct = default)
     {
         const string sql = """
-            UPDATE notifications SET read_at = UTC_TIMESTAMP(6)
+            UPDATE notifications SET read_at = (NOW() AT TIME ZONE 'UTC')
             WHERE org_id = @OrgId AND user_id = @UserId AND read_at IS NULL
             """;
         return await factory.ExecuteAsync(sql, new { OrgId = orgId, UserId = userId }, ct);
@@ -205,9 +205,9 @@ public sealed class NotificationService(
     {
         const string upsert = """
             INSERT INTO notification_preferences (id, org_id, user_id, category, email, sms, push, in_app)
-            VALUES (UUID(), @OrgId, @UserId, @Category, @Email, @Sms, @Push, @InApp)
-            ON DUPLICATE KEY UPDATE email = VALUES(email), sms = VALUES(sms), push = VALUES(push),
-              in_app = VALUES(in_app), updated_at = UTC_TIMESTAMP(6)
+            VALUES (gen_random_uuid()::text, @OrgId, @UserId, @Category, @Email, @Sms, @Push, @InApp)
+            ON CONFLICT (user_id, category) DO UPDATE SET email = EXCLUDED.email, sms = EXCLUDED.sms, push = EXCLUDED.push,
+              in_app = EXCLUDED.in_app, updated_at = (NOW() AT TIME ZONE 'UTC')
             """;
 
         foreach (var item in items)
@@ -233,7 +233,7 @@ public sealed class NotificationService(
 /// Human-readable document numbers (INV-2091, QR-2026-0233, PAY-10284...).
 /// Numbers are per organisation, as doc 04 section 1 requires.
 /// </summary>
-public sealed class NumberingService(MySqlConnectionFactory factory)
+public sealed class NumberingService(DbConnectionFactory factory)
 {
     private sealed class NumberFormat
     {
@@ -267,22 +267,20 @@ public sealed class NumberingService(MySqlConnectionFactory factory)
         // Highest number already issued for this scope (numbers created before
         // V020, or by imports). The sequence never hands out anything at or below it.
         var seedSql = $"""
-            SELECT COALESCE(MAX(CAST(SUBSTRING_INDEX({column}, '-', -1) AS UNSIGNED)), 0)
+            SELECT COALESCE(MAX((substring({column} from '[0-9]+$'))::bigint), 0)
             FROM {table}
             WHERE org_id = @OrgId AND {column} LIKE @Pattern
             """;
         var seed = await factory.ScalarAsync<long>(seedSql, new { OrgId = orgId, Pattern = scope + "%" }, ct) + 1;
 
-        // One statement, atomic under concurrency: both the insert and the update
-        // set LAST_INSERT_ID on this connection, so the value read back is ours.
-        await using var conn = await factory.OpenAsync(ct);
+        // One statement, atomic under concurrency: the upsert returns the value it set.
         const string upsert = """
             INSERT INTO numbering_sequences (org_id, scope, current_value)
-            VALUES (@OrgId, @Scope, LAST_INSERT_ID(@Seed))
-            ON DUPLICATE KEY UPDATE current_value = LAST_INSERT_ID(GREATEST(current_value + 1, @Seed))
+            VALUES (@OrgId, @Scope, @Seed)
+            ON CONFLICT (org_id, scope) DO UPDATE SET current_value = GREATEST(numbering_sequences.current_value + 1, @Seed)
+            RETURNING current_value
             """;
-        await conn.ExecuteAsync(new CommandDefinition(upsert, new { OrgId = orgId, Scope = scopeKey, Seed = seed }, cancellationToken: ct));
-        var next = await conn.ExecuteScalarAsync<long>(new CommandDefinition("SELECT LAST_INSERT_ID()", cancellationToken: ct));
+        var next = await factory.ScalarAsync<long>(upsert, new { OrgId = orgId, Scope = scopeKey, Seed = seed }, ct);
         return scope + next.ToString().PadLeft(pad, '0');
     }
 

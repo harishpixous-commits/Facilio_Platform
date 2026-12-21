@@ -9,7 +9,7 @@ namespace Facilio.BAL.Jobs;
 /// manage assets are told. Each alert goes once per end date (expiry_alerts),
 /// and something already inside 30 days gets only the 30-day alert.
 /// </summary>
-public sealed class AssetExpiryJob(MySqlConnectionFactory factory, NotificationService notifications) : IBackgroundJob
+public sealed class AssetExpiryJob(DbConnectionFactory factory, NotificationService notifications) : IBackgroundJob
 {
     public string Key => "assets.expiry";
     private static readonly int[] Windows = [30, 90];
@@ -34,12 +34,12 @@ public sealed class AssetExpiryJob(MySqlConnectionFactory factory, NotificationS
                        a.warranty_until AS target_date, a.assigned_to AS owner
                 FROM assets a
                 WHERE a.org_id = @OrgId AND a.deleted_at IS NULL AND a.status <> 'retired'
-                  AND a.warranty_until BETWEEN @Today AND DATE_ADD(@Today, INTERVAL 90 DAY)
+                  AND a.warranty_until BETWEEN @Today AND (@Today + (90) * INTERVAL '1 day')
                 UNION ALL
                 SELECT 'amc', c.id, CONCAT(COALESCE(c.title, CONCAT('Contract ', COALESCE(c.contract_no, ''))), COALESCE(CONCAT(' with ', v.name), '')), c.end_date, NULL
                 FROM amc_contracts c LEFT JOIN vendors v ON v.id = c.vendor_id
                 WHERE c.org_id = @OrgId AND c.deleted_at IS NULL
-                  AND c.end_date BETWEEN @Today AND DATE_ADD(@Today, INTERVAL 90 DAY)
+                  AND c.end_date BETWEEN @Today AND (@Today + (90) * INTERVAL '1 day')
                   -- already renewed: a later contract with the same vendor and title continues it
                   AND NOT EXISTS (SELECT 1 FROM amc_contracts n WHERE n.org_id = c.org_id AND n.vendor_id = c.vendor_id AND n.id <> c.id
                                   AND n.deleted_at IS NULL AND COALESCE(n.title, '') = COALESCE(c.title, '') AND n.start_date > c.start_date)
@@ -47,7 +47,7 @@ public sealed class AssetExpiryJob(MySqlConnectionFactory factory, NotificationS
                 SELECT 'document', d.id, CONCAT(d.title, ' for ', a.asset_code, ' ', a.name), d.expires_on, a.assigned_to
                 FROM asset_documents d JOIN assets a ON a.id = d.asset_id
                 WHERE d.org_id = @OrgId AND a.deleted_at IS NULL AND d.expires_on IS NOT NULL
-                  AND d.expires_on BETWEEN @Today AND DATE_ADD(@Today, INTERVAL 90 DAY)
+                  AND d.expires_on BETWEEN @Today AND (@Today + (90) * INTERVAL '1 day')
                 """, new { OrgId = org.Id, Today = today }, ct);
             if (ending.Count == 0) continue;
 
@@ -63,8 +63,9 @@ public sealed class AssetExpiryJob(MySqlConnectionFactory factory, NotificationS
                 foreach (var window in windows)
                 {
                     var added = await factory.ExecuteAsync("""
-                        INSERT IGNORE INTO expiry_alerts (id, org_id, entity_type, entity_id, days_before, target_date)
-                        VALUES (UUID(), @OrgId, @Type, @Id, @Days, @Target)
+                        INSERT INTO expiry_alerts (id, org_id, entity_type, entity_id, days_before, target_date)
+                        VALUES (gen_random_uuid()::text, @OrgId, @Type, @Id, @Days, @Target)
+                        ON CONFLICT DO NOTHING
                         """, new { OrgId = org.Id, Type = item.EntityType, Id = item.EntityId, Days = window, Target = item.TargetDate.Date }, ct);
                     if (added > 0 && window == windows.Min()) newest = window;
                 }

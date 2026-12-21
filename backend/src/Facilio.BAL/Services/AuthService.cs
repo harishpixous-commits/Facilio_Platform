@@ -25,7 +25,7 @@ public sealed class AuthService(
     CrudRepository<UserInvite> invites,
     CrudRepository<UserBuildingRole> userRoles,
     CrudRepository<QrLoginRequest> qrRequests,
-    MySqlConnectionFactory factory,
+    DbConnectionFactory factory,
     JwtOptions jwt,
     AuthOptions options,
     AuditService audit,
@@ -226,7 +226,7 @@ public sealed class AuthService(
 
         const string sql = """
             SELECT * FROM password_resets
-            WHERE token_hash = @Hash AND used_at IS NULL AND expires_at > UTC_TIMESTAMP(6)
+            WHERE token_hash = @Hash AND used_at IS NULL AND expires_at > (NOW() AT TIME ZONE 'UTC')
             LIMIT 1
             """;
         var reset = await factory.QuerySingleAsync<PasswordReset>(sql,
@@ -243,7 +243,7 @@ public sealed class AuthService(
         if (user.Status == "invited") user.Status = "active";
         await users.UpdateAsync(user, ct);
 
-        await factory.ExecuteAsync("UPDATE password_resets SET used_at = UTC_TIMESTAMP(6) WHERE id = @Id",
+        await factory.ExecuteAsync("UPDATE password_resets SET used_at = (NOW() AT TIME ZONE 'UTC') WHERE id = @Id",
             new { reset.Id }, ct);
         await auth.RevokeAllSessionsAsync(user.OrgId, user.Id, ct);
         await audit.WriteAsync(user.OrgId, user.Id, "auth", "password_reset", "users", user.Id,
@@ -260,7 +260,7 @@ public sealed class AuthService(
 
         const string sql = """
             SELECT * FROM user_invites
-            WHERE token_hash = @Hash AND status = 'pending' AND expires_at > UTC_TIMESTAMP(6)
+            WHERE token_hash = @Hash AND status = 'pending' AND expires_at > (NOW() AT TIME ZONE 'UTC')
             LIMIT 1
             """;
         var invite = await factory.QuerySingleAsync<UserInvite>(sql,
@@ -308,7 +308,7 @@ public sealed class AuthService(
         }
 
         await factory.ExecuteAsync(
-            "UPDATE user_invites SET status = 'accepted', accepted_at = UTC_TIMESTAMP(6) WHERE id = @Id",
+            "UPDATE user_invites SET status = 'accepted', accepted_at = (NOW() AT TIME ZONE 'UTC') WHERE id = @Id",
             new { invite.Id }, ct);
 
         var response = await IssueTokensAsync(user, true, "invite", ip, ct);
@@ -369,7 +369,7 @@ public sealed class AuthService(
     {
         const string sql = """
             UPDATE qr_login_requests SET status = 'approved', approved_user_id = @UserId
-            WHERE code = @Code AND status = 'waiting' AND expires_at > UTC_TIMESTAMP(6)
+            WHERE code = @Code AND status = 'waiting' AND expires_at > (NOW() AT TIME ZONE 'UTC')
             """;
         var affected = await factory.ExecuteAsync(sql, new { Code = code, UserId = userId }, ct);
         return affected > 0

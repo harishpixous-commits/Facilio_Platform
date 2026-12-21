@@ -15,7 +15,7 @@ public sealed class QuotationService(
     ApprovalService approvals,
     NotificationService notifications,
     AuditService audit,
-    MySqlConnectionFactory factory)
+    DbConnectionFactory factory)
 {
     public async Task<ServiceResult<QuotationDetail>> CreateAsync(Guid orgId, Guid userId,
         QuotationCreateRequest request, CancellationToken ct = default)
