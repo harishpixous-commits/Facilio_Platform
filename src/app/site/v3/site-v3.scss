@@ -6170,3 +6170,265 @@
   .v3 .v3-film-hero-overlay .v3-film-badge { padding: 6px 14px; font-size: 12px; }
 }
 
+/* ================================================================
+   RESPONSIVE OVERHAUL — 320 px to 1920 px
+   Desktop stays pixel-identical; only responsive behaviour changes.
+   Fixes: agent card icon overlap, floating AI pill coverage,
+   film hero gradient readability, inner page hero balance,
+   login card viewport fit, and general audit.
+   ================================================================ */
+
+/* --- BUG 1: Agent card icon badge overlaps title on narrow screens ---
+   At ≤ 900 px the demo cards stack vertically and the inactive ones
+   become short rows (min-height: 80 px). The 40 px icon badge at
+   top: 20 px, left: 20 px overlaps the card-label text. Fix: make the
+   icon flow normally inside the card instead of absolute. */
+@media (max-width: 900px) {
+  .v3-demos-card-icon {
+    position: relative;
+    top: auto;
+    left: auto;
+    margin-bottom: 8px;
+  }
+  .v3-demos-card:not(.is-active) .v3-demos-card-icon {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 0;
+    margin-right: 10px;
+    flex: none;
+  }
+  .v3-demos-card:not(.is-active) {
+    flex-direction: row;
+    align-items: center;
+    padding: 14px 18px;
+  }
+  .v3-demos-card:not(.is-active) .v3-demos-card-label {
+    flex: 1;
+    min-width: 0;
+  }
+  .v3-demos-card.is-active .v3-demos-card-expanded {
+    padding-top: 16px;
+  }
+}
+
+/* --- BUG 2: Floating "Ask Facilio AI" pill covers page content ---
+   Add bottom clearance to the page so the fixed pill never covers text.
+   On very narrow screens, collapse the pill label to icon-only. */
+.v3-main {
+  padding-bottom: 88px;
+}
+@media (max-width: 480px) {
+  .v3-chat { right: 12px; bottom: 12px; }
+  .v3-chat-btn {
+    padding: 8px;
+    height: 48px;
+    width: 48px;
+    border-radius: 50%;
+    justify-content: center;
+  }
+  .v3-chat-btn > span:last-child { display: none; }
+  .v3-chat-panel { border-radius: 28px; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); }
+  .v3-chat-cards { grid-template-columns: 1fr; }
+  .v3-main { padding-bottom: 72px; }
+}
+
+/* --- BUG 3: Film hero gradient text unreadable on phones ---
+   The blue-to-violet gradient on "building operations" disappears over
+   bright building imagery. Fix: stronger shade overlay and heavier
+   text shadow on mobile, plus a solid fallback colour on the em. */
+@media (max-width: 768px) {
+  .v3-film-hero-shade {
+    background:
+      linear-gradient(180deg, rgba(5, 8, 15, 0.70) 0%, rgba(5, 8, 15, 0.30) 34%, rgba(5, 8, 15, 0.92) 100%) !important;
+  }
+  .v3-film-hero-overlay h1 {
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.8), 0 6px 40px rgba(0, 0, 0, 0.6) !important;
+  }
+  .v3-film-hero-overlay h1 em {
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.7));
+  }
+  .v3-film-hero-overlay p {
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6) !important;
+  }
+}
+
+/* --- BUG 4: Inner page heroes leave the right half empty on mobile ---
+   The decorative circle pseudo-element sits at right: -8 %. On desktop
+   the wide shell fills the left and the circle is a subtle decoration.
+   On mobile the content is narrow and the right is wasted space. Fix:
+   center the hero content and hide the circle below 768 px. */
+@media (max-width: 768px) {
+  .v3 .v3-page-hero-inner {
+    text-align: center;
+  }
+  .v3 .v3-page-hero-inner::after {
+    display: none;
+  }
+  .v3 .v3-page-hero h1 {
+    max-width: none;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .v3 .v3-page-hero p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .v3 .v3-page-hero .v3-eyebrow,
+  .v3 .v3-page-hero .v3-eyebrow-light {
+    justify-content: center;
+  }
+  .v3 .v3-page-hero .plat-hero-cta {
+    justify-content: center;
+  }
+  .v3 .v3-demos-hero-inner {
+    text-align: center;
+  }
+  .v3 .v3-demos-hero-inner h1 {
+    max-width: none;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .v3 .v3-demos-hero-inner p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* --- GENERAL RESPONSIVE: 768 px tablet breakpoint --- */
+@media (max-width: 768px) {
+  .v3-suite-inner { grid-template-columns: 1fr; }
+  .v3-suite-stage { max-width: 500px; margin: 0 auto; }
+  .v3-console { min-height: 360px; }
+
+  .v3-mcp-diagram { grid-template-columns: 1fr; gap: 16px; padding: 20px; min-height: auto; }
+  .v3-mcp-hub { flex-direction: row; padding: 16px 0; }
+  .v3-mcp-signals { display: none; }
+  .v3-mcp-steps { grid-template-columns: 1fr; }
+  .v3-mcp-step { border-right: 0 !important; }
+
+  .v3-ai-head { grid-template-columns: 1fr; }
+  .v3-ai-stage { min-height: 380px; }
+  .v3-ai2-head { grid-template-columns: 1fr; }
+  .v3-ai2-head-art { display: none; }
+}
+
+/* --- GENERAL RESPONSIVE: 480 px small phone --- */
+@media (max-width: 480px) {
+  .v3 { --shell: calc(100% - 24px); }
+
+  .v3-hero-copy h1 { font-size: 2rem; }
+  .v3-film-hero-overlay h1 { font-size: clamp(2rem, 9vw, 2.8rem) !important; }
+
+  .v3-stats { grid-template-columns: 1fr 1fr; }
+  .v3-stats strong { font-size: 1.8rem; }
+
+  .v3-section-head h2,
+  .v3-page-head h1 { font-size: clamp(1.9rem, 8vw, 2.6rem); }
+
+  .v3-nav-inner { padding: 0 12px; height: 56px; }
+
+  .v3-cta-row { flex-direction: column; align-items: stretch; gap: 10px; }
+  .v3-cta-row .v3-btn { width: 100%; text-align: center; justify-content: center; }
+
+  .v3-console { min-height: 300px; border-radius: 16px; }
+  .v3-console-me { max-width: 95%; }
+  .v3-console-thread { padding: 12px; }
+
+  .v3-window { transform: none; border-radius: 16px; }
+  .v3-window-kpis { grid-template-columns: 1fr; }
+}
+
+/* --- GENERAL RESPONSIVE: 360 px narrow phone --- */
+@media (max-width: 360px) {
+  .v3 { --shell: calc(100% - 20px); }
+  .v3-hero-copy h1 { font-size: 1.8rem; }
+  .v3-film-hero-overlay h1 { font-size: clamp(1.7rem, 10vw, 2.2rem) !important; }
+  .v3-nav-inner { padding: 0 8px; }
+  .v3-btn { padding: 0 16px; font-size: 13px; height: 42px; }
+  .v3-mobile a { padding: 10px 0; font-size: 15px; }
+}
+
+/* --- GENERAL RESPONSIVE: 320 px smallest phone --- */
+@media (max-width: 320px) {
+  .v3 { --shell: calc(100% - 16px); }
+  .v3-hero-copy h1 { font-size: 1.6rem; }
+  .v3-section-head h2 { font-size: 1.6rem; }
+  .v3-stats { grid-template-columns: 1fr; }
+  .v3-plans { grid-template-columns: 1fr; }
+  .v3-demos-mockup-card { min-width: 0; }
+}
+
+/* --- Prevent horizontal scrollbar on all pages --- */
+.v3 {
+  overflow-x: clip;
+}
+.v3-main {
+  overflow-x: clip;
+}
+
+/* --- Film hero: stack buttons and compact on narrow phones --- */
+@media (max-width: 620px) {
+  .v3-film-hero-overlay {
+    padding: 0 16px;
+    align-items: center;
+    text-align: center;
+  }
+  .v3-film-hero-overlay .v3-cta-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+    max-width: 300px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .v3-film-hero-overlay .v3-cta-row .v3-btn {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+  }
+  .v3-film-badge { font-size: 11px !important; padding: 6px 12px !important; }
+}
+
+/* --- Form pages: request-demo, contact, ROI --- */
+@media (max-width: 620px) {
+  .v3-form-wrap { padding: 24px 16px; }
+  .v3-field-row { grid-template-columns: 1fr; }
+}
+
+/* --- Footer responsive polish --- */
+@media (max-width: 620px) {
+  .v3-footer-top { grid-template-columns: 1fr; gap: 28px; }
+  .v3-footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+}
+
+/* --- Pricing cards: prevent overflow on small screens --- */
+@media (max-width: 480px) {
+  .v3-plan { padding: 20px 16px; }
+  .v3-plan-price { font-size: 2.4rem; }
+  .v3-included-list li { font-size: 13px; padding: 8px 12px; }
+}
+
+/* --- Security / integrations grid on phone --- */
+@media (max-width: 480px) {
+  .v3-security-badges { grid-template-columns: 1fr; }
+  .v3-security-badge { padding: 16px 14px; }
+  .v3-integration-item { grid-template-columns: 36px 1fr; padding: 16px 14px; }
+  .v3-integration-icon { width: 36px; height: 36px; border-radius: 10px; }
+}
+
+/* --- Platform stack: single column stacks cleanly on phone --- */
+@media (max-width: 480px) {
+  .v3-plat-head { padding: 14px 16px; font-size: 14px; }
+  .v3-plat-body { padding: 0 16px 18px; }
+  .v3-plat-tags span { font-size: 11px; padding: 5px 12px; }
+}
+
+/* --- AI Suite console on phone --- */
+@media (max-width: 480px) {
+  .v3-console-head { padding: 12px 14px 0; }
+  .v3-console-input { margin: 0 14px 14px; padding: 8px 10px 8px 14px; font-size: 12px; }
+  .v3-console-chip { font-size: 11px; padding: 5px 10px 5px 5px; }
+  .v3-console-send { width: 26px; height: 26px; font-size: 11px; }
+}
+

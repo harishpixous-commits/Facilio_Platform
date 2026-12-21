@@ -300,30 +300,30 @@
   gap: 10px;
 }
 
-.logo-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1;
+.card-brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: conic-gradient(from 210deg, #1f5eff, #37d5ff 45%, #0e3aab 80%, #1f5eff);
+  box-shadow: 0 4px 14px rgba(31, 94, 255, 0.35);
+  position: relative;
+  flex: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(60% 60% at 30% 24%, rgba(255, 255, 255, 0.55), transparent 70%);
+  }
 }
 
-.logo-name {
+.card-brand-word {
   font-family: t.$font-ui;
   font-weight: 700;
   font-size: 22px;
+  letter-spacing: -0.04em;
   color: #0b2a6f;
-  letter-spacing: -0.02em;
-  .accent { color: #1d8fe1; }
-}
-
-.logo-tagline {
-  font-family: t.$font-ui;
-  font-weight: 600;
-  font-size: 7.5px;
-  letter-spacing: 0.18em;
-  color: #0b2a6f;
-  margin-top: 3px;
-  border-top: 1px solid #0b2a6f;
-  padding-top: 2px;
 }
 
 .card-view {
@@ -739,10 +739,27 @@
 }
 
 @media (max-width: 720px) {
-  .login-top { padding: 20px 16px 0; gap: 12px; }
-  .login-main { padding: 20px 16px; }
-  .login-card { width: 100%; padding: 28px 20px 24px; border-radius: 16px; }
+  .login-top { padding: 16px 16px 0; gap: 10px; }
+  .login-main { padding: 16px; min-height: auto; align-items: flex-start; }
+  .login-card { width: 100%; padding: 24px 18px 20px; border-radius: 16px; }
   .card-title h1 { font-size: 20px; }
+  .login-shell { min-height: auto; }
+  .login-page { min-height: auto; }
+}
+
+@media (max-width: 480px) {
+  .login-card { padding: 20px 14px 16px; }
+  .card-title h1 { font-size: 18px; }
+  .form-input { height: 44px; padding: 0 12px; }
+  .btn-primary, .btn-secondary { height: 44px; font-size: 13px; }
+  .demo-logins { padding: 10px; }
+  .demo-row { padding: 6px 4px; }
+  .demo-row code { font-size: 9px; padding: 3px 5px; }
+  .demo-who b { font-size: 11px; }
+  .demo-who small { font-size: 9px; }
+  .qr-box { width: 180px; height: 180px; }
+  .qr-code { width: 150px; height: 150px; }
+  .scan-steps { padding: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
