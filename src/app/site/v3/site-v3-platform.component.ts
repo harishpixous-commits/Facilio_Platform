@@ -60,9 +60,13 @@ interface PlatformAgent {
     </section>
 
     <section class="v3-section v3-section-tight">
-      <div class="v3-art-frame">
-        <img src="/site-assets/v3/operations-room.webp" width="1600" height="900" loading="lazy"
-             alt="An operations team watching building status on one large display" style="aspect-ratio: 21 / 9;" />
+      <div class="v3-art-frame" style="aspect-ratio: 21 / 9; position: relative;">
+        <video muted playsinline autoplay loop [muted]="true"
+               poster="/site-assets/v3/operations-room.webp"
+               aria-hidden="true" tabindex="-1"
+               style="width: 100%; height: 100%; object-fit: cover;">
+          <source src="/site-assets/v3/building-timelapse.mp4" type="video/mp4" />
+        </video>
       </div>
     </section>
 
@@ -161,8 +165,8 @@ interface PlatformAgent {
     <section class="v3-section">
       <div class="v3-split">
         <div class="v3-art-frame">
-          <img src="/site-assets/v3/technician-phone.webp" width="1600" height="900" loading="lazy"
-               alt="A technician checking an equipment label with a phone in a plant room" />
+          <img src="/site-assets/v3/phone-work-order.webp" width="1600" height="900" loading="lazy"
+               alt="A technician completing a work order checklist on a phone" />
         </div>
         <div>
           <span class="v3-eyebrow">In the field</span>

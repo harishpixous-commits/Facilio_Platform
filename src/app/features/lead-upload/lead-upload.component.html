@@ -1,14 +1,113 @@
 <div class="lead-upload-page">
-  <div class="page-header"><div><div class="breadcrumb"><a routerLink="/business-hub">Business Hub</a> <i class="pi pi-angle-right"></i> Upload Leads</div><h1>Lead Upload and Import</h1><p class="page-subtitle">Turn business cards, PDFs, images and drive files into leads</p></div></div>
-  <div class="upload-grid">
-    <div class="upload-zone"><div class="upload-inner"><i class="pi pi-image"></i><h3>Upload Image / PDF</h3><p>JPG, PNG, HEIC, PDF up to 20 MB</p><button class="btn-outline">Choose files</button></div></div>
-    <div class="upload-zone"><div class="upload-inner"><i class="pi pi-folder"></i><h3>Import from Drive</h3><p>Connect your Google Drive or OneDrive</p><button class="btn-outline">Connect drive</button></div></div>
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb">
+        <a routerLink="/app/business-hub">Business Hub</a>
+        <i class="pi pi-angle-right"></i> Upload Leads
+      </div>
+      <h1>Lead Upload and Import</h1>
+      <p class="page-subtitle">Turn business cards, PDFs, images and drive files into leads</p>
+    </div>
   </div>
-  <div class="filter-bar"><select class="filter-select"><option>Source: All</option><option>Business card</option><option>PDF</option><option>Image</option><option>Drive</option></select><select class="filter-select"><option>AI Status: All</option><option>New</option><option>Flagged</option></select><select class="filter-select"><option>Status: All</option></select></div>
-  <div class="selected-bar"><span>0 contacts selected</span><button class="btn-primary-sm" disabled>Mark as lead</button><button class="btn-outline" disabled>Remove</button><button class="btn-link">Clear selection</button></div>
-  <div class="table-card"><table class="data-table"><thead><tr><th><input type="checkbox" /></th><th>Contact</th><th>Company</th><th>Source</th><th>AI Status</th><th>Recommendation</th><th>Date</th><th>Action</th></tr></thead><tbody>
-    <tr><td><input type="checkbox" /></td><td class="td-primary">Amit Patel (CEO)</td><td>Greenfield Corp</td><td>Business card</td><td><span class="status-pill st-ready">Ready</span></td><td>Add as lead</td><td class="td-muted">2 Dec 2026</td><td><button class="action-btn">Review</button></td></tr>
-    <tr><td><input type="checkbox" /></td><td class="td-primary">Sara Khan (Director)</td><td>Nexus Corp</td><td>PDF</td><td><span class="status-pill st-dup">Duplicate found</span></td><td>Open existing</td><td class="td-muted">1 Dec 2026</td><td><button class="action-btn">Review</button></td></tr>
-    <tr><td><input type="checkbox" /></td><td class="td-primary">Unknown</td><td>—</td><td>Image</td><td><span class="status-pill st-verify">Needs verification</span></td><td>Verify email</td><td class="td-muted">30 Nov 2026</td><td><button class="action-btn">Review</button></td></tr>
-  </tbody></table></div>
+
+  <!-- Upload zones -->
+  <div class="upload-grid">
+    <div class="upload-zone" [class.drag-active]="dragOver()"
+         (dragover)="onDragOver($event)" (dragleave)="onDragLeave()" (drop)="onDrop($event)">
+      <div class="upload-inner">
+        <i class="pi pi-image"></i>
+        <h3>Upload Image / PDF</h3>
+        <p>JPG, PNG, HEIC, PDF up to 20 MB</p>
+        @if (uploading()) {
+          <div class="progress-bar"><div class="progress-fill" [style.width.%]="uploadProgress()"></div></div>
+          <span class="upload-status">Processing…</span>
+        } @else {
+          <label class="btn-outline file-label">
+            Choose files
+            <input type="file" multiple accept="image/*,.pdf,.heic" (change)="onFileSelect($event)" hidden />
+          </label>
+        }
+      </div>
+    </div>
+    <div class="upload-zone">
+      <div class="upload-inner">
+        <i class="pi pi-folder"></i>
+        <h3>Import from Drive</h3>
+        <p>Connect your Google Drive or OneDrive</p>
+        <button class="btn-outline" disabled>Connect drive</button>
+      </div>
+    </div>
+  </div>
+
+  @if (uploadError()) {
+    <div class="upload-error">{{ uploadError() }}</div>
+  }
+
+  <!-- Filters -->
+  <div class="filter-bar">
+    <select class="filter-select" (change)="onSourceChange($event)">
+      <option value="">Source: All</option>
+      <option value="business_card">Business card</option>
+      <option value="pdf">PDF</option>
+      <option value="image">Image</option>
+      <option value="drive">Drive</option>
+    </select>
+    <select class="filter-select" (change)="onStatusChange($event)">
+      <option value="">AI Status: All</option>
+      <option value="ready">Ready</option>
+      <option value="needs_verification">Needs verification</option>
+      <option value="duplicate">Duplicate found</option>
+    </select>
+  </div>
+
+  <!-- Selection bar -->
+  <div class="selected-bar">
+    <span>{{ selectedCount() }} contact{{ selectedCount() !== 1 ? 's' : '' }} selected</span>
+    <button class="btn-primary-sm" [disabled]="selectedCount() === 0 || busy()" (click)="markAsLead()">Mark as lead</button>
+    <button class="btn-outline" [disabled]="selectedCount() === 0 || busy()" (click)="removeSelected()">Remove</button>
+    <button class="btn-link" (click)="clearSelection()">Clear selection</button>
+  </div>
+
+  @if (actionError()) {
+    <div class="upload-error">{{ actionError() }}</div>
+  }
+
+  <!-- Data table -->
+  <div class="table-card">
+    @if (filteredLeads().length === 0) {
+      <div class="empty-state">
+        <i class="pi pi-cloud-upload"></i>
+        <p>Upload business cards, PDFs, or images above to extract contacts with AI</p>
+      </div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th><input type="checkbox" [checked]="allChecked()" (change)="toggleAll()" /></th>
+            <th>Contact</th>
+            <th>Company</th>
+            <th>Source</th>
+            <th>AI Status</th>
+            <th>Recommendation</th>
+            <th>Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (lead of filteredLeads(); track lead.Id) {
+            <tr>
+              <td><input type="checkbox" [checked]="selected().has(lead.Id)" (change)="toggleOne(lead.Id)" /></td>
+              <td class="td-primary">{{ lead.ContactName }}{{ lead.Designation ? ' (' + lead.Designation + ')' : '' }}</td>
+              <td>{{ lead.CompanyName ?? '—' }}</td>
+              <td>{{ lead.Source }}</td>
+              <td><span class="status-pill" [class]="statusClass(lead.AiStatus)">{{ statusLabel(lead.AiStatus) }}</span></td>
+              <td>{{ lead.Recommendation ?? '—' }}</td>
+              <td class="td-muted">{{ lead.CreatedAt | date:'d MMM yyyy' }}</td>
+              <td><button class="action-btn" (click)="review(lead)">Review</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
 </div>

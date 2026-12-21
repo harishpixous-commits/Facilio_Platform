@@ -14,6 +14,13 @@ import { RouterLink } from '@angular/router';
       </div>
     </section>
 
+    <section class="v3-section v3-section-tight" style="padding-top: 0;">
+      <div class="v3-art-frame" style="aspect-ratio: 21 / 8;">
+        <img src="/site-assets/v3/hero-tower.webp" width="1600" height="600" loading="lazy"
+             alt="A modern commercial tower at dusk" style="width: 100%; height: 100%; object-fit: cover;" />
+      </div>
+    </section>
+
     <section class="v3-section v3-section-tight">
       <div class="v3-solutions">
         @for (s of solutions; track s.name) {

@@ -28,3 +28,23 @@
 .invite-info { display: flex; flex-direction: column; gap: 6px; padding: 16px; background: #fafafc; border-radius: 10px; border: 1px solid #e5e7eb;
   span { font-size: 14px; color: #374151; &:first-child { font-weight: 600; font-size: 16px; color: #111827; } }
 }
+.onb-header { margin-bottom: 20px; h2 { font-size: 20px; font-weight: 700; color: #111827; margin-bottom: 12px; } }
+.onb-progress { display: flex; align-items: center; gap: 12px; }
+.progress-bar { flex: 1; height: 6px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, #0e3aab, #3d39ae); border-radius: 999px; transition: width 0.3s ease; }
+.progress-label { font-size: 12px; font-weight: 600; color: #6b7280; white-space: nowrap; }
+.onb-body { flex: 1; overflow-y: auto; }
+.onb-step { h3 { font-size: 16px; font-weight: 600; margin-bottom: 14px; color: #1e293b; } }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; .full { grid-column: 1 / -1; } }
+.onb-review { display: grid; gap: 16px; }
+.review-section { h3 { font-size: 14px; font-weight: 700; color: #374151; margin-bottom: 8px; border-bottom: 1px solid #e5e7eb; padding-bottom: 6px; } }
+.review-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 14px; span { color: #6b7280; } strong { color: #111827; } }
+.onb-error { padding: 14px 16px; background: #fff5f5; border: 1px solid #fca5a5; border-radius: 10px; margin-bottom: 14px;
+  p { font-size: 14px; color: #991b1b; margin: 0 0 8px; }
+  a { font-size: 13px; color: t.$color-primary; }
+}
+.onb-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid #e5e7eb; }
+.onb-nav { display: flex; gap: 10px; }
+.btn-link { background: none; border: none; color: #6b7280; font-size: 13px; cursor: pointer; &:hover { color: t.$color-primary; } }
+.btn-secondary-sm { height: 40px; padding: 0 18px; border-radius: 8px; border: 1px solid #e5e7eb; background: #fff; color: #374151; font-size: 14px; font-weight: 600; cursor: pointer; &:hover { border-color: #d1d5db; } &:disabled { opacity: 0.5; cursor: not-allowed; } }
+.btn-primary-sm { height: 40px; padding: 0 18px; border-radius: 8px; border: none; background: linear-gradient(90deg, #0e3aab, #3d39ae); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; &:hover { box-shadow: 0 4px 12px rgba(14,58,171,.3); } &:disabled { opacity: 0.5; cursor: not-allowed; } }

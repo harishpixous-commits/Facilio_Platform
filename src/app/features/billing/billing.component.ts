@@ -1,5 +1,5 @@
 import { Component, DestroyRef, computed, inject, signal, OnInit } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, of, Subject, switchMap } from 'rxjs';
@@ -20,6 +20,7 @@ import {
 export class BillingComponent implements OnInit {
   private readonly api = inject(BillingApi);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
 
   readonly statuses = INV_STATUSES;
   readonly statusLabels = INV_STATUS_LABELS;
@@ -32,6 +33,7 @@ export class BillingComponent implements OnInit {
 
   loading = signal(true);
   error = signal('');
+  notice = signal<string>('');
   data = signal<Paged<InvoiceListItem> | null>(null);
   page = signal(1);
   statusFilter = signal('');
@@ -49,6 +51,11 @@ export class BillingComponent implements OnInit {
   });
 
   ngOnInit() {
+    const q = this.route.snapshot.queryParamMap;
+    if (q.has('created')) {
+      const invoice = q.get('invoice');
+      this.notice.set(invoice ? `Bill ${invoice} saved as a draft.` : 'Bill saved as a draft.');
+    }
     this.reload$.pipe(
       switchMap(() => {
         this.loading.set(true);

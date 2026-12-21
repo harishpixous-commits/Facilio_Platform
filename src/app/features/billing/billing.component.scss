@@ -21,3 +21,10 @@
   &.ov-warning { border-bottom: 3px solid t.$color-warning; } &.ov-error { border-bottom: 3px solid t.$color-error; }
   &.ov-amber { border-bottom: 3px solid #d97706; } &.ov-muted { border-bottom: 3px solid t.$color-inactive; }
 }
+
+.notice { align-items: center;
+  &.success { background: t.$color-success-bg; color: t.$color-success; }
+  &.warning { background: t.$color-warning-bg; color: t.$color-warning; }
+  .notice-text { flex: 1; }
+  .notice-close { border: none; background: none; color: inherit; opacity: .7; cursor: pointer; padding: 2px 4px; border-radius: 4px; font-size: 12px; &:hover { opacity: 1; } }
+}

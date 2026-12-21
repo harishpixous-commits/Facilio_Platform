@@ -1,15 +1,298 @@
-<div class="form-page">
-  <div class="page-header"><div class="breadcrumb"><a routerLink="..">Back</a> <i class="pi pi-angle-right"></i> Allocate Space</div><h1>Allocate Space</h1><p class="page-subtitle">4-step allocation wizard: Customer details, Space selection, Documents, Review</p></div>
-  <div class="form-card">
-    <div class="form-section"><h3>Details</h3>
-      <div class="form-grid">
-        <div class="form-field"><label>Name *</label><input class="form-input-text" placeholder="Enter name" /></div>
-        <div class="form-field"><label>Type</label><select class="filter-select"><option>Select type</option></select></div>
-        <div class="form-field"><label>Building *</label><select class="filter-select"><option>Select building</option></select></div>
-        <div class="form-field"><label>Floor</label><select class="filter-select"><option>Select floor</option></select></div>
-        <div class="form-field full"><label>Description</label><textarea class="form-textarea" rows="3" placeholder="Enter details"></textarea></div>
+<div class="form-page wizard-page">
+  <div class="page-header">
+    <div class="breadcrumb"><a routerLink="/app/spaces">Spaces</a> <i class="pi pi-chevron-right"></i> Allocate</div>
+    <h1>Allocate space</h1>
+    <p class="page-subtitle">Match a company to an available space, set the lease terms and confirm. The space is only held once you confirm on the final step.</p>
+  </div>
+
+  <ol class="stepper" aria-label="Allocation steps">
+    @for (s of steps; track s.n) {
+      <li class="stepper-item" [class.active]="step() === s.n" [class.done]="step() > s.n">
+        <button type="button" class="step-btn" (click)="goTo(s.n)" [disabled]="s.n >= step() || !!draftId() || submitting() || cancelling()"
+                [attr.aria-current]="step() === s.n ? 'step' : null">
+          <span class="step-no">
+            @if (step() > s.n) { <i class="pi pi-check"></i> } @else { {{ s.n }} }
+          </span>
+          <span class="step-label">{{ s.label }}</span>
+        </button>
+      </li>
+    }
+  </ol>
+
+  <div class="wizard-card">
+    @if (notice()) {
+      <div class="alert-ok wizard-alert" role="status"><i class="pi pi-check-circle"></i> {{ notice() }}</div>
+    }
+
+    <!-- Step 1: customer -->
+    @if (step() === 1) {
+      <div class="wizard-body">
+        <div class="step-head">
+          <h3>Who is the space for?</h3>
+          <p>Choose the company taking the space. A prospect becomes an active customer when the allocation is confirmed.</p>
+        </div>
+        @if (listErrors().customers; as e) {
+          <div class="alert-error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ e }}</div>
+        }
+
+        <div class="search-row">
+          <input class="form-input-text search-input" type="search" placeholder="Search companies by name, customer no. or industry" [value]="customerSearch()" (input)="customerSearch.set(textValue($event))" aria-label="Search companies" />
+          <span class="muted-note">{{ filteredCustomers().length }} {{ filteredCustomers().length === 1 ? 'company' : 'companies' }}</span>
+        </div>
+
+        @if (customersLoading()) {
+          <div class="card-grid">
+            @for (i of [1,2,3,4,5,6]; track i) { <div class="skeleton-block sk-card"></div> }
+          </div>
+        } @else if (filteredCustomers().length === 0) {
+          <p class="empty-note">
+            @if (customers().length === 0) { No companies yet. Add a company from Companies first. }
+            @else { No companies match "{{ customerSearch() }}". }
+          </p>
+        } @else {
+          <div class="card-grid">
+            @for (c of filteredCustomers(); track c.Id) {
+              <button type="button" class="pick-card" [class.selected]="customerId() === c.Id" (click)="chooseCustomer(c.Id)" [attr.aria-pressed]="customerId() === c.Id">
+                <span class="pick-top">
+                  <span class="pick-title">{{ c.Name }}</span>
+                  <span class="status-pill" [class]="'status-pill ' + customerTone(c.Status)">{{ titleCase(c.Status) }}</span>
+                </span>
+                <span class="pick-meta">{{ c.CustomerNo }}{{ c.Industry ? ' · ' + c.Industry : '' }}{{ c.Employees ? ' · ' + c.Employees + ' staff' : '' }}</span>
+                @if (customerId() === c.Id) { <span class="picked"><i class="pi pi-check-circle"></i> Selected</span> }
+              </button>
+            }
+          </div>
+        }
       </div>
+    }
+
+    <!-- Step 2: space -->
+    @if (step() === 2) {
+      <div class="wizard-body">
+        <div class="step-head">
+          <h3>Choose an available space</h3>
+          <p>Enter the company's requirement and we rank available spaces by fit. Leave the area blank to list spaces by size.</p>
+        </div>
+        @if (selectedCustomer(); as c) {
+          <p class="context-line"><i class="pi pi-briefcase"></i> For <strong>{{ c.Name }}</strong></p>
+        }
+
+        <div class="match-controls">
+          <div class="form-field">
+            <label for="al-area">Requirement (sq.ft)</label>
+            <input id="al-area" class="form-input-text" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 1200" [value]="area() ?? ''" (input)="area.set(numValue($event))" (keydown.enter)="findMatches($event)" />
+          </div>
+          <div class="form-field">
+            <label for="al-building">Building</label>
+            <select id="al-building" class="filter-select" [value]="buildingFilter()" (change)="setBuildingFilter(textValue($event))">
+              <option value="">All buildings</option>
+              @for (b of buildings(); track b.Id) { <option [value]="b.Id">{{ b.Name }}</option> }
+            </select>
+          </div>
+          <button class="btn-primary-sm find-btn" type="button" (click)="findMatches()" [disabled]="matchesLoading()">
+            @if (matchesLoading()) { <i class="pi pi-spin pi-spinner"></i> Searching… } @else { <i class="pi pi-search"></i> Find spaces }
+          </button>
+        </div>
+        @if (listErrors().buildings; as e) {
+          <div class="alert-error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ e }}</div>
+        }
+        @if (matchesError()) {
+          <div class="alert-error" role="alert">
+            <i class="pi pi-exclamation-circle"></i> {{ matchesError() }}
+            <button class="link-btn" type="button" (click)="findMatches()">Retry</button>
+          </div>
+        }
+
+        @if (matchesLoading()) {
+          <div class="match-list">
+            @for (i of [1,2,3,4]; track i) { <div class="skeleton-block sk-row"></div> }
+          </div>
+        } @else if (matchesLoaded()) {
+          <div class="search-row">
+            <input class="form-input-text search-input" type="search" placeholder="Filter results by space code, building or reason" [value]="matchSearch()" (input)="matchSearch.set(textValue($event))" aria-label="Filter space matches" />
+            <span class="muted-note">{{ filteredMatches().length }} of {{ matches().length }} matches</span>
+          </div>
+          @if (filteredMatches().length === 0) {
+            <p class="empty-note">
+              @if (matches().length === 0) { No available spaces match this requirement. Try another building or clear the area. }
+              @else { No matches fit that filter. }
+            </p>
+          } @else {
+            <div class="match-list" role="listbox" aria-label="Available spaces">
+              @for (m of filteredMatches(); track m.Id) {
+                <button type="button" class="match-card" [class.selected]="spaceId() === m.Id" (click)="chooseSpace(m)" role="option" [attr.aria-selected]="spaceId() === m.Id">
+                  <span class="match-main">
+                    <span class="match-code">{{ m.Code }}</span>
+                    <span class="match-sub">{{ buildingName(m.BuildingId) }} · {{ fmtNumber(m.AreaSqft) }} sqft · base rent {{ inr(m.BaseRent) }}/mo</span>
+                    <span class="match-reason">{{ m.Reason || 'Closest fit to the requirement' }}</span>
+                  </span>
+                  <span class="match-side">
+                    <span class="score-chip" [class]="'score-chip ' + scoreTone(m.Score)">Score {{ m.Score }}</span>
+                    @if (deltaLabel(m); as d) { <span class="delta">{{ d }}</span> }
+                    @if (spaceId() === m.Id) { <span class="picked"><i class="pi pi-check-circle"></i> Selected</span> }
+                  </span>
+                </button>
+              }
+            </div>
+          }
+        } @else {
+          <p class="empty-note">Set the requirement and choose <strong>Find spaces</strong> to see matches.</p>
+        }
+      </div>
+    }
+
+    <!-- Step 3: lease terms -->
+    @if (step() === 3) {
+      <div class="wizard-body">
+        <div class="step-head">
+          <h3>Lease terms</h3>
+          <p>These terms are written to the lease when the allocation is confirmed.</p>
+        </div>
+        @if (selectedMatch(); as m) {
+          <p class="context-line"><i class="pi pi-th-large"></i> Space <strong>{{ m.Code }}</strong> · {{ buildingName(m.BuildingId) }} · {{ fmtNumber(m.AreaSqft) }} sqft · base rent {{ inr(m.BaseRent) }}/mo</p>
+        }
+        @if (!canApprove()) {
+          <div class="alert-warn" role="status"><i class="pi pi-info-circle"></i> Lease terms apply only when a manager confirms this reservation.</div>
+        }
+
+        <label class="check-row">
+          <input type="checkbox" [checked]="createLease()" (change)="createLease.set($any($event.target).checked); fieldErrors.set({})" />
+          <span>
+            <strong>Create an active lease on confirmation</strong>
+            <span class="check-sub">Adds the space to a new lease so monthly bills can be generated.</span>
+          </span>
+        </label>
+
+        @if (createLease()) {
+          <div class="form-grid lease-grid">
+            <div class="form-field">
+              <label for="al-term">Lease term (months) <span class="req">*</span></label>
+              <input id="al-term" type="text" inputmode="numeric" autocomplete="off" class="form-input-text" [value]="leaseTerm() ?? ''" (input)="leaseTerm.set(numValue($event)); clearFieldError('leaseTerm')" [class.invalid]="fieldErrors()['leaseTerm']" />
+              @if (fieldErrors()['leaseTerm']; as e) { <span class="field-error">{{ e }}</span> }
+            </div>
+            <div class="form-field">
+              <label for="al-start">Start date <span class="req">*</span></label>
+              <input id="al-start" type="date" class="form-input-text" [value]="startDate()" (input)="startDate.set(textValue($event)); clearFieldError('startDate')" [class.invalid]="fieldErrors()['startDate']" />
+              @if (fieldErrors()['startDate']; as e) { <span class="field-error">{{ e }}</span> }
+              <span class="field-hint">Lease ends {{ endDatePreview() || '—' }}.</span>
+            </div>
+            <div class="form-field">
+              <label for="al-rent">Monthly rent (₹) <span class="req">*</span></label>
+              <input id="al-rent" type="text" inputmode="decimal" autocomplete="off" class="form-input-text" [value]="monthlyRent() ?? ''" (input)="setRent($event)" [class.invalid]="fieldErrors()['monthlyRent']" />
+              @if (fieldErrors()['monthlyRent']; as e) { <span class="field-error">{{ e }}</span> }
+              <span class="field-hint">Prefilled from the space's base rent.</span>
+            </div>
+            <div class="form-field">
+              <label for="al-deposit">Security deposit (₹) <span class="req">*</span></label>
+              <input id="al-deposit" type="text" inputmode="decimal" autocomplete="off" class="form-input-text" [value]="securityDeposit() ?? ''" (input)="setDeposit($event)" [class.invalid]="fieldErrors()['securityDeposit']" />
+              @if (fieldErrors()['securityDeposit']; as e) { <span class="field-error">{{ e }}</span> }
+              <span class="field-hint">Defaults to three months' rent.</span>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Step 4: review -->
+    @if (step() === 4) {
+      <div class="wizard-body">
+        <div class="step-head">
+          <h3>Review and confirm</h3>
+          <p>
+            @if (canApprove()) { Confirming creates the lease (when selected) and marks the space occupied. }
+            @else { Your role can reserve the space as a draft. A manager with approval permission confirms it. }
+          </p>
+        </div>
+
+        @if (!canApprove()) {
+          <div class="alert-warn" role="status"><i class="pi pi-info-circle"></i> You do not have the <strong>allocations.approve</strong> permission, so this is saved as a draft reservation.</div>
+        }
+
+        @if (draftId() && confirmError()) {
+          <div class="alert-error draft-error" role="alert">
+            <i class="pi pi-exclamation-circle"></i>
+            <div>
+              <strong>Space {{ selectedMatch()?.Code }} is reserved, but confirmation did not complete.</strong>
+              <div class="draft-error-detail">{{ confirmError() }}</div>
+              <div class="draft-error-detail">Try confirmation again, or release the reservation to free the space.</div>
+            </div>
+          </div>
+        } @else if (draftId()) {
+          <div class="alert-info" role="status"><i class="pi pi-spin pi-spinner"></i> Space {{ selectedMatch()?.Code }} is reserved. Confirming the allocation…</div>
+        }
+
+        <div class="review-grid">
+          <section class="review-card">
+            <h4>Company</h4>
+            <dl>
+              <div><dt>Name</dt><dd>{{ selectedCustomer()?.Name || '—' }}</dd></div>
+              <div><dt>Customer no.</dt><dd>{{ selectedCustomer()?.CustomerNo || '—' }}</dd></div>
+              <div><dt>Status</dt><dd>{{ titleCase(selectedCustomer()?.Status) || '—' }}</dd></div>
+            </dl>
+          </section>
+          <section class="review-card">
+            <h4>Space</h4>
+            <dl>
+              <div><dt>Code</dt><dd>{{ selectedMatch()?.Code || '—' }}</dd></div>
+              <div><dt>Building</dt><dd>{{ selectedMatch() ? buildingName(selectedMatch()!.BuildingId) : '—' }}</dd></div>
+              <div><dt>Area</dt><dd>{{ selectedMatch() ? fmtNumber(selectedMatch()!.AreaSqft) + ' sqft' : '—' }}</dd></div>
+              <div><dt>Base rent</dt><dd>{{ selectedMatch() ? inr(selectedMatch()!.BaseRent) + '/mo' : '—' }}</dd></div>
+            </dl>
+          </section>
+          <section class="review-card wide">
+            <h4>Lease</h4>
+            @if (createLease()) {
+              <dl class="lease-dl">
+                <div><dt>Term</dt><dd>{{ leaseTerm() ?? '—' }} months</dd></div>
+                <div><dt>Start date</dt><dd>{{ fmtDate(startDate()) }}</dd></div>
+                <div><dt>End date</dt><dd>{{ endDatePreview() || '—' }}</dd></div>
+                <div><dt>Monthly rent</dt><dd>{{ inr(monthlyRent() ?? 0) }}</dd></div>
+                <div><dt>Security deposit</dt><dd>{{ inr(securityDeposit() ?? 0) }}</dd></div>
+                <div><dt>Billing cycle</dt><dd>Monthly</dd></div>
+              </dl>
+            } @else {
+              <p class="no-lease">No lease will be created. Confirmation marks the space occupied for this company without a lease record.</p>
+            }
+          </section>
+        </div>
+      </div>
+    }
+
+    @if (error()) { <div class="form-error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
+
+    <div class="wizard-actions">
+      @if (step() > 1) {
+        <button class="btn-outline" type="button" (click)="back()" [disabled]="!!draftId() || submitting() || cancelling()"><i class="pi pi-arrow-left"></i> Back</button>
+      } @else {
+        <a class="btn-secondary-sm" routerLink="/app/spaces">Cancel</a>
+      }
+      <span class="spacer"></span>
+      @if (step() < 4) {
+        <button class="btn-primary-sm" type="button" (click)="next()">Continue <i class="pi pi-arrow-right"></i></button>
+      } @else if (draftId()) {
+        @if (canApprove()) {
+          <button class="btn-outline danger" type="button" (click)="releaseReservation()" [disabled]="submitting() || cancelling()">
+            @if (cancelling()) { <i class="pi pi-spin pi-spinner"></i> Releasing… } @else { Release reservation }
+          </button>
+          <button class="btn-primary-sm" type="button" (click)="retryConfirm()" [disabled]="submitting() || cancelling()">
+            @if (submitting()) { <i class="pi pi-spin pi-spinner"></i> Confirming… } @else { <i class="pi pi-refresh"></i> Try confirmation again }
+          </button>
+        } @else {
+          <button class="btn-outline" type="button" (click)="releaseReservation()" [disabled]="cancelling()">
+            @if (cancelling()) { <i class="pi pi-spin pi-spinner"></i> Releasing… } @else { Release reservation }
+          </button>
+        }
+      } @else {
+        <button class="btn-primary-sm" type="button" (click)="submit()" [disabled]="submitting()">
+          @if (submitting()) {
+            <i class="pi pi-spin pi-spinner"></i> {{ canApprove() ? 'Confirming…' : 'Reserving…' }}
+          } @else if (canApprove()) {
+            <i class="pi pi-check"></i> Confirm allocation
+          } @else {
+            <i class="pi pi-bookmark"></i> Save draft reservation
+          }
+        </button>
+      }
     </div>
-    <div class="form-actions"><button class="btn-secondary-sm">Cancel</button><button class="btn-outline">Save as Draft</button><button class="btn-primary-sm">Create</button></div>
   </div>
 </div>

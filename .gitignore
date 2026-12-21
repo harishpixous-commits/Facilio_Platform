@@ -33,16 +33,15 @@ Thumbs.db
 # Angular build copied into the API for hosting (npm run build:api)
 backend/src/Facilio.API/wwwroot/
 
-# Live-site capture working folder (pages + report); files go to public/site-assets
-build/site-capture/
-build/site-compare/
+# Build scripts, logs, screenshots, audit artifacts
+build/
 
 # Uploaded files (Files:Root)
 App_Data/
 
 # End-to-end test output
-build/e2e-results/
-build/site-capture/
-build/site-compare/
 test-results/
 playwright-report/
+
+# Dev server log
+ng-serve.log

@@ -1,15 +1,136 @@
 <div class="form-page">
-  <div class="page-header"><div class="breadcrumb"><a routerLink="..">Back</a> <i class="pi pi-angle-right"></i> Create Quotation</div><h1>Create Quotation</h1><p class="page-subtitle">Build and preview a quotation with line items and AI recommendations</p></div>
-  <div class="form-card">
-    <div class="form-section"><h3>Details</h3>
+  <div class="page-header">
+    <div class="breadcrumb"><a routerLink="/app/quotations">Quotations</a> <i class="pi pi-chevron-right"></i> New</div>
+    <h1>New quotation</h1>
+    <p class="page-subtitle">Price a space requirement with charge lines, discount and GST. Discounts above the approval threshold are held for approval before the quote can be sent.</p>
+  </div>
+
+  @if (optionsError()) { <div class="alert-error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ optionsError() }}</div> }
+
+  <form class="form-card" (submit)="submit(); $event.preventDefault()" novalidate>
+    <div class="form-section">
+      <h3>Company and space</h3>
       <div class="form-grid">
-        <div class="form-field"><label>Name *</label><input class="form-input-text" placeholder="Enter name" /></div>
-        <div class="form-field"><label>Type</label><select class="filter-select"><option>Select type</option></select></div>
-        <div class="form-field"><label>Building *</label><select class="filter-select"><option>Select building</option></select></div>
-        <div class="form-field"><label>Floor</label><select class="filter-select"><option>Select floor</option></select></div>
-        <div class="form-field full"><label>Description</label><textarea class="form-textarea" rows="3" placeholder="Enter details"></textarea></div>
+        <div class="form-field full">
+          <label for="q-customer">Company <span class="req">*</span></label>
+          <select id="q-customer" class="filter-select" [value]="customerId()" (change)="setCustomer(textValue($event))" [class.invalid]="fieldErrors()['customerId']" [disabled]="loadingOptions()">
+            <option value="">{{ loadingOptions() ? 'Loading companies…' : 'Choose a company' }}</option>
+            @for (c of customers(); track c.Id) { <option [value]="c.Id">{{ c.Name }} — {{ titleCase(c.Status) }}</option> }
+          </select>
+          @if (listErrors().customers; as e) { <span class="field-error">{{ e }}</span> }
+          @if (fieldErrors()['customerId']; as e) { <span class="field-error">{{ e }}</span> }
+        </div>
+        <div class="form-field">
+          <label for="q-building">Building</label>
+          <select id="q-building" class="filter-select" [value]="buildingId()" (change)="setBuilding(textValue($event))" [class.invalid]="fieldErrors()['buildingId']">
+            <option value="">Not linked to a building</option>
+            @for (b of buildings(); track b.Id) { <option [value]="b.Id">{{ b.Name }}{{ b.Code ? ' (' + b.Code + ')' : '' }}</option> }
+          </select>
+          @if (listErrors().buildings; as e) { <span class="field-error">{{ e }}</span> }
+          @if (fieldErrors()['buildingId']; as e) { <span class="field-error">{{ e }}</span> }
+        </div>
+        <div class="form-field">
+          <label for="q-space">Space</label>
+          <select id="q-space" class="filter-select" [value]="spaceId()" (change)="setSpace(textValue($event))" [disabled]="!buildingId() || spacesLoading()" [class.invalid]="fieldErrors()['spaceId']">
+            <option value="">{{ !buildingId() ? 'Choose a building first' : spacesLoading() ? 'Loading spaces…' : spaces().length ? 'No specific space' : 'No bookable spaces in this building' }}</option>
+            @for (s of spaces(); track s.Id) { <option [value]="s.Id">{{ s.Code }} · {{ fmtNumber(s.AreaSqft) }} sqft · {{ titleCase(s.Status) }}</option> }
+          </select>
+          @if (listErrors().spaces; as e) { <span class="field-error">{{ e }}</span> }
+          @if (fieldErrors()['spaceId']; as e) { <span class="field-error">{{ e }}</span> }
+          <span class="field-hint">Picking a space fills the rent line with its base rent.</span>
+        </div>
+        <div class="form-field">
+          <label for="q-term">Lease term (months)</label>
+          <input id="q-term" type="text" inputmode="numeric" autocomplete="off" class="form-input-text" placeholder="e.g. 36" [value]="leaseTerm() ?? ''" (input)="leaseTerm.set(numValue($event))" [class.invalid]="fieldErrors()['leaseTermMonths']" />
+          @if (fieldErrors()['leaseTermMonths']; as e) { <span class="field-error">{{ e }}</span> }
+          <span class="field-hint">Optional. Used when this quote becomes a lease.</span>
+        </div>
       </div>
     </div>
-    <div class="form-actions"><button class="btn-secondary-sm">Cancel</button><button class="btn-outline">Save as Draft</button><button class="btn-primary-sm">Create</button></div>
-  </div>
+
+    <div class="form-section">
+      <div class="section-head">
+        <h3>Charge lines</h3>
+        <button class="btn-outline btn-add" type="button" (click)="addLine()"><i class="pi pi-plus"></i> Add line</button>
+      </div>
+      @if (fieldErrors()['items']; as e) { <div class="alert-error items-alert" role="alert"><i class="pi pi-exclamation-circle"></i> {{ e }}</div> }
+
+      <div class="lines-head" aria-hidden="true">
+        <span>Charge</span><span>Description</span><span>Qty</span><span>Rate (₹)</span><span>Frequency</span><span class="right">Amount</span><span></span>
+      </div>
+      @for (line of items(); track $index) {
+        <div class="line-row">
+          <div class="line-cell">
+            <select class="filter-select" [value]="line.ChargeType" (change)="patchLine($index, { ChargeType: textValue($event) })" [attr.aria-label]="'Charge type for line ' + ($index + 1)">
+              @for (t of chargeTypes; track t.value) { <option [value]="t.value">{{ t.label }}</option> }
+            </select>
+          </div>
+          <div class="line-cell">
+            <input class="form-input-text" type="text" maxlength="200" placeholder="What is being charged" [value]="line.Description" (input)="patchLine($index, { Description: textValue($event) })" [class.invalid]="fieldErrors()['line-' + $index + '-desc']" [attr.aria-label]="'Description for line ' + ($index + 1)" />
+            @if (fieldErrors()['line-' + $index + '-desc']; as e) { <span class="field-error">{{ e }}</span> }
+          </div>
+          <div class="line-cell">
+            <input class="form-input-text num" type="text" inputmode="decimal" autocomplete="off" [value]="line.Quantity ?? ''" (input)="patchLine($index, { Quantity: numValue($event) })" [class.invalid]="fieldErrors()['line-' + $index + '-qty']" [attr.aria-label]="'Quantity for line ' + ($index + 1)" />
+            @if (fieldErrors()['line-' + $index + '-qty']; as e) { <span class="field-error">{{ e }}</span> }
+          </div>
+          <div class="line-cell">
+            <input class="form-input-text num" type="text" inputmode="decimal" autocomplete="off" placeholder="0" [value]="line.Rate ?? ''" (input)="patchLine($index, { Rate: numValue($event) })" [class.invalid]="fieldErrors()['line-' + $index + '-rate']" [attr.aria-label]="'Rate for line ' + ($index + 1)" />
+            @if (fieldErrors()['line-' + $index + '-rate']; as e) { <span class="field-error">{{ e }}</span> }
+          </div>
+          <div class="line-cell">
+            <select class="filter-select" [value]="line.Frequency" (change)="patchLine($index, { Frequency: textValue($event) })" [attr.aria-label]="'Frequency for line ' + ($index + 1)">
+              @for (f of frequencies; track f.value) { <option [value]="f.value">{{ f.label }}</option> }
+            </select>
+          </div>
+          <div class="line-cell line-amount">{{ inr(amount(line)) }}</div>
+          <div class="line-cell line-remove">
+            <button class="icon-btn" type="button" (click)="removeLine($index)" [disabled]="items().length <= 1" aria-label="Remove line" title="Remove line"><i class="pi pi-trash"></i></button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="form-section">
+      <h3>Terms and adjustments</h3>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="q-movein">Move-in date</label>
+          <input id="q-movein" type="date" class="form-input-text" [value]="moveInDate()" (input)="moveInDate.set(textValue($event))" [class.invalid]="fieldErrors()['moveInDate']" />
+          @if (fieldErrors()['moveInDate']; as e) { <span class="field-error">{{ e }}</span> }
+        </div>
+        <div class="form-field">
+          <label for="q-valid">Valid until</label>
+          <input id="q-valid" type="date" class="form-input-text" [value]="validUntil()" (input)="validUntil.set(textValue($event))" [class.invalid]="fieldErrors()['validUntil']" />
+          @if (fieldErrors()['validUntil']; as e) { <span class="field-error">{{ e }}</span> }
+          <span class="field-hint">Leave blank for 14 days from today.</span>
+        </div>
+        <div class="form-field">
+          <label for="q-discount">Discount (%)</label>
+          <input id="q-discount" type="text" inputmode="decimal" autocomplete="off" class="form-input-text" [value]="discountPct() ?? ''" (input)="discountPct.set(numValue($event))" [class.invalid]="fieldErrors()['discountPct']" />
+          @if (fieldErrors()['discountPct']; as e) { <span class="field-error">{{ e }}</span> }
+        </div>
+        <div class="form-field">
+          <label for="q-tax">GST (%)</label>
+          <input id="q-tax" type="text" inputmode="decimal" autocomplete="off" class="form-input-text" [value]="taxPct() ?? ''" (input)="taxPct.set(numValue($event))" [class.invalid]="fieldErrors()['taxPct']" />
+          @if (fieldErrors()['taxPct']; as e) { <span class="field-error">{{ e }}</span> }
+        </div>
+      </div>
+
+      <div class="totals-card" aria-live="polite">
+        <div class="totals-row"><span>Subtotal</span><span class="num">{{ inr(subtotal()) }}</span></div>
+        <div class="totals-row"><span>Discount ({{ discountPct() ?? 0 }}%)</span><span class="num">− {{ inr(discountAmount()) }}</span></div>
+        <div class="totals-row"><span>Taxable value</span><span class="num">{{ inr(taxable()) }}</span></div>
+        <div class="totals-row"><span>GST ({{ taxPct() ?? 0 }}%)</span><span class="num">{{ inr(taxAmount()) }}</span></div>
+        <div class="totals-row total"><span>Quotation total</span><span class="num">{{ inr(total()) }}</span></div>
+      </div>
+    </div>
+
+    @if (error()) { <div class="form-error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
+    <div class="form-actions">
+      <a class="btn-secondary-sm" routerLink="/app/quotations">Cancel</a>
+      <button class="btn-primary-sm" type="submit" [disabled]="saving()">
+        @if (saving()) { <i class="pi pi-spin pi-spinner"></i> Saving… } @else { Save quotation }
+      </button>
+    </div>
+  </form>
 </div>

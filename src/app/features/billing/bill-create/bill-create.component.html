@@ -1,15 +1,157 @@
 <div class="form-page">
-  <div class="page-header"><div class="breadcrumb"><a routerLink="..">Back</a> <i class="pi pi-angle-right"></i> Create Bill</div><h1>Create Bill</h1><p class="page-subtitle">Generate an invoice with tenant, property and billing items</p></div>
-  <div class="form-card">
-    <div class="form-section"><h3>Details</h3>
+  <div class="page-header">
+    <div class="breadcrumb"><a routerLink="/app/billing">Billing</a> <i class="pi pi-chevron-right"></i> New</div>
+    <h1>New bill</h1>
+    <p class="page-subtitle">Create a draft invoice for a company with rent, CAM and utility lines. Bills with previous dues carry them into the grand total.</p>
+  </div>
+
+  @if (optionsError()) { <div class="alert-error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ optionsError() }}</div> }
+
+  <form class="form-card" (submit)="submit(); $event.preventDefault()" novalidate>
+    <div class="form-section">
+      <h3>Company and space</h3>
       <div class="form-grid">
-        <div class="form-field"><label>Name *</label><input class="form-input-text" placeholder="Enter name" /></div>
-        <div class="form-field"><label>Type</label><select class="filter-select"><option>Select type</option></select></div>
-        <div class="form-field"><label>Building *</label><select class="filter-select"><option>Select building</option></select></div>
-        <div class="form-field"><label>Floor</label><select class="filter-select"><option>Select floor</option></select></div>
-        <div class="form-field full"><label>Description</label><textarea class="form-textarea" rows="3" placeholder="Enter details"></textarea></div>
+        <div class="form-field">
+          <label for="b-customer">Company <span class="req">*</span></label>
+          <select id="b-customer" class="filter-select" [value]="customerId()" (change)="setCustomer(textValue($event))" [class.invalid]="fieldErrors()['customerId']" [disabled]="loadingOptions()">
+            <option value="">{{ loadingOptions() ? 'Loading companies…' : 'Choose a company' }}</option>
+            @for (c of customers(); track c.Id) { <option [value]="c.Id">{{ c.Name }} — {{ titleCase(c.Status) }}</option> }
+          </select>
+          @if (listErrors().customers; as e) { <span class="field-error">{{ e }}</span> }
+          @if (fieldErrors()['customerId']; as e) { <span class="field-error">{{ e }}</span> }
+        </div>
+        <div class="form-field">
+          <label for="b-building">Building <span class="req">*</span></label>
+          <select id="b-building" class="filter-select" [value]="buildingId()" (change)="setBuilding(textValue($event))" [class.invalid]="fieldErrors()['buildingId']">
+            <option value="">Choose a building</option>
+            @for (b of buildings(); track b.Id) { <option [value]="b.Id">{{ b.Name }}{{ b.Code ? ' (' + b.Code + ')' : '' }}</option> }
+          </select>
+          @if (listErrors().buildings; as e) { <span class="field-error">{{ e }}</span> }
+          @if (fieldErrors()['buildingId']; as e) { <span class="field-error">{{ e }}</span> }
+        </div>
+        <div class="form-field full">
+          <label for="b-space">Space</label>
+          <select id="b-space" class="filter-select" [value]="spaceId()" (change)="setSpace(textValue($event))" [disabled]="!buildingId() || spacesLoading()">
+            <option value="">{{ !buildingId() ? 'Choose a building first' : spacesLoading() ? 'Loading spaces…' : spaces().length ? 'Not linked to a space' : 'No spaces in this building' }}</option>
+            @for (s of spaces(); track s.Id) { <option [value]="s.Id">{{ s.Code }} · {{ fmtNumber(s.AreaSqft) }} sqft · {{ titleCase(s.Status) }}</option> }
+          </select>
+          @if (listErrors().spaces; as e) { <span class="field-error">{{ e }}</span> }
+          <span class="field-hint">Optional. Picking a space fills the rent line with its base rent and links it to the bill.</span>
+        </div>
       </div>
     </div>
-    <div class="form-actions"><button class="btn-secondary-sm">Cancel</button><button class="btn-outline">Save as Draft</button><button class="btn-primary-sm">Create</button></div>
-  </div>
+
+    <div class="form-section">
+      <h3>Bill dates</h3>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="b-date">Bill date <span class="req">*</span></label>
+          <input id="b-date" type="date" class="form-input-text" [value]="billDate()" (input)="setBillDate(textValue($event))" [class.invalid]="fieldErrors()['billDate']" />
+          @if (fieldErrors()['billDate']; as e) { <span class="field-error">{{ e }}</span> }
+        </div>
+        <div class="form-field">
+          <label for="b-due">Due date <span class="req">*</span></label>
+          <input id="b-due" type="date" class="form-input-text" [value]="dueDate()" (input)="setDueDate(textValue($event))" [class.invalid]="fieldErrors()['dueDate']" />
+          @if (fieldErrors()['dueDate']; as e) { <span class="field-error">{{ e }}</span> }
+          <span class="field-hint">Defaults to 10 days after the bill date.</span>
+        </div>
+        <div class="form-field">
+          <label for="b-pstart">Service period from</label>
+          <input id="b-pstart" type="date" class="form-input-text" [value]="periodStart()" (input)="periodStart.set(textValue($event))" [class.invalid]="fieldErrors()['periodStart']" />
+          @if (fieldErrors()['periodStart']; as e) { <span class="field-error">{{ e }}</span> }
+        </div>
+        <div class="form-field">
+          <label for="b-pend">Service period to</label>
+          <input id="b-pend" type="date" class="form-input-text" [value]="periodEnd()" (input)="periodEnd.set(textValue($event))" [class.invalid]="fieldErrors()['periodEnd']" />
+          @if (fieldErrors()['periodEnd']; as e) { <span class="field-error">{{ e }}</span> }
+          <span class="field-hint">Leave blank to use the calendar month of the bill date.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-head">
+        <h3>Billing lines</h3>
+        <button class="btn-outline btn-add" type="button" (click)="addLine()"><i class="pi pi-plus"></i> Add line</button>
+      </div>
+      @if (fieldErrors()['items']; as e) { <div class="alert-error items-alert" role="alert"><i class="pi pi-exclamation-circle"></i> {{ e }}</div> }
+
+      <div class="lines-head" aria-hidden="true">
+        <span>Charge</span><span>Description</span><span>Qty</span><span>Rate (₹)</span><span>Frequency</span><span class="right">Amount</span><span></span>
+      </div>
+      @for (line of items(); track $index) {
+        <div class="line-row">
+          <div class="line-cell">
+            <select class="filter-select" [value]="line.ChargeType" (change)="patchLine($index, { ChargeType: textValue($event) })" [attr.aria-label]="'Charge type for line ' + ($index + 1)">
+              @for (t of chargeTypes; track t.value) { <option [value]="t.value">{{ t.label }}</option> }
+            </select>
+          </div>
+          <div class="line-cell">
+            <input class="form-input-text" type="text" maxlength="200" placeholder="What is being billed" [value]="line.Description" (input)="patchLine($index, { Description: textValue($event) })" [class.invalid]="fieldErrors()['line-' + $index + '-desc']" [attr.aria-label]="'Description for line ' + ($index + 1)" />
+            @if (fieldErrors()['line-' + $index + '-desc']; as e) { <span class="field-error">{{ e }}</span> }
+          </div>
+          <div class="line-cell">
+            <input class="form-input-text num" type="text" inputmode="decimal" autocomplete="off" [value]="line.Quantity ?? ''" (input)="patchLine($index, { Quantity: numValue($event) })" [class.invalid]="fieldErrors()['line-' + $index + '-qty']" [attr.aria-label]="'Quantity for line ' + ($index + 1)" />
+            @if (fieldErrors()['line-' + $index + '-qty']; as e) { <span class="field-error">{{ e }}</span> }
+          </div>
+          <div class="line-cell">
+            <input class="form-input-text num" type="text" inputmode="decimal" autocomplete="off" placeholder="0" [value]="line.Rate ?? ''" (input)="patchLine($index, { Rate: numValue($event) })" [class.invalid]="fieldErrors()['line-' + $index + '-rate']" [attr.aria-label]="'Rate for line ' + ($index + 1)" />
+            @if (fieldErrors()['line-' + $index + '-rate']; as e) { <span class="field-error">{{ e }}</span> }
+          </div>
+          <div class="line-cell">
+            <select class="filter-select" [value]="line.Frequency" (change)="patchLine($index, { Frequency: textValue($event) })" [attr.aria-label]="'Frequency for line ' + ($index + 1)">
+              @for (f of frequencies; track f.value) { <option [value]="f.value">{{ f.label }}</option> }
+            </select>
+          </div>
+          <div class="line-cell line-amount">{{ inr(amount(line)) }}</div>
+          <div class="line-cell line-remove">
+            <button class="icon-btn" type="button" (click)="removeLine($index)" [disabled]="items().length <= 1" aria-label="Remove line" title="Remove line"><i class="pi pi-trash"></i></button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="form-section">
+      <h3>Adjustments and notes</h3>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="b-discount">Discount (%)</label>
+          <input id="b-discount" type="text" inputmode="decimal" autocomplete="off" class="form-input-text" [value]="discountPct() ?? ''" (input)="discountPct.set(numValue($event))" [class.invalid]="fieldErrors()['discountPct']" />
+          @if (fieldErrors()['discountPct']; as e) { <span class="field-error">{{ e }}</span> }
+        </div>
+        <div class="form-field">
+          <label for="b-tax">GST (%)</label>
+          <input id="b-tax" type="text" inputmode="decimal" autocomplete="off" class="form-input-text" [value]="taxPct() ?? ''" (input)="taxPct.set(numValue($event))" [class.invalid]="fieldErrors()['taxPct']" />
+          @if (fieldErrors()['taxPct']; as e) { <span class="field-error">{{ e }}</span> }
+        </div>
+        <div class="form-field">
+          <label for="b-prev">Previous dues (₹)</label>
+          <input id="b-prev" type="text" inputmode="decimal" autocomplete="off" class="form-input-text" [value]="previousDue() ?? ''" (input)="previousDue.set(numValue($event))" [class.invalid]="fieldErrors()['previousDue']" />
+          @if (fieldErrors()['previousDue']; as e) { <span class="field-error">{{ e }}</span> }
+          <span class="field-hint">Unpaid balance carried forward from earlier bills.</span>
+        </div>
+        <div class="form-field full">
+          <label for="b-notes">Internal notes</label>
+          <textarea id="b-notes" class="form-textarea" rows="2" maxlength="500" placeholder="Visible to your team only" [value]="notesInternal()" (input)="notesInternal.set(textValue($event))"></textarea>
+        </div>
+      </div>
+
+      <div class="totals-card" aria-live="polite">
+        <div class="totals-row"><span>Subtotal</span><span class="num">{{ inr(subtotal()) }}</span></div>
+        <div class="totals-row"><span>Discount ({{ discountPct() ?? 0 }}%)</span><span class="num">− {{ inr(discountAmount()) }}</span></div>
+        <div class="totals-row"><span>Taxable value</span><span class="num">{{ inr(taxable()) }}</span></div>
+        <div class="totals-row"><span>GST ({{ taxPct() ?? 0 }}%)</span><span class="num">{{ inr(taxAmount()) }}</span></div>
+        <div class="totals-row"><span>Previous dues</span><span class="num">{{ inr(previousDue() ?? 0) }}</span></div>
+        <div class="totals-row total"><span>Bill total</span><span class="num">{{ inr(grandTotal()) }}</span></div>
+      </div>
+    </div>
+
+    @if (error()) { <div class="form-error" role="alert"><i class="pi pi-exclamation-circle"></i> {{ error() }}</div> }
+    <div class="form-actions">
+      <a class="btn-secondary-sm" routerLink="/app/billing">Cancel</a>
+      <button class="btn-primary-sm" type="submit" [disabled]="saving()">
+        @if (saving()) { <i class="pi pi-spin pi-spinner"></i> Saving… } @else { Save bill }
+      </button>
+    </div>
+  </form>
 </div>

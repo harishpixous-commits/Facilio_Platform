@@ -2,9 +2,17 @@
   <div class="page-header">
     <div><h1>Billing</h1><p class="page-sub">Invoices, status and reminders</p></div>
     <div class="page-actions">
-      <button class="btn-primary-sm" routerLink="/billing/create"><i class="pi pi-plus"></i> Create Bill</button>
+      <button class="btn-primary-sm" routerLink="/app/billing/create"><i class="pi pi-plus"></i> Create Bill</button>
     </div>
   </div>
+
+  @if (notice()) {
+    <div class="notice success" role="status">
+      <i class="pi pi-check-circle"></i>
+      <span class="notice-text">{{ notice() }}</span>
+      <button class="notice-close" type="button" (click)="notice.set('')" aria-label="Dismiss notification"><i class="pi pi-times"></i></button>
+    </div>
+  }
 
   @if (error()) {
     <div class="notice notice-error">

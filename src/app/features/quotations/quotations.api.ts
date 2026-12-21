@@ -87,13 +87,13 @@ export interface QuotationFollowup {
 
 export interface Paged<T> { Items: T[]; Total: number; Page: number; PageSize: number; Pages: number; }
 
-export const QTN_STATUSES = ['draft', 'sent', 'viewed', 'accepted', 'rejected', 'expired', 'cancelled'] as const;
+export const QTN_STATUSES = ['draft', 'requested', 'sent', 'viewed', 'accepted', 'rejected', 'expired', 'cancelled'] as const;
 export const QTN_STATUS_LABELS: Record<string, string> = {
-  draft: 'Draft', sent: 'Sent', viewed: 'Viewed', accepted: 'Accepted',
+  draft: 'Draft', requested: 'Awaiting approval', sent: 'Sent', viewed: 'Viewed', accepted: 'Accepted',
   rejected: 'Rejected', expired: 'Expired', cancelled: 'Cancelled'
 };
 export const QTN_STATUS_TONE: Record<string, string> = {
-  draft: 'muted', sent: 'info', viewed: 'info', accepted: 'success',
+  draft: 'muted', requested: 'warning', sent: 'info', viewed: 'info', accepted: 'success',
   rejected: 'error', expired: 'warning', cancelled: 'muted'
 };
 
@@ -126,6 +126,7 @@ export class QuotationsApi {
   create(body: {
     CustomerId: string; BuildingId?: string; SpaceId?: string; LeadId?: string;
     RequirementId?: string; LeaseTermMonths?: number; MoveInDate?: string;
+    ValidUntil?: string;
     Items: Partial<QuotationItem>[]; DiscountPct?: number; TaxPct?: number;
   }): Observable<QuotationDetail> {
     return this.http.post<QuotationDetail>(`${this.base}/quotations`, body);

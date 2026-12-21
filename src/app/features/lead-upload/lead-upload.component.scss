@@ -46,3 +46,14 @@
 .contact-avatar { width: 44px; height: 44px; border-radius: 50%; background: t.$color-primary; color: #fff; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; }
 .contact-info { display: flex; flex-direction: column; gap: 2px; strong { font-size: 14px; } span { font-size: 13px; color: #6b7280; } }
 .detail-tables { display: flex; flex-direction: column; gap: 16px; }
+
+.upload-zone.drag-active .upload-inner { border-color: t.$color-primary; background: rgba(14,58,171,.04); }
+.file-label { cursor: pointer; }
+.progress-bar { width: 200px; height: 6px; border-radius: 3px; background: #e5e7eb; overflow: hidden; }
+.progress-fill { height: 100%; background: t.$color-primary; border-radius: 3px; transition: width .3s ease; }
+.upload-status { font-size: 12px; color: #6b7280; }
+.upload-error { padding: 10px 16px; background: #fef2f2; color: #dc2626; border-radius: 8px; font-size: 13px; font-weight: 500; }
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 60px 24px; text-align: center;
+  i { font-size: 40px; color: #d1d5db; }
+  p { font-size: 14px; color: #6b7280; margin: 0; max-width: 360px; }
+}

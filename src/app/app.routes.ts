@@ -6,7 +6,7 @@ const PLATFORM_SLUGS: Record<string, string> = {
   cmms: 'cmms-software',
   buildings: 'energy-management-software',
   refrigeration: 'connected-refrigeration',
-  atom: 'atom-ai-assistants'
+  atom: 'facilio-ai-assistants'
 };
 
 /// First path segments that belong to the console, sign-in and demo; everything else is the website.

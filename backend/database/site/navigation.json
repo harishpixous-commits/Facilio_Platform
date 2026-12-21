@@ -278,9 +278,9 @@
       "icon": "/site-assets/images/navbar/v2/rail-platform.svg",
       "links": [
        {
-        "name": "Atom AI assistants",
+        "name": "Facilio AI assistants",
         "description": "AI assistants inside your CMMS",
-        "href": "/product/atom-ai-assistants",
+        "href": "/product/facilio-ai-assistants",
         "icon": "/site-assets/images/navbar/v2/atom.svg",
         "iconSize": 18
        },

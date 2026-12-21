@@ -2,9 +2,17 @@
   <div class="page-header">
     <div><h1>Quotations</h1><p class="page-sub">Quotation pipeline and follow-ups</p></div>
     <div class="page-actions">
-      <button class="btn-primary-sm" routerLink="/quotations/create"><i class="pi pi-plus"></i> Create Quotation</button>
+      <button class="btn-primary-sm" routerLink="/app/quotations/create"><i class="pi pi-plus"></i> Create Quotation</button>
     </div>
   </div>
+
+  @if (notice(); as n) {
+    <div class="notice" [class]="'notice ' + n.tone" role="status">
+      <i class="pi" [class.pi-check-circle]="n.tone === 'success'" [class.pi-info-circle]="n.tone === 'warning'"></i>
+      <span class="notice-text">{{ n.text }}</span>
+      <button class="notice-close" type="button" (click)="notice.set(null)" aria-label="Dismiss notification"><i class="pi pi-times"></i></button>
+    </div>
+  }
 
   @if (error()) {
     <div class="notice notice-error">

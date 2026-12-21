@@ -49,7 +49,24 @@
 
 /* ---------------------------------------------------------------- premium effects */
 
-/* Grain texture removed — feTurbulence SVG filter is expensive on scroll */
+/* Subtle dot grid for premium depth (pure CSS, no SVG filter) */
+.v3-hero, .v3-wash, .v3-integrations, .v3-faq {
+  background-image: radial-gradient(rgba(31, 94, 255, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Premium noise grain overlay for depth — pure CSS, no SVG filter */
+.v3::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+  mix-blend-mode: overlay;
+}
 
 /* Gradient text utility for premium headings */
 
@@ -248,14 +265,14 @@
   height: 50px; padding: 0 26px; border-radius: 12px;
   font-size: 15px; font-weight: 600; letter-spacing: -0.01em;
   border: 1px solid transparent; cursor: pointer;
-  transition: transform var(--t-micro) var(--ease-out), background var(--t-micro) var(--ease-move), color var(--t-micro) var(--ease-move), border-color var(--t-micro) var(--ease-move);
+  transition: transform var(--t-ui) var(--ease-out), background var(--t-ui) var(--ease-move), color var(--t-ui) var(--ease-move), border-color var(--t-ui) var(--ease-move), box-shadow var(--t-ui) var(--ease-move);
 }
 .v3-btn:active { transform: scale(0.975); }
 .v3-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 .v3-btn-sm { height: 40px; padding: 0 18px; font-size: 14px; border-radius: 10px; }
 .v3-btn-solid { background: var(--ink); color: #fff; box-shadow: 0 10px 24px rgba(4, 7, 15, 0.22); }
 .v3-btn-solid { position: relative; overflow: hidden; }
-.v3-btn-solid:hover { background: #18213a; transform: translateY(-1px); }
+.v3-btn-solid:hover { background: #18213a; transform: translateY(-2px); box-shadow: 0 14px 32px rgba(4, 7, 15, 0.28), 0 0 20px rgba(31, 94, 255, 0.08); }
 .v3-btn-solid::after {
   content: "";
   position: absolute;
@@ -268,7 +285,7 @@
 }
 .v3-btn-solid:hover::after { left: 130%; }
 .v3-btn-line { border-color: rgba(8, 16, 38, 0.18); color: var(--ink); background: transparent; }
-.v3-btn-line:hover { border-color: var(--ink); background: rgba(8, 16, 38, 0.04); }
+.v3-btn-line:hover { border-color: var(--blue); background: rgba(31, 94, 255, 0.03); color: var(--blue-deep); }
 .v3-btn-ghost { border-color: var(--line-dark); color: #eaf0ff; }
 .v3-btn-ghost:hover { background: rgba(255, 255, 255, 0.08); }
 /* .v3 a inherits the page colour, so the button colours need one more step. */
@@ -401,6 +418,10 @@
   display: block;
   font-size: 38px;
   letter-spacing: -0.04em;
+  background: linear-gradient(135deg, var(--ink) 20%, var(--blue-deep) 70%, var(--blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   font-weight: 600;
   line-height: 1;
   background: linear-gradient(135deg, var(--ink) 20%, var(--blue));
@@ -426,6 +447,12 @@
   opacity: 0.6;
   transform: scaleX(1);
 }
+.v3-stats div:hover strong {
+  background: linear-gradient(135deg, var(--blue) 0%, var(--violet) 50%, var(--cyan) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 2px 8px rgba(31, 94, 255, 0.2));
+}
 
 /* ---------------------------------------------------------------- sections */
 
@@ -442,6 +469,16 @@
 }
 .v3-section-head p { color: var(--muted); font-size: 17px; line-height: 1.65; }
 .v3-section-head .v3-eyebrow + h2 + p { margin-top: 4px; }
+.v3-section-head::after {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 2px;
+  margin-top: 20px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--blue), var(--cyan));
+  opacity: 0.5;
+}
 
 .v3-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .v3-grid-3 { grid-template-columns: repeat(3, 1fr); }
@@ -449,6 +486,12 @@
   background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
   padding: 26px 24px 28px;
   overflow: hidden;
+  transition: transform 0.35s var(--ease-out), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.v3-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 44px rgba(9, 24, 60, 0.1);
+  border-color: rgba(31, 94, 255, 0.1);
 }
 .v3-card .v3-card-index {
   position: relative;
@@ -581,10 +624,10 @@
 
 /* ---------------------------------------------------------------- roles */
 
-.v3-roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.v3-roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .v3-role {
-  border: 1px solid var(--line); border-radius: 18px; padding: 26px 22px 24px;
-  background: linear-gradient(180deg, #ffffff, #fbfcff);
+  border: 1px solid var(--line); border-radius: 18px; padding: 28px 24px 26px;
+  background: linear-gradient(180deg, #ffffff, #f8faff);
   display: grid;
   gap: 10px;
   overflow: hidden;
@@ -600,7 +643,8 @@
 }
 .v3-role-icon svg { width: 20px; height: 20px; }
 .v3-role:hover .v3-role-icon { transform: translateY(-2px) scale(1.06); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18); }
-.v3-role h3 { font-size: 17px; margin-top: 2px; }
+.v3-role h3 { font-size: 17px; margin-top: 2px; transition: color 0.2s ease; }
+.v3-role:hover h3 { color: var(--blue-deep); }
 .v3-role p { font-size: 14px; color: var(--muted); line-height: 1.55; }
 
 /* ---------------------------------------------------------------- quote */
@@ -621,6 +665,10 @@
 
 /* ---------------------------------------------------------------- cta */
 
+@keyframes v3-cta-glow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
 .v3-cta {
   width: var(--shell); margin: clamp(48px, 6vw, 88px) auto;
   background: var(--ink); border-radius: 24px;
@@ -632,7 +680,7 @@
   position: relative;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 40px 80px rgba(4, 7, 15, 0.3);
+  box-shadow: 0 40px 80px rgba(4, 7, 15, 0.3), 0 0 120px rgba(31, 94, 255, 0.06);
 }
 .v3-cta::before {
   content: "";
@@ -744,6 +792,12 @@
 .v3-solution {
   border: 1px solid var(--line); border-radius: var(--radius);
   background: #fff; overflow: hidden;
+  transition: transform 0.4s var(--ease-out), box-shadow 0.4s ease, border-color 0.4s ease;
+}
+.v3-solution:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 56px rgba(9, 24, 60, 0.14);
+  border-color: rgba(31, 94, 255, 0.12);
 }
 .v3-solution-img {
   width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
@@ -751,7 +805,8 @@
 }
 .v3-solution:hover .v3-solution-img { transform: scale(1.04); }
 .v3-solution-body { padding: 26px 28px 30px; }
-.v3-solution h2 { font-family: var(--sans); font-size: 22px; font-weight: 600; letter-spacing: -0.03em; margin-bottom: 8px; }
+.v3-solution h2 { font-family: var(--sans); font-size: 22px; font-weight: 600; letter-spacing: -0.03em; margin-bottom: 8px; transition: color 0.2s ease; }
+.v3-solution:hover h2 { color: var(--blue-deep); }
 .v3-solution-what { color: var(--blue); font-size: 14px; font-weight: 600; margin-bottom: 16px; }
 
 /* ---------------------------------------------------------------- pricing */
@@ -768,18 +823,51 @@
   border-color: rgba(31, 94, 255, 0.2);
 }
 .v3-plan.is-featured {
-  border-color: rgba(31, 94, 255, 0.45);
+  position: relative;
+  border-color: transparent;
   box-shadow: 0 22px 60px rgba(31, 94, 255, 0.14);
   background: linear-gradient(180deg, #f7faff, #ffffff);
+  z-index: 1;
+  transform: scale(1.03);
+}
+.v3-plan.is-featured::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, var(--blue), var(--cyan), var(--violet), var(--blue));
+  background-size: 300% 300%;
+  animation: v3-featured-border 4s ease infinite;
+  z-index: -1;
+}
+@keyframes v3-featured-border {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.v3-plan.is-featured::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #f7faff, #ffffff);
+  z-index: -1;
 }
 .v3-plan.is-featured:hover {
-  box-shadow: 0 28px 70px rgba(31, 94, 255, 0.2);
-  transform: translateY(-6px) scale(1.01);
+  box-shadow: 0 28px 70px rgba(31, 94, 255, 0.2), 0 0 40px rgba(31, 94, 255, 0.08);
+  transform: translateY(-6px) scale(1.04);
 }
 .v3-plan h2 { font-family: var(--sans); font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
 .v3-plan-tag {
   font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--blue);
+}
+.v3-plan.is-featured .v3-plan-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--blue), var(--violet));
+  color: #fff;
+  letter-spacing: 0.06em;
 }
 .v3-plan-price { font-size: 30px; letter-spacing: -0.03em; font-weight: 600; }
 .v3-plan-price small { font-size: 13px; color: var(--muted); font-weight: 500; letter-spacing: 0; display: block; margin-top: 6px; }
@@ -806,6 +894,9 @@
   border-radius: 999px;
   padding: 8px 14px;
 }
+@media (max-width: 760px) {
+  .v3-included { grid-template-columns: 1fr; gap: 14px; padding: 22px 20px; }
+}
 .v3-plan .v3-btn { width: 100%; margin-top: 6px; }
 
 /* ---------------------------------------------------------------- customers */
@@ -814,6 +905,13 @@
 .v3-case {
   border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: #fff;
   display: flex; flex-direction: column;
+  position: relative;
+  transition: transform 0.4s var(--ease-out), box-shadow 0.4s ease, border-color 0.4s ease;
+}
+.v3-case:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 56px rgba(9, 24, 60, 0.14), 0 0 0 1px rgba(31, 94, 255, 0.08);
+  border-color: rgba(31, 94, 255, 0.12);
 }
 .v3-case img {
   width: 100%; aspect-ratio: 16 / 10; object-fit: cover;
@@ -821,13 +919,16 @@
 }
 .v3-case:hover img { transform: scale(1.04); }
 .v3-case-body { padding: 22px 22px 26px; display: flex; flex-direction: column; gap: 10px; }
-.v3-case-body h2 { font-family: var(--sans); font-size: 18px; font-weight: 600; letter-spacing: -0.03em; }
+.v3-case-body h2 { font-family: var(--sans); font-size: 18px; font-weight: 600; letter-spacing: -0.03em; transition: color 0.2s ease; }
+.v3-case:hover .v3-case-body h2 { color: var(--blue); }
 .v3-case-body p { font-size: 14.3px; line-height: 1.6; color: var(--muted); }
 .v3-case-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .v3-case-tags span {
   font-size: 11.5px; font-weight: 600; color: #33405e;
   background: var(--wash); border-radius: 999px; padding: 5px 10px;
+  transition: background 0.2s ease, color 0.2s ease;
 }
+.v3-case:hover .v3-case-tags span { background: #e8eeff; color: var(--blue-deep); }
 
 /* ---------------------------------------------------------------- forms */
 
@@ -847,8 +948,19 @@
 }
 .v3-field input:focus, .v3-field textarea:focus, .v3-field select:focus {
   border-color: var(--blue);
-  box-shadow: 0 0 0 3px rgba(31, 94, 255, 0.14), 0 4px 16px rgba(31, 94, 255, 0.06);
+  box-shadow: 0 0 0 4px rgba(31, 94, 255, 0.12), 0 6px 20px rgba(31, 94, 255, 0.08);
   background: #fff;
+}
+.v3-field label::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--blue);
+  margin-right: 8px;
+  vertical-align: middle;
+  opacity: 0.5;
 }
 .v3-field textarea { min-height: 120px; resize: vertical; }
 .v3-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -863,16 +975,31 @@
 .v3-aside-card {
   border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: #fff;
   transition: transform 0.3s var(--ease-out), box-shadow 0.3s ease, border-color 0.3s ease;
+  position: relative;
+}
+.v3-aside-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--blue), var(--cyan), var(--violet));
+  border-radius: 20px 20px 0 0;
 }
 .v3-aside-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 20px 50px rgba(9, 24, 60, 0.12);
+  box-shadow: 0 20px 50px rgba(9, 24, 60, 0.12), 0 0 40px rgba(31, 94, 255, 0.06);
   border-color: rgba(31, 94, 255, 0.15);
 }
 .v3-aside-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
 .v3-aside-body { padding: 24px; display: grid; gap: 14px; }
 .v3-aside-body h3 { font-size: 17px; }
 .v3-aside-body p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+.v3-aside-body .v3-plan-price {
+  background: linear-gradient(135deg, var(--ink) 20%, var(--blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
 
 /* ---------------------------------------------------------------- company */
 
@@ -887,12 +1014,17 @@
 }
 .v3-principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .v3-principle {
-  border-top: 2px solid transparent;
+  border-top: 3px solid transparent;
   border-image: linear-gradient(90deg, var(--blue), var(--cyan)) 1;
-  padding-top: 16px;
-  transition: transform 0.3s var(--ease-out);
+  padding: 20px 16px 16px;
+  background: linear-gradient(180deg, rgba(31, 94, 255, 0.02), transparent);
+  border-radius: 0 0 12px 12px;
+  transition: transform 0.3s var(--ease-out), background 0.3s ease;
 }
-.v3-principle:hover { transform: translateY(-3px); }
+.v3-principle:hover {
+  transform: translateY(-4px);
+  background: linear-gradient(180deg, rgba(31, 94, 255, 0.05), transparent);
+}
 .v3-principle h3 { font-size: 17px; margin-bottom: 8px; transition: color 0.2s ease; }
 .v3-principle:hover h3 { color: var(--blue); }
 .v3-principle p { font-size: 14.3px; color: var(--muted); line-height: 1.6; }
@@ -938,8 +1070,8 @@
   background: linear-gradient(90deg, var(--blue), var(--cyan));
   opacity: 0.5;
 }
-.v3-footer-col a { font-size: 14px; color: #c9d3e8; transition: color 0.2s ease, padding-left 0.2s ease; }
-.v3-footer-col a:hover { color: #fff; padding-left: 4px; }
+.v3-footer-col a { font-size: 14px; color: #c9d3e8; transition: color 0.2s ease, padding-left 0.2s ease, text-shadow 0.2s ease; }
+.v3-footer-col a:hover { color: #fff; padding-left: 4px; text-shadow: 0 0 10px rgba(55, 213, 255, 0.2); }
 .v3-footer-bottom {
   width: var(--shell); margin: 0 auto;
   border-top: 1px solid transparent;
@@ -1016,8 +1148,8 @@
 }
 .v3-progress span {
   display: block; height: 100%; transform: scaleX(0); transform-origin: 0 50%;
-  background: linear-gradient(90deg, var(--blue), var(--cyan));
-  box-shadow: 0 0 12px rgba(31, 94, 255, 0.5);
+  background: linear-gradient(90deg, var(--blue), var(--cyan), var(--violet));
+  box-shadow: 0 0 16px rgba(31, 94, 255, 0.6), 0 0 32px rgba(55, 213, 255, 0.3);
 }
 
 .v3 img[data-v3-parallax] {
@@ -1074,20 +1206,22 @@
 }
 .v3-film-hero-shade {
   position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(5, 8, 15, 0.55) 0%,
-    rgba(5, 8, 15, 0.06) 20%,
-    rgba(5, 8, 15, 0) 62%,
-    rgba(5, 8, 15, 0.5) 88%,
-    #05080f 100%
-  );
+  background:
+    radial-gradient(ellipse 70% 70% at 50% 48%, transparent 20%, rgba(5, 8, 15, 0.5) 100%),
+    radial-gradient(ellipse 50% 40% at 20% 80%, rgba(31, 94, 255, 0.06), transparent),
+    radial-gradient(ellipse 40% 30% at 80% 20%, rgba(123, 59, 255, 0.04), transparent),
+    linear-gradient(
+      180deg,
+      rgba(5, 8, 15, 0.6) 0%,
+      rgba(5, 8, 15, 0.08) 18%,
+      rgba(5, 8, 15, 0) 58%,
+      rgba(5, 8, 15, 0.55) 86%,
+      #05080f 100%
+    );
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .v3-film-hero { height: auto; }
-  .v3-film-hero-stage { position: relative; height: auto; aspect-ratio: 16 / 9; }
-}
+/* Motion-off film handling lives at the end of this file, after the base overlay
+   rules, so the overlay can join normal flow and the stage grows with its copy. */
 
 /* ---------------------------------------------------------------- responsive */
 
@@ -1978,7 +2112,7 @@
   box-shadow: 0 44px 90px rgba(9, 24, 60, 0.2), 0 2px 6px rgba(9, 24, 60, 0.06);
   transform: perspective(1400px) rotateY(-5deg) rotateX(1.5deg);
   transition: transform 600ms var(--ease-out);
-  /* window float removed for perf */
+  animation: v3-window-float 6s ease-in-out infinite;
 }
 .v3-window:hover {
   transform: perspective(1400px) rotateY(-1.5deg) rotateX(0deg);
@@ -2101,15 +2235,16 @@
   margin: 0 auto;
   padding: 16px 0 0;
   font-family: var(--serif);
-  font-size: clamp(4rem, 15vw, 12rem);
+  font-size: clamp(4rem, 15vw, 14rem);
   line-height: 0.78;
   letter-spacing: -0.045em;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(31, 94, 255, 0.05));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(31, 94, 255, 0.06), rgba(55, 213, 255, 0.04));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
   user-select: none;
   pointer-events: none;
+  filter: blur(0.5px);
 }
 .v3-footer-note { color: #9aa6bf; }
 
@@ -2167,8 +2302,8 @@
   0%, 100% { box-shadow: 0 0 0 3px rgba(40, 192, 122, 0.18); }
   50% { box-shadow: 0 0 0 7px rgba(40, 192, 122, 0); }
 }
-.v3-agent-tag-a { left: -26px; top: 40%; }
-.v3-agent-tag-b { left: -26px; bottom: 26px; }
+.v3-agent-tag-a { left: -26px; top: 40%; animation: v3-float-slow 5s ease-in-out infinite; }
+.v3-agent-tag-b { left: -26px; bottom: 26px; animation: v3-float-slow 6s ease-in-out 1s infinite; }
 
 /* ---------------------------------------------------------------- platform stack (dark) */
 
@@ -2182,32 +2317,8 @@
   position: relative;
   overflow: clip;
 }
-/* On desktop the section pins while the three layers light up in turn, then the page moves on. */
-@media (min-width: 900px) and (min-height: 640px) {
-  .v3-platform-track { height: 100vh; height: 100svh; }
-  .v3-platform-track { height: calc(100vh + 240vh); height: calc(100svh + 240svh); }
-  .v3-platform {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    height: 100svh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  .v3-platform-header { padding-top: clamp(12px, 2.4vh, 28px); }
-  .v3-platform-header h2 { font-size: clamp(1.8rem, 2.9vw, 2.6rem); margin: 8px 0 6px; }
-  .v3-platform-header p { font-size: 15px; line-height: 1.5; }
-  .v3-platform-inner {
-    align-items: center;
-    padding: clamp(8px, 1.8vh, 20px) 0 clamp(12px, 2.6vh, 28px);
-  }
-  .v3-plat-head { padding: 14px 20px; }
-  .v3-plat-body { padding: 0 20px 16px; gap: 10px; }
-  .v3-plat-layer svg { width: 40%; }
-  .v3-plat-connector { height: 22px; }
-  .v3-platform-art { padding: 0; }
-}
+/* Pinning rules live after the base section styles at the end of this block so the
+   compact pinned layout actually wins (same specificity, later source order). */
 .v3-platform::before {
   content: "";
   position: absolute;
@@ -2569,6 +2680,36 @@
   .v3-plat-layer svg { width: 80%; }
   .v3-plat-pills { justify-content: center; }
   .v3-plat-connector { padding-left: 0; }
+}
+
+/* Pinned desktop scene: only when the layout is two-column and the viewport is tall
+   enough for the heading plus the tallest open card to fit without clipping. On
+   shorter desktop windows the section renders as a normal static block instead. */
+@media (min-width: 1081px) and (min-height: 860px) {
+  .v3-platform-track { height: calc(100vh + 240vh); height: calc(100svh + 240svh); }
+  .v3-platform {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    justify-content: safe center;
+    overflow: clip;
+  }
+  .v3-platform-header { padding-top: clamp(12px, 2.4vh, 28px); }
+  .v3-platform-header h2 { font-size: clamp(1.8rem, 2.9vw, 2.6rem); margin: 8px 0 6px; }
+  .v3-platform-header p { font-size: 15px; line-height: 1.5; }
+  .v3-platform-inner {
+    align-items: center;
+    padding: clamp(8px, 1.8vh, 20px) 0 clamp(12px, 2.6vh, 28px);
+  }
+  .v3-plat-head { padding: 14px 20px; }
+  .v3-plat-body { padding: 0 20px 16px; gap: 10px; }
+  .v3-plat-layer svg { width: 40%; }
+  .v3-plat-connector { height: 22px; }
+  .v3-platform-art { padding: 0; }
 }
 
 /* ---------------------------------------------------------------- ask facilio ai */
@@ -3161,9 +3302,29 @@
 
 /* ---------------------------------------------------------------- testimonials */
 
+@keyframes v3-aurora-shift {
+  0%, 100% { background-position: 0% 50%; }
+  25% { background-position: 50% 100%; }
+  50% { background-position: 100% 50%; }
+  75% { background-position: 50% 0%; }
+}
 .v3-testimonials {
   background: linear-gradient(180deg, #04070f, #0b1424);
   color: #eef2ff;
+  position: relative;
+  overflow: hidden;
+}
+.v3-testimonials::before {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  background:
+    radial-gradient(ellipse 50% 50% at 20% 60%, rgba(31, 94, 255, 0.12), transparent),
+    radial-gradient(ellipse 40% 40% at 80% 30%, rgba(123, 59, 255, 0.10), transparent),
+    radial-gradient(ellipse 35% 35% at 50% 80%, rgba(55, 213, 255, 0.08), transparent);
+  background-size: 200% 200%;
+  animation: v3-aurora-shift 20s ease-in-out infinite;
+  pointer-events: none;
 }
 .v3-testimonials-inner {
   width: var(--shell);
@@ -3186,16 +3347,31 @@
 }
 .v3-testimonial-card {
   position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 20px;
   padding: 30px 26px 28px;
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(16px) saturate(1.4);
   display: grid;
   gap: 18px;
   overflow: hidden;
-  transition: transform 0.3s var(--ease-out), border-color 0.3s ease, box-shadow 0.3s ease;
+  transition: transform 0.4s var(--ease-out), border-color 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
 }
+.v3-testimonial-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 21px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(55, 213, 255, 0.2), rgba(31, 94, 255, 0.1), rgba(123, 59, 255, 0.2));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.v3-testimonial-card:hover::after { opacity: 1; }
 .v3-testimonial-card::before {
   content: "";
   position: absolute;
@@ -3447,7 +3623,11 @@
 }
 .v3-faq-item {
   border-bottom: 1px solid var(--line);
+  border-left: 3px solid transparent;
+  padding-left: 16px;
+  transition: border-color 0.3s ease, background 0.3s ease;
 }
+.v3-faq-item[open] { border-left-color: var(--blue); }
 .v3-faq-item:first-child { border-top: 1px solid var(--line); }
 .v3-faq-item summary {
   display: flex;
@@ -4107,12 +4287,7 @@
   box-shadow: 0 16px 38px rgba(31, 94, 255, 0.32), 0 2px 6px rgba(4, 7, 15, 0.2);
 }
 
-/* CTA animated gradient border */
-@keyframes v3-cta-border {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
+/* CTA animated gradient border — keyframe lives in PREMIUM POLISH v2 block */
 .v3-cta {
   border: 1px solid rgba(255, 255, 255, 0.1);
   background-clip: padding-box;
@@ -4691,6 +4866,26 @@
   border-color: rgba(31, 94, 255, 0.25);
 }
 
+/* Window glass glare reflection */
+.v3-window-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    125deg,
+    transparent 40%,
+    rgba(255, 255, 255, 0.06) 45%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(255, 255, 255, 0.06) 55%,
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.v3-window:hover .v3-window-glare { opacity: 1; }
+
 /* ---- 2. Window Mockup: premium depth + animated chart ---- */
 .v3-window {
   box-shadow:
@@ -5225,6 +5420,24 @@
     transparent);
 }
 
+/* AI2 head image with orb overlay */
+.v3-ai2-head-art {
+  position: relative;
+}
+.v3-ai2-head-img {
+  width: 100%;
+  max-width: 400px;
+  border-radius: 20px;
+  object-fit: cover;
+  box-shadow: 0 30px 70px rgba(9, 24, 60, 0.18);
+  border: 1px solid rgba(31, 94, 255, 0.1);
+}
+.v3-ai2-orb-float {
+  position: absolute;
+  bottom: -16px;
+  right: -16px;
+}
+
 /* ---- 23. Float cards: premium inner glow ---- */
 
 /* ---- 24. Section head: gradient text for light sections ---- */
@@ -5370,6 +5583,96 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+}
+
+/* ---- 38. Section divider gradient lines ---- */
+.v3-section + .v3-section::before,
+.v3-section + .v3-band::before {
+  content: "";
+  display: block;
+  height: 1px;
+  margin: 0 auto 0;
+  width: min(900px, 70%);
+  background: linear-gradient(90deg, transparent, rgba(31, 94, 255, 0.12), rgba(55, 213, 255, 0.08), transparent);
+}
+
+/* ---- 39. Inner-page card glass border on hover ---- */
+.v3-card {
+  position: relative;
+  overflow: hidden;
+}
+.v3-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(31, 94, 255, 0.3), rgba(55, 213, 255, 0.15), rgba(123, 59, 255, 0.2));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.v3-card:hover::after { opacity: 1; }
+
+/* ---- 40. Section head eyebrow animated dot ---- */
+.v3-section-head .v3-eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--blue);
+  margin-right: 10px;
+  vertical-align: middle;
+  box-shadow: 0 0 0 4px rgba(31, 94, 255, 0.1);
+}
+
+/* ---- 41. Premium metric counter card ---- */
+.v3-plan-price {
+  letter-spacing: -0.04em;
+}
+
+/* ---- 42. CTA button shimmer on hover ---- */
+.v3-cta .v3-btn-solid {
+  position: relative;
+  overflow: hidden;
+}
+.v3-cta .v3-btn-solid::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: left 0.5s ease;
+  pointer-events: none;
+}
+.v3-cta .v3-btn-solid:hover::after { left: 150%; }
+
+/* ---- 43. Footer social links glow ---- */
+.v3-footer-social a {
+  transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+.v3-footer-social a:hover {
+  color: #fff;
+  text-shadow: 0 0 12px rgba(31, 94, 255, 0.5);
+}
+
+/* ---- 44. Premium page-hero decorative circles ---- */
+.v3 .v3-page-hero-inner::after {
+  content: "";
+  position: absolute;
+  top: 20%;
+  right: -8%;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  border: 1px solid rgba(31, 94, 255, 0.06);
+  pointer-events: none;
 }
 
 /* ================================================================
@@ -5547,5 +5850,323 @@
   .v3 .v3-demos-hero-inner { padding-top: 48px; }
   .v3 .v3-page-hero h1,
   .v3 .v3-demos-hero-inner h1 { font-size: clamp(2.35rem, 11vw, 3.4rem); }
+}
+
+/* ---------------------------------------------------------------- PREMIUM POLISH v2 */
+
+/* 1. Animated gradient mesh on the hero background — slow-moving color wash */
+@keyframes v3-hero-mesh {
+  0%   { background-position: 0% 20%; }
+  25%  { background-position: 60% 80%; }
+  50%  { background-position: 100% 40%; }
+  75%  { background-position: 30% 100%; }
+  100% { background-position: 0% 20%; }
+}
+.v3-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: -30% -20%;
+  background:
+    radial-gradient(ellipse 60% 50% at 25% 35%, rgba(31, 94, 255, 0.07), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 75% 60%, rgba(55, 213, 255, 0.06), transparent 60%),
+    radial-gradient(ellipse 45% 40% at 50% 25%, rgba(123, 59, 255, 0.05), transparent 55%);
+  background-size: 200% 200%;
+  animation: v3-hero-mesh 25s ease-in-out infinite;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v3-hero::after { animation: none; }
+}
+
+/* 2. Navigation glass enhancement — premium frosted glass with subtle border glow */
+.v3-nav {
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border-bottom: 1px solid rgba(31, 94, 255, 0.06);
+}
+.v3-nav.is-solid {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: 0 1px 0 rgba(31, 94, 255, 0.06), 0 4px 24px rgba(4, 7, 15, 0.04);
+}
+
+/* 3. Section dividers — elegant gradient hairlines between major sections */
+.v3-section + .v3-section::before,
+.v3-section + .v3-band::before {
+  content: "";
+  display: block;
+  width: min(600px, 60%);
+  height: 1px;
+  margin: 0 auto;
+  background: linear-gradient(90deg, transparent, rgba(31, 94, 255, 0.14), rgba(55, 213, 255, 0.10), transparent);
+  position: relative;
+  top: calc(-1 * clamp(38px, 4.5vw, 68px));
+  pointer-events: none;
+}
+
+/* 4. Hero heading — animated gradient text shimmer */
+@keyframes v3-heading-shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+.v3-hero-copy h1 {
+  background-size: 200% auto;
+}
+.v3-hero-copy h1:hover {
+  animation: v3-heading-shimmer 3s linear;
+}
+
+/* 5. CTA section — animated border pulse */
+@keyframes v3-cta-border {
+  0%, 100% { opacity: 0.4; background-position: 0% 50%; }
+  50% { opacity: 0.8; background-position: 100% 50%; }
+}
+.v3-cta::after {
+  background-size: 300% 300%;
+  animation: v3-cta-border 6s ease-in-out infinite;
+  opacity: 0.4;
+}
+.v3-cta:hover::after { opacity: 1; animation: none; }
+
+/* 6. Role cards — colored accent bar on hover, unique per card */
+.v3-role {
+  position: relative;
+}
+.v3-role::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 18px 18px 0 0;
+  background: linear-gradient(90deg, var(--blue), var(--cyan));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease-out);
+}
+.v3-role:hover::after { transform: scaleX(1); }
+.v3-role:nth-child(2)::after { background: linear-gradient(90deg, var(--violet), var(--blue)); }
+.v3-role:nth-child(3)::after { background: linear-gradient(90deg, var(--cyan), var(--violet)); }
+
+/* 7. Hero art frame — premium shadow layering + inner light */
+.v3-art-frame {
+  box-shadow:
+    0 2px 4px rgba(9, 24, 60, 0.04),
+    0 8px 20px rgba(9, 24, 60, 0.06),
+    0 30px 70px rgba(9, 24, 60, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.v3-art-frame:hover {
+  box-shadow:
+    0 2px 4px rgba(9, 24, 60, 0.04),
+    0 12px 28px rgba(9, 24, 60, 0.08),
+    0 40px 90px rgba(9, 24, 60, 0.18),
+    0 0 60px rgba(31, 94, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* 8. Dark band — deeper parallax feel with layered gradients */
+.v3-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 40% 50% at 70% 30%, rgba(55, 213, 255, 0.06), transparent 60%),
+    radial-gradient(ellipse 50% 60% at 20% 70%, rgba(31, 94, 255, 0.04), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+.v3-band-inner { position: relative; z-index: 1; }
+
+/* 9. Chip pills — micro-bounce on hover */
+.v3-chips li:active {
+  transform: translateY(0px) scale(0.97);
+  transition-duration: 80ms;
+}
+
+/* 10. Card h3 heading — subtle blue shift on hover */
+.v3-card h3 {
+  transition: color 0.25s var(--ease-out);
+}
+.v3-card:hover h3 {
+  color: var(--blue-deep);
+}
+
+/* 11. Solution cards — image overlay gradient on hover */
+.v3-solution::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, rgba(31, 94, 255, 0.04), transparent);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.v3-solution:hover::after { opacity: 1; }
+
+/* 12. Quote section — premium serif letter spacing on hover */
+.v3-quote:hover p {
+  letter-spacing: -0.005em;
+  transition: letter-spacing 0.6s var(--ease-out);
+}
+.v3-quote:hover::before {
+  transform: scale(1.06);
+  box-shadow: 0 20px 50px rgba(9, 24, 60, 0.22), 0 0 0 6px rgba(31, 94, 255, 0.12), 0 0 40px rgba(31, 94, 255, 0.08);
+}
+
+/* 13. Pricing — featured plan glow aura */
+.v3-plan.is-featured {
+  isolation: isolate;
+}
+.v3-plan.is-featured::after {
+  box-shadow: 0 0 60px rgba(31, 94, 255, 0.08), 0 0 120px rgba(55, 213, 255, 0.04);
+}
+
+/* 14. Footer — enhanced brand watermark with slow drift */
+@keyframes v3-footer-drift {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(8px); }
+}
+.v3-footer-mark {
+  animation: v3-footer-drift 12s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v3-footer-mark { animation: none; }
+}
+
+/* 15. AI stage — richer border glow on the dark canvas */
+.v3-ai2-stage::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 21px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(31, 94, 255, 0.2), rgba(55, 213, 255, 0.1), rgba(123, 59, 255, 0.15));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.v3-ai2-stage:hover::before { opacity: 1; }
+
+/* 16. Platform cards — open state breathing glow */
+@keyframes v3-plat-breathe {
+  0%, 100% { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), 0 0 40px rgba(31, 94, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+  50% { box-shadow: 0 28px 70px rgba(0, 0, 0, 0.4), 0 0 60px rgba(31, 94, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+}
+.v3-plat-card.is-open {
+  animation: v3-plat-breathe 4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v3-plat-card.is-open { animation: none; }
+}
+
+/* 17. Integrations section — floating connector dots */
+.v3-integration-item {
+  position: relative;
+}
+.v3-integration-item:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 20px 50px rgba(9, 24, 60, 0.12), 0 0 30px rgba(31, 94, 255, 0.06);
+}
+
+/* 18. Trust logos — smooth scale + glow on hover */
+.v3-trust-logo {
+  transition: color 0.3s ease, transform 0.3s var(--ease-out), text-shadow 0.3s ease;
+}
+.v3-trust-logo:hover {
+  transform: scale(1.08);
+}
+
+/* 19. Film hero overlay text — text shadow for readability */
+.v3-film-hero-overlay h1 {
+  text-shadow: 0 2px 40px rgba(0, 0, 0, 0.5), 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+.v3-film-hero-overlay p {
+  text-shadow: 0 1px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* 20. Smooth link underline animation — premium feel */
+.v3-links a {
+  position: relative;
+}
+.v3-links a::after {
+  transition: transform 0.3s var(--ease-out), background 0.3s ease;
+  background: linear-gradient(90deg, var(--blue), var(--cyan));
+}
+
+/* 21. Button group — staggered hover ripple */
+.v3-cta-row .v3-btn {
+  transition: transform var(--t-ui) var(--ease-out), box-shadow var(--t-ui) var(--ease-out), background var(--t-ui) ease, color var(--t-ui) ease, border-color var(--t-ui) ease;
+}
+
+/* 22. Card accent bars — wider gradient spectrum on hover */
+.v3-card .v3-card-accent {
+  transition: opacity 0.4s var(--ease-out), width 0.4s var(--ease-out);
+}
+
+/* 23. Stats section — premium divider styling */
+.v3-stats div {
+  position: relative;
+}
+.v3-stats div::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 60%;
+  background: linear-gradient(180deg, transparent, rgba(31, 94, 255, 0.12), transparent);
+  pointer-events: none;
+}
+.v3-stats div:first-child::before { display: none; }
+
+/* 24. Eyebrow labels — premium tracking animation */
+.v3-eyebrow {
+  transition: letter-spacing 0.4s var(--ease-out), color 0.3s ease;
+}
+
+/* 25. Page hero sections — premium text reveal */
+.v3 .v3-page-hero h1 {
+  transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out);
+}
+
+/* Film hero: with reduced motion the film does not pin. The overlay joins normal
+   flow and the stage is at least one viewport tall, growing with its copy, so the
+   heading and buttons are never cropped on phones. These rules sit at the end of
+   the file with raised specificity so they win over the earlier base and
+   responsive rules (including the mobile 200vh film runway). */
+@media (prefers-reduced-motion: reduce) {
+  .v3 .v3-film-hero { height: auto; }
+  .v3 .v3-film-hero-stage {
+    position: relative;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+  }
+  .v3 .v3-film-hero-overlay {
+    position: relative;
+    inset: auto;
+    flex: 1 0 auto;
+    padding: 88px 24px 56px;
+  }
+}
+
+/* Short windows (landscape phones, small laptop windows): compact the overlay so
+   the badge, heading, copy and buttons still fit the first screen. */
+@media (max-height: 560px) {
+  .v3 .v3-film-hero-overlay h1 { font-size: clamp(1.9rem, 8vh, 2.6rem); margin: 12px 0 10px; }
+  .v3 .v3-film-hero-overlay p { font-size: 15px; line-height: 1.5; }
+  .v3 .v3-film-hero-overlay .v3-cta-row { margin-top: 16px; }
+  .v3 .v3-film-hero-overlay .v3-film-badge { padding: 6px 14px; font-size: 12px; }
 }
 

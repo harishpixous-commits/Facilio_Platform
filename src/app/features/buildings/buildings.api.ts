@@ -81,16 +81,28 @@ export interface SpaceKpis {
   MonthlyRevenue: number;
 }
 
+/** A ranked available-space suggestion from GET /allocations/matches. */
 export interface AllocationMatch {
-  SpaceId: string;
-  SpaceCode: string;
-  FloorLabel: string | null;
-  BuildingName: string | null;
-  SpaceType: string | null;
+  Id: string;
+  Code: string;
+  BuildingId: string;
   AreaSqft: number;
   BaseRent: number;
   Status: string;
   Score: number;
+  Reason: string | null;
+}
+
+/** Space allocation draft/confirmation as returned by POST /allocations. */
+export interface SpaceAllocationResult {
+  Id: string;
+  CustomerId: string;
+  SpaceId: string;
+  QuotationId: string | null;
+  RequirementId: string | null;
+  ApprovalRequestId: string | null;
+  Status: string;
+  AllocatedAt: string | null;
 }
 
 export interface AllocationSummary {
@@ -173,12 +185,15 @@ export class BuildingsApi {
     return this.http.get<AllocationMatch[]>(`${this.base}/allocations/matches`, { params });
   }
 
-  createAllocation(body: { CustomerId: string; SpaceId: string; QuotationId?: string; RequirementId?: string }): Observable<unknown> {
-    return this.http.post(`${this.base}/allocations`, body);
+  createAllocation(body: { CustomerId: string; SpaceId: string; QuotationId?: string; RequirementId?: string }): Observable<SpaceAllocationResult> {
+    return this.http.post<SpaceAllocationResult>(`${this.base}/allocations`, body);
   }
 
-  confirmAllocation(id: string, body: Record<string, unknown>): Observable<unknown> {
-    return this.http.post(`${this.base}/allocations/${id}/confirm`, body);
+  confirmAllocation(id: string, body: {
+    CreateLease: boolean; LeaseTermMonths: number; StartDate?: string;
+    MonthlyRent: number; SecurityDeposit: number;
+  }): Observable<SpaceAllocationResult> {
+    return this.http.post<SpaceAllocationResult>(`${this.base}/allocations/${id}/confirm`, body);
   }
 
   cancelAllocation(id: string): Observable<unknown> {

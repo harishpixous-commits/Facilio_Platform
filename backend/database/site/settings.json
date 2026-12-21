@@ -87,14 +87,14 @@
     "href": "/product/connected-refrigeration"
    },
    {
-    "title": "Atom AI Suite",
+    "title": "Facilio AI Suite",
     "description": "AI agents for facility ops",
-    "href": "/product/atom-ai-assistants"
+    "href": "/product/facilio-ai-assistants"
    }
   ],
   "primaryLink": {
    "label": "See AI agents in action",
-   "href": "/product/atom-ai-assistants"
+   "href": "/product/facilio-ai-assistants"
   },
   "secondaryLink": {
    "label": "Request a demo",

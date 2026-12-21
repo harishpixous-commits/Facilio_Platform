@@ -1,5 +1,5 @@
 import { Component, DestroyRef, computed, inject, signal, OnInit } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, of, Subject, switchMap } from 'rxjs';
@@ -20,6 +20,7 @@ export class SpacesComponent implements OnInit {
   private readonly api = inject(BuildingsApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly scope = inject(BuildingScope);
+  private readonly route = inject(ActivatedRoute);
   readonly session = inject(SessionService);
 
   readonly fmtDate = formatDate;
@@ -30,6 +31,7 @@ export class SpacesComponent implements OnInit {
   viewMode = signal<'list' | 'layout'>('list');
   loading = signal(true);
   error = signal('');
+  notice = signal<{ tone: 'success' | 'warning'; text: string } | null>(null);
   spaces = signal<Paged<SpaceListItem> | null>(null);
 
   page = signal(1);
@@ -63,6 +65,19 @@ export class SpacesComponent implements OnInit {
   });
 
   ngOnInit() {
+    const q = this.route.snapshot.queryParamMap;
+    const focusCode = q.get('q');
+    if (focusCode) { this.searchText = focusCode; }
+    if (q.has('allocated')) {
+      const code = q.get('allocated');
+      this.notice.set({ tone: 'success', text: code ? `Space ${code} is allocated. The space is now occupied and a lease record was created.` : 'Space allocated. The space is now occupied.' });
+    } else if (q.has('pending')) {
+      const code = q.get('pending');
+      this.notice.set({ tone: 'warning', text: code ? `Space ${code} is held as a draft reservation. It is waiting for reallocation approval before it becomes occupied.` : 'Allocation is waiting for reallocation approval.' });
+    } else if (q.has('drafted')) {
+      const code = q.get('drafted');
+      this.notice.set({ tone: 'warning', text: code ? `Space ${code} is held as a draft reservation. Someone with approval permission needs to confirm it.` : 'Allocation saved as a draft reservation.' });
+    }
     this.reload$.pipe(
       switchMap(() => {
         this.loading.set(true);

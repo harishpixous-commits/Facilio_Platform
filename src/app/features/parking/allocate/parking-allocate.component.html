@@ -1,15 +1,103 @@
 <div class="form-page">
-  <div class="page-header"><div class="breadcrumb"><a routerLink="..">Back</a> <i class="pi pi-angle-right"></i> Allocate Parking</div><h1>Allocate Parking</h1><p class="page-subtitle">Pick requester and slot, confirm, download receipt</p></div>
-  <div class="form-card">
-    <div class="form-section"><h3>Details</h3>
-      <div class="form-grid">
-        <div class="form-field"><label>Name *</label><input class="form-input-text" placeholder="Enter name" /></div>
-        <div class="form-field"><label>Type</label><select class="filter-select"><option>Select type</option></select></div>
-        <div class="form-field"><label>Building *</label><select class="filter-select"><option>Select building</option></select></div>
-        <div class="form-field"><label>Floor</label><select class="filter-select"><option>Select floor</option></select></div>
-        <div class="form-field full"><label>Description</label><textarea class="form-textarea" rows="3" placeholder="Enter details"></textarea></div>
+  <div class="page-header">
+    <div class="breadcrumb"><a routerLink="/app/parking">Parking</a> <i class="pi pi-angle-right"></i> Allocate</div>
+    <h1>Allocate Parking</h1>
+    <p class="page-subtitle">Pick a zone and slot, enter vehicle details, confirm allocation</p>
+  </div>
+
+  @if (success()) {
+    <div class="form-card">
+      <div class="success-block">
+        <i class="pi pi-check-circle"></i>
+        <h3>Parking slot allocated</h3>
+        <p>Redirecting to parking overview…</p>
       </div>
     </div>
-    <div class="form-actions"><button class="btn-secondary-sm">Cancel</button><button class="btn-outline">Save as Draft</button><button class="btn-primary-sm">Create</button></div>
-  </div>
+  } @else {
+    <div class="form-card">
+      <!-- Person & Vehicle -->
+      <div class="form-section">
+        <h3>Details</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Person name *</label>
+            <input class="form-input-text" placeholder="Enter name"
+                   [value]="personName()"
+                   (input)="personName.set(textValue($event))" />
+          </div>
+          <div class="form-field">
+            <label>Vehicle number</label>
+            <input class="form-input-text" placeholder="e.g. TN 01 AB 1234"
+                   [value]="vehicleNo()"
+                   (input)="vehicleNo.set(textValue($event))" />
+          </div>
+          <div class="form-field">
+            <label>Start date</label>
+            <input class="form-input-text" type="date"
+                   [value]="startDate()"
+                   (input)="startDate.set(textValue($event))" />
+          </div>
+          <div class="form-field">
+            <label>End date</label>
+            <input class="form-input-text" type="date"
+                   [value]="endDate()"
+                   (input)="endDate.set(textValue($event))" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Zone & Slot selection -->
+      <div class="form-section">
+        <h3>Select slot</h3>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>Building</label>
+            <select class="filter-select" (change)="onBuildingChange($event)">
+              <option value="">All buildings</option>
+              @for (b of buildings(); track b.Id) {
+                <option [value]="b.Id" [selected]="b.Id === buildingId()">{{ b.Name }}</option>
+              }
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Zone *</label>
+            <select class="filter-select" (change)="onZoneChange($event)">
+              <option value="">Select zone</option>
+              @for (z of filteredZones(); track z.Id) {
+                <option [value]="z.Id" [selected]="z.Id === zoneId()">
+                  {{ z.ZoneCode }}{{ z.LevelLabel ? ' — ' + z.LevelLabel : '' }} ({{ z.AvailableSlots }} available)
+                </option>
+              }
+            </select>
+          </div>
+        </div>
+
+        @if (slotsLoading()) {
+          <p class="slot-hint">Loading slots…</p>
+        } @else if (zoneId() && availableSlots().length === 0) {
+          <p class="slot-hint">No available slots in this zone.</p>
+        } @else if (availableSlots().length > 0) {
+          <div class="slot-grid">
+            @for (s of availableSlots(); track s.Id) {
+              <button class="slot-tile" [class.selected]="s.Id === slotId()" (click)="pickSlot(s.Id)">
+                <span class="slot-no">{{ s.SlotNo }}</span>
+                <span class="slot-meta">{{ s.VehicleType }}{{ s.IsEv ? ' · EV' : '' }}{{ s.IsVip ? ' · VIP' : '' }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      @if (error()) {
+        <div class="form-error">{{ error() }}</div>
+      }
+
+      <div class="form-actions">
+        <button class="btn-secondary-sm" (click)="cancel()">Cancel</button>
+        <button class="btn-primary-sm" (click)="submit()" [disabled]="busy()">
+          {{ busy() ? 'Allocating…' : 'Allocate' }}
+        </button>
+      </div>
+    </div>
+  }
 </div>

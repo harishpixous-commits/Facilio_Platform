@@ -15,3 +15,18 @@
 .btn-primary-sm { padding: 10px 24px; border-radius: 8px; border: none; background: #0e3aab; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
 .btn-secondary-sm { padding: 10px 24px; border-radius: 8px; border: 1px solid #e5e7eb; background: #fff; font-size: 14px; cursor: pointer; }
 .btn-outline { padding: 10px 24px; border-radius: 8px; border: 1px solid #e5e7eb; background: #fff; font-size: 14px; font-weight: 500; cursor: pointer; color: #374151; }
+.btn-primary-sm:disabled { opacity: .5; cursor: not-allowed; }
+.slot-hint { font-size: 13px; color: #6b7280; padding: 12px 0 0; margin: 0; }
+.slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; margin-top: 16px; }
+.slot-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px; border: 2px solid #e5e7eb; border-radius: 10px; background: #fff; cursor: pointer; transition: border-color .15s, box-shadow .15s;
+  &:hover { border-color: #0e3aab; }
+  &.selected { border-color: #0e3aab; background: #eff6ff; box-shadow: 0 0 0 3px rgba(14,58,171,.12); }
+  .slot-no { font-size: 15px; font-weight: 700; color: #111827; }
+  .slot-meta { font-size: 11px; color: #6b7280; text-transform: capitalize; }
+}
+.form-error { padding: 12px 24px; color: #dc2626; font-size: 13px; font-weight: 500; }
+.success-block { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 60px 24px; text-align: center;
+  i { font-size: 48px; color: #15803d; }
+  h3 { margin: 0; font-size: 20px; font-weight: 700; color: #111827; }
+  p { margin: 0; font-size: 14px; color: #6b7280; }
+}

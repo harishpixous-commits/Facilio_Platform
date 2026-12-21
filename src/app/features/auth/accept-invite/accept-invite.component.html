@@ -6,13 +6,68 @@
         <svg width="40" height="40" viewBox="0 0 44 44" fill="none"><circle cx="22" cy="22" r="20" fill="#0e3aab"/><text x="22" y="28" text-anchor="middle" fill="white" font-family="Poppins" font-weight="800" font-size="22">F</text></svg>
         <div class="logo-text"><span class="logo-name">Faci<span class="accent">lio</span></span></div>
       </div>
-      <h1>Accept your invitation</h1>
-      <div class="invite-info"><span class="invite-org">PIXOUS Technologies</span><span class="invite-role">Role: Admin</span><span class="invite-building">Building: Tower A</span></div>
-      <div class="form-field"><label>Full name</label><input class="form-input-text" value="Priya Sharma" /></div>
-      <div class="form-field"><label>Set password</label><div class="form-input"><i class="pi pi-lock"></i><input type="password" placeholder="Min 10 characters" /></div></div>
-      <div class="form-field"><label>Confirm password</label><div class="form-input"><i class="pi pi-lock"></i><input type="password" placeholder="Confirm password" /></div></div>
-      <label class="form-check"><input type="checkbox" /> I accept the terms and conditions</label>
-      <button class="btn-primary">Create account <i class="pi pi-arrow-right"></i></button>
+
+      @if (loading()) {
+        <h1>Loading invitation…</h1>
+        <p class="auth-desc">Checking your invite link.</p>
+      } @else if (expired()) {
+        <h1>Invitation expired</h1>
+        <p class="auth-desc">This invitation link is no longer valid. Ask your administrator to send a new one.</p>
+        <a class="btn-primary" routerLink="/login">Go to sign in</a>
+      } @else if (done()) {
+        <h1>Account created</h1>
+        <p class="auth-desc">Welcome to {{ invite()?.OrgName }}. You can now sign in with your email and password.</p>
+        <a class="btn-primary" routerLink="/login">Sign in <i class="pi pi-arrow-right"></i></a>
+      } @else {
+        <h1>Accept your invitation</h1>
+
+        @if (invite(); as inv) {
+          <div class="invite-info">
+            <span class="invite-org">{{ inv.OrgName }}</span>
+            <span class="invite-role">Role: {{ inv.Role }}</span>
+            @if (inv.Building) {
+              <span class="invite-building">Building: {{ inv.Building }}</span>
+            }
+          </div>
+        }
+
+        @if (error()) {
+          <div class="auth-error">{{ error() }}</div>
+        }
+
+        <form (ngSubmit)="submit()">
+          <div class="form-field">
+            <label>Full name</label>
+            <input class="form-input-text" [ngModel]="fullName()" (ngModelChange)="fullName.set($event)" name="fullName" required />
+          </div>
+          <div class="form-field">
+            <label>Set password</label>
+            <div class="form-input">
+              <i class="pi pi-lock"></i>
+              <input [type]="showPassword() ? 'text' : 'password'" placeholder="Min 10 characters"
+                     [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" required minlength="10" />
+              <button type="button" class="toggle-pass" (click)="showPassword.set(!showPassword())">
+                <i [class]="showPassword() ? 'pi pi-eye-slash' : 'pi pi-eye'"></i>
+              </button>
+            </div>
+          </div>
+          <div class="form-field">
+            <label>Confirm password</label>
+            <div class="form-input">
+              <i class="pi pi-lock"></i>
+              <input type="password" placeholder="Confirm password"
+                     [ngModel]="confirmPassword()" (ngModelChange)="confirmPassword.set($event)" name="confirmPassword" required />
+            </div>
+          </div>
+          <label class="form-check">
+            <input type="checkbox" [ngModel]="accepted()" (ngModelChange)="accepted.set($event)" name="terms" />
+            I accept the terms and conditions
+          </label>
+          <button class="btn-primary" type="submit" [disabled]="busy()">
+            {{ busy() ? 'Creating…' : 'Create account' }} <i class="pi pi-arrow-right"></i>
+          </button>
+        </form>
+      }
     </div>
   </div>
 </div>

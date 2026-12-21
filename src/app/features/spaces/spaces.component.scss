@@ -1,7 +1,14 @@
+@use 'scss/page-shared';
 @use 'scss/tokens' as t;
 @use 'scss/mixins' as m;
-
 .page { display: flex; flex-direction: column; gap: 20px; }
+
+.notice { align-items: center;
+  &.success { background: t.$color-success-bg; color: t.$color-success; }
+  &.warning { background: t.$color-warning-bg; color: t.$color-warning; }
+  .notice-text { flex: 1; }
+  .notice-close { border: none; background: none; color: inherit; opacity: .7; cursor: pointer; padding: 2px 4px; border-radius: 4px; font-size: 12px; &:hover { opacity: 1; } }
+}
 .page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap;
   h1 { font-family: t.$font-ui; font-size: 24px; font-weight: 700; color: t.$color-text-heading; margin: 0; }
 }

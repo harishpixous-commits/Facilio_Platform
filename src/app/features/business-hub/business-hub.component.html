@@ -6,7 +6,7 @@
       <p class="page-subtitle">Lead pipeline and revenue tracking</p>
     </div>
     <div class="page-header-right">
-      <button class="btn-outline" routerLink="/lead-upload">
+      <button class="btn-outline" routerLink="/app/lead-upload">
         <i class="pi pi-upload"></i> Upload Leads
       </button>
       <button class="btn-primary-sm" (click)="activeTab.set('leads')">
@@ -59,7 +59,7 @@
     <button class="hub-tab" [class.active]="activeTab() === 'followups'" (click)="activeTab.set('followups')">
       <i class="pi pi-clock"></i> Follow-ups
     </button>
-    <a class="hub-tab-link" routerLink="/reports">
+    <a class="hub-tab-link" routerLink="/app/reports">
       <i class="pi pi-external-link"></i> Report
     </a>
   </div>

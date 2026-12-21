@@ -1,67 +1,193 @@
 <div class="settings-sub-page">
   <div class="page-header">
     <div>
-      <div class="breadcrumb"><a routerLink="/settings">Settings</a> <i class="pi pi-angle-right"></i> Building Profile</div>
+      <div class="breadcrumb"><a routerLink="/app/settings">Settings</a> <i class="pi pi-angle-right"></i> Building Profile</div>
       <h1>Building Profile</h1>
       <p class="page-subtitle">Building information, documents and branding</p>
     </div>
   </div>
 
-  <div class="form-section">
-    <h3>Building Information</h3>
-    <div class="form-grid">
-      <div class="form-field"><label class="form-label">Building name *</label><input class="form-input" placeholder="Enter building name" /></div>
-      <div class="form-field"><label class="form-label">Building ID</label><input class="form-input" placeholder="Enter building id" /></div>
-      <div class="form-field"><label class="form-label">Type (Commercial/Residential/Mixed/Industrial)</label><input class="form-input" placeholder="Enter type (commercial/residential/mixed/industrial)" /></div>
-      <div class="form-field"><label class="form-label">Status (Active/Inactive/Under Renovation)</label><input class="form-input" placeholder="Enter status (active/inactive/under renovation)" /></div>
-      <div class="form-field"><label class="form-label">Address, City, State, Country, Pincode *</label><input class="form-input" placeholder="Enter address, city, state, country, pincode" /></div>
+  @if (buildings().length > 1) {
+    <div class="building-picker">
+      <label class="form-label">Select building</label>
+      <select class="filter-select" (change)="onBuildingChange($event)">
+        @for (b of buildings(); track b.Id) {
+          <option [value]="b.Id" [selected]="b.Id === selectedId()">{{ b.Name }}</option>
+        }
+      </select>
     </div>
-  </div>
+  }
 
-  <div class="form-section">
-    <h3>Contact Information</h3>
-    <div class="form-grid">
-      <div class="form-field"><label class="form-label">Building phone, email</label><input class="form-input" placeholder="Enter building phone, email" /></div>
-      <div class="form-field"><label class="form-label">Registered owner *</label><input class="form-input" placeholder="Enter registered owner" /></div>
+  @if (loading()) {
+    <div class="form-section"><p class="loading-text">Loading building profile…</p></div>
+  } @else {
+    @if (success()) {
+      <div class="toast-success">{{ success() }}</div>
+    }
+    @if (error()) {
+      <div class="toast-error">{{ error() }}</div>
+    }
+
+    <div class="form-section">
+      <h3>Building Information</h3>
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="form-label">Building name *</label>
+          <input class="form-input" placeholder="Enter building name"
+                 [value]="form().name"
+                 (input)="updateField('name', textValue($event))" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Building ID</label>
+          <input class="form-input" placeholder="Auto-generated"
+                 [value]="form().code" readonly />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Type</label>
+          <select class="filter-select" [value]="form().type"
+                  (change)="updateField('type', textValue($event))">
+            @for (t of buildingTypes; track t) {
+              <option [value]="t" [selected]="t === form().type">{{ t | titlecase }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Status</label>
+          <select class="filter-select" [value]="form().status"
+                  (change)="updateField('status', textValue($event))">
+            @for (s of buildingStatuses; track s) {
+              <option [value]="s" [selected]="s === form().status">{{ s === 'under_renovation' ? 'Under Renovation' : (s | titlecase) }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Address *</label>
+          <input class="form-input" placeholder="Enter address"
+                 [value]="form().address"
+                 (input)="updateField('address', textValue($event))" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">City</label>
+          <input class="form-input" placeholder="Enter city"
+                 [value]="form().city"
+                 (input)="updateField('city', textValue($event))" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">State</label>
+          <input class="form-input" placeholder="Enter state"
+                 [value]="form().state"
+                 (input)="updateField('state', textValue($event))" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Pincode</label>
+          <input class="form-input" placeholder="Enter pincode"
+                 [value]="form().pincode"
+                 (input)="updateField('pincode', textValue($event))" />
+        </div>
+      </div>
     </div>
-  </div>
 
-  <div class="form-section">
-    <h3>Ownership & Management</h3>
-    <div class="form-grid">
-      <div class="form-field"><label class="form-label">Property/management company</label><input class="form-input" placeholder="Enter property/management company" /></div>
-      <div class="form-field"><label class="form-label">Building manager, management contact</label><input class="form-input" placeholder="Enter building manager, management contact" /></div>
+    <div class="form-section">
+      <h3>Contact Information</h3>
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="form-label">Phone</label>
+          <input class="form-input" placeholder="Enter phone number"
+                 [value]="form().phone"
+                 (input)="updateField('phone', textValue($event))" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" placeholder="Enter email"
+                 [value]="form().email"
+                 (input)="updateField('email', textValue($event))" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Registered owner *</label>
+          <input class="form-input" placeholder="Enter registered owner"
+                 [value]="form().owner"
+                 (input)="updateField('owner', textValue($event))" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">GST No.</label>
+          <input class="form-input" placeholder="Enter GST number"
+                 [value]="form().gstNo"
+                 (input)="updateField('gstNo', textValue($event))" />
+        </div>
+      </div>
     </div>
-  </div>
 
-  <div class="form-section">
-    <h3>Configuration</h3>
-    <div class="form-grid">
-      <div class="form-field"><label class="form-label">Total floors, built-up area, saleable area</label><input class="form-input" placeholder="Enter total floors, built-up area, saleable area" /></div>
+    <div class="form-section">
+      <h3>Ownership &amp; Management</h3>
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="form-label">Property / management company</label>
+          <input class="form-input" placeholder="Enter company name"
+                 [value]="form().managementCompany"
+                 (input)="updateField('managementCompany', textValue($event))" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Building manager</label>
+          <input class="form-input" placeholder="Enter manager name"
+                 [value]="form().buildingManager"
+                 (input)="updateField('buildingManager', textValue($event))" />
+        </div>
+      </div>
     </div>
-  </div>
 
-  <div class="form-section">
-    <h3>Documents</h3>
-    <div class="form-grid">
-      <div class="form-field"><label class="form-label">Registration certificate</label><input class="form-input" placeholder="Enter registration certificate" /></div>
-      <div class="form-field"><label class="form-label">Building approval</label><input class="form-input" placeholder="Enter building approval" /></div>
-      <div class="form-field"><label class="form-label">Fire safety</label><input class="form-input" placeholder="Enter fire safety" /></div>
-      <div class="form-field"><label class="form-label">Insurance</label><input class="form-input" placeholder="Enter insurance" /></div>
-      <div class="form-field"><label class="form-label">Other</label><input class="form-input" placeholder="Enter other" /></div>
+    <div class="form-section">
+      <h3>Configuration</h3>
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="form-label">Total floors</label>
+          <input class="form-input" type="number" placeholder="Enter total floors"
+                 [value]="form().totalFloors"
+                 (input)="updateField('totalFloors', numValue($event))" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Built-up area (sqft)</label>
+          <input class="form-input" type="number" placeholder="Enter area in sqft"
+                 [value]="form().totalAreaSqft"
+                 (input)="updateField('totalAreaSqft', numValue($event))" />
+        </div>
+      </div>
     </div>
-  </div>
 
-  <div class="form-section">
-    <h3>Branding</h3>
-    <div class="form-grid">
-      <div class="form-field"><label class="form-label">Logo (PNG)</label><input class="form-input" placeholder="Enter logo (png)" /></div>
-      <div class="form-field"><label class="form-label">Favicon (PNG)</label><input class="form-input" placeholder="Enter favicon (png)" /></div>
+    <div class="form-section">
+      <h3>Documents</h3>
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="form-label">Registration certificate</label>
+          <input class="form-input" placeholder="Upload or enter reference"
+                 [value]="form().registrationCert"
+                 (input)="updateField('registrationCert', textValue($event))" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Building approval</label>
+          <input class="form-input" placeholder="Upload or enter reference"
+                 [value]="form().buildingApproval"
+                 (input)="updateField('buildingApproval', textValue($event))" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Fire safety</label>
+          <input class="form-input" placeholder="Upload or enter reference"
+                 [value]="form().fireSafety"
+                 (input)="updateField('fireSafety', textValue($event))" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">Insurance</label>
+          <input class="form-input" placeholder="Upload or enter reference"
+                 [value]="form().insurance"
+                 (input)="updateField('insurance', textValue($event))" />
+        </div>
+      </div>
     </div>
-  </div>
 
-  <div class="form-actions">
-    <button class="btn-secondary-sm">Cancel</button>
-    <button class="btn-primary-sm">Save changes</button>
-  </div>
+    <div class="form-actions">
+      <button class="btn-secondary-sm" (click)="cancel()">Cancel</button>
+      <button class="btn-primary-sm" (click)="save()" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save changes' }}
+      </button>
+    </div>
+  }
 </div>

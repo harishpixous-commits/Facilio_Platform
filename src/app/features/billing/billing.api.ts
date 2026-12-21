@@ -127,7 +127,7 @@ export class BillingApi {
     CustomerId: string; BuildingId: string; LeaseId?: string;
     BillDate: string; DueDate: string; PeriodStart?: string; PeriodEnd?: string;
     Items: Partial<InvoiceItem>[]; DiscountPct?: number; TaxPct?: number;
-    NotesInternal?: string;
+    PreviousDue?: number; NotesInternal?: string;
   }): Observable<InvoiceDetail> {
     return this.http.post<InvoiceDetail>(`${this.base}/invoices`, body);
   }

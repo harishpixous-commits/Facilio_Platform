@@ -1,21 +1,99 @@
 <div class="onboarding-page">
   <div class="onb-header">
     <div class="card-logo"><svg width="32" height="32" viewBox="0 0 44 44" fill="none"><circle cx="22" cy="22" r="20" fill="#0e3aab"/><text x="22" y="28" text-anchor="middle" fill="white" font-family="Poppins" font-weight="800" font-size="22">F</text></svg><span class="logo-name">Faci<span class="accent">lio</span></span></div>
-    <div class="onb-progress"><div class="progress-bar"><div class="progress-fill" style="width: 14%;"></div></div><span class="progress-label">Step 1 of 7</span></div>
+    <div class="onb-progress"><div class="progress-bar"><div class="progress-fill" [style.width.%]="progress"></div></div><span class="progress-label">Step {{ step() }} of {{ totalSteps }}</span></div>
   </div>
   <div class="onb-body">
     <div class="onb-step">
-      <h1>Organisation details</h1>
-      <p>Tell us about your organisation to get started</p>
-      <div class="form-grid">
-        <div class="form-field full"><label>Organisation name *</label><input class="form-input-text" placeholder="e.g. PIXOUS Technologies" /></div>
-        <div class="form-field"><label>Time zone</label><select class="filter-select"><option>Asia/Kolkata</option></select></div>
-        <div class="form-field"><label>Currency</label><select class="filter-select"><option>INR (₹)</option></select></div>
-      </div>
+      <h1>{{ currentStep.title }}</h1>
+      <p>{{ currentStep.desc }}</p>
+
+      @switch (step()) {
+        @case (1) {
+          <div class="form-grid">
+            <div class="form-field full"><label>Organisation name *</label><input class="form-input-text" placeholder="e.g. PIXOUS Technologies" [ngModel]="data().orgName" (ngModelChange)="update('orgName', $event)" /></div>
+            <div class="form-field"><label>Time zone</label><select class="filter-select" [ngModel]="data().timeZone" (ngModelChange)="update('timeZone', $event)"><option value="Asia/Kolkata">Asia/Kolkata</option><option value="Asia/Dubai">Asia/Dubai</option><option value="America/New_York">America/New_York</option><option value="Europe/London">Europe/London</option></select></div>
+            <div class="form-field"><label>Currency</label><select class="filter-select" [ngModel]="data().currency" (ngModelChange)="update('currency', $event)"><option value="INR">INR (₹)</option><option value="USD">USD ($)</option><option value="AED">AED (د.إ)</option><option value="GBP">GBP (£)</option></select></div>
+          </div>
+        }
+        @case (2) {
+          <div class="form-grid">
+            <div class="form-field full"><label>Building name *</label><input class="form-input-text" placeholder="e.g. Tower One" [ngModel]="data().buildingName" (ngModelChange)="update('buildingName', $event)" /></div>
+            <div class="form-field"><label>Type</label><select class="filter-select" [ngModel]="data().buildingType" (ngModelChange)="update('buildingType', $event)"><option>Commercial</option><option>Residential</option><option>Mixed</option><option>Industrial</option></select></div>
+            <div class="form-field"><label>Total floors</label><input class="form-input-text" type="number" placeholder="e.g. 12" [ngModel]="data().floors" (ngModelChange)="update('floors', $event)" /></div>
+            <div class="form-field full"><label>Address</label><input class="form-input-text" placeholder="Full address" [ngModel]="data().address" (ngModelChange)="update('address', $event)" /></div>
+            <div class="form-field"><label>Built-up area (sq ft)</label><input class="form-input-text" type="number" placeholder="e.g. 50000" [ngModel]="data().area" (ngModelChange)="update('area', $event)" /></div>
+          </div>
+        }
+        @case (3) {
+          <div class="form-grid">
+            <div class="form-field"><label>Number of leasable spaces</label><input class="form-input-text" type="number" placeholder="e.g. 24" [ngModel]="data().spacesCount" (ngModelChange)="update('spacesCount', $event)" /></div>
+            <div class="form-field"><label>Number of parking slots</label><input class="form-input-text" type="number" placeholder="e.g. 100" [ngModel]="data().parkingSlots" (ngModelChange)="update('parkingSlots', $event)" /></div>
+          </div>
+        }
+        @case (4) {
+          <div class="form-grid">
+            <div class="form-field full"><label>Your name (admin) *</label><input class="form-input-text" placeholder="Full name" [ngModel]="data().adminName" (ngModelChange)="update('adminName', $event)" /></div>
+            <div class="form-field"><label>Admin email *</label><input class="form-input-text" type="email" placeholder="you&#64;company.com" [ngModel]="data().adminEmail" (ngModelChange)="update('adminEmail', $event)" /></div>
+            <div class="form-field"><label>Admin phone</label><input class="form-input-text" placeholder="+91" [ngModel]="data().adminPhone" (ngModelChange)="update('adminPhone', $event)" /></div>
+            <div class="form-field"><label>How many technicians?</label><input class="form-input-text" type="number" placeholder="e.g. 5" [ngModel]="data().techCount" (ngModelChange)="update('techCount', $event)" /></div>
+            <div class="form-field"><label>Accountant name</label><input class="form-input-text" placeholder="Optional" [ngModel]="data().accountantName" (ngModelChange)="update('accountantName', $event)" /></div>
+          </div>
+        }
+        @case (5) {
+          <div class="form-grid">
+            <div class="form-field"><label>Billing cycle</label><select class="filter-select" [ngModel]="data().billingCycle" (ngModelChange)="update('billingCycle', $event)"><option>Monthly</option><option>Quarterly</option><option>Yearly</option></select></div>
+            <div class="form-field"><label>GST / Tax number</label><input class="form-input-text" placeholder="Optional" [ngModel]="data().gstNumber" (ngModelChange)="update('gstNumber', $event)" /></div>
+          </div>
+        }
+        @case (6) {
+          <div class="form-grid">
+            <div class="form-field"><label>Default SLA target (hours)</label><input class="form-input-text" type="number" placeholder="e.g. 24" [ngModel]="data().maintenanceSLA" (ngModelChange)="update('maintenanceSLA', $event)" /></div>
+            <div class="form-field full">
+              <label class="form-check"><input type="checkbox" [ngModel]="data().preventivePlan" (ngModelChange)="update('preventivePlan', $event)" /> Enable preventive maintenance plans</label>
+            </div>
+          </div>
+        }
+        @case (7) {
+          <div class="onb-review">
+            <div class="review-section">
+              <h3>Organisation</h3>
+              <div class="review-row"><span>Name</span><strong>{{ data().orgName || '—' }}</strong></div>
+              <div class="review-row"><span>Currency</span><strong>{{ data().currency }}</strong></div>
+            </div>
+            <div class="review-section">
+              <h3>Building</h3>
+              <div class="review-row"><span>Name</span><strong>{{ data().buildingName || '—' }}</strong></div>
+              <div class="review-row"><span>Type</span><strong>{{ data().buildingType }}</strong></div>
+              <div class="review-row"><span>Floors</span><strong>{{ data().floors || '—' }}</strong></div>
+              <div class="review-row"><span>Spaces</span><strong>{{ data().spacesCount || '—' }}</strong></div>
+              <div class="review-row"><span>Parking slots</span><strong>{{ data().parkingSlots || '—' }}</strong></div>
+            </div>
+            <div class="review-section">
+              <h3>Settings</h3>
+              <div class="review-row"><span>Billing cycle</span><strong>{{ data().billingCycle }}</strong></div>
+              <div class="review-row"><span>SLA target</span><strong>{{ data().maintenanceSLA }}h</strong></div>
+              <div class="review-row"><span>Preventive plans</span><strong>{{ data().preventivePlan ? 'On' : 'Off' }}</strong></div>
+            </div>
+          </div>
+        }
+      }
     </div>
   </div>
+  @if (error()) {
+    <div class="onb-error">
+      <p>{{ error() }}</p>
+      <a class="btn-link" routerLink="/app">Continue to dashboard →</a>
+    </div>
+  }
   <div class="onb-footer">
-    <button class="btn-link">Skip for now</button>
-    <div class="onb-nav"><button class="btn-secondary-sm" disabled>Back</button><button class="btn-primary-sm">Save and continue <i class="pi pi-arrow-right"></i></button></div>
+    <button class="btn-link" (click)="skip()">Skip for now</button>
+    <div class="onb-nav">
+      <button class="btn-secondary-sm" [disabled]="!canGoBack" (click)="back()">Back</button>
+      <button class="btn-primary-sm" [disabled]="busy()" (click)="next()">
+        {{ step() === totalSteps ? (busy() ? 'Launching…' : 'Launch Facilio') : 'Save and continue' }}
+        <i class="pi pi-arrow-right"></i>
+      </button>
+    </div>
   </div>
 </div>

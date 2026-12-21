@@ -16,6 +16,14 @@
     </div>
   </div>
 
+  @if (notice(); as n) {
+    <div class="notice" [class]="'notice ' + n.tone" role="status">
+      <i class="pi" [class.pi-check-circle]="n.tone === 'success'" [class.pi-info-circle]="n.tone === 'warning'"></i>
+      <span class="notice-text">{{ n.text }}</span>
+      <button class="notice-close" type="button" (click)="notice.set(null)" aria-label="Dismiss notification"><i class="pi pi-times"></i></button>
+    </div>
+  }
+
   @if (kpiCards().length) {
     <div class="kpi-row">
       @for (c of kpiCards(); track c.label) {

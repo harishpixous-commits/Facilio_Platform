@@ -1,6 +1,6 @@
 <div class="company-detail-page">
   <div class="page-header">
-    <div class="breadcrumb"><a routerLink="/companies">Companies</a> <i class="pi pi-angle-right"></i> {{ company()?.Name || 'Loading...' }}</div>
+    <div class="breadcrumb"><a routerLink="/app/companies">Companies</a> <i class="pi pi-angle-right"></i> {{ company()?.Name || 'Loading...' }}</div>
 
     @if (error()) {
       <div class="notice notice-error">

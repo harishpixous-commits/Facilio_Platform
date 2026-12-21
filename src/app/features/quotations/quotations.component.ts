@@ -1,5 +1,5 @@
 import { Component, DestroyRef, computed, inject, signal, OnInit } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, of, Subject, switchMap, forkJoin } from 'rxjs';
@@ -20,6 +20,7 @@ import {
 export class QuotationsComponent implements OnInit {
   private readonly api = inject(QuotationsApi);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
 
   readonly statuses = QTN_STATUSES;
   readonly statusLabels = QTN_STATUS_LABELS;
@@ -32,6 +33,7 @@ export class QuotationsComponent implements OnInit {
 
   loading = signal(true);
   error = signal('');
+  notice = signal<{ tone: 'success' | 'warning'; text: string } | null>(null);
   summary = signal<QuotationSummary | null>(null);
   data = signal<Paged<QuotationListItem> | null>(null);
   page = signal(1);
@@ -54,6 +56,19 @@ export class QuotationsComponent implements OnInit {
   });
 
   ngOnInit() {
+    const q = this.route.snapshot.queryParamMap;
+    if (q.has('created')) {
+      const quote = q.get('quote');
+      const status = (q.get('status') ?? '').toLowerCase();
+      if (status === 'requested') {
+        this.notice.set({
+          tone: 'warning',
+          text: `Quotation ${quote ?? ''} was saved and is waiting for approval because of its discount. It can be sent once approved.`.replace(/\s+/g, ' ')
+        });
+      } else {
+        this.notice.set({ tone: 'success', text: quote ? `Quotation ${quote} saved as a draft.` : 'Quotation saved as a draft.' });
+      }
+    }
     this.reload$.pipe(
       switchMap(() => {
         this.loading.set(true);

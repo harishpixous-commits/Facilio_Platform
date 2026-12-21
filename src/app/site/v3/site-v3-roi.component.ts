@@ -51,6 +51,7 @@ import { formatInr, formatNumber } from '../../core/format/format';
         </form>
 
         <aside class="v3-aside-card">
+          <img src="/site-assets/v3/portrait-manager.webp" alt="A facilities manager reviewing operations on a tablet" loading="lazy" />
           <div class="v3-aside-body">
             <h3>Estimated yearly saving</h3>
             <div class="v3-plan-price">{{ inr(saving()) }}<small> estimated per year</small></div>

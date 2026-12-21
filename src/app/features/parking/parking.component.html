@@ -5,7 +5,7 @@
       <button class="btn-toggle" [class.active]="viewMode()==='layout'" (click)="viewMode.set(viewMode()==='list'?'layout':'list')">
         <i class="pi" [class.pi-th-large]="viewMode()==='list'" [class.pi-list]="viewMode()==='layout'"></i> {{ viewMode()==='list' ? 'Layout' : 'List' }}
       </button>
-      <button class="btn-outline" routerLink="/parking/allocate"><i class="pi pi-plus"></i> Allocate Parking</button>
+      <button class="btn-outline" routerLink="/app/parking/allocate"><i class="pi pi-plus"></i> Allocate Parking</button>
     </div>
   </div>
 

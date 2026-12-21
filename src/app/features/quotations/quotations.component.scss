@@ -1,2 +1,10 @@
 @use 'scss/page-shared';
+@use 'scss/tokens' as t;
 .pipeline-section { margin-top: -4px; }
+
+.notice { align-items: center;
+  &.success { background: t.$color-success-bg; color: t.$color-success; }
+  &.warning { background: t.$color-warning-bg; color: t.$color-warning; }
+  .notice-text { flex: 1; }
+  .notice-close { border: none; background: none; color: inherit; opacity: .7; cursor: pointer; padding: 2px 4px; border-radius: 4px; font-size: 12px; &:hover { opacity: 1; } }
+}
