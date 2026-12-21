@@ -107,7 +107,7 @@ public static partial class SpaHosting
             var html = index;
             var status = StatusCodes.Status200OK;
             var normalized = SitePaths.Normalize(path);
-            if (spa.Prerender && normalized is not null && !SitePaths.IsAppPath(normalized))
+            if (spa.Prerender && normalized is not null && !SitePaths.IsAppPath(normalized) && !SitePaths.IsV3Path(normalized))
             {
                 var site = context.RequestServices.GetRequiredService<SiteContentService>();
                 var ct = context.RequestAborted;

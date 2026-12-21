@@ -1,0 +1,226 @@
+
+/* ==========================================================================
+   Responsive compatibility layer (appended; scoped to .site-content)
+   --------------------------------------------------------------------------
+   The legacy CMS pages were exported from a desktop-first site with fixed
+   pixel widths (1280/1440), negative gutters and media-query gaps. These
+   overrides keep the desktop design intact and make laptops, tablets and
+   phones fluid without touching each page's stored styles.
+   Only legacy CMS pages render inside .site-content, so v3 pages and the
+   console are never affected.
+   ========================================================================== */
+
+.site-content main { max-width: 100%; }
+
+/* Legacy footer social links carry fixed-width negative margins. Keep the
+   visual design but reserve the final 17px on narrower desktop layouts. */
+@media (min-width: 769px) and (max-width: 1320px) {
+  .site-content .fc-footer-social { margin-right: 17px !important; }
+}
+
+/* Shared desktop-first layouts that break in the tablet media-query gap. */
+@media (min-width: 601px) and (max-width: 1279px) {
+  .site-content .overview-page-headings { margin-left: 0 !important; }
+  .site-content .industries-tabs { width: 100% !important; max-width: 100%; flex-wrap: wrap; box-sizing: border-box; }
+  .site-content .fc-of-wrap { width: 100% !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; box-sizing: border-box; }
+}
+
+@media (max-width: 767px) {
+  .site-content .edu-testimonial-section .carousel-container { width: 100% !important; max-width: 100%; left: auto !important; margin-left: 0 !important; box-sizing: border-box; overflow: hidden; }
+  .site-content .edu-testimonial-section .carousel { width: 100% !important; max-width: 100%; left: auto !important; }
+  .site-content .edu-testimonial-section .test { max-width: 100%; }
+  .site-content .retail-main .cta-section .cta-main button.cta-btn { width: calc(100% - 48px) !important; max-width: 553px; margin-left: 24px !important; margin-right: 24px !important; box-sizing: border-box; }
+}
+
+@media (min-width: 601px) and (max-width: 1024px) {
+  .site-content .atom-agents-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .site-content .atom-agent-card { min-width: 0; }
+  .site-content .go-live-feature-num { left: 0 !important; }
+  .site-content .mob-testi-logo { left: auto !important; right: 24px !important; width: auto !important; }
+}
+
+@media (max-width: 1279px) {
+  .site-content .cmms-page .section-11 .fm-container > div > div { min-width: 0 !important; }
+  .site-content .cmms-page .section-11 .fm-container img { max-width: 100% !important; height: auto; }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .site-content .fsm-parent-container .section-1 .cta-part > div { min-width: 0 !important; max-width: 100% !important; }
+  .site-content .fsm-parent-container .section-1 .cta-part > div > * { max-width: 100% !important; overflow-wrap: anywhere; }
+}
+@media (min-width: 601px) and (max-width: 1024px) {
+  .site-content .fsm-parent-container .section-1 .cta-part { flex-direction: column !important; align-items: stretch !important; }
+  .site-content .fsm-parent-container .section-1 .cta-part > div { width: 100% !important; box-sizing: border-box; }
+}
+
+.site-content .faq-section { width: 100% !important; max-width: 100%; box-sizing: border-box; }
+.site-content .product-feature-row { width: 100% !important; max-width: 100%; margin-left: 0 !important; margin-right: 0 !important; box-sizing: border-box; }
+
+/* 1 ─ Bootstrap-style negative `.row` gutters (corporate-facilities, refrigeration, sustainability, ...) */
+@media (max-width: 1279px) {
+  .site-content .row { margin-left: 0 !important; margin-right: 0 !important; }
+}
+
+/* 2 ─ `.w-feature-desc-banner` fixed 570px + negative margins (connected-people, refrigeration-*) */
+@media (max-width: 1279px) {
+  .site-content .w-feature-desc-banner {
+    width: auto !important; max-width: 100% !important;
+    margin-left: 0 !important; margin-right: 0 !important;
+    padding-left: 8px; padding-right: 8px;
+  }
+}
+
+/* 3 ─ Sustainability `.product-feature-row` side margins */
+@media (max-width: 1279px) {
+  .site-content .product-feature-row {
+    width: auto !important; margin-left: 0 !important; margin-right: 0 !important;
+  }
+}
+
+/* 4 ─ Product pages: 1062px `.facility-section` with negative margins and 100vw `.faq-section` */
+@media (max-width: 1279px) {
+  .site-content .facility-section {
+    width: 100% !important; max-width: 1062px;
+    margin-left: 0 !important; margin-right: 0 !important;
+    box-sizing: border-box;
+  }
+  .site-content .faq-section { width: 100% !important; max-width: 100%; box-sizing: border-box; }
+}
+
+/* 5 ─ Product pages: `.section-2` at 100% width plus 16px side margins on phones */
+@media (max-width: 767px) {
+  .site-content .fsm-container > .section-2,
+  .site-content .fsm-container .section.section-2 {
+    width: auto !important;
+    margin-left: 16px !important;
+    margin-right: 16px !important;
+  }
+}
+
+/* 6 ─ Product pages: case-study block stacks cleanly on tablet (608px + 261px side by side overflowed at 900) */
+@media (max-width: 1024px) {
+  .site-content .fsm-container .case-study-container,
+  .site-content .fsm-parent-container .case-study-container {
+    flex-direction: column;
+    padding: 40px 32px;
+  }
+  .site-content .fsm-container .case-study-container > div,
+  .site-content .fsm-parent-container .case-study-container > div {
+    min-width: 0 !important; max-width: 100% !important; width: 100% !important;
+  }
+  .site-content .fsm-container .case-study-container > .case-study-divider,
+  .site-content .fsm-parent-container .case-study-container > .case-study-divider { display: none !important; }
+}
+
+/* 7 ─ Mobile CMMS app: `.why-card` hardcoded 568px */
+@media (max-width: 600px) {
+  .site-content .mobile-cmms-main .why-choose-section .fm-container .why-cards .why-card {
+    min-width: 0 !important; width: 100% !important; flex: 1 1 100% !important;
+  }
+}
+
+/* 8 ─ Facility management services: hero content wider than its wrapper */
+@media (max-width: 1024px) {
+  .site-content .fms-page .section-1 .hero-wrapper .hero-content {
+    width: 100% !important; max-width: 100% !important; min-width: 0 !important; flex: 1 1 auto !important;
+  }
+  .site-content .fms-page .section-1 .hero-wrapper .hero-content h1 { max-width: 100%; white-space: normal; overflow-wrap: break-word; }
+  .site-content .fms-page .fmsp-btn, .site-content .fms-page .fmsp-btn .w-feature-desc-subtext-uptd,
+  .site-content .fms-page .fmsp-btn .res-button { width: 100% !important; max-width: 100% !important; box-sizing: border-box; }
+  .site-content .fms-page .fmsp-btn .res-button > * { max-width: 100% !important; box-sizing: border-box; }
+}
+@media (max-width: 600px) {
+  .site-content .fms-page .section-5 > div > div > ul { min-width: 0 !important; width: 100% !important; box-sizing: border-box; }
+  .site-content .fms-page .section-5 > div > div > ul > li { min-width: 0 !important; max-width: 100%; }
+}
+
+/* 8b ─ Refrigeration / sustainability / FMCG legacy "fc-of-wrap" cards: hardcoded 390px at <=1024 */
+@media (max-width: 1024px) {
+  .site-content .fc-of-wrap { width: 100% !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; box-sizing: border-box; }
+}
+
+/* 9 ─ Commercial portfolios: section 5 list min-width 400px */
+@media (max-width: 600px) {
+  .site-content .fmsp-page .section-5 > div > div > ul { min-width: 0 !important; width: 100% !important; box-sizing: border-box; }
+  .site-content .fmsp-page .section-5 > div > div > ul > li { min-width: 0 !important; max-width: 100%; }
+}
+
+/* 10 ─ ROI calculator: 1280px `.section-card` with a single <=600px mobile step */
+@media (min-width: 601px) and (max-width: 1279px) {
+  .site-content .roi-main .section-card {
+    width: calc(100% - 32px) !important; max-width: 1280px;
+    padding: 48px 40px !important; margin: 24px auto auto !important; box-sizing: border-box;
+  }
+  .site-content .roi-main .hero-section.section-card {
+    flex-direction: column; padding: 16px !important; gap: 0;
+  }
+  .site-content .roi-main .hero-left, .site-content .roi-main .hero-right {
+    width: 100% !important; min-height: 0 !important; padding: 48px 40px; box-sizing: border-box;
+  }
+  .site-content .roi-main .head-section { flex-direction: column; width: 100%; }
+  .site-content .roi-main .section-para {
+    flex-direction: column; width: 100%; gap: 32px; margin-bottom: 48px;
+  }
+  .site-content .roi-main .section-para .small-regular,
+  .site-content .roi-main .section-para .h4-semiBold,
+  .site-content .roi-main .section-para .small-semiBold { width: 100%; }
+  .site-content .roi-main .para-content { flex-direction: column; width: 100%; gap: 40px; }
+  .site-content .roi-main .para-left, .site-content .roi-main .para-right { width: 100%; min-width: 0; }
+  .site-content .roi-main .vs-txt-outer { width: 100% !important; height: 1px; }
+  .site-content .roi-main .vs-txt { top: -28px; left: calc(50% - 28px); }
+  .site-content .roi-main .footer-section { flex-direction: column; width: 100%; gap: 40px; padding: 40px; box-sizing: border-box; }
+  .site-content .roi-main .footer-section img, .site-content .roi-main .roi-footer-img { width: 100% !important; max-width: 560px; height: auto; }
+  .site-content .roi-main .footer-row { width: 100% !important; display: flex; flex-direction: column; align-items: center; text-align: center; }
+}
+
+/* 11 ─ Retail (industry/retail): fixed 1440/1280/1232/965/960/1287 widths and a tablet gap */
+@media (max-width: 1439px) {
+  .site-content .retail-main .tab-section { width: 100% !important; box-sizing: border-box; }
+  .site-content .retail-main .tab-section h2 { width: 100% !important; max-width: 1440px; margin-left: auto; margin-right: auto; padding: 0 24px; box-sizing: border-box; }
+  .site-content .retail-main .testimonial-section, .site-content .retail-main .features-section { width: 100% !important; max-width: 1440px; padding-left: 24px !important; padding-right: 24px !important; box-sizing: border-box; }
+  .site-content .retail-main .tab-testimonial-main { width: 100% !important; max-width: 1232px; }
+  .site-content .retail-main .testimonial-main > div:last-child .carousel-container { width: 100% !important; max-width: 960px; box-sizing: border-box; }
+  .site-content .retail-main .testimonial-main .test-dot { width: 100% !important; max-width: 1287px; flex-wrap: wrap; }
+  .site-content .retail-main .testimonial-main .test-dot > div { flex-wrap: wrap; justify-content: center; }
+  .site-content .retail-main .features-section > div { width: 100% !important; max-width: 965px; justify-content: center; box-sizing: border-box; }
+  .site-content .retail-main .features-section > div > div { max-width: 100%; }
+}
+@media (min-width: 601px) and (max-width: 1439px) {
+  .site-content .retail-main .hero-section {
+    width: calc(100% - 32px) !important; max-width: 1280px; min-height: 0 !important;
+    margin: 32px auto 0 !important; padding: 48px 40px 32px !important;
+    background-size: cover; background-position: center; box-sizing: border-box;
+  }
+  .site-content .retail-main .hero-section > div > div:first-child { padding: 32px; flex-wrap: wrap; min-height: 0 !important; box-sizing: border-box; }
+  .site-content .retail-main .hero-section > div > div:first-child > div { width: 100% !important; }
+  .site-content .retail-main .hero-section > div > div:last-child { flex-wrap: wrap; }
+  .site-content .retail-main .bento-section { width: auto !important; max-width: 1240px; margin-left: auto; margin-right: auto; padding-left: 24px; padding-right: 24px; box-sizing: border-box; }
+  .site-content .retail-main .bento-section > div { flex-wrap: wrap; gap: 32px; }
+  .site-content .retail-main .bento-section > div > div:last-child { flex: 0 1 360px; min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .site-content .retail-main .testimonial-main > div:last-child { width: 100% !important; max-width: 1280px; box-sizing: border-box; padding-left: 24px !important; padding-right: 24px !important; }
+}
+@media (min-width: 601px) and (max-width: 1024px) {
+  .site-content .retail-main .bento-section > div { flex-direction: column; }
+  .site-content .retail-main .bento-section > div .grid-box { width: 100% !important; gap: 24px !important; }
+  .site-content .retail-main .bento-section > div .grid-box .grid-item { width: calc(50% - 12px) !important; box-sizing: border-box; }
+  .site-content .retail-main .testimonial-main > div:last-child { padding-top: 48px !important; padding-bottom: 48px !important; }
+  .site-content .retail-main .testimonial-main > div:last-child .carousel-container { flex-direction: column-reverse; height: auto; padding: 24px; }
+}
+@media (max-width: 1279px) {
+  /* Use the stacked mobile carousel everywhere below desktop instead of the 1232px desktop carousel */
+  .site-content .retail-main .tab-section .desktop-view { display: none !important; }
+  .site-content .retail-main .tab-section .tab-testimonial-main.mobile-view { display: flex !important; flex-direction: column; gap: 24px; width: 100% !important; }
+  .site-content .retail-main .tab-testimonial-main.mobile-view .tab-carousel-container {
+    display: flex; flex-direction: column; width: 100% !important; max-width: 100%; height: auto !important;
+    background: #fff; border-radius: 8px; overflow: hidden;
+  }
+  .site-content .retail-main .tab-testimonial-main.mobile-view .tab-carousel-container > img { width: 100% !important; max-width: 100%; height: auto; aspect-ratio: auto; object-fit: cover; }
+  .site-content .retail-main .tab-testimonial-main.mobile-view .tab-carousel-container > div { display: flex; flex-direction: column; gap: 16px; padding: 24px; box-sizing: border-box; }
+  .site-content .retail-main .tab-testimonial-main.mobile-view .tab-carousel-container > div > div:last-child { max-height: none !important; }
+}
+@media (max-width: 767px) {
+  .site-content .retail-main .features-section > div { width: 100% !important; box-sizing: border-box; }
+  .site-content .retail-main .features-section > div > div { width: 100% !important; max-width: 100%; }
+  .site-content .retail-main .testimonial-main .test-dot { display: none !important; }
+  .site-content .retail-main .testimonial-main > div:last-child { max-width: 100%; }
+}

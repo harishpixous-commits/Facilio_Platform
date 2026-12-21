@@ -81,7 +81,7 @@ public sealed class SiteContentService(
     public async Task<SitePageDocument?> PublishedPageAsync(string? rawPath, CancellationToken ct = default)
     {
         var path = SitePaths.Normalize(rawPath);
-        if (path is null || SitePaths.IsAppPath(path)) return null;
+        if (path is null || SitePaths.IsAppPath(path) || SitePaths.IsV3Path(path)) return null;
 
         var key = $"site:page:{path}";
         if (cache.TryGetValue(key, out SitePageDocument? cached) && cached is not null) return cached;

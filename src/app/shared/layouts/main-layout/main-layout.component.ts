@@ -34,8 +34,15 @@ export class MainLayoutComponent {
   sidebarCollapsed = signal(MainLayoutComponent.isDrawer());
 
   constructor(router: Router) {
-    router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed()).subscribe(() => {
+    router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed()).subscribe((event) => {
       if (MainLayoutComponent.isDrawer()) this.sidebarCollapsed.set(true);
+      const url = router.parseUrl((event as NavigationEnd).urlAfterRedirects);
+      if (url.fragment) {
+        const target = document.getElementById(url.fragment);
+        target?.scrollIntoView({ block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, left: 0 });
+      }
     });
   }
 

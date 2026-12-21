@@ -38,6 +38,22 @@ public static partial class SitePaths
         return value;
     }
 
+    /// <summary>
+    /// Addresses served by the new public website (site v3). Keep in step with
+    /// SITE_V3_ROUTES in src/app/site/v3/site-v3.routes.ts. The API answers them with the
+    /// plain app shell and 200, even when a legacy CMS page exists at the same address, so
+    /// the old page is not prerendered into the new one and direct visits never return 404.
+    /// </summary>
+    public static readonly string[] V3Paths =
+    [
+        "/", "/platform", "/platform-overview", "/demos", "/video-library", "/solutions", "/pricing",
+        "/customers", "/company", "/about", "/contact", "/request-demo", "/integrations", "/security",
+        "/roi", "/careers", "/partners", "/resources"
+    ];
+
+    public static bool IsV3Path(string path) =>
+        V3Paths.Contains(path, StringComparer.OrdinalIgnoreCase);
+
     public static bool IsAppPath(string path) =>
         AppPrefixes.Any(prefix => path.Equals(prefix, StringComparison.OrdinalIgnoreCase) ||
                                   path.StartsWith(prefix + "/", StringComparison.OrdinalIgnoreCase));
