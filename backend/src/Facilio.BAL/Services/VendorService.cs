@@ -32,15 +32,15 @@ public sealed partial class VendorService(WorkOrderService workOrders, FileServi
                COALESCE(c.active_count, 0) AS active_contracts, c.next_end AS next_contract_end
         FROM vendors v
         LEFT JOIN (SELECT vendor_id,
-                     SUM(status NOT IN ('completed','verified','cancelled')) AS open_count,
-                     SUM(status IN ('completed','verified')) AS done_count,
-                     ROUND(100 * SUM(status IN ('completed','verified') AND sla_due_at IS NOT NULL AND completed_at <= sla_due_at)
-                           / NULLIF(SUM(status IN ('completed','verified') AND sla_due_at IS NOT NULL), 0), 1) AS on_time_rate,
+                     SUM((status NOT IN ('completed','verified','cancelled'))::int) AS open_count,
+                     SUM((status IN ('completed','verified'))::int) AS done_count,
+                     ROUND(100 * SUM((status IN ('completed','verified') AND sla_due_at IS NOT NULL AND completed_at <= sla_due_at)::int)
+                           / NULLIF(SUM((status IN ('completed','verified') AND sla_due_at IS NOT NULL)::int), 0), 1) AS on_time_rate,
                      ROUND(AVG(rating), 1) AS average_rating,
-                     SUM(CASE WHEN status IN ('completed','verified') AND completed_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL 12 MONTH THEN COALESCE(actual_cost, 0) ELSE 0 END) AS spend
+                     SUM(CASE WHEN status IN ('completed','verified') AND completed_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '12 month' THEN COALESCE(actual_cost, 0) ELSE 0 END) AS spend
                    FROM maintenance_tasks WHERE org_id = @OrgId AND vendor_id IS NOT NULL AND deleted_at IS NULL GROUP BY vendor_id) w ON w.vendor_id = v.id
         LEFT JOIN (SELECT vendor_id, SUM(total) AS spend FROM purchase_orders
-                   WHERE org_id = @OrgId AND status IN ('sent','partially_received','received') AND COALESCE(order_date, created_at) >= (NOW() AT TIME ZONE 'UTC')::date - INTERVAL 12 MONTH
+                   WHERE org_id = @OrgId AND status IN ('sent','partially_received','received') AND COALESCE(order_date, created_at) >= (NOW() AT TIME ZONE 'UTC')::date - INTERVAL '12 month'
                    GROUP BY vendor_id) po ON po.vendor_id = v.id
         LEFT JOIN (SELECT vendor_id, COUNT(1) AS active_count, MIN(end_date) AS next_end FROM amc_contracts
                    WHERE org_id = @OrgId AND deleted_at IS NULL AND start_date <= @Today AND end_date >= @Today GROUP BY vendor_id) c ON c.vendor_id = v.id
@@ -77,15 +77,15 @@ public sealed partial class VendorService(WorkOrderService workOrders, FileServi
             SELECT
               (SELECT COUNT(1) FROM vendors WHERE org_id = @OrgId AND deleted_at IS NULL AND status = 'active') AS Active,
               (SELECT COUNT(1) FROM amc_contracts WHERE org_id = @OrgId AND deleted_at IS NULL AND start_date <= @Today AND end_date >= @Today) AS ActiveContracts,
-              (SELECT COUNT(1) FROM amc_contracts c WHERE c.org_id = @OrgId AND c.deleted_at IS NULL AND c.end_date >= @Today AND c.end_date <= @Today + INTERVAL 60 DAY
+              (SELECT COUNT(1) FROM amc_contracts c WHERE c.org_id = @OrgId AND c.deleted_at IS NULL AND c.end_date >= @Today AND c.end_date <= @Today + INTERVAL '60 day'
                  AND NOT {Renewed}) AS ExpiringContracts,
               (SELECT COUNT(1) FROM amc_contracts c WHERE c.org_id = @OrgId AND c.deleted_at IS NULL AND c.end_date < @Today
                  AND NOT {Renewed}) AS ExpiredContracts,
               (SELECT COALESCE(SUM(annual_cost), 0) FROM amc_contracts WHERE org_id = @OrgId AND deleted_at IS NULL AND start_date <= @Today AND end_date >= @Today) AS ContractValue,
               (SELECT COALESCE(SUM(actual_cost), 0) FROM maintenance_tasks WHERE org_id = @OrgId AND vendor_id IS NOT NULL AND deleted_at IS NULL
-                 AND status IN ('completed','verified') AND completed_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL 12 MONTH)
+                 AND status IN ('completed','verified') AND completed_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '12 month')
                + (SELECT COALESCE(SUM(total), 0) FROM purchase_orders WHERE org_id = @OrgId AND status IN ('sent','partially_received','received')
-                 AND COALESCE(order_date, created_at) >= (NOW() AT TIME ZONE 'UTC')::date - INTERVAL 12 MONTH) AS Spend,
+                 AND COALESCE(order_date, created_at) >= (NOW() AT TIME ZONE 'UTC')::date - INTERVAL '12 month') AS Spend,
               (SELECT COUNT(1) FROM maintenance_tasks WHERE org_id = @OrgId AND vendor_id IS NOT NULL AND deleted_at IS NULL AND status NOT IN {Closed}) AS OpenWorkOrders
             """, new { OrgId = orgId, Today = await workOrders.OrgTodayAsync(orgId, ct) }, ct) ?? new VendorKpis();
 
@@ -104,16 +104,16 @@ public sealed partial class VendorService(WorkOrderService workOrders, FileServi
         var p = new { OrgId = orgId, Id = id, Today = today };
         detail.Score = await factory.QuerySingleAsync<VendorScorecard>($"""
             SELECT COUNT(1) AS WorkOrders,
-                   COALESCE(SUM(status NOT IN {Closed}), 0) AS Open,
-                   COALESCE(SUM(status IN ('completed','verified')), 0) AS Completed,
-                   COALESCE(SUM(status NOT IN {Closed} AND due_date < @Today), 0) AS Overdue,
-                   ROUND(100 * SUM(status IN ('completed','verified') AND sla_due_at IS NOT NULL AND completed_at <= sla_due_at)
-                         / NULLIF(SUM(status IN ('completed','verified') AND sla_due_at IS NOT NULL), 0), 1) AS OnTimeRate,
+                   COALESCE(SUM((status NOT IN {Closed})::int), 0) AS Open,
+                   COALESCE(SUM((status IN ('completed','verified'))::int), 0) AS Completed,
+                   COALESCE(SUM((status NOT IN {Closed} AND due_date < @Today)::int), 0) AS Overdue,
+                   ROUND(100 * SUM((status IN ('completed','verified') AND sla_due_at IS NOT NULL AND completed_at <= sla_due_at)::int)
+                         / NULLIF(SUM((status IN ('completed','verified') AND sla_due_at IS NOT NULL)::int), 0), 1) AS OnTimeRate,
                    ROUND(AVG(rating), 1) AS AverageRating, COUNT(rating) AS Ratings,
                    ROUND(AVG(CASE WHEN status IN ('completed','verified') THEN FLOOR(EXTRACT(EPOCH FROM ((completed_at) - (created_at))) / 60)::bigint / 60 ELSE NULL END), 1) AS AverageHours,
-                   COALESCE(SUM(CASE WHEN status IN ('completed','verified') AND completed_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL 12 MONTH THEN actual_cost ELSE 0 END), 0) AS WorkOrderSpend,
+                   COALESCE(SUM(CASE WHEN status IN ('completed','verified') AND completed_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '12 month' THEN actual_cost ELSE 0 END), 0) AS WorkOrderSpend,
                    (SELECT COALESCE(SUM(total), 0) FROM purchase_orders WHERE org_id = @OrgId AND vendor_id = @Id
-                      AND status IN ('sent','partially_received','received') AND COALESCE(order_date, created_at) >= (NOW() AT TIME ZONE 'UTC')::date - INTERVAL 12 MONTH) AS PurchaseSpend,
+                      AND status IN ('sent','partially_received','received') AND COALESCE(order_date, created_at) >= (NOW() AT TIME ZONE 'UTC')::date - INTERVAL '12 month') AS PurchaseSpend,
                    (SELECT COALESCE(SUM(annual_cost), 0) FROM amc_contracts WHERE org_id = @OrgId AND vendor_id = @Id AND deleted_at IS NULL
                       AND start_date <= @Today AND end_date >= @Today) AS ContractValue
             FROM maintenance_tasks WHERE org_id = @OrgId AND vendor_id = @Id AND deleted_at IS NULL
@@ -211,9 +211,9 @@ public sealed partial class VendorService(WorkOrderService workOrders, FileServi
                     WHEN EXISTS (SELECT 1 FROM amc_contracts n WHERE n.org_id = c.org_id AND n.vendor_id = c.vendor_id AND n.id <> c.id AND n.deleted_at IS NULL
                                 AND COALESCE(n.title, '') = COALESCE(c.title, '') AND n.start_date > c.start_date) THEN 'renewed'
                     WHEN c.end_date < @Today THEN 'expired'
-                    WHEN c.end_date <= @Today + INTERVAL 60 DAY THEN 'expiring' ELSE 'active' END AS state,
+                    WHEN c.end_date <= @Today + INTERVAL '60 day' THEN 'expiring' ELSE 'active' END AS state,
                ((c.end_date)::date - (@Today)::date) AS days_left,
-               c.end_date - INTERVAL c.notice_days DAY AS notice_by,
+               c.end_date - (c.notice_days * INTERVAL '1 day') AS notice_by,
                (SELECT COUNT(1) FROM assets a WHERE a.amc_id = c.id AND a.deleted_at IS NULL) AS asset_count
         FROM amc_contracts c
         JOIN vendors v ON v.id = c.vendor_id
@@ -232,7 +232,7 @@ public sealed partial class VendorService(WorkOrderService workOrders, FileServi
         switch (query.State)
         {
             case "active": where.Append(" AND c.start_date <= @Today AND c.end_date >= @Today"); break;
-            case "expiring": where.Append($" AND c.end_date >= @Today AND c.end_date <= @Today + INTERVAL 60 DAY AND NOT {Renewed}"); break;
+            case "expiring": where.Append($" AND c.end_date >= @Today AND c.end_date <= @Today + INTERVAL '60 day' AND NOT {Renewed}"); break;
             case "expired": where.Append($" AND c.end_date < @Today AND NOT {Renewed}"); break;
             case "renewed": where.Append($" AND {Renewed}"); break;
             case "upcoming": where.Append(" AND c.start_date > @Today"); break;
@@ -245,8 +245,8 @@ public sealed partial class VendorService(WorkOrderService workOrders, FileServi
         var (page, size) = Paging(query.Page, query.PageSize, p);
         var total = await factory.ScalarAsync<long>($"SELECT COUNT(1) FROM amc_contracts c JOIN vendors v ON v.id = c.vendor_id WHERE {where}", p, ct);
         var rows = (await factory.QueryAsync<ContractDto>($"""
-            {ContractSelect} WHERE {where}
-            ORDER BY FIELD(state, 'expiring', 'active', 'upcoming', 'expired'), c.end_date LIMIT @Limit OFFSET @Offset
+            SELECT * FROM ({ContractSelect} WHERE {where}) q
+            ORDER BY array_position(ARRAY['expiring','active','upcoming','expired'], q.state), q.end_date LIMIT @Limit OFFSET @Offset
             """, p, ct)).ToList();
         foreach (var c in rows) if (c.FileId is { } file) c.FileUrl = files.SignedUrl(orgId, file);
         return new PagedResult<ContractDto> { Items = rows, Total = (int)total, Page = page, PageSize = size };

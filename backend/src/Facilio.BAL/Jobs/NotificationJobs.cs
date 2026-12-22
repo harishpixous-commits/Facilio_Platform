@@ -167,7 +167,7 @@ public sealed class NotificationEmailJob(DbConnectionFactory factory, IEmailSend
             SET n.email_state = 'skipped'
             WHERE n.email_state = 'pending'
               AND (p.email = 0 OR u.status <> 'active' OR u.deleted_at IS NOT NULL OR u.email IS NULL
-                   OR n.created_at < (NOW() AT TIME ZONE 'UTC') - INTERVAL 1 DAY)
+                   OR n.created_at < (NOW() AT TIME ZONE 'UTC') - INTERVAL '1 day')
             """, null, ct);
 
         var due = await factory.QueryAsync<Pending>("""

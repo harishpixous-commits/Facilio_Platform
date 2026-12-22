@@ -341,9 +341,9 @@ public sealed class ServicePortalService(
     public async Task<ServiceRequestKpis> KpisAsync(Guid orgId, CancellationToken ct = default) =>
         await factory.QuerySingleAsync<ServiceRequestKpis>("""
             SELECT COUNT(1) AS Total,
-                   COALESCE(SUM(status = 'open'), 0) AS Open,
-                   COALESCE(SUM(status = 'in_progress'), 0) AS InProgress,
-                   COALESCE(SUM(status = 'resolved'), 0) AS Resolved
+                   COALESCE(SUM((status = 'open')::int), 0) AS Open,
+                   COALESCE(SUM((status = 'in_progress')::int), 0) AS InProgress,
+                   COALESCE(SUM((status = 'resolved')::int), 0) AS Resolved
             FROM tenant_requests WHERE org_id = @OrgId AND deleted_at IS NULL
             """, new { OrgId = orgId }, ct) ?? new ServiceRequestKpis();
 

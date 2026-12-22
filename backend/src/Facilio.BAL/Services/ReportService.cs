@@ -147,7 +147,7 @@ public sealed class ReportService(
             "buildings" => ($"""
                 SELECT b.code AS Code, b.name AS Building, b.type AS Type, b.status AS Status,
                        b.total_floors AS Floors, b.saleable_area_sqft AS SaleableArea,
-                       SUM(s.status = 'occupied') AS Occupied, COUNT(s.id) AS Spaces
+                       SUM((s.status = 'occupied')::int) AS Occupied, COUNT(s.id) AS Spaces
                 FROM buildings b LEFT JOIN spaces s ON s.building_id = b.id AND s.deleted_at IS NULL
                 WHERE b.org_id = @OrgId AND b.deleted_at IS NULL{extra}
                 GROUP BY b.id, b.code, b.name, b.type, b.status, b.total_floors, b.saleable_area_sqft
@@ -371,7 +371,7 @@ public sealed class ReportService(
         await factory.ExecuteAsync("""
             UPDATE export_jobs SET status = 'failed', finished_at = (NOW() AT TIME ZONE 'UTC'),
                    error = 'The export stopped before it finished. Please ask for it again.'
-            WHERE status = 'running' AND started_at < (NOW() AT TIME ZONE 'UTC') - INTERVAL 30 MINUTE
+            WHERE status = 'running' AND started_at < (NOW() AT TIME ZONE 'UTC') - INTERVAL '30 minute'
             """, null, ct);
 
         int built = 0, failed = 0;
@@ -427,7 +427,7 @@ public sealed class ReportService(
             var stored = await files.SaveGeneratedAsync(job.OrgId, job.RequestedBy, file.Content, file.FileName, ct);
             await factory.ExecuteAsync("""
                 UPDATE export_jobs SET status = 'done', file_id = @FileId, row_count = @Rows, error = NULL,
-                       finished_at = (NOW() AT TIME ZONE 'UTC'), expires_at = (NOW() AT TIME ZONE 'UTC') + INTERVAL 7 DAY
+                       finished_at = (NOW() AT TIME ZONE 'UTC'), expires_at = (NOW() AT TIME ZONE 'UTC') + INTERVAL '7 day'
                 WHERE id = @Id
                 """, new { job.Id, FileId = stored.Id, Rows = count }, ct);
             await audit.WriteAsync(job.OrgId, job.RequestedBy, "reports", "export", "export_jobs", job.Id,

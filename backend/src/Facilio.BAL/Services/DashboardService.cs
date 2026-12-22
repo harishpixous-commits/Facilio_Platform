@@ -173,7 +173,7 @@ public sealed class DashboardService(DbConnectionFactory factory)
         if (access.Can(Permissions.BillingView))
             parts.Add($"""
                 SELECT 'payments' AS Category, CONCAT('Invoice ', i.invoice_no, ' is overdue') AS Title,
-                       CONCAT('₹', FORMAT(i.balance_due, 0, 'en_IN'), ' pending from ', c.name) AS Detail,
+                       CONCAT('₹', to_char(i.balance_due, 'FM999,999,999,990'), ' pending from ', c.name) AS Detail,
                        'high' AS Severity, 'invoices' AS EntityType, i.id AS EntityId, '/app/billing' AS Link,
                        i.due_date AS SortDate
                 FROM invoices i JOIN customers c ON c.id = i.customer_id
@@ -185,7 +185,7 @@ public sealed class DashboardService(DbConnectionFactory factory)
                        CONCAT(COALESCE(t.title, t.location_text, 'Work order'), COALESCE(CONCAT(' - due ', to_char((t.due_date), 'DD Mon YYYY')), '')) AS Detail,
                        CASE WHEN t.priority IN ('critical','high') THEN 'high' ELSE 'medium' END AS Severity,
                        'maintenance_tasks' AS EntityType, t.id AS EntityId, CONCAT('/app/maintenance/', t.id) AS Link,
-                       COALESCE(t.due_date, DATE(t.sla_due_at)) AS SortDate
+                       COALESCE(t.due_date, (t.sla_due_at)::date) AS SortDate
                 FROM maintenance_tasks t
                 WHERE t.org_id = @OrgId AND t.deleted_at IS NULL AND {OverdueTask}
                 {Building(buildingId, "t.building_id")}{MaintenanceScope(access)}
@@ -216,7 +216,7 @@ public sealed class DashboardService(DbConnectionFactory factory)
         // High first, then the oldest problem first, so overdue invoices cannot crowd out everything else.
         var sql = "SELECT Category, Title, Detail, Severity, EntityType, EntityId, Link FROM (" +
                   string.Join(" UNION ALL ", parts) +
-                  ") x ORDER BY FIELD(Severity, 'high', 'medium', 'low'), SortDate ASC LIMIT 20";
+                  ") x ORDER BY array_position(ARRAY['high','medium','low'], Severity), SortDate ASC LIMIT 20";
         var today = await TodayAsync(orgId, ct);
         var items = await factory.QueryAsync<AttentionItem>(sql, Args(orgId, buildingId, today, access), ct);
         return items.ToList();

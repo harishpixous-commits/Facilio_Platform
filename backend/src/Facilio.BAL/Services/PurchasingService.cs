@@ -56,7 +56,7 @@ public sealed class PurchasingService(
             where.Append(" AND (r.pr_no ILIKE @Search OR r.reason ILIKE @Search OR EXISTS (SELECT 1 FROM purchase_request_lines l WHERE l.pr_id = r.id AND l.description ILIKE @Search))");
             p.Add("Search", "%" + query.Search.Trim() + "%");
         }
-        return await PageAsync<PrListItem>(PrSelect, "FROM purchase_requests r", where.ToString(), "FIELD(r.status,'submitted','draft','approved','ordered','rejected','cancelled'), r.created_at DESC", query, p, ct);
+        return await PageAsync<PrListItem>(PrSelect, "FROM purchase_requests r", where.ToString(), "array_position(ARRAY['submitted','draft','approved','ordered','rejected','cancelled'], r.status), r.created_at DESC", query, p, ct);
     }
 
     public async Task<ServiceResult<PrDetail>> GetRequestAsync(Guid orgId, Guid id, Guid? viewer = null, CancellationToken ct = default)
@@ -234,7 +234,7 @@ public sealed class PurchasingService(
             p.Add("Search", "%" + query.Search.Trim() + "%");
         }
         return await PageAsync<PoListItem>(PoSelect, "FROM purchase_orders po", where.ToString(),
-            "FIELD(po.status,'draft','sent','partially_received','received','cancelled'), po.created_at DESC", query, p, ct);
+            "array_position(ARRAY['draft','sent','partially_received','received','cancelled'], po.status), po.created_at DESC", query, p, ct);
     }
 
     public async Task<ServiceResult<PoDetail>> GetOrderAsync(Guid orgId, Guid id, CancellationToken ct = default)

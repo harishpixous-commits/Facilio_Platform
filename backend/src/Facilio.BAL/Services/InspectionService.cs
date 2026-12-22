@@ -149,7 +149,7 @@ public sealed class InspectionService(
                r.completed_at, r.inspector_id, u.full_name AS inspector_name, r.findings_total, r.pass_count,
                r.fail_count,
                (SELECT COUNT(1) FROM inspection_findings f WHERE f.run_id = r.id AND f.result = 'pending') AS pending_count,
-               (r.status IN ('scheduled','in_progress') AND DATE(r.scheduled_for) < @Today) AS overdue,
+               (r.status IN ('scheduled','in_progress') AND (r.scheduled_for)::date < @Today) AS overdue,
                r.created_at
         FROM inspection_runs r
         LEFT JOIN inspection_templates t ON t.id = r.template_id
@@ -174,7 +174,7 @@ public sealed class InspectionService(
         p.Add("OrgId", orgId);
         p.Add("Today", await workOrders.OrgTodayAsync(orgId, ct));
         where.Append(ScopeClause(scope, p));
-        if (query.Status == "overdue") where.Append(" AND r.status IN ('scheduled','in_progress') AND DATE(r.scheduled_for) < @Today");
+        if (query.Status == "overdue") where.Append(" AND r.status IN ('scheduled','in_progress') AND (r.scheduled_for)::date < @Today");
         else if (!string.IsNullOrWhiteSpace(query.Status))
         {
             where.Append(" AND r.status IN @Statuses");
@@ -192,7 +192,7 @@ public sealed class InspectionService(
         var (page, pageSize) = Paging(query.Page, query.PageSize, p);
         var total = await factory.ScalarAsync<long>($"SELECT COUNT(1) FROM inspection_runs r WHERE {where}", p, ct);
         var rows = await factory.QueryAsync<InspectionRunListItem>(
-            $"{SelectRun} WHERE {where} ORDER BY FIELD(r.status,'in_progress','scheduled','completed','cancelled'), COALESCE(r.scheduled_for, r.created_at) LIMIT @Limit OFFSET @Offset", p, ct);
+            $"{SelectRun} WHERE {where} ORDER BY array_position(ARRAY['in_progress','scheduled','completed','cancelled'], r.status), COALESCE(r.scheduled_for, r.created_at) LIMIT @Limit OFFSET @Offset", p, ct);
         return new PagedResult<InspectionRunListItem> { Items = rows.ToList(), Total = (int)total, Page = page, PageSize = pageSize };
     }
 
@@ -445,17 +445,17 @@ public sealed class InspectionService(
         return await factory.QuerySingleAsync<InspectionKpis>($"""
             SELECT
               COUNT(1) AS Total,
-              COALESCE(SUM(r.status = 'scheduled'), 0) AS Scheduled,
-              COALESCE(SUM(r.status = 'in_progress'), 0) AS InProgress,
-              COALESCE(SUM(r.status = 'completed'), 0) AS Completed,
-              COALESCE(SUM(r.status IN ('scheduled','in_progress') AND DATE(r.scheduled_for) < @Today), 0) AS Overdue,
+              COALESCE(SUM((r.status = 'scheduled')::int), 0) AS Scheduled,
+              COALESCE(SUM((r.status = 'in_progress')::int), 0) AS InProgress,
+              COALESCE(SUM((r.status = 'completed')::int), 0) AS Completed,
+              COALESCE(SUM((r.status IN ('scheduled','in_progress') AND (r.scheduled_for)::date < @Today)::int), 0) AS Overdue,
               COALESCE(SUM(r.fail_count), 0) AS FailedFindings,
               (SELECT COUNT(1) FROM inspection_findings f JOIN inspection_runs r ON r.id = f.run_id
                 JOIN maintenance_tasks w ON w.id = f.work_order_id
                 WHERE f.org_id = @OrgId AND w.status NOT IN {Closed}{clause}) AS OpenFindings,
-              (SELECT COALESCE(ROUND(100 * SUM(f.result = 'pass') / NULLIF(SUM(f.result IN ('pass','fail')), 0), 1), 0)
+              (SELECT COALESCE(ROUND(100 * SUM((f.result = 'pass')::int) / NULLIF(SUM((f.result IN ('pass','fail'))::int), 0), 1), 0)
                 FROM inspection_findings f JOIN inspection_runs r ON r.id = f.run_id
-                WHERE f.org_id = @OrgId AND f.checked_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL 90 DAY{clause}) AS PassRate
+                WHERE f.org_id = @OrgId AND f.checked_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '90 day'{clause}) AS PassRate
             FROM inspection_runs r WHERE r.org_id = @OrgId{clause}
             """, p, ct) ?? new InspectionKpis();
     }

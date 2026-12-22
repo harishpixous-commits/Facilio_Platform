@@ -133,7 +133,7 @@ public sealed class WorkOrderService(
         {
             "due" => "t.due_date IS NULL, t.due_date ASC, t.created_at DESC",
             "due_desc" => "t.due_date DESC, t.created_at DESC",
-            "priority" => "FIELD(t.priority,'critical','high','medium','low'), t.created_at DESC",
+            "priority" => "array_position(ARRAY['critical','high','medium','low'], t.priority), t.created_at DESC",
             "updated" => "t.updated_at DESC",
             _ => "t.created_at DESC"
         };
@@ -756,27 +756,27 @@ public sealed class WorkOrderService(
 
     private const string KpiSql = """
             SELECT
-              COALESCE(SUM(status NOT IN ('completed','verified','cancelled')), 0) AS Active,
-              COALESCE(SUM(status NOT IN ('completed','verified','cancelled') AND assigned_to IS NULL
-                           AND team_id IS NULL AND vendor_id IS NULL), 0) AS Unassigned,
-              COALESCE(SUM(status NOT IN ('completed','verified','cancelled')
-                           AND (status = 'overdue' OR due_date < @Today OR (sla_due_at < (NOW() AT TIME ZONE 'UTC') AND on_hold_since IS NULL))), 0) AS Overdue,
-              COALESCE(SUM(status NOT IN ('completed','verified','cancelled') AND due_date = @Today), 0) AS DueToday,
-              COALESCE(SUM(status = 'in_progress'), 0) AS InProgress,
-              COALESCE(SUM(status = 'on_hold'), 0) AS OnHold,
-              COALESCE(SUM(status = 'awaiting_approval'), 0) AS AwaitingApproval,
-              COALESCE(SUM(status IN ('completed','verified') AND completed_at >= date_trunc('month', (@Today))::date), 0) AS CompletedThisMonth,
-              CAST(AVG(CASE WHEN status IN ('completed','verified') AND completed_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL 30 DAY
+              COALESCE(SUM((status NOT IN ('completed','verified','cancelled'))::int), 0) AS Active,
+              COALESCE(SUM((status NOT IN ('completed','verified','cancelled') AND assigned_to IS NULL
+                           AND team_id IS NULL AND vendor_id IS NULL)::int), 0) AS Unassigned,
+              COALESCE(SUM((status NOT IN ('completed','verified','cancelled')
+                           AND (status = 'overdue' OR due_date < @Today OR (sla_due_at < (NOW() AT TIME ZONE 'UTC') AND on_hold_since IS NULL)))::int), 0) AS Overdue,
+              COALESCE(SUM((status NOT IN ('completed','verified','cancelled') AND due_date = @Today)::int), 0) AS DueToday,
+              COALESCE(SUM((status = 'in_progress')::int), 0) AS InProgress,
+              COALESCE(SUM((status = 'on_hold')::int), 0) AS OnHold,
+              COALESCE(SUM((status = 'awaiting_approval')::int), 0) AS AwaitingApproval,
+              COALESCE(SUM((status IN ('completed','verified') AND completed_at >= date_trunc('month', (@Today))::date)::int), 0) AS CompletedThisMonth,
+              CAST(AVG(CASE WHEN status IN ('completed','verified') AND completed_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '30 day'
                        THEN FLOOR(EXTRACT(EPOCH FROM ((completed_at) - (created_at))) / 60)::bigint / 60.0 END) AS DOUBLE) AS MttrHours,
-              CAST(100.0 * SUM(status IN ('completed','verified') AND completed_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL 30 DAY
-                          AND sla_due_at IS NOT NULL AND completed_at <= sla_due_at)
-                    / NULLIF(SUM(status IN ('completed','verified') AND completed_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL 30 DAY
-                          AND sla_due_at IS NOT NULL), 0) AS DOUBLE) AS SlaMetPercent,
-              CAST(100.0 * SUM(maintenance_type = 'preventive' AND status <> 'cancelled'
-                          AND due_date BETWEEN @Today - INTERVAL 30 DAY AND @Today
-                          AND status IN ('completed','verified') AND DATE(completed_at) <= due_date)
-                    / NULLIF(SUM(maintenance_type = 'preventive' AND status <> 'cancelled'
-                          AND due_date BETWEEN @Today - INTERVAL 30 DAY AND @Today), 0) AS DOUBLE) AS PmCompliancePercent,
+              CAST(100.0 * SUM((status IN ('completed','verified') AND completed_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '30 day'
+                          AND sla_due_at IS NOT NULL AND completed_at <= sla_due_at)::int)
+                    / NULLIF(SUM((status IN ('completed','verified') AND completed_at >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '30 day'
+                          AND sla_due_at IS NOT NULL)::int), 0) AS DOUBLE) AS SlaMetPercent,
+              CAST(100.0 * SUM((maintenance_type = 'preventive' AND status <> 'cancelled'
+                          AND due_date BETWEEN @Today - INTERVAL '30 day' AND @Today
+                          AND status IN ('completed','verified') AND (completed_at)::date <= due_date)::int)
+                    / NULLIF(SUM((maintenance_type = 'preventive' AND status <> 'cancelled'
+                          AND due_date BETWEEN @Today - INTERVAL '30 day' AND @Today)::int), 0) AS DOUBLE) AS PmCompliancePercent,
               COALESCE(SUM(CASE WHEN completed_at >= date_trunc('month', (@Today))::date
                                 THEN COALESCE(actual_cost, 0) END), 0) AS CostThisMonth
             FROM maintenance_tasks

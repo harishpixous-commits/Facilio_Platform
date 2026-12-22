@@ -140,12 +140,12 @@ public sealed class AssetService(
         await factory.QuerySingleAsync<AssetKpis>("""
             SELECT COUNT(1) AS Total,
                    COUNT(DISTINCT a.category_id) AS Categories,
-                   COALESCE(SUM(a.status = 'active'), 0) AS Active,
-                   COALESCE(SUM(a.status = 'maintenance'
+                   COALESCE(SUM((a.status = 'active')::int), 0) AS Active,
+                   COALESCE(SUM((a.status = 'maintenance'
                       OR EXISTS (SELECT 1 FROM maintenance_tasks w WHERE w.asset_id = a.id AND w.deleted_at IS NULL
-                                 AND w.status = 'in_progress')), 0) AS UnderService,
-                   COALESCE(SUM(a.warranty_until BETWEEN @Today AND (@Today + (30) * INTERVAL '1 day')), 0) AS WarrantyExpiring30,
-                   COALESCE(SUM(a.next_service_due < @Today), 0) AS ServiceOverdue,
+                                 AND w.status = 'in_progress'))::int), 0) AS UnderService,
+                   COALESCE(SUM((a.warranty_until BETWEEN @Today AND (@Today + (30) * INTERVAL '1 day'))::int), 0) AS WarrantyExpiring30,
+                   COALESCE(SUM((a.next_service_due < @Today)::int), 0) AS ServiceOverdue,
                    COALESCE(SUM(a.purchase_value), 0) AS AssetValue,
                    (SELECT COALESCE(SUM(pp.amount), 0) FROM asset_purchases pp JOIN assets x ON x.id = pp.asset_id
                      WHERE pp.org_id = @OrgId AND pp.deleted_at IS NULL AND pp.payment_status <> 'paid' AND x.deleted_at IS NULL
@@ -163,8 +163,8 @@ public sealed class AssetService(
         return new AssetOptions
         {
             Buildings = await Q("SELECT id, name, city AS detail FROM buildings WHERE org_id = @OrgId AND deleted_at IS NULL AND archived_at IS NULL ORDER BY name"),
-            Floors = await Q("SELECT id, label AS name, CAST(level_no AS CHAR) AS detail, building_id AS parent_id FROM floors WHERE org_id = @OrgId AND deleted_at IS NULL ORDER BY level_no"),
-            Categories = await Q("SELECT id, name, CAST(default_service_days AS CHAR) AS detail FROM asset_categories WHERE org_id = @OrgId AND deleted_at IS NULL ORDER BY name"),
+            Floors = await Q("SELECT id, label AS name, CAST(level_no AS TEXT) AS detail, building_id AS parent_id FROM floors WHERE org_id = @OrgId AND deleted_at IS NULL ORDER BY level_no"),
+            Categories = await Q("SELECT id, name, CAST(default_service_days AS TEXT) AS detail FROM asset_categories WHERE org_id = @OrgId AND deleted_at IS NULL ORDER BY name"),
             People = await Q("SELECT id, full_name AS name, COALESCE(title, email) AS detail FROM users WHERE org_id = @OrgId AND status = 'active' ORDER BY full_name"),
             Teams = await Q("SELECT id, name, description AS detail FROM maintenance_teams WHERE org_id = @OrgId AND active = 1 ORDER BY name"),
             Vendors = await Q("SELECT id, name, service_type AS detail FROM vendors WHERE org_id = @OrgId AND deleted_at IS NULL AND status = 'active' ORDER BY name"),
@@ -207,7 +207,7 @@ public sealed class AssetService(
               COALESCE(SUM(CASE WHEN status IN ('completed','verified') THEN COALESCE(actual_cost, 0) END), 0) AS Maintenance,
               COALESCE(SUM(labour_cost), 0) AS Labour,
               COUNT(1) AS WorkOrders,
-              COALESCE(SUM(status NOT IN ('completed','verified','cancelled')), 0) AS OpenWorkOrders
+              COALESCE(SUM((status NOT IN ('completed','verified','cancelled'))::int), 0) AS OpenWorkOrders
             FROM maintenance_tasks WHERE org_id = @OrgId AND asset_id = @Id AND deleted_at IS NULL
             """, new { OrgId = orgId, Id = id }, ct) ?? new AssetCostSummary();
 

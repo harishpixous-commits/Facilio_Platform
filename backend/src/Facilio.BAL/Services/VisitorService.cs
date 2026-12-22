@@ -142,11 +142,11 @@ public sealed class VisitorService(DbConnectionFactory factory, NumberingService
         if (buildingId.HasValue) { where += " AND v.building_id = @BuildingId"; p.Add("BuildingId", buildingId); }
         where += Scope(scope, p);
         return await factory.QuerySingleAsync<VisitorKpis>($"""
-            SELECT COALESCE(SUM(v.status = 'expected' AND v.expected_at >= @DayStart AND v.expected_at < @DayEnd), 0) AS ExpectedToday,
-                   COALESCE(SUM(v.status = 'checked_in'), 0) AS OnSite,
-                   COALESCE(SUM(v.status = 'checked_out' AND v.checked_out_at >= @DayStart AND v.checked_out_at < @DayEnd), 0) AS CheckedOutToday,
-                   COALESCE(SUM(v.status = 'checked_in' AND v.expected_until IS NOT NULL AND v.expected_until < (NOW() AT TIME ZONE 'UTC')), 0) AS Overstaying,
-                   COALESCE(SUM(v.status = 'no_show' AND v.expected_at >= @WeekStart), 0) AS NoShowsThisWeek
+            SELECT COALESCE(SUM((v.status = 'expected' AND v.expected_at >= @DayStart AND v.expected_at < @DayEnd)::int), 0) AS ExpectedToday,
+                   COALESCE(SUM((v.status = 'checked_in')::int), 0) AS OnSite,
+                   COALESCE(SUM((v.status = 'checked_out' AND v.checked_out_at >= @DayStart AND v.checked_out_at < @DayEnd)::int), 0) AS CheckedOutToday,
+                   COALESCE(SUM((v.status = 'checked_in' AND v.expected_until IS NOT NULL AND v.expected_until < (NOW() AT TIME ZONE 'UTC'))::int), 0) AS Overstaying,
+                   COALESCE(SUM((v.status = 'no_show' AND v.expected_at >= @WeekStart)::int), 0) AS NoShowsThisWeek
             FROM visitors v{where}
             """, p, ct) ?? new VisitorKpis();
     }

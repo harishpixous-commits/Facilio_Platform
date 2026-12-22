@@ -126,8 +126,8 @@ public sealed class AiService(
             tools.Add("spaces");
             const string sql = """
                 SELECT COUNT(1) AS Total,
-                       SUM(status = 'available') AS Available,
-                       SUM(status = 'occupied') AS Occupied,
+                       SUM((status = 'available')::int) AS Available,
+                       SUM((status = 'occupied')::int) AS Occupied,
                        COALESCE(SUM(area_sqft), 0) AS Area
                 FROM spaces WHERE org_id = @OrgId AND deleted_at IS NULL
                 """;
@@ -263,7 +263,7 @@ public sealed class AiService(
         var parts = new List<string>();
         try
         {
-            var spaceSql = "SELECT COUNT(1) AS Total, SUM(status='available') AS Avail, SUM(status='occupied') AS Occ FROM spaces WHERE org_id=@O AND deleted_at IS NULL";
+            var spaceSql = "SELECT COUNT(1) AS Total, SUM((status='available')::int) AS Avail, SUM((status='occupied')::int) AS Occ FROM spaces WHERE org_id=@O AND deleted_at IS NULL";
             var s = await factory.QuerySingleAsync<(int Total, int Avail, int Occ)>(spaceSql, new { O = orgId }, ct);
             parts.Add($"Spaces: {s.Total} total, {s.Occ} occupied, {s.Avail} available");
         } catch { /* skip */ }
@@ -347,7 +347,7 @@ public sealed class AiService(
         const string sql = """
             SELECT 'billing' AS Module,
                    CONCAT(COUNT(1), ' invoices are overdue') AS Title,
-                   CONCAT('₹', FORMAT(COALESCE(SUM(balance_due), 0), 0), ' needs collecting.') AS Detail,
+                   CONCAT('₹', to_char(COALESCE(SUM(balance_due), 0), 'FM999,999,999,990'), ' needs collecting.') AS Detail,
                    'high' AS Severity, '/billing' AS ActionLink
             FROM invoices WHERE org_id = @OrgId AND deleted_at IS NULL AND status = 'overdue'
             HAVING COUNT(1) > 0

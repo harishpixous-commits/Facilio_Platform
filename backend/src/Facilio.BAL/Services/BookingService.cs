@@ -24,7 +24,7 @@ public sealed class BookingService(DbConnectionFactory factory, NumberingService
     private const string ResourceSelect = """
         SELECT r.id AS Id, r.building_id AS BuildingId, b.name AS BuildingName, r.floor_id AS FloorId, f.label AS FloorLabel,
                r.name AS Name, r.kind AS Kind, r.capacity AS Capacity, r.amenities AS Amenities,
-               TIME_FORMAT(r.open_from, '%H:%i') AS OpenFrom, TIME_FORMAT(r.open_to, '%H:%i') AS OpenTo,
+               to_char(r.open_from, 'HH24:MI') AS OpenFrom, to_char(r.open_to, 'HH24:MI') AS OpenTo,
                r.max_hours AS MaxHours, r.active AS Active
         FROM bookable_resources r
         JOIN buildings b ON b.id = r.building_id
@@ -62,7 +62,7 @@ public sealed class BookingService(DbConnectionFactory factory, NumberingService
         if (buildingId.HasValue) where += " AND r.building_id = @BuildingId";
         if (!string.IsNullOrWhiteSpace(kind) && Kinds.Contains(kind)) where += " AND r.kind = @Kind";
         return await factory.QueryAsync<ResourceDto>(
-            $"{ResourceSelect}{where} ORDER BY b.name, FIELD(r.kind, 'meeting_room', 'desk', 'amenity'), r.name",
+            $"{ResourceSelect}{where} ORDER BY b.name, array_position(ARRAY['meeting_room','desk','amenity'], r.kind), r.name",
             new { OrgId = orgId, BuildingId = buildingId, Kind = kind }, ct);
     }
 
@@ -197,7 +197,7 @@ public sealed class BookingService(DbConnectionFactory factory, NumberingService
 
         // Utilisation: booked minutes inside opening hours, over open minutes, for active rooms and desks today.
         var open = await factory.ScalarAsync<decimal?>($"""
-            SELECT SUM(TIME_TO_SEC(TIMEDIFF(r.open_to, r.open_from)) / 60) FROM bookable_resources r
+            SELECT SUM(EXTRACT(EPOCH FROM (r.open_to - r.open_from)) / 60) FROM bookable_resources r
             WHERE r.org_id = @OrgId AND r.active = 1 AND r.deleted_at IS NULL{b}
             """, args, ct) ?? 0m;
         var booked = await factory.ScalarAsync<decimal?>($"""

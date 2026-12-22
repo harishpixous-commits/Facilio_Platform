@@ -155,7 +155,7 @@ public sealed class AuthRepository(DbConnectionFactory factory)
             WHERE ubr.org_id = @OrgId AND ubr.user_id = @UserId AND p.perm_key = @Key
               AND NOT EXISTS (SELECT 1 FROM org_modules om JOIN module_permissions mp ON mp.module_key = om.module_key
                               WHERE om.org_id = @OrgId AND om.enabled = 0 AND mp.perm_module = p.module)
-            ORDER BY FIELD(rp.scope_rule, 'all', 'own', 'assigned')
+            ORDER BY array_position(ARRAY['all','own','assigned'], rp.scope_rule)
             LIMIT 1
             """;
         return await factory.ScalarAsync<string>(sql, new { OrgId = orgId, UserId = userId, Key = key }, ct);

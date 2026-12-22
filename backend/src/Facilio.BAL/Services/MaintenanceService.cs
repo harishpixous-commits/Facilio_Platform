@@ -170,11 +170,11 @@ public sealed class MaintenanceService(
         const string sql = """
             SELECT
               COUNT(1) AS Total,
-              SUM(status = 'scheduled') AS Scheduled,
-              SUM(status = 'in_progress') AS InProgress,
-              SUM(status = 'overdue' OR (status IN ('scheduled','in_progress') AND due_date < (NOW() AT TIME ZONE 'UTC')::date)) AS Overdue,
-              SUM(status = 'completed') AS Completed,
-              SUM(status = 'awaiting_approval') AS AwaitingApproval,
+              SUM((status = 'scheduled')::int) AS Scheduled,
+              SUM((status = 'in_progress')::int) AS InProgress,
+              SUM((status = 'overdue' OR (status IN ('scheduled','in_progress') AND due_date < (NOW() AT TIME ZONE 'UTC')::date))::int) AS Overdue,
+              SUM((status = 'completed')::int) AS Completed,
+              SUM((status = 'awaiting_approval')::int) AS AwaitingApproval,
               COALESCE(SUM(actual_cost), 0) AS Spent,
               COALESCE(SUM(estimated_cost), 0) AS Estimated
             FROM maintenance_tasks

@@ -139,8 +139,8 @@ public sealed class MaintenanceReportService(DbConnectionFactory factory)
             SELECT COUNT(1) AS Created,
                    ROUND(AVG(CASE WHEN t.responded_at IS NOT NULL
                                   THEN FLOOR(EXTRACT(EPOCH FROM ((t.responded_at) - (t.created_at))) / 60)::bigint / 60 END), 1) AS FirstResponseHours,
-                   SUM(t.response_due_at IS NOT NULL AND t.responded_at IS NOT NULL) AS ResponseMeasured,
-                   SUM(t.response_due_at IS NOT NULL AND t.responded_at IS NOT NULL AND t.responded_at <= t.response_due_at) AS ResponseOnTime
+                   SUM((t.response_due_at IS NOT NULL AND t.responded_at IS NOT NULL)::int) AS ResponseMeasured,
+                   SUM((t.response_due_at IS NOT NULL AND t.responded_at IS NOT NULL AND t.responded_at <= t.response_due_at)::int) AS ResponseOnTime
             FROM maintenance_tasks t
             WHERE t.created_at >= @FromUtc AND t.created_at < @ToUtc{w.Filter}
             """, w.Args, ct) ?? new SummaryRow();
@@ -148,8 +148,8 @@ public sealed class MaintenanceReportService(DbConnectionFactory factory)
         var done = await factory.QuerySingleAsync<DoneRow>($"""
             SELECT COUNT(1) AS Completed,
                    ROUND(AVG(FLOOR(EXTRACT(EPOCH FROM ((t.completed_at) - (t.created_at))) / 60)::bigint / 60), 1) AS MttrHours,
-                   SUM(t.sla_due_at IS NOT NULL) AS SlaMeasured,
-                   SUM(t.sla_due_at IS NOT NULL AND t.completed_at <= t.sla_due_at) AS SlaOnTime,
+                   SUM((t.sla_due_at IS NOT NULL)::int) AS SlaMeasured,
+                   SUM((t.sla_due_at IS NOT NULL AND t.completed_at <= t.sla_due_at)::int) AS SlaOnTime,
                    COALESCE(SUM(t.labour_cost), 0) AS LabourCost,
                    COALESCE(SUM(t.parts_cost), 0) AS PartsCost,
                    COALESCE(SUM(t.actual_cost), 0) AS ActualCost,
@@ -160,7 +160,7 @@ public sealed class MaintenanceReportService(DbConnectionFactory factory)
 
         var now = await factory.QuerySingleAsync<NowRow>($"""
             SELECT COUNT(1) AS OpenNow,
-                   SUM(t.status = 'overdue' OR t.due_date < @Today OR (t.sla_due_at < (NOW() AT TIME ZONE 'UTC') AND t.on_hold_since IS NULL)) AS OverdueNow
+                   SUM((t.status = 'overdue' OR t.due_date < @Today OR (t.sla_due_at < (NOW() AT TIME ZONE 'UTC') AND t.on_hold_since IS NULL))::int) AS OverdueNow
             FROM maintenance_tasks t
             WHERE {OpenStatus}{w.Filter}
             """, w.Args, ct) ?? new NowRow();
@@ -168,7 +168,7 @@ public sealed class MaintenanceReportService(DbConnectionFactory factory)
         // Preventive work due in the period; on time = finished by the end of its due day.
         var pm = await factory.QuerySingleAsync<PmRow>($"""
             SELECT COUNT(1) AS PmDue,
-                   SUM({Done} AND DATE((t.completed_at + (@Offset) * INTERVAL '1 minute')) <= COALESCE(t.pm_due_date, t.due_date)) AS PmOnTime
+                   SUM(({Done} AND ((t.completed_at + (@Offset) * INTERVAL '1 minute'))::date <= COALESCE(t.pm_due_date, t.due_date))::int) AS PmOnTime
             FROM maintenance_tasks t
             WHERE t.pm_schedule_id IS NOT NULL AND t.status <> 'cancelled'
               AND COALESCE(t.pm_due_date, t.due_date) BETWEEN @FromDate AND @ToDate{w.Filter}
@@ -270,13 +270,13 @@ public sealed class MaintenanceReportService(DbConnectionFactory factory)
         string? join, CancellationToken ct, int limit = 50)
     {
         var sql = $"""
-            SELECT CAST({keyExpr} AS CHAR) AS `Key`, {nameExpr} AS Name,
+            SELECT CAST({keyExpr} AS TEXT) AS `Key`, {nameExpr} AS Name,
                    COUNT(1) AS WorkOrders,
-                   SUM({Done}) AS Completed,
-                   SUM({OpenStatus}) AS Open,
+                   SUM(({Done})::int) AS Completed,
+                   SUM(({OpenStatus})::int) AS Open,
                    ROUND(AVG(CASE WHEN {Done} THEN FLOOR(EXTRACT(EPOCH FROM ((t.completed_at) - (t.created_at))) / 60)::bigint / 60 END), 1) AS AvgHours,
-                   ROUND(100 * SUM({Done} AND t.completed_at <= COALESCE(t.sla_due_at, TIMESTAMP(t.due_date, '23:59:59')))
-                         / NULLIF(SUM({Done} AND t.completed_at IS NOT NULL AND COALESCE(t.sla_due_at, t.due_date) IS NOT NULL), 0), 1) AS OnTime,
+                   ROUND(100 * SUM(({Done} AND t.completed_at <= COALESCE(t.sla_due_at, (t.due_date + TIME '23:59:59')))::int)
+                         / NULLIF(SUM(({Done} AND t.completed_at IS NOT NULL AND COALESCE(t.sla_due_at, t.due_date) IS NOT NULL)::int), 0), 1) AS OnTime,
                    COALESCE(SUM(GREATEST(COALESCE(t.actual_cost, 0), COALESCE(t.labour_cost, 0) + COALESCE(t.parts_cost, 0))), 0) AS Cost
             FROM maintenance_tasks t
             {join ?? string.Empty}
@@ -293,15 +293,15 @@ public sealed class MaintenanceReportService(DbConnectionFactory factory)
         // Everyone who had work assigned: open now, or finished in the period.
         var sql = $"""
             SELECT u.id AS UserId, u.full_name AS Name,
-                   SUM({OpenStatus}) AS OpenNow,
-                   SUM({OpenStatus} AND (t.status = 'overdue' OR t.due_date < @Today OR (t.sla_due_at < (NOW() AT TIME ZONE 'UTC') AND t.on_hold_since IS NULL))) AS OverdueNow,
-                   SUM({Done} AND t.completed_at >= @FromUtc AND t.completed_at < @ToUtc) AS Completed,
+                   SUM(({OpenStatus})::int) AS OpenNow,
+                   SUM(({OpenStatus} AND (t.status = 'overdue' OR t.due_date < @Today OR (t.sla_due_at < (NOW() AT TIME ZONE 'UTC') AND t.on_hold_since IS NULL)))::int) AS OverdueNow,
+                   SUM(({Done} AND t.completed_at >= @FromUtc AND t.completed_at < @ToUtc)::int) AS Completed,
                    ROUND(AVG(CASE WHEN {Done} AND t.completed_at >= @FromUtc AND t.completed_at < @ToUtc
                                   THEN FLOOR(EXTRACT(EPOCH FROM ((t.completed_at) - (t.created_at))) / 60)::bigint / 60 END), 1) AS AvgHours,
-                   ROUND(100 * SUM({Done} AND t.completed_at >= @FromUtc AND t.completed_at < @ToUtc
-                                   AND t.completed_at <= COALESCE(t.sla_due_at, TIMESTAMP(t.due_date, '23:59:59')))
-                         / NULLIF(SUM({Done} AND t.completed_at >= @FromUtc AND t.completed_at < @ToUtc
-                                      AND COALESCE(t.sla_due_at, t.due_date) IS NOT NULL), 0), 1) AS OnTime,
+                   ROUND(100 * SUM(({Done} AND t.completed_at >= @FromUtc AND t.completed_at < @ToUtc
+                                   AND t.completed_at <= COALESCE(t.sla_due_at, (t.due_date + TIME '23:59:59')))::int)
+                         / NULLIF(SUM(({Done} AND t.completed_at >= @FromUtc AND t.completed_at < @ToUtc
+                                      AND COALESCE(t.sla_due_at, t.due_date) IS NOT NULL)::int), 0), 1) AS OnTime,
                    COALESCE((SELECT ROUND(SUM(l.minutes) / 60, 1) FROM work_order_labour l
                              WHERE l.org_id = @OrgId AND l.user_id = u.id
                                AND l.started_at >= @FromUtc AND l.started_at < @ToUtc), 0) AS LabourHours
