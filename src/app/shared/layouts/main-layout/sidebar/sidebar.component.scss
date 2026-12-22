@@ -7,7 +7,7 @@
   top: 0;
   bottom: 0;
   width: t.$sidebar-width;
-  background: t.$color-surface;
+  background: t.$color-sidebar-bg;
   border-right: 1px solid t.$color-border;
   display: flex;
   flex-direction: column;
@@ -58,10 +58,10 @@
   font-family: t.$font-ui;
   font-weight: 700;
   font-size: 20px;
-  color: #0b2a6f;
+  color: t.$color-text-heading;
   letter-spacing: -0.02em;
 
-  .accent { color: #1d8fe1; }
+  .accent { color: t.$color-primary; }
 }
 
 .brand-tagline {
@@ -69,7 +69,7 @@
   font-weight: 600;
   font-size: 7px;
   letter-spacing: 0.18em;
-  color: #0b2a6f;
+  color: t.$color-text-muted;
   margin-top: 3px;
   text-transform: uppercase;
 }
@@ -203,7 +203,7 @@
   }
 }
 
-.org-chip { display: flex; align-items: center; gap: 8px; margin: 8px 16px 0; padding: 8px 10px; border: 1px solid #e5e7eb; border-radius: 10px;
-  font-size: 12.5px; font-weight: 600; color: #374151; background: #fcfdff; overflow: hidden;
+.org-chip { display: flex; align-items: center; gap: 8px; margin: 8px 16px 0; padding: 8px 10px; border: 1px solid t.$color-border; border-radius: 10px;
+  font-size: 12.5px; font-weight: 600; color: t.$color-text-body; background: t.$color-page-bg; overflow: hidden;
   img { width: 28px; height: 28px; object-fit: contain; border-radius: 6px; flex: none; }
   span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }

@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <title>Facilio — Building Management</title>
   <base href="/">
+  <!-- Apply the saved console theme before first paint (no flash). Kept in sync by ThemeService. -->
+  <script>(function(){try{var t=localStorage.getItem('facilio.theme');var ok=['modern','classic','ocean','emerald'];document.documentElement.setAttribute('data-theme',ok.indexOf(t)>=0?t:'modern');}catch(e){document.documentElement.setAttribute('data-theme','modern');}})();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Facilio — The intelligent building management platform. Property leasing, maintenance, billing, AI-powered operations and tenant management in one place.">
   <meta name="theme-color" content="#04070f">

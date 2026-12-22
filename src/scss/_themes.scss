@@ -1,0 +1,189 @@
+// ==========================================================================
+// FACILIO — UI Themes (prebuilt, switchable at runtime)
+//
+// Each block overrides the :root custom properties from _tokens.scss. The
+// ThemeService sets `data-theme` on <html>; an inline script in index.html
+// applies the saved choice before first paint to avoid a flash.
+//
+// All four themes are LIGHT: the console has ~900 hardcoded light-friendly
+// colours in component styles, so a dark theme needs a separate audit (planned
+// follow-up) before it reads correctly everywhere.
+//
+// Keep each block in sync with the variable list in :root (_tokens.scss).
+// ==========================================================================
+
+// -------- Modern (default) — clean cool indigo on slate, crisp white shell ----
+[data-theme='modern'] {
+  --color-primary: #4f46e5;
+  --color-primary-dark: #3730a3;
+  --color-primary-soft: #eef2ff;
+  --color-primary-hover: #4338ca;
+  --color-pill-bg: #eef2ff;
+  --color-pill-text: #4f46e5;
+  --color-accent: #6366f1;
+
+  --color-page-bg: #f5f7fb;
+  --color-surface: #ffffff;
+  --color-border: #e6eaf2;
+  --color-border-soft: #f1f4f9;
+  --color-border-strong: #d5dbe8;
+  --color-sidebar-bg: #ffffff;
+
+  --color-text-strong: #0f172a;
+  --color-text-body: #334155;
+  --color-text-muted: #64748b;
+  --color-text-soft: #4f46e5;
+  --color-text-faint: #94a3b8;
+  --color-text-heading: #0f172a;
+
+  --color-success: #0e9f6e;  --color-success-bg: #e8f8f1;
+  --color-warning: #b45309;  --color-warning-bg: #fef5e7;
+  --color-error: #dc2626;    --color-error-bg: #fdecec;
+  --color-info: #4f46e5;     --color-info-bg: #eef2ff;
+  --color-pending: #d97706;  --color-pending-bg: #fff7ed;
+  --color-inactive: #64748b; --color-inactive-bg: #f1f5f9;
+
+  --color-chart-line: #4f46e5;
+  --color-chart-axis: #94a3b8;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-raised: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.22);
+
+  --gradient-login: linear-gradient(152deg, #1e1b4b 14%, #3730a3 50%, #4f46e5 88%);
+  --gradient-primary: linear-gradient(90deg, #4f46e5, #6366f1);
+
+  color-scheme: light;
+}
+
+// -------- Classic — the original PIXOUS purple / warm brand ----
+[data-theme='classic'] {
+  --color-primary: #4e2fcc;
+  --color-primary-dark: #291878;
+  --color-primary-soft: #f1ecff;
+  --color-primary-hover: #3b23a2;
+  --color-pill-bg: #efe9ff;
+  --color-pill-text: #4e2fcc;
+  --color-accent: #623cf6;
+
+  --color-page-bg: #fafaf8;
+  --color-surface: #ffffff;
+  --color-border: #e6e2d9;
+  --color-border-soft: #f1eee7;
+  --color-border-strong: #d6d1c4;
+  --color-sidebar-bg: #ffffff;
+
+  --color-text-strong: #0a0a0a;
+  --color-text-body: #404040;
+  --color-text-muted: #737373;
+  --color-text-soft: #4e2fcc;
+  --color-text-faint: #a1a1a1;
+  --color-text-heading: #0a0a0a;
+
+  --color-success: #15803d;  --color-success-bg: #effff4;
+  --color-warning: #a27d17;  --color-warning-bg: #fff8e8;
+  --color-error: #dc2626;    --color-error-bg: #fef2f2;
+  --color-info: #4e2fcc;     --color-info-bg: #f1ecff;
+  --color-pending: #d97706;  --color-pending-bg: #fffbeb;
+  --color-inactive: #6b7280; --color-inactive-bg: #f3f4f6;
+
+  --color-chart-line: #623cf6;
+  --color-chart-axis: #8c919e;
+
+  --shadow-card: 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-raised: 0 4px 12px rgba(16, 24, 40, 0.08);
+  --shadow-modal: 0 24px 60px rgba(5, 11, 46, 0.25);
+
+  --gradient-login: linear-gradient(152deg, #1e0e4f 14%, #291878 46%, #4e2fcc 86%);
+  --gradient-primary: linear-gradient(90deg, #4e2fcc, #623cf6);
+
+  color-scheme: light;
+}
+
+// -------- Ocean — professional teal / cyan ----
+[data-theme='ocean'] {
+  --color-primary: #0e7490;
+  --color-primary-dark: #155e75;
+  --color-primary-soft: #ecfeff;
+  --color-primary-hover: #0e6b84;
+  --color-pill-bg: #cffafe;
+  --color-pill-text: #0e7490;
+  --color-accent: #06b6d4;
+
+  --color-page-bg: #f1f8fb;
+  --color-surface: #ffffff;
+  --color-border: #d8e7ed;
+  --color-border-soft: #edf5f8;
+  --color-border-strong: #c3dbe4;
+  --color-sidebar-bg: #f2fafc;
+
+  --color-text-strong: #0b2430;
+  --color-text-body: #334a54;
+  --color-text-muted: #5b7682;
+  --color-text-soft: #0e7490;
+  --color-text-faint: #94adb6;
+  --color-text-heading: #0b2430;
+
+  --color-success: #0f9d58;  --color-success-bg: #e6f7ee;
+  --color-warning: #b45309;  --color-warning-bg: #fdf3e3;
+  --color-error: #dc2626;    --color-error-bg: #fdecec;
+  --color-info: #0e7490;     --color-info-bg: #e3f6fa;
+  --color-pending: #c2730a;  --color-pending-bg: #fdf4e6;
+  --color-inactive: #5b7682; --color-inactive-bg: #eef3f5;
+
+  --color-chart-line: #06b6d4;
+  --color-chart-axis: #94adb6;
+
+  --shadow-card: 0 1px 2px rgba(8, 47, 73, 0.06), 0 1px 3px rgba(8, 47, 73, 0.05);
+  --shadow-raised: 0 8px 24px rgba(8, 47, 73, 0.10);
+  --shadow-modal: 0 24px 60px rgba(8, 47, 73, 0.22);
+
+  --gradient-login: linear-gradient(152deg, #06293a 10%, #155e75 50%, #0891b2 90%);
+  --gradient-primary: linear-gradient(90deg, #0e7490, #06b6d4);
+
+  color-scheme: light;
+}
+
+// -------- Emerald — calm green ----
+[data-theme='emerald'] {
+  --color-primary: #047857;
+  --color-primary-dark: #065f46;
+  --color-primary-soft: #ecfdf5;
+  --color-primary-hover: #036a4d;
+  --color-pill-bg: #d1fae5;
+  --color-pill-text: #047857;
+  --color-accent: #10b981;
+
+  --color-page-bg: #f3faf6;
+  --color-surface: #ffffff;
+  --color-border: #dcebe3;
+  --color-border-soft: #eef6f1;
+  --color-border-strong: #c7ddd0;
+  --color-sidebar-bg: #f4fbf7;
+
+  --color-text-strong: #0c2a20;
+  --color-text-body: #324b40;
+  --color-text-muted: #5c7a6d;
+  --color-text-soft: #047857;
+  --color-text-faint: #93ac9f;
+  --color-text-heading: #0c2a20;
+
+  --color-success: #047857;  --color-success-bg: #e7f7ef;
+  --color-warning: #b45309;  --color-warning-bg: #fdf3e3;
+  --color-error: #dc2626;    --color-error-bg: #fdecec;
+  --color-info: #047857;     --color-info-bg: #e7f7ef;
+  --color-pending: #c2730a;  --color-pending-bg: #fdf4e6;
+  --color-inactive: #5c7a6d; --color-inactive-bg: #eef4f1;
+
+  --color-chart-line: #10b981;
+  --color-chart-axis: #93ac9f;
+
+  --shadow-card: 0 1px 2px rgba(6, 39, 28, 0.06), 0 1px 3px rgba(6, 39, 28, 0.05);
+  --shadow-raised: 0 8px 24px rgba(6, 39, 28, 0.10);
+  --shadow-modal: 0 24px 60px rgba(6, 39, 28, 0.22);
+
+  --gradient-login: linear-gradient(152deg, #06271c 10%, #065f46 52%, #047857 90%);
+  --gradient-primary: linear-gradient(90deg, #047857, #10b981);
+
+  color-scheme: light;
+}

@@ -3,6 +3,7 @@
 // ==========================================================================
 @use 'scss/tokens' as t;
 @use 'scss/mixins' as m;
+@use 'scss/themes';   // prebuilt [data-theme] palettes (runtime theme switch)
 
 // ---- Fonts (loaded via index.html link tag to avoid inline font build errors) ----
 // Fonts: Inter + Poppins from Google Fonts. Loaded in index.html.

@@ -1,6 +1,7 @@
 import { Component, DOCUMENT, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SwUpdate } from '@angular/service-worker';
+import { ThemeService } from './core/theme/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -11,6 +12,8 @@ import { SwUpdate } from '@angular/service-worker';
 export class App {
   constructor() {
     const document = inject(DOCUMENT);
+    // Applies the saved console theme (data-theme on <html>) and keeps it in sync.
+    inject(ThemeService);
     // The API marks website pages with .site-mode in index.html; the website page
     // component sets it again when it renders, so a console route never keeps it.
     document.documentElement.classList.remove('site-mode');

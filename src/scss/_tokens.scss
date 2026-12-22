@@ -1,54 +1,107 @@
 // ==========================================================================
 // FACILIO — Design Tokens (from PIXOUS brand palette)
+//
+// Colour, shadow and gradient tokens resolve to CSS custom properties so the
+// whole console can be re-skinned at runtime (see _themes.scss + ThemeService).
+// The raw brand values live in the private $_* palette below; they seed the
+// :root defaults (the "Classic" theme) and double as the var() fallbacks.
+// Components keep using `t.$color-*` exactly as before — those now compile to
+// `var(--color-*, <raw>)`, so a [data-theme] attribute on <html> swaps them all.
+//
+// IMPORTANT: tokens are only ever used as plain colour VALUES (never inside
+// sass colour functions like rgba()/color.adjust()), which is what makes this
+// var() substitution safe. Keep it that way: for a tint use a *-soft/*-bg
+// token or CSS color-mix(), not rgba($token, …).
 // ==========================================================================
 
-// ---- Brand / Primary ----
-$color-primary:       #4e2fcc;
-$color-primary-dark:  #291878;
-$color-primary-soft:  #f1ecff;
-$color-primary-hover: #3b23a2;
-$color-pill-bg:       #efe9ff;
-$color-pill-text:     #4e2fcc;
-$color-accent:        #623cf6;
-$color-brand-mint:    #b9f8cf;
-$color-brand-lavender:#c0adfb;
+// ---- Raw brand palette: single source of truth for the Classic theme ----
+$_primary:        #4e2fcc;
+$_primary-dark:   #291878;
+$_primary-soft:   #f1ecff;
+$_primary-hover:  #3b23a2;
+$_pill-bg:        #efe9ff;
+$_pill-text:      #4e2fcc;
+$_accent:         #623cf6;
+$_brand-mint:     #b9f8cf;
+$_brand-lavender: #c0adfb;
 
-// ---- Surfaces ----
-$color-page-bg:       #fafaf8;
-$color-surface:       #ffffff;
-$color-border:        #e6e2d9;
-$color-border-soft:   #f1eee7;
-$color-sidebar-bg:    #f7f5ef;
+$_page-bg:        #fafaf8;
+$_surface:        #ffffff;
+$_border:         #e6e2d9;
+$_border-soft:    #f1eee7;
+$_border-strong:  #d6d1c4;   // was color.adjust($color-border, -5%) in _mixins
+$_sidebar-bg:     #ffffff;
 
-// ---- Text ----
-$color-text-strong:   #0a0a0a;
-$color-text-body:     #404040;
-$color-text-muted:    #737373;
-$color-text-soft:     #4e2fcc;
-$color-text-faint:    #a1a1a1;
-$color-text-heading:  #0a0a0a;
+$_text-strong:    #0a0a0a;
+$_text-body:      #404040;
+$_text-muted:     #737373;
+$_text-soft:      #4e2fcc;
+$_text-faint:     #a1a1a1;
+$_text-heading:   #0a0a0a;
 
-// ---- Status colors (spec page 2: green/amber/blue/red/grey) ----
-$color-success:       #15803d;
-$color-success-bg:    #effff4;
-$color-warning:       #a27d17;
-$color-warning-bg:    #fff8e8;
-$color-error:         #dc2626;
-$color-error-bg:      #fef2f2;
-$color-info:          #4e2fcc;
-$color-info-bg:       #f1ecff;
-$color-pending:       #d97706;
-$color-pending-bg:    #fffbeb;
-$color-inactive:      #6b7280;
-$color-inactive-bg:   #f3f4f6;
+$_success:   #15803d;  $_success-bg: #effff4;
+$_warning:   #a27d17;  $_warning-bg: #fff8e8;
+$_error:     #dc2626;  $_error-bg:   #fef2f2;
+$_info:      #4e2fcc;  $_info-bg:    #f1ecff;
+$_pending:   #d97706;  $_pending-bg: #fffbeb;
+$_inactive:  #6b7280;  $_inactive-bg:#f3f4f6;
 
-// ---- Chart / AI ----
-$color-chart-line:    #623cf6;
-$color-chart-axis:    #8c919e;
-$color-search-border: #4cbbe3;
-$color-ai-border:     #748eb8;
+$_chart-line:    #623cf6;
+$_chart-axis:    #8c919e;
+$_search-border: #4cbbe3;
+$_ai-border:     #748eb8;
 
-// ---- Typography ----
+$_shadow-card:   0 1px 3px rgba(16, 24, 40, 0.06);
+$_shadow-raised: 0 4px 12px rgba(16, 24, 40, 0.08);
+$_shadow-modal:  0 24px 60px rgba(5, 11, 46, 0.25);
+
+$_gradient-login:   linear-gradient(152deg, #1e0e4f 14%, #291878 46%, #4e2fcc 86%);
+$_gradient-primary: linear-gradient(90deg, #4e2fcc, #623cf6);
+
+// ---- Public colour tokens -> runtime CSS variables (fallback = raw value) ----
+$color-primary:        var(--color-primary, #{$_primary});
+$color-primary-dark:   var(--color-primary-dark, #{$_primary-dark});
+$color-primary-soft:   var(--color-primary-soft, #{$_primary-soft});
+$color-primary-hover:  var(--color-primary-hover, #{$_primary-hover});
+$color-pill-bg:        var(--color-pill-bg, #{$_pill-bg});
+$color-pill-text:      var(--color-pill-text, #{$_pill-text});
+$color-accent:         var(--color-accent, #{$_accent});
+$color-brand-mint:     var(--color-brand-mint, #{$_brand-mint});
+$color-brand-lavender: var(--color-brand-lavender, #{$_brand-lavender});
+
+$color-page-bg:     var(--color-page-bg, #{$_page-bg});
+$color-surface:     var(--color-surface, #{$_surface});
+$color-border:      var(--color-border, #{$_border});
+$color-border-soft: var(--color-border-soft, #{$_border-soft});
+$color-border-strong: var(--color-border-strong, #{$_border-strong});
+$color-sidebar-bg:  var(--color-sidebar-bg, #{$_sidebar-bg});
+
+$color-text-strong:  var(--color-text-strong, #{$_text-strong});
+$color-text-body:    var(--color-text-body, #{$_text-body});
+$color-text-muted:   var(--color-text-muted, #{$_text-muted});
+$color-text-soft:    var(--color-text-soft, #{$_text-soft});
+$color-text-faint:   var(--color-text-faint, #{$_text-faint});
+$color-text-heading: var(--color-text-heading, #{$_text-heading});
+
+$color-success:    var(--color-success, #{$_success});
+$color-success-bg: var(--color-success-bg, #{$_success-bg});
+$color-warning:    var(--color-warning, #{$_warning});
+$color-warning-bg: var(--color-warning-bg, #{$_warning-bg});
+$color-error:      var(--color-error, #{$_error});
+$color-error-bg:   var(--color-error-bg, #{$_error-bg});
+$color-info:       var(--color-info, #{$_info});
+$color-info-bg:    var(--color-info-bg, #{$_info-bg});
+$color-pending:    var(--color-pending, #{$_pending});
+$color-pending-bg: var(--color-pending-bg, #{$_pending-bg});
+$color-inactive:   var(--color-inactive, #{$_inactive});
+$color-inactive-bg:var(--color-inactive-bg, #{$_inactive-bg});
+
+$color-chart-line:    var(--color-chart-line, #{$_chart-line});
+$color-chart-axis:    var(--color-chart-axis, #{$_chart-axis});
+$color-search-border: var(--color-search-border, #{$_search-border});
+$color-ai-border:     var(--color-ai-border, #{$_ai-border});
+
+// ---- Typography (structural; not themed) ----
 $font-heading:  'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 $font-ui:       'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
 
@@ -64,42 +117,75 @@ $radius-lg:   12px;
 $radius-xl:   18px;
 $radius-pill:  999px;
 
-// ---- Shadows ----
-$shadow-card:   0 1px 3px rgba(16, 24, 40, 0.06);
-$shadow-raised: 0 4px 12px rgba(16, 24, 40, 0.08);
-$shadow-modal:  0 24px 60px rgba(5, 11, 46, 0.25);
+// ---- Shadows -> runtime CSS variables ----
+$shadow-card:   var(--shadow-card, #{$_shadow-card});
+$shadow-raised: var(--shadow-raised, #{$_shadow-raised});
+$shadow-modal:  var(--shadow-modal, #{$_shadow-modal});
 
-// ---- Breakpoints ----
+// ---- Breakpoints (compile-time; needed by @media) ----
 $bp-mobile:   576px;
 $bp-tablet:   768px;
 $bp-desktop:  1100px;
 $bp-wide:     1400px;
 
-// ---- Gradients ----
-$gradient-login: linear-gradient(152deg, #1e0e4f 14%, #291878 46%, #4e2fcc 86%);
-$gradient-primary: linear-gradient(90deg, #4e2fcc, #623cf6);
+// ---- Gradients -> runtime CSS variables ----
+$gradient-login:   var(--gradient-login, #{$_gradient-login});
+$gradient-primary: var(--gradient-primary, #{$_gradient-primary});
 
-// ---- CSS Custom Properties (exposed for runtime theming) ----
+// ==========================================================================
+// :root — the baseline "Classic" palette. [data-theme] blocks in _themes.scss
+// override these; the ThemeService sets data-theme="modern" by default.
+// ==========================================================================
 :root {
-  --color-primary: #{$color-primary};
-  --color-primary-dark: #{$color-primary-dark};
-  --color-primary-soft: #{$color-primary-soft};
-  --color-brand-mint: #{$color-brand-mint};
-  --color-brand-lavender: #{$color-brand-lavender};
-  --color-surface: #{$color-surface};
-  --color-page-bg: #{$color-page-bg};
-  --color-border: #{$color-border};
-  --color-text-strong: #{$color-text-strong};
-  --color-text-body: #{$color-text-body};
-  --color-text-muted: #{$color-text-muted};
-  --color-success: #{$color-success};
-  --color-success-bg: #{$color-success-bg};
-  --color-warning: #{$color-warning};
-  --color-warning-bg: #{$color-warning-bg};
-  --color-error: #{$color-error};
-  --color-error-bg: #{$color-error-bg};
-  --color-info: #{$color-info};
-  --color-info-bg: #{$color-info-bg};
+  --color-primary: #{$_primary};
+  --color-primary-dark: #{$_primary-dark};
+  --color-primary-soft: #{$_primary-soft};
+  --color-primary-hover: #{$_primary-hover};
+  --color-pill-bg: #{$_pill-bg};
+  --color-pill-text: #{$_pill-text};
+  --color-accent: #{$_accent};
+  --color-brand-mint: #{$_brand-mint};
+  --color-brand-lavender: #{$_brand-lavender};
+
+  --color-page-bg: #{$_page-bg};
+  --color-surface: #{$_surface};
+  --color-border: #{$_border};
+  --color-border-soft: #{$_border-soft};
+  --color-border-strong: #{$_border-strong};
+  --color-sidebar-bg: #{$_sidebar-bg};
+
+  --color-text-strong: #{$_text-strong};
+  --color-text-body: #{$_text-body};
+  --color-text-muted: #{$_text-muted};
+  --color-text-soft: #{$_text-soft};
+  --color-text-faint: #{$_text-faint};
+  --color-text-heading: #{$_text-heading};
+
+  --color-success: #{$_success};
+  --color-success-bg: #{$_success-bg};
+  --color-warning: #{$_warning};
+  --color-warning-bg: #{$_warning-bg};
+  --color-error: #{$_error};
+  --color-error-bg: #{$_error-bg};
+  --color-info: #{$_info};
+  --color-info-bg: #{$_info-bg};
+  --color-pending: #{$_pending};
+  --color-pending-bg: #{$_pending-bg};
+  --color-inactive: #{$_inactive};
+  --color-inactive-bg: #{$_inactive-bg};
+
+  --color-chart-line: #{$_chart-line};
+  --color-chart-axis: #{$_chart-axis};
+  --color-search-border: #{$_search-border};
+  --color-ai-border: #{$_ai-border};
+
+  --shadow-card: #{$_shadow-card};
+  --shadow-raised: #{$_shadow-raised};
+  --shadow-modal: #{$_shadow-modal};
+
+  --gradient-login: #{$_gradient-login};
+  --gradient-primary: #{$_gradient-primary};
+
   --font-heading: #{$font-heading};
   --font-ui: #{$font-ui};
   --sidebar-width: #{$sidebar-width};
@@ -107,4 +193,6 @@ $gradient-primary: linear-gradient(90deg, #4e2fcc, #623cf6);
   --radius-sm: #{$radius-sm};
   --radius-md: #{$radius-md};
   --radius-lg: #{$radius-lg};
+
+  color-scheme: light;
 }
